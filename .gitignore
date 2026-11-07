@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secretos: nunca al repositorio (usar .env.example como plantilla)
+.env
+.env.*
+!.env.example
+
+# HTML descargado durante el scraping (se regenera; el dataset versionado está en data/raw y data/dataset)
+data/cache/
+
+# Frontend
+node_modules/
+.next/
+out/
+
+# SO / editores
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html class="no-js" lang="es" xmlns="http://www.w3.org/1999/xhtml"><head id="j_idt2"><link type="text/css" rel="stylesheet" href="/exploraupv/javax.faces.resource/theme.css.xhtml?ln=primefaces-jupv2" /><link type="text/css" rel="stylesheet" href="/exploraupv/javax.faces.resource/components.css.xhtml?ln=primefaces&amp;v=6.2" /><script type="text/javascript" src="/exploraupv/javax.faces.resource/jquery/jquery.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/jquery/jquery-plugins.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/core.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/components.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript">if(window.PrimeFaces){PrimeFaces.settings.locale='es';PrimeFaces.settings.projectStage='Development';}</script>
+        <meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <title>Explora I+D+i de la Universitat Politècnica de València</title>
+        <meta name="description" content="" />
+        <meta name="viewport" content="width=device-width, user-scalable=no" />
+        <meta name="_csrf" content="8c60a918-a6ee-4164-93fc-f8b33d767c64" />
+		<meta name="_csrf_header" content="X-CSRF-TOKEN" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+        <link href="https://fonts.googleapis.com/css?family=Droid+Sans:400,700|Oxygen:300,400,700|Montserrat:400" rel="stylesheet" />
+        <!-- primefaces -->
+
+		<link rel="stylesheet" media="screen" href="css/primefaces/components.css.css" />
+		<link rel="stylesheet" media="screen" href="css/primefaces/css.css" />
+		<link rel="stylesheet" media="screen" href="css/primefaces/main.css" />
+		<link rel="stylesheet" media="screen" href="css/primefaces/normalize.min.css" />
+		<!-- &lt;link rel="stylesheet" media="screen" href="css/primefaces/theme.css.css" /&gt;-->
+	
+		<!-- imc-->
+	
+		<link rel="stylesheet" media="screen" href="css/imc-upv-xplora--app.css" />
+		<link rel="stylesheet" media="screen" href="css/imc-upv-xplora--app-ui-cap.css" />
+		<link rel="stylesheet" media="screen" href="css/imc-upv-xplora--app-ui-peu.css" />
+		<link rel="stylesheet" media="screen" href="css/imc-upv-xplora--app-pag-resultats.css" />
+		<link rel="stylesheet" media="print" href="css/imc-upv-xplora--imprimir.css" />
+		
+		<script src="js/imc-upv-xplora--app.js" type="text/javascript"></script>
+		
+        <meta http-equiv="cache-control" content="max-age=0" />
+		<meta http-equiv="cache-control" content="no-cache" />
+		<meta http-equiv="expires" content="0" />
+		<meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" />
+		<meta http-equiv="pragma" content="no-cache" />
+		<!-- Google Tag Manager -->
+		<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+		new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+		j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+		'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+		})(window,document,'script','dataLayer','GTM-5J3469P');</script>
+		<!-- End Google Tag Manager -->
+		<!-- Google tag (gtag.js) -->
+		<script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-HEXQXX89QZ"></script>
+		<script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-HEXQXX89QZ'); </script>
+		<!-- End Google tag (gtag.js) -->
+        <script src="js/vendor/modernizr-2.8.3.min.js"></script>
+        <script async="async" src="https://www.googletagmanager.com/gtag/js?id=UA-2297886-7"></script>
+	<script>
+	  window.dataLayer = window.dataLayer || [];
+	  function gtag(){dataLayer.push(arguments);}
+	  gtag('js', new Date());
+	  gtag('config', 'UA-2297886-7');
+
+		window.onpopstate = function(event) {
+			popStateBuscador(event);
+		};
+
+		$(document).ready(function() {
+
+			var searchInput = $('#search_query');
+
+			// Multiply by 2 to ensure the cursor always ends up at the end;
+			// Opera sometimes sees a carriage return as 2 characters.
+			var strLength = searchInput.val().length * 2;
+
+			searchInput.focus();
+			searchInput[0].setSelectionRange(strLength, strLength);
+
+		});
+	</script></head><body>
+        <div id="imc--contenidor" class="imc--contenidor" data-login="no">
+        <div class="imc--co">
+        <!-- Google Tag Manager (noscript) -->
+		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5J3469P" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+		<!-- End Google Tag Manager (noscript) -->
+        <!--[if lt IE 8]&gt;
+            &lt;p class="browserupgrade"&gt;Est&aacute;s utilizando un navegador &lt;strong&gt;desactualizado&lt;/strong&gt;. Por favor, &lt;a href="http://browsehappy.com/"&gt;actualiza tu navegador&lt;/a&gt; para una mejor experiencia.&lt;/p&gt;
+        &lt;![endif]-->
+<form id="f_idioma" name="f_idioma" method="post" action="/exploraupv/buscador.xhtml?tipo=linea_investigacion&amp;reset_filters=S&amp;search_query=" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="f_idioma" value="f_idioma" />
+<input id="identificado" type="hidden" name="identificado" value="false" /><span id="growl"></span><script id="growl_s" type="text/javascript">$(function(){PrimeFaces.cw("Growl","widget_growl",{id:"growl",sticky:false,life:6000,escape:true,keepAlive:false,msgs:[]});});</script>
+		<input type="hidden" name="_csrf" value="8c60a918-a6ee-4164-93fc-f8b33d767c64" />
+        <header id="imc--cap" class="imc--cap">
+				<!-- logos -->
+				<a href="http://www.upv.es/" class="imc--app-logo"><span>Universitat Politècnica de València</span></a>
+				
+				<a href="/exploraupv/" class="imc--app-logo-index"><span>Explora I+D+i UPV</span></a>
+				
+				<a href="/exploraupv/" class="upv-site-name" title="Ir al inicio del Explorador de conocimiento">Explora I+D+i UPV</a>
+                    <a href="/exploraupv/" class="exploraupv-logo" title="Explora I+D+i UPV" alt="Explora I+D+i UPV"><span class="visuallyhidden" lang="ca">Explora I+D+i UPV</span></a><span class="visuallyhidden">:</span>
+				
+				<!-- favorits -->
+				
+				<!-- idiomes -->
+				<ul class="imc--idioma">
+					<li>
+						<button type="button" aria-label="Valencià" data-idioma="ca" onclick="javascript:changeIdioma('v')"><span>VA</span></button>
+					</li>
+					<li>
+						<button type="button" aria-label="Español" data-idioma="es" onclick="javascript:changeIdioma('c')"><span>ES</span></button>
+					</li>
+					<li>
+						<button type="button" aria-label="English" data-idioma="en" onclick="javascript:changeIdioma('i')"><span>EN</span></button>
+					</li>
+				</ul>
+		</header><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:0" value="-4575703875621318997:1761356288499529871" autocomplete="off" />
+</form>
+<form id="f" name="f" method="post" action="/exploraupv/buscador.xhtml?tipo=linea_investigacion&amp;reset_filters=S&amp;search_query=" class="imc--form-main" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="f" value="f" />
+
+        <input type="hidden" name="_csrf" value="8c60a918-a6ee-4164-93fc-f8b33d767c64" />
+        <main id="imc--pag" class="imc--pag imc--resultats">
+        	
+        <hr class="visuallyhidden">
+        <div class="bg-wrapper">
+        <input type="hidden" name="_csrf" value="8c60a918-a6ee-4164-93fc-f8b33d767c64" />
+        <div class="header-section-container imc-h-s-c" aria-labelledby="searchform-label">
+            <div class="wrapper clearfix search">
+                <div id="search-form" class="search-form-header">
+                    <h2 class="visuallyhidden" id="searchform-label">Buscador</h2>
+                        <div class="form-input">
+                            <label for="search_query" class="visuallyhidden">Texto o consulta a buscar:: <br /></label><input id="search_query" type="text" name="search_query" value="" placeholder="Buscar en la UPV" />
+                           
+                        </div>
+                        <div class="hidden" aria-hidden="true" hidden="hidden">
+                        	<fieldset id="form-filter-tipo"><input id="tipo-estructura" type="checkbox" name="tipo-estructura" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-estructura&quot;,u:&quot;@all&quot;});" /><label for="tipo-estructura">Estructuras de investigación (79)</label><input id="tipo-linea" type="checkbox" name="tipo-linea" checked="checked" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-linea&quot;,u:&quot;@all&quot;});" /><label for="tipo-linea">Líneas de investigación (1.167)</label><input id="tipo-proyecto" type="checkbox" name="tipo-proyecto" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-proyecto&quot;,u:&quot;@all&quot;});" /><label for="tipo-proyecto">Proyectos (10.117)</label><input id="tipo-tesis" type="checkbox" name="tipo-tesis" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-tesis&quot;,u:&quot;@all&quot;});" /><label for="tipo-tesis">Tesis (8.421)</label><input id="tipo-publicacion" type="checkbox" name="tipo-publicacion" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-publicacion&quot;,u:&quot;@all&quot;});" /><label for="tipo-publicacion">Publicaciones (157.378)</label><input id="tipo-nota" type="checkbox" name="tipo-nota" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-nota&quot;,u:&quot;@all&quot;});" /><label for="tipo-nota">Notas de prensa (4.873)</label><input id="tipo-servicio" type="checkbox" name="tipo-servicio" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-servicio&quot;,u:&quot;@all&quot;});" /><label for="tipo-servicio">Servicios de I+D  (931)</label><input id="tipo-tecnologia" type="checkbox" name="tipo-tecnologia" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-tecnologia&quot;,u:&quot;@all&quot;});" /><label for="tipo-tecnologia">Patentes (327)</label><input id="tipo-software" type="checkbox" name="tipo-software" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-software&quot;,u:&quot;@all&quot;});" /><label for="tipo-software">Software  (368)</label><input id="tipo-spinoff" type="checkbox" name="tipo-spinoff" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-spinoff&quot;,u:&quot;@all&quot;});" /><label for="tipo-spinoff">Spin-off (29)</label><input id="tipo-startup" type="checkbox" name="tipo-startup" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-startup&quot;,u:&quot;@all&quot;});" /><label for="tipo-startup">Startups (302)</label><input id="tipo-curso" type="checkbox" name="tipo-curso" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;tipo-curso&quot;,u:&quot;@all&quot;});" /><label for="tipo-curso">Cursos (328)</label>
+                                
+                            </fieldset>
+                            
+                            <fieldset id="form-filter-estructura"><table id="tipoEst" role="presentation" class="ui-selectmanycheckbox ui-widget"><tr><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:0" name="tipoEst" type="checkbox" value="IIAMA" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:0">Instituto Universitario de Ingeniería del Agua y del Medio Ambiente (77)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:1" name="tipoEst" type="checkbox" value="ITT" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:1">Instituto del Transporte y Territorio (51)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:2" name="tipoEst" type="checkbox" value="ITEAM" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:2">Instituto Universitario de Telecomunicación y Aplicaciones Multimedia (46)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:3" name="tipoEst" type="checkbox" value="vrAIn" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:3">Institut Universitari Valencià d'investigació en Intel·ligència Artificial (44)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:4" name="tipoEst" type="checkbox" value="IIAD" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:4">Instituto Universitario de Ingeniería de Alimentos-FoodUPV (41)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:5" name="tipoEst" type="checkbox" value="CIGIP" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:5">Centro de Investigación en Gestión e Ingeniería de la Producción (36)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:6" name="tipoEst" type="checkbox" value="IRP" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:6">Instituto Universitario de Restauración del Patrimonio (35)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:7" name="tipoEst" type="checkbox" value="ISIRYM" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:7">Instituto Universitario de Investigación de Seguridad Industrial, Radiofísica y Medioambiental (35)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:8" name="tipoEst" type="checkbox" value="IMPA" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:8">Instituto Universitario de Matemática Pura y Aplicada (34)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:9" name="tipoEst" type="checkbox" value="IIE" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:9">Instituto Universitario de Investigación de Ingeniería Energética (33)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:10" name="tipoEst" type="checkbox" value="33" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:10">Departamento De Tecnología De Alimentos (33)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:11" name="tipoEst" type="checkbox" value="ITACA" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:11">Instituto Universitario de Tecnologías de la Información y Comunicaciones (32)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:12" name="tipoEst" type="checkbox" value="IAM" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:12">Instituto Agroforestal Mediterráneo (30)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:13" name="tipoEst" type="checkbox" value="CEGEA" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:13">Centro de Investigación en Gestión de Empresas (30)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:14" name="tipoEst" type="checkbox" value="39" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:14">Departamento De Comunicaciones (30)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:15" name="tipoEst" type="checkbox" value="28" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:15">Departamento De Organización De Empresas (29)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:16" name="tipoEst" type="checkbox" value="13" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:16">Departamento De Lingüística Aplicada (24)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:17" name="tipoEst" type="checkbox" value="17" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:17">Departamento De Informática De Sistemas Y Computadores (24)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:18" name="tipoEst" type="checkbox" value="AI2" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:18">Instituto Universitario de Automática e Informática Industrial (23)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:19" name="tipoEst" type="checkbox" value="IMM" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:19">Instituto Universitario de Matemática Multidisciplinar (23)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:20" name="tipoEst" type="checkbox" value="NTC" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:20">Instituto Universitario de Tecnología NanoFotónica (22)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:21" name="tipoEst" type="checkbox" value="CVER" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:21">Centro de Investigación del Regadío y Agrosistemas Mediterráneos (22)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:22" name="tipoEst" type="checkbox" value="IQMA" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:22">Instituto Interuniversitario de Investigación de Reconocimiento Molecular y Desarrollo Tecnológico (21)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:23" name="tipoEst" type="checkbox" value="CIIB" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:23">Instituto Universitario de Investigación en Tecnología Centrada en el Ser Humano (21)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:24" name="tipoEst" type="checkbox" value="15" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:24">Departamento De Ingeniería Cartográfica Geodesia Y Fotogrametría (16)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:25" name="tipoEst" type="checkbox" value="ICTA" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:25">Instituto Universitario de Investigación de Ciencia y Tecnología Animal (16)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:26" name="tipoEst" type="checkbox" value="24" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:26">Departamento De Ingeniería Textil Y Papelera (16)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:27" name="tipoEst" type="checkbox" value="14" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:27">Departamento De Ingeniería Rural Y Agroalimentaria (14)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:28" name="tipoEst" type="checkbox" value="CMT" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:28">Instituto Universitario de Investigación CMT-Clean Mobility&amp;Thermofluids (14)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:29" name="tipoEst" type="checkbox" value="09" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:29">Departamento De Estadística E Investigación Operativa Aplicadas Y Calidad (13)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:30" name="tipoEst" type="checkbox" value="I3M" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:30">Instituto de Instrumentación para Imagen Molecular (12)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:31" name="tipoEst" type="checkbox" value="COMAV" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:31">Instituto Universitario de Conservación y Mejora de la Agrodiversidad Valenciana (12)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:32" name="tipoEst" type="checkbox" value="06" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:32">Departamento De Dibujo (12)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:33" name="tipoEst" type="checkbox" value="IGIC" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:33">Instituto de Investigación para la Gestión Integrada de Zonas Costeras (12)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:34" name="tipoEst" type="checkbox" value="20" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:34">Departamento De Ingeniería Electrónica (11)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:35" name="tipoEst" type="checkbox" value="CITE" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:35">Centro de Investigación de Tecnología de la Edificación (11)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:36" name="tipoEst" type="checkbox" value="ITM" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:36">Instituto Universitario de Investigación de Tecnología de los Materiales (10)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:37" name="tipoEst" type="checkbox" value="34" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:37">Departamento De Urbanismo (10)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:38" name="tipoEst" type="checkbox" value="44" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:38">Departamento De Ecosistemas Agroforestales (9)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:39" name="tipoEst" type="checkbox" value="CITG" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:39">Centro de Investigación en Tecnologías Gráficas (9)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:40" name="tipoEst" type="checkbox" value="CTF" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:40">Centro de Tecnologías Físicas: Acústica, Materiales y Astrofísica (9)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:41" name="tipoEst" type="checkbox" value="IDF" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:41">Instituto de Diseño para la Fabricación y Producción Automatizada (8)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:42" name="tipoEst" type="checkbox" value="21" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:42">Departamento De Ingeniería Hidráulica Y Medio Ambiente (8)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:43" name="tipoEst" type="checkbox" value="23" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:43">Departamento De Ingeniería Química Y Nuclear (8)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:44" name="tipoEst" type="checkbox" value="Ci2B" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:44">Centro de Investigación e Innovación en Bioingeniería (8)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:45" name="tipoEst" type="checkbox" value="ITQ" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:45">Instituto Universitario Mixto de Tecnología Química (7)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:46" name="tipoEst" type="checkbox" value="32" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:46">Departamento De Sistemas Informáticos Y Computación (7)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:47" name="tipoEst" type="checkbox" value="ITE" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:47">Instituto de Tecnología Eléctrica (7)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:48" name="tipoEst" type="checkbox" value="PRHLT" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:48">Centro Propio de Investigación Pattern Recognition and Human Language Technology (6)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:49" name="tipoEst" type="checkbox" value="IBMCP" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:49">Instituto Universitario Mixto de Biología Molecular y  Celular de Plantas (6)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:50" name="tipoEst" type="checkbox" value="43" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:50">Departamento De Proyectos De Ingeniería  (6)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:51" name="tipoEst" type="checkbox" value="08" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:51">Departamento De Escultura (5)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:52" name="tipoEst" type="checkbox" value="12" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:52">Departamento De Física Aplicada (5)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:53" name="tipoEst" type="checkbox" value="ICITECH" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:53">Instituto Universitario de Investigación de Ciencia y Tecnología del Hormigón (5)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:54" name="tipoEst" type="checkbox" value="IBV" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:54">Instituto Universitario de Investigación Concertado de Ingeniería Mecánica y Biomecánica (5)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:55" name="tipoEst" type="checkbox" value="CQ" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:55">Centro de Gestión de la Calidad y del Cambio (5)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:56" name="tipoEst" type="checkbox" value="41" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:56">Departamento De Termodinámica Aplicada (5)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:57" name="tipoEst" type="checkbox" value="ITI" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:57">Instituto Universitario Mixto de Tecnología Informática (5)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:58" name="tipoEst" type="checkbox" value="04" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:58">Departamento De Composición Arquitectónica (4)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:59" name="tipoEst" type="checkbox" value="CBM" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:59">Centro de Biomateriales e ingeniería tisular (4)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:60" name="tipoEst" type="checkbox" value="PEGASO" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:60">Centro de Investigación en Arquitectura, Patrimonio y Gestión para el desarrollo Sostenible (4)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:61" name="tipoEst" type="checkbox" value="INGENIO" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:61">Instituto de Gestión de la Innovación y del Conocimiento  (3)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:62" name="tipoEst" type="checkbox" value="25" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:62">Departamento De Máquinas Y Motores Térmicos (3)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:63" name="tipoEst" type="checkbox" value="05" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:63">Departamento De Construcciones Arquitectónicas (1)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:64" name="tipoEst" type="checkbox" value="07" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:64">Departamento De Economía Y Ciencias Sociales (1)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:65" name="tipoEst" type="checkbox" value="26" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:65">Departamento De Matemática Aplicada (1)</label></td><td><div class="ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="tipoEst:66" name="tipoEst" type="checkbox" value="CAMA" onchange="PrimeFaces.ab({s:&quot;tipoEst&quot;,e:&quot;change&quot;,p:&quot;tipoEst&quot;,u:&quot;@all&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><label for="tipoEst:66">Centro Avanzado de Microbiología Aplicada (1)</label></td></tr></table><script id="tipoEst_s" type="text/javascript">$(function(){PrimeFaces.cw("SelectManyCheckbox","widget_tipoEst",{id:"tipoEst"});});</script>
+                            </fieldset>
+                            
+                        </div><script id="j_idt41" type="text/javascript">searchRC = function() {PrimeFaces.ab({s:"j_idt41",f:"f",p:"@all",u:"@all",pa:arguments[0]});}</script><script id="j_idt42" type="text/javascript">deleteFiltersRC = function() {PrimeFaces.ab({s:"j_idt42",f:"f",p:"j_idt42",u:"@all",pa:arguments[0]});}</script>
+                        <button class="icon btn-search" title="Buscar" onclick="doSearch();return false;"><span class="visuallyhidden">Buscar</span></button>
+                        <a href="#ayuda-busqueda" class="icon btn-help" title="Ayuda del buscador"><span class="visuallyhidden">Ayuda del buscador</span></a>
+                        <a href="#filter-container" class="icon btn-filters off only-mob" title="Filtrar resultados"><span class="visuallyhidden">Filtrar resultados</span></a>
+                        <div id="ayuda-busqueda">
+                            En el texto de busqueda puede introducir una o varias palabras:
+                            <ul>
+								<li>Si introduce varias palabras el buscador devolvera todos los registros que contengan dichos terminos, independientemente del orden. Ejemplo: proceso estudio</li>
+								<li>Puede usar las comillas para referirse a varias palabras escritas exactamente en esos términos. Ejemplo : "Towards smart"</li>
+								<li>Puede usar el carácter especial – para eliminar algún término de la búsqueda. Ejemplo: Towards -"Nexus"</li>
+							</ul>
+
+                        </div>
+                </div>
+                <div class="contact-help">
+                    <a href="https://www.upv.es/demandastecnologicas" target="blank" id="contactarBtn">¿Quieres contarnos tu reto? Pincha aquí y te ayudamos a encontrar una solución</a>
+                                    </div>
+            </div>
+            <header>
+					<h1><span>Resultados de búsqueda</span></h1>
+					<p><span id="contador-resultados">1.167 resultados</span></p>
+			</header>
+        </div>
+		
+        <div class="main-container">
+            <div class="main wrapper clearfix search imc-m-w-c-s">
+                
+                <nav id="filter-container" class="sidebar" aria-labelledby="filter-label">
+                    <div id="filter-mobile-wrapper">
+                    <h2 class="visuallyhidden" id="filter-label">Filtrar resultados</h2>
+                    
+                    <section class="search-filters active">
+                        <h2 class="icon" id="filter-label-anyo-d">
+                        	Año desde
+                        </h2><select id="year_from" name="year_from" size="1" style="width: 98% !important;" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;@all&quot;,u:&quot;@all&quot;});">	<option value="" selected="selected"></option>
+	<option value="1979">1979</option>
+	<option value="1980">1980</option>
+	<option value="1981">1981</option>
+	<option value="1982">1982</option>
+	<option value="1983">1983</option>
+	<option value="1984">1984</option>
+	<option value="1985">1985</option>
+	<option value="1986">1986</option>
+	<option value="1987">1987</option>
+	<option value="1988">1988</option>
+	<option value="1989">1989</option>
+	<option value="1990">1990</option>
+	<option value="1991">1991</option>
+	<option value="1992">1992</option>
+	<option value="1993">1993</option>
+	<option value="1994">1994</option>
+	<option value="1995">1995</option>
+	<option value="1996">1996</option>
+	<option value="1997">1997</option>
+	<option value="1998">1998</option>
+	<option value="1999">1999</option>
+	<option value="2000">2000</option>
+	<option value="2001">2001</option>
+	<option value="2002">2002</option>
+	<option value="2003">2003</option>
+	<option value="2004">2004</option>
+	<option value="2005">2005</option>
+	<option value="2006">2006</option>
+	<option value="2007">2007</option>
+	<option value="2008">2008</option>
+	<option value="2009">2009</option>
+	<option value="2010">2010</option>
+	<option value="2011">2011</option>
+	<option value="2012">2012</option>
+	<option value="2013">2013</option>
+	<option value="2014">2014</option>
+	<option value="2015">2015</option>
+	<option value="2016">2016</option>
+	<option value="2017">2017</option>
+	<option value="2018">2018</option>
+	<option value="2019">2019</option>
+	<option value="2020">2020</option>
+	<option value="2021">2021</option>
+	<option value="2022">2022</option>
+	<option value="2023">2023</option>
+	<option value="2024">2024</option>
+	<option value="2025">2025</option>
+	<option value="2026">2026</option>
+</select>
+                    </section>
+                    <section class="search-filters active">
+                        <h2 class="icon" id="filter-label-anyo-h">
+                        	Año hasta
+                        </h2><select id="year_to" name="year_to" size="1" style="width: 98% !important;" onchange="PrimeFaces.ab({s:this,e:&quot;change&quot;,p:&quot;@all&quot;,u:&quot;@all&quot;});">	<option value="" selected="selected"></option>
+	<option value="2026">2026</option>
+	<option value="2025">2025</option>
+	<option value="2024">2024</option>
+	<option value="2023">2023</option>
+	<option value="2022">2022</option>
+	<option value="2021">2021</option>
+	<option value="2020">2020</option>
+	<option value="2019">2019</option>
+	<option value="2018">2018</option>
+	<option value="2017">2017</option>
+	<option value="2016">2016</option>
+	<option value="2015">2015</option>
+	<option value="2014">2014</option>
+	<option value="2013">2013</option>
+	<option value="2012">2012</option>
+	<option value="2011">2011</option>
+	<option value="2010">2010</option>
+	<option value="2009">2009</option>
+	<option value="2008">2008</option>
+	<option value="2007">2007</option>
+	<option value="2006">2006</option>
+	<option value="2005">2005</option>
+	<option value="2004">2004</option>
+	<option value="2003">2003</option>
+	<option value="2002">2002</option>
+	<option value="2001">2001</option>
+	<option value="2000">2000</option>
+	<option value="1999">1999</option>
+	<option value="1998">1998</option>
+	<option value="1997">1997</option>
+	<option value="1996">1996</option>
+	<option value="1995">1995</option>
+	<option value="1994">1994</option>
+	<option value="1993">1993</option>
+	<option value="1992">1992</option>
+	<option value="1991">1991</option>
+	<option value="1990">1990</option>
+	<option value="1989">1989</option>
+	<option value="1988">1988</option>
+	<option value="1987">1987</option>
+	<option value="1986">1986</option>
+	<option value="1985">1985</option>
+	<option value="1984">1984</option>
+	<option value="1983">1983</option>
+	<option value="1982">1982</option>
+	<option value="1981">1981</option>
+	<option value="1980">1980</option>
+	<option value="1979">1979</option>
+</select>
+                    </section>
+                    <section class="search-filters active imc--contingut-tipus">
+                        <h2 class="icon" id="filter-label-tipo">
+                            <span class="visuallyhidden">Filtrar por</span> Tipo de contenido (184.320)
+                            
+                        </h2>
+                        <div class="content-toggle">
+                            <ul data-fieldset="form-filter-tipo" class="filter-listbox" role="listbox" aria-labelledby="filter-label-tipo" aria-busy="true"></ul>
+                        </div>
+                    </section>
+                    <section class="search-filters active imc--estructures-inv">
+                        <h2 class="icon" id="filter-label-estructura">
+                            <span class="visuallyhidden">Filtrar por</span> Estructura de investigación (1.130)
+                        </h2>
+                        <div class="content-toggle">
+                            <ul data-fieldset="form-filter-estructura" id="filter-listbox-estructura" class="filter-listbox" role="listbox" aria-labelledby="filter-label-tipo" aria-busy="true"></ul>
+                        </div>
+                    </section>
+                    <section class="reset-filters">
+                        <a href="#" class="btn icon btn-left only-mob btn-filters-close">Aplicar filtros</a>
+                        <a href="#" class="btn icon btn-reset btn-left" onclick="deleteFiltersRC();return false;">Borrar filtros</a>
+                    </section>
+                    </div>
+                </nav>
+                
+                <section class="search-container" aria-labelledby="search-label">
+                        <br class="clearfix" />
+                        <div class="search-top">
+                            <div class="links-buscador">
+                                <!-- exportar -->
+								<button type="button" class="imc--bt-filtres" data-accio="filtres-activa"><span>Filtros</span></button>
+                            </div>
+                        </div><div id="search-result-dl" class="ui-datalist ui-widget search-results search-page clearfix"><div id="search-result-dl_content" class="ui-datalist-content ui-widget-content"><ol id="search-result-dl_list" class="ui-datalist-data"><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Tratamiento de aguas residuales', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Tratamiento de aguas residuales
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Modelación de procesos en EDARs', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Modelación de procesos en EDARs
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Calidad de aguas en ecosistemas acuáticos continentales', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Calidad de aguas en ecosistemas acuáticos continentales
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Modelación de la calidad de aguas superficiales', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Modelación de la calidad de aguas superficiales
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Tratamiento de aguas mediante humedales artificiales', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Tratamiento de aguas mediante humedales artificiales
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Biogeoquímica de suelos', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Biogeoquímica de suelos
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Hidrología forestal, Gestión y Ordenación hidrológica de cuencas de cabecera', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Hidrología forestal, Gestión y Ordenación hidrológica de cuencas de cabecera
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Relaciones agua-suelo-planta. Modelos de transporte de agua y solutos en suelo', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Relaciones agua-suelo-planta. Modelos de transporte de agua y solutos en suelo
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Gestion Forestal Sostenible', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Gestion Forestal Sostenible
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li><li class="ui-datalist-item">
+
+
+                            <a href="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA?busqueda=" class="search-result" onclick="DisparaEventoBuscadorTit('Truficultura', 'linea_investigacion')">
+                                <span class="search-wrapper">
+                                    <span class="search-cat">
+                                        <span class="search-icon icon icon-linea_investigacion"></span>
+                                        <span class="search-cat-name">Líneas de estructuras de investigación</span><span class="visuallyhidden">:</span>
+                                    </span>
+                                    <span class="search-info">
+                                        <span class="search-title linea_investigacion">
+                                            Truficultura
+                                        </span>
+                                        <span class="search-estructura">
+                                            <span class="visuallyhidden">(</span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente<span class="visuallyhidden">)</span>
+                                        </span>
+                                    </span>
+                                </span>
+                            </a></li></ol></div><div id="search-result-dl_paginator_bottom" class="ui-paginator ui-paginator-bottom ui-widget-header ui-corner-bottom" role="navigation" aria-label="Pagination"><a href="#" class="ui-paginator-first ui-state-default ui-corner-all ui-state-disabled" aria-label="First Page" tabindex="-1"><span class="ui-icon ui-icon-seek-first">F</span></a><a href="#" class="ui-paginator-prev ui-state-default ui-corner-all ui-state-disabled" aria-label="Previous Page" tabindex="-1"><span class="ui-icon ui-icon-seek-prev">P</span></a><span class="ui-paginator-pages"><a class="ui-paginator-page ui-state-default ui-state-active ui-corner-all" tabindex="0" href="#">1</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">2</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">3</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">4</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">5</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">6</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">7</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">8</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">9</a><a class="ui-paginator-page ui-state-default ui-corner-all" tabindex="0" href="#">10</a></span><a href="#" class="ui-paginator-next ui-state-default ui-corner-all" aria-label="Next Page" tabindex="0"><span class="ui-icon ui-icon-seek-next">N</span></a><a href="#" class="ui-paginator-last ui-state-default ui-corner-all" aria-label="Last Page" tabindex="0"><span class="ui-icon ui-icon-seek-end">E</span></a></div></div><script id="search-result-dl_s" type="text/javascript">$(function(){PrimeFaces.cw("DataList","widgetVar",{id:"search-result-dl",paginator:{id:['search-result-dl_paginator_bottom'],rows:10,rowCount:1167,page:0,currentPageTemplate:'({currentPage} of {totalPages})',alwaysVisible:false},behaviors:{page:function(ext,event) {PrimeFaces.ab({s:"search-result-dl",e:"page",p:"search-result-dl",onco:function(xhr,status,args){scrollToTop();}},ext);}}});});</script>
+                        
+                </section>
+                	
+            </div> <!-- #main -->
+        </div> <!-- #main-container -->
+         
+        </div>
+        </hr>
+        </main><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:1" value="-4575703875621318997:1761356288499529871" autocomplete="off" />
+</form>
+        <footer class="imc--peu" id="imc--peu">
+				<!-- informaci&oacute; -->
+				<div class="imc--informacio">
+					<ul>
+						<li>
+							<a href="#"><span>Política de cookies</span></a>
+						</li>
+						<li>
+							<a href="http://www.upv.es/otros/como-llegar-upv/index-es.html" class="imc--ico imc--ubicacio"><span>Ubicación</span></a>
+						</li>
+						<li>
+							<a href="mailto:i2t@upv.es" class="imc--ico imc--correu"><span>i2t@upv.es</span></a>
+						</li>
+					</ul>
+				</div>
+				<!-- copy -->
+				<div class="imc--copy">
+					<p>© Universitat Politècnica de València</p> 
+				</div>
+			</footer>
+        <script src="js/plugins.js"></script>
+        <script src="js/main.js"></script><div id="j_idt88"></div><script id="j_idt88_s" type="text/javascript">$(function(){PrimeFaces.cw("AjaxStatus","widget_j_idt88",{id:"j_idt88",start:function(){PF('statusDialog').show()},success:function(){PF('statusDialog').hide()}});});</script><div id="j_idt89" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container"><div class="ui-dialog-content ui-widget-content"><img id="j_idt90" src="/exploraupv/javax.faces.resource/ajaxloadingbar.gif.xhtml" alt="" /></div></div><script id="j_idt89_s" type="text/javascript">$(function(){PrimeFaces.cw("Dialog","statusDialog",{id:"j_idt89",resizable:false,modal:true});});</script>
+	</div>
+	</div></body>
+</html>

@@ -1,0 +1,54 @@
+-- =============================================================================
+-- rls.sql — Seguridad de la API REST de Supabase (SCRUM-58). Idempotente.
+--
+-- * RLS activado en todas las tablas del MVP.
+-- * Solo lectura (SELECT) para los roles de la Data API: anon y authenticated.
+--   No hay políticas de escritura: las cargas se hacen con DATABASE_URL (rol postgres,
+--   que ignora RLS) desde pipeline/load.py.
+-- * Columnas internas ocultas por permisos de columna: `embedding` y `search_tsv`.
+--   Consecuencia: en supabase-js hay que listar columnas (no usar select('*')).
+-- * Las funciones de búsqueda no se exponen por RPC: la búsqueda va por FastAPI (/search).
+--
+-- En local (Docker) crea los roles anon/authenticated si no existen, para poder probarlo.
+-- =============================================================================
+
+SET client_min_messages = warning;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'anon') THEN CREATE ROLE anon NOLOGIN; END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticated') THEN CREATE ROLE authenticated NOLOGIN; END IF;
+END
+$$;
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+
+DO $$
+DECLARE
+  t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['university','research_group','research_line','researcher','group_researcher'] LOOP
+    EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('DROP POLICY IF EXISTS "lectura publica" ON public.%I', t);
+    EXECUTE format('CREATE POLICY "lectura publica" ON public.%I FOR SELECT TO anon, authenticated USING (true)', t);
+    -- Supabase concede ALL a anon/authenticated por defecto en public: se retira todo...
+    EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated', t);
+  END LOOP;
+END
+$$;
+
+-- ...y se concede SELECT solo sobre las columnas públicas.
+GRANT SELECT ON public.university, public.researcher, public.group_researcher TO anon, authenticated;
+
+GRANT SELECT (id, university_id, external_id, name, acronym, group_type, description, area, parent_unit,
+              website, language, official_url, source_url, retrieved_at, created_at, updated_at)
+  ON public.research_group TO anon, authenticated;
+
+GRANT SELECT (id, group_id, external_id, name, description, category, language, source_url, retrieved_at,
+              created_at, updated_at)
+  ON public.research_line TO anon, authenticated;
+
+-- Funciones: fuera del alcance de la Data API (se usan desde FastAPI con el rol postgres).
+REVOKE EXECUTE ON FUNCTION public.search_lexical(text, text[], text[], integer, integer, text[]) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_semantic(extensions.vector, text[], text[], integer) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.gpr_filtered_groups(text[], text[]) FROM PUBLIC, anon, authenticated;

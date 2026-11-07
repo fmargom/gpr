@@ -1,0 +1,94 @@
+"""Parser de grupos de investigación UC3M (fichas oficiales en uc3m.es, enlazadas con el Research
+Portal VIVO). Funciones puras. Ver docs/fuentes/uc3m-research-portal.md."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+ORIGIN = "https://www.uc3m.es"
+
+
+def _soup(html: str) -> BeautifulSoup:
+    return BeautifulSoup(html, "lxml")
+
+
+def _text(node) -> str:
+    return " ".join(node.get_text(" ", strip=True).split()) if node else ""
+
+
+def parse_area_links(html: str) -> list[str]:
+    """Home de grupos: URLs absolutas de las páginas `ListadoCategorias/{idArea}/` (EN)."""
+    soup = _soup(html)
+    urls = {
+        urljoin(ORIGIN, a["href"])
+        for a in soup.find_all("a", href=True)
+        if re.search(r"/GruposInvestigacion/en/ListadoCategorias/\d+/?", a["href"])
+    }
+    return sorted(urls)
+
+
+def parse_group_links(html: str) -> dict[str, str]:
+    """Página de área: {id_grupo_uc3m: url_absoluta_ficha} (solo fichas en inglés)."""
+    out: dict[str, str] = {}
+    for a in _soup(html).find_all("a", href=True):
+        m = re.search(r"/GruposInvestigacion/en/Detalle/Organismo_C/(\d+)/", a["href"])
+        if m:
+            out.setdefault(m.group(1), urljoin(ORIGIN, a["href"]))
+    return out
+
+
+def _norm_person(name: str) -> frozenset[str]:
+    """Bolsa de tokens sin acentos: 'González Benito, Francisco Javier' == 'Francisco Javier González Benito'."""
+    s = unicodedata.normalize("NFKD", name.casefold())
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return frozenset(re.findall(r"[a-z]+", s))
+
+
+def parse_group_page(html: str) -> dict:
+    soup = _soup(html)
+    name = _text(soup.select_one(".contTitulo h1"))
+    crumbs = soup.select(".contTitulo .migasPan li")
+    area = _text(crumbs[1]) if len(crumbs) >= 3 else None
+
+    head = _text(soup.select_one("dd.Responsable")) or None
+    web = soup.select_one("dd.Web a[href]")
+
+    lines = [_text(li) for li in soup.select(".LineasInvestigacion li") if _text(li)]
+
+    members = [_text(li) for li in soup.select(".MiembrosGrupo li") if _text(li)]
+    head_key = _norm_person(head) if head else None
+    people = []
+    head_found = False
+    for m in members:
+        is_head = head_key is not None and _norm_person(m) == head_key
+        head_found |= is_head
+        people.append({"full_name": m, "role": "director" if is_head else "member"})
+    if head and not head_found:
+        people.append({"full_name": head, "role": "director"})
+
+    vivo_id = None
+    for a in soup.find_all("a", href=True):
+        m = re.search(r"researchportal\.uc3m\.es/(?:individual|display)/(grp\d+)", a["href"])
+        if m:
+            vivo_id = m.group(1)
+            break
+
+    # El acrónimo suele venir entre paréntesis al final del nombre: "Software Engineering Lab (SEL-UC3M)"
+    acronym = None
+    m = re.search(r"\(([A-Za-z0-9][\w\-.]{1,20})\)\s*$", name)
+    if m:
+        acronym = m.group(1)
+
+    return {
+        "name": name,
+        "acronym": acronym,
+        "area": area,
+        "website": web["href"].strip() if web else None,
+        "lines": lines,
+        "people": people,
+        "vivo_id": vivo_id,
+    }

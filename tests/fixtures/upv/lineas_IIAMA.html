@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html class="no-js" lang="es" xmlns="http://www.w3.org/1999/xhtml"><head id="j_idt2"><link type="text/css" rel="stylesheet" href="/exploraupv/javax.faces.resource/theme.css.xhtml?ln=primefaces-jupv2" /><link type="text/css" rel="stylesheet" href="/exploraupv/javax.faces.resource/components.css.xhtml?ln=primefaces&amp;v=6.2" /><script type="text/javascript" src="/exploraupv/javax.faces.resource/jquery/jquery.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/jquery/jquery-plugins.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/core.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/components.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript">if(window.PrimeFaces){PrimeFaces.settings.locale='es';PrimeFaces.settings.projectStage='Development';}</script>
+    	<meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <title>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente - Explora I+D+i UPV</title>
+		<meta property="og:site_name" content="Explora I+D+i UPV" />
+        <meta property="og:title" content="Instituto Universitario de Ingeniería del Agua y del Medio Ambiente - Explora I+D+i UPV" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">
+        {
+          "@context" : "https://schema.org",
+          "@type" : "WebSite",
+          "name" : "Explora I+D+i UPV",
+          "alternateName" : ["Explora I+D UPV", "eXplora I+D+i UPV"],
+          "url" : "https://aplicat.upv.es/exploraupv/"
+        }
+        </script>
+        <meta name="description" content="" />
+        <meta name="viewport" content="width=device-width, user-scalable=no" />
+        <meta name="_csrf" content="eed4f052-f40a-4365-99e2-c0b691ef390e" />
+		<meta name="_csrf_header" content="X-CSRF-TOKEN" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+        <link href="https://fonts.googleapis.com/css?family=Droid+Sans:400,700|Oxygen:300,400,700|Montserrat:400" rel="stylesheet" />
+        
+        <link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app.css" />
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-ui-cap.css" />
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-ui-peu.css" />
+	
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-pag.css" />
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-pag-detall.css" />
+		<link rel="stylesheet" media="print" href="/exploraupv/css/imc-upv-xplora--imprimir.css" />
+	
+		<!-- js -->
+		<script src="/exploraupv/js/imc-upv-xplora--app.js" type="text/javascript"></script>
+		
+		<!-- Google Tag Manager -->
+		<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+		new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+		j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+		'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+		})(window,document,'script','dataLayer','GTM-5J3469P');</script>
+		<!-- End Google Tag Manager -->
+		<!-- Google tag (gtag.js) -->
+		<script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-HEXQXX89QZ"></script>
+		<script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-HEXQXX89QZ'); </script>
+		<!-- End Google tag (gtag.js) -->
+        <script src="/exploraupv/js/vendor/modernizr-2.8.3.min.js"></script>
+		<script src="/exploraupv/js/vendor/mark.min.js"></script>
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async="async" src="https://www.googletagmanager.com/gtag/js?id=UA-2297886-7"></script>
+		<style>
+        highlight {
+            padding: 5px;
+            background: greenyellow;
+        }
+		</style>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-2297886-7');
+
+		  $(document).ready(function() {
+		    var cadenaBusqueda = '';
+			if (!cadenaBusqueda){
+				return;
+			}
+			var busquedas = cadenaBusqueda.split(" ");
+
+			let text = document.body.innerHTML;
+			let newText = text;
+			busquedas.forEach(busqueda => {
+				/*let regex = new RegExp('('+busqueda+')(?![^<]*>)', 'gi');
+				newText = newText.replace(regex, function(m){
+				return '<mark class="highlight">'+m+'</mark>';
+				});*/
+				var ob = new Mark(document.querySelector(".main-container"));
+				ob.mark(
+					busqueda,
+					{ className: 'highlight'}
+				);
+			});
+
+			//document.body.innerHTML = newText;
+
+		});
+		</script></head><body>    
+    	<!-- Google Tag Manager (noscript) -->
+		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5J3469P" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+		<!-- End Google Tag Manager (noscript) -->
+    	<div id="imc--contenidor" class="imc--contenidor" data-login="no">
+		<div class="imc--co">
+
+            <header id="imc--cap" class="imc--cap">
+				<!-- logos -->
+				<a href="http://www.upv.es/" class="imc--app-logo"><span>Universitat Politècnica de València</span></a>
+				
+				<a href="/exploraupv/" class="imc--app-logo-index"><span>Explora I+D+i UPV</span></a>
+				
+				<!-- favorits -->
+				
+				<!-- idiomes -->
+				<ul class="imc--idioma">
+					<li>
+						<button type="button" aria-label="Valencià" data-idioma="ca" onclick="javascript:changeIdioma('v')"><span>VA</span></button>
+					</li>
+					<li>
+						<button type="button" aria-label="Español" data-idioma="es" onclick="javascript:changeIdioma('c')"><span>ES</span></button>
+					</li>
+					<li>
+						<button type="button" aria-label="English" data-idioma="en" onclick="javascript:changeIdioma('i')"><span>EN</span></button>
+					</li>
+				</ul>
+			</header>
+        	
+        	<main id="imc--pag" class="imc--pag imc--detall">
+        		<div class="imc--pag-cap imc--estructures-inv">
+					<p>
+						<a href="#" class="imc--img imc--torna btn-back"><span class="visuallyhidden">Volver atrás</span></a>
+						<strong>Líneas de estructuras de investigación</strong>
+					</p>
+				</div>
+				
+				<div class="imc--detall">
+					<div class="imc--detall-titol">
+
+						<header>
+							<h1><span>Instituto Universitario de Ingeniería del Agua y del Medio Ambiente</span></h1>
+						</header>
+							<div class="imc--foto" style="background-image: url(https://i2t.webs.upv.es/i2t/carta2/ei/IIAMA.jpg);">
+							</div>
+						<div class="more-url">
+		                    <p><a href="http://www.iiama.upv.es" class="talla-url" target="_blank"><span>http://www.iiama.upv.es</span></a></p>
+		                </div>
+						
+						<div class="imc--modul"><a id="printButton" name="printButton" href="/exploraupv/ficha-investigacion.xhtml" class="no_print linea_investigacion" onclick="DisparaEventoImpresion('Instituto Universitario de Ingeniería del Agua y del Medio Ambiente','linea_investigacion');window.print();return false;">Imprimir</a>
+						</div>
+
+						<div class="imc--modul">
+
+							<span class="imc--compartir">Compartir</span>
+
+							<button type="button" class="imc--img imc--twitter share-twitter"><span class="visuallyhidden">Compartir en Twitter</span></button>
+							<button type="button" class="imc--img imc--facebook share-facebook"><span class="visuallyhidden">Compartir en Facebook</span></button>
+							<button type="button" class="imc--img imc--linkedin share-linkedin"><span class="visuallyhidden">Compartir en Linkedin</span></button>
+							
+						</div>
+						<div class="imc--modul">
+							<a class="imc--subratllat" href="https://www.upv.es/demandastecnologicas" target="blank" id="contactarBtn">¿Quieres contarnos tu reto? Pincha aquí y te ayudamos a encontrar una solución</a>
+						</div>
+
+					</div>
+					<div class="imc--detall-contingut main-container">
+<form id="f" name="f" method="post" action="/exploraupv/ficha-investigacion/linea_investigacion/IIAMA" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="f" value="f" />
+<input id="f:identificado" type="hidden" name="f:identificado" value="false" /><span id="f:growl"></span><script id="f:growl_s" type="text/javascript">$(function(){PrimeFaces.cw("Growl","widget_f_growl",{id:"f:growl",sticky:false,life:6000,escape:true,keepAlive:false,msgs:[]});});</script>
+							<input type="hidden" name="_csrf" value="eed4f052-f40a-4365-99e2-c0b691ef390e" />
+		
+		<div class="imc--cifres">
+
+			<p><span>Principales cifras de actividad del último año</span></p>
+
+			<ul>
+				<li>
+					<strong>investigadores</strong>
+					<span>54</span>
+				</li>
+				<li>
+					<strong>subvenciones</strong>
+					<span>1.532.477 €</span>
+				</li>
+				<li>
+					<strong>contratación</strong>
+					<span>898.460 €</span>
+				</li>
+			</ul>
+		</div>
+		<div class="imc--definicio-llista">
+			<strong>Principales clientes</strong>
+			<p>EMPRESA NACIONAL DE RESIDUOS RADIOACTIVOS, HELMOHOLTZ - ZENTRUM FUR UMWELTFORCHUNG GMBH, EUROPEAN SPACE AGENCY, CONFEDERACION HIDROGRAFICA DEL JUCAR, STICHTING NEDERLANDSE WETENSCHAPPELINK ONDERZOEK INSTI, INGENIERIA DE PRESAS</p>
+		</div>
+			<div class="imc--llistat">
+				<p><span>Líneas I+D+i</span></p>
+				<ul>
+						<li><b>CALIDAD DE AGUAS</b>. Calidad de aguas en ecosistemas acuáticos continentales. <br /><span class="descripcionLinea">Estudio de la calidad físico-química de las aguas continentales, fundamentalmente en ambientes lénticos, haciendo especial hincapié en los nutrientes principales en la columna de agua y sedimentos, y metales pesados y sulfuro ácido volátil en sedimentos. Evaluación experimental de flujo de nutrientes entre el sedimento y la columna de agua.. </span>
+						</li>
+						<li><b>CALIDAD DE AGUAS</b>. Modelación de la calidad de aguas superficiales. <br /><span class="descripcionLinea">Desarrollo de modelos de eutrofización en lagos y embalses, de vertidos al mar mediante emisarios submarinos, de transporte de metales en sedimentos y de flujos de nutrientes entre el sedimento y la columna de agua. Una parte de ellos realizada en colaboración con el grupo de Recursos Hídricos. En la actualidad desarrollando e implementando modelos de calidad de aguas para humedales naturales y artificiales. </span>
+						</li>
+						<li><b>CALIDAD DE AGUAS</b>. Modelación de procesos en EDARs. <br /><span class="descripcionLinea">Modelación de los procesos físicos, químicos y biológicos implicados, a través del desarrollo de un modelo global capaz de representar conjuntamente los principales procesos que tienen lugar en una EDAR y de técnicas de calibración de los parámetros del modelo. Desarrollo de sistemas de control para optimizar el funcionamiento de las EDARs que incluyen el control de la aireación, del pH, el control de la altura del manto de fangos en decantadores primarios y el control de la eliminación de nitrógeno y fósforo. Aplicación de métodos de modelación estadística para la monitorización, diagnóstico y control de EDARs. Desarrollo de programas informáticos para la simulación de los diferentes procesos modelados de manera conjunta. </span>
+						</li>
+						<li><b>CALIDAD DE AGUAS</b>. Tratamiento de aguas mediante humedales artificiales. <br /><span class="descripcionLinea">Diseño y explotación de humedales artificiales para la recuperación de masas de agua eutrofizadas; evaluación conjunta de la mejora de la calidad de aguas e indicadores de biodiversidad y hábitats. Estudio de empleo de diversos agentes adsorbentes para la ayuda en la eliminación de fósforo mediante humedales artificiales de flujo vertical. Estudio e implementación de mejoras en humedales artificiales de pequeñas poblaciones para la reducción de nitrógeno amoniacal. Evaluación del papel de las plantas helófitas en la reducción de nutrientes de las aguas y su adaptación a las condiciones de trabajo en humedales artificiales de flujo superficial. </span>
+						</li>
+						<li><b>CALIDAD DE AGUAS</b>. Tratamiento de aguas residuales. <br /><span class="descripcionLinea">Estudio experimental, a escala de laboratorio mediante la utilización de reactores discontinuos secuenciales, y a escala piloto empleando diferentes plantas piloto situadas en Estaciones Depuradoras de Aguas Residuales (EDARs) industriales. Estudio de sistemas de tratamiento de aguas residuales mediante membranas anaerobias. Estudio de la recuperación de nutrientes del agua residual mediante cultivo de microalgas. Estudio de la recuperación de nutrientes (nitrógeno y fósforo) de corrientes con concentraciones medias y altas. Estudios microbiológicos de la biomasa implicada en los diferentes procesos biológicos de tratamiento de aguas residuales.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Análisis de sequías. <br /><span class="descripcionLinea">Índices de sequías. Relación entre sequías e incendios forestales. Sequías y gestión forestal.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Biogeoquímica de suelos. <br /><span class="descripcionLinea">Ciclo de carbono en el suelo. Respiración del suelo. Carbono de la biomasa microbiana. Ciclo del nitrógeno en el suelo. Mineralización y nitrificación. Lixiviación de nitrato. Actividades enzimáticas.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Gestion Forestal Sostenible. <br /><span class="descripcionLinea">Gestión forestal sostenible: selvicultura; sistemas silvopascícolas; aprovechamiento de productos forestales y otros servicios ambientales; ordenación de montes.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Hidrología forestal, Gestión y Ordenación hidrológica de cuencas de cabecera. <br /><span class="descripcionLinea">El agua en la gestión adaptativa al cambio climático de los ecosistemas forestales. Cuantificación de la gestión forestal en términos hídricos. Criterios actuales con fuerte base en la conservación del suelo junto con objetivos hidrológicos de ahorro y/o producción de agua. Obtención de criterios hidrológicos, cuantificación de las relaciones bosque-agua, efecto de la selvicultura sobre éstas.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Manejo eficiente del agua de riego. Eficiencia del uso del agua y la energía en el regadío. <br /><span class="descripcionLinea">Binomio agua energía como factor fundamental para que los regadíos afronten los nuevos retos de sostenibilidad exigidos. Programación del riego, modelización agronómica de cultivos de regadío (Aquacrop, EPIC, etc.), optimización energética del funcionamiento de redes de riego a presión. Modelación de la contaminación por nitratos procedente del regadío. Adaptación al cambio climático.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Ordenación integral de cuencas; Restauración Hidrológico-Ambiental-Forestal y cambio climático; Incendios forestales y el cambio climático; Procesos de desertificación; Ordenación de montes con criterios de sostenibilidad; Biomasa. <br /><span class="descripcionLinea">Ordenación de usos de la cuenca para la toma de decisiones y ordenación con criterios de sostenibilidad. Respuestas y estrategias de restauración en zonas degradadas. Consecuencias ecológicas y sobre elementos del medio, respecto a la erosión del suelo y cambio de composición florística y estructuras de vegetación. Análisis de incidencia global de los incendios como elemento deforestador, cambio de usos del territorio y emisión de gases de efecto invernadero (GEI) e incidencia en el cambio climático. Identificación de los procesos de desertificación a distintas escalas y estrategias de respuesta. Criterios de ordenación con el objetivo de formar bosques maduros ecológicamente estables y más resistentes a plagas, enfermedades e incendios. Biomasa como energía natural renovable a nivel de cultivos y como herramienta de gestión forestal y selvicultura preventiva en la lucha contra los incendios forestales.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Relaciones agua-suelo-planta. Modelos de transporte de agua y solutos en suelo. <br /><span class="descripcionLinea">Características del suelo que determinan la distribución y productividad de la vegetación. Temperatura del suelo. Humedad del suelo. Patrones de respuesta de las plantas a diferentes condiciones de estrés abiótico en clima mediterráneo. Evaluación de modelos de simulación del nitrógeno en el suelo, y su posterior uso como herramientas de asesoramiento a los agricultores. Análisis de sensibilidad. Análisis de incertidumbres.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Restauración forestal, viveros y calidad de planta. <br /><span class="descripcionLinea">Restauración forestal. Proceso restaurador integral, incidiendo en los distintos controles de calidad; Mejora de la calidad de planta genética, morfológica, fisiológica y biológica. Calidad Cabal y Comercial. Desarrollo de estándares de calidad de planta para repoblación forestal. Mejora y protocolozación del cultivo en vivero de especies forestales. Mejora de resultados en programas de restauración forestal de cuencas y repoblaciones forestales.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Selvicultura y gestión forestal adaptativa al cambio global; Respuestas morfológicas, fisiológicas y bioquímicas de las especies forestales al estrés hídrico; Monitorización y seguimiento de ecosistemas forestales. <br /><span class="descripcionLinea">Influencia de la gestión forestal como medida de mitigación y/o adaptación de los bosques al cambio global (cambios en la estructura forestal, etc.). Cuantificación de los bienes y servicios de los ecosistemas forestales y de su articulación dentro de la gestión forestal, orientándolo hacia sistemas de pagos por servicios ambientales. Transpiración y flujo de savia, dendrocronología, isótopos estables y caracterización del WUE, Proteómica de especies frente al estrés abiótico (hídrico y térmico). Caracterización y seguimiento de variables ambientales y ecohidrológicas en sitios experimentales. Data loggers. Redes de sensores.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Silvicultura, gobernanza forestal, recursos forestales internacionales. <br /><span class="descripcionLinea">Gestión forestal sostenible, criterios e indicadores, certificación forestal, silvicultura adaptativa, silvicultura multifuncional, silvogénesis, plantaciones intensivas, tratamientos silvícolas, restauración de bosques degradados. Tenencia y propiedad forestal, institucionalidad forestal, normativa forestal, el régimen internacional forestal, financiación forestal, pago por servicios ambientales, planificacación forestal, comunicación forestal, educación e investigación forestal, historia forestal. Recursos forestales a escala global y regional, deforestación y sus causas, programas de restauración forestal, REDD+, FLEGT, el sistema ONU y los bosques.. </span>
+						</li>
+						<li><b>CIENCIA Y TECNOLOGÍA FORESTAL</b>. Truficultura. <br /><span class="descripcionLinea">Mejora de las técnicas de cultivo y seguimiento de la producción de trufa en planta micorrizada que se maneja como una explotación agro-forestal. Trabajo con las siguientes variables: técnicas de desinfección de suelos, reinoculaciones, riegos, podas etc. Manejo de la masas forestal para mantener las truferas actuales y favorecer la formación de nuevas truferas, tanto con puestas en luz y reinoculaciones como con plantaciones. Implementación de técnicas para establecer truferas (muy pirorresistentes) en aéreas cortafuegos de forma que contribuyan al mejor mantenimiento del cortafuegos dado sus efectos alelopáticos que fomentan un modelo de combustible muy resistente y la vinculación de la población local interesada en la trufa para el mantenimiento del area cortafuegos. </span>
+						</li>
+						<li><b>EVALUACIÓN DE IMPACTO AMBIENTAL</b>. Desarrollo de herramientas para evaluación de impactos ambientales. <br /><span class="descripcionLinea">Búsqueda de criterios y umbrales para evaluar la importancia en la evaluación ambiental. Metodologías para la determinación de los impactos indirectos. Metodologías para la determinación de impactos acumulativos. Herramientas para la previsión cuantitativa de los procesos de acumulación de contaminantes en el ecosistema.. </span>
+						</li>
+						<li><b>EVALUACIÓN DE IMPACTO AMBIENTAL</b>. Desarrollo de nuevos equipos para medidas in situ en sistemas acuáticos. <br /><span class="descripcionLinea">Desarrollo de sondas de medición de diferentes parámetros con el objetivo de facilitar considerablemente determinados procesos de medición y muestreo.. </span>
+						</li>
+						<li><b>EVALUACIÓN DE IMPACTO AMBIENTAL</b>. Gestión integral de las zonas costeras. <br /><span class="descripcionLinea">Análisis de los usos en la zona costera. Planificación y gestión del litoral. Ordenación territorial. Cambios y evolución de usos. Impactos ambientales y transformación de la zona costera. Vertidos de materia orgánica, nutrientes. Efectos sobre el plancton, bentos y otras las comunidades.. </span>
+						</li>
+						<li><b>EVALUACIÓN DE IMPACTO AMBIENTAL</b>. Herramientas para la aplicación y desarrollo de la Directiva Marco del Agua Europea en Aguas Costeras y de Transición. <br /><span class="descripcionLinea">Análisis y optimización de las redes de muestreo para nutrientes y fitoplancton. Análisis y desarrollo de indicadores para contaminación por metales pesados y de indicadores para plancton. Determinación y análisis de presiones. Establecimiento de la relación entre presión e indicador. Desarrollo de la metodología y establecimiento del buen potencial ecológico para la aplicación en masas de agua muy modificadas de ámbito portuario y de transición (estuarios, salinas, lagunas costeras). </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Diseño y análisis de piezas hechas de materiales compuestos. <br /><span class="descripcionLinea">Análisis numérico mediante elementos finitos de piezas aeronáuticas hechas de material compuesto. Detección de posibles daños en la estructura durante el funcionamiento de la misma. Aplicación de algoritmos de optimización y problemas inversos para detectar anomalías en respuestas globales, por ejemplo, en la vibración de un puente de tren de alta velocidad cuando se inaugura (estado no dañado) y durante el paso de un convoy (posible estado dañado).. </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Evaluación de impacto ambiental. <br /><span class="descripcionLinea">Análisis de la incidencia sobre el medio ambiente de las obras públicas. Estudios de Impacto Ambiental. Estudios de vulnerabilidad de acuíferos. Análisis del riesgo. Aplicación de modelos matemáticos para la valoración de impactos.. </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Geostadística y análisis de riesgo. <br /><span class="descripcionLinea">Aplicaciones de la Geoestadística a la gestión de recursos naturales. Análisis de la incertidumbre en la modelación del flujo subterráneo y transporte de contaminantes. Modelación del flujo en medios poco permeables. Almacenamiento de residuos tóxicos y nucleares. Modelos estocásticos de flujo. Método autocalibrante. Modelación inversa. Análisis de la heterogeneidad y variabilidad espacial de los medios permeables.. </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Hidrología subterránea. <br /><span class="descripcionLinea">Planificación de recursos hidráulicos. Explotación y gestión de acuíferos. Modelos matemáticos de flujo y transporte de contaminantes. Utilización conjunta de aguas superficiales y subterráneas. Modelos de gestión de aguas subterráneas. Modelos analíticos y semianalíticos de flujo. Autovalores. Relaciones de aguas superficiales y aguas subterráneas. Modelación de medios cársticos.. </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Multifísica y análisis numérico de materiales activos. <br /><span class="descripcionLinea">Análisis basados en Física Termodinámica de interacciones de campos mecánico, eléctrico, térmico y magnético. Implementación en un código de investigación de elementos finitos. Estudio de un amplio rango de materiales activos como piezoeléctricos, termoeléctricos, piroeléctricos etc. Simulación de otros materiales como semiconductores y fotovoltaicos y con movimiento de masa como plasmas. Aplicación para sensores de detección (humedad, gas, etc.) y como actuadores (pulsos para búsqueda y caracterización en geología etc.). </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Métodos geoestadísticos para la incorporación de información geofísica en la estimación de variables hidrológicas. <br /><span class="descripcionLinea">Técnicas de tratamiento y eliminación de residuos sólidos (residuos tóxicos y peligrosos, residuos industriales y residuos urbanos). Plantas de transferencia. Ecoparques. Vertederos de residuos sólidos. Depósitos de seguridad de residuos peligrosos. Técnicas de remediación de suelos contaminados.. </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Métodos geoestadísticos para la incorporación de información geofísica en la estimación de variables hidrológicas. <br /><span class="descripcionLinea">Utilización de técnicas geoestadísticas para incorporar la información derivada de sondeos geofísicos (sísmica, radar meteorológico y teledetección), en la mejora del conocimiento de variables de relevancia hidrológica como la precipitación, la conductividad hidráulica, la concentración de metales pesados, la tasa de infiltración o el índice foliar.. </span>
+						</li>
+						<li><b>HIDROGEOLOGÍA</b>. Métodos numéricos discretos de partículas e interacción con fluidos. <br /><span class="descripcionLinea">Estudios numéricos de simulación de procesos de movimiento de áridos (arenas, lodos etc.) usando métodos discretos. Estudio del contacto entre partículas mediante algoritmos de contacto mecánico. Conservación de energía en procesos dinámicos. Interacción fluido-estructuras mediante el cálculo de fuerzas hidrodinámicas con códigos de ordenador especializados basados en el método de los elementos finitos y aplicación a otros códigos de elementos discretos. Estudio de fenómenos de sedimentación, saltación y movimiento de dunas.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Análisis hidrológico de grandes presas. <br /><span class="descripcionLinea">Análisis de frecuencia de crecidas. Laminación en embalses. Diseño hidrológico e hidráulico de órganos de desagüe. Modificación del riesgo de inundación aguas debajo de embalses. Riesgo en confluencias. Cópulas estadísticas. Cascadas de embalses. Gestión de compuertas en tiempo real.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Análisis, diseño y modelación de redes de saneamiento de pluviales. <br /><span class="descripcionLinea">Diseño de grandes redes de colectores. Cálculo hidrológico de caudales. Diseño hidráulico. Disipadores de energía. Simulación hidrológica. Modelación matemática hidráulica. Modelación de calidad de aguas. Tanques de tormenta. Depósitos de retención y laminación.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Hidrología de humedales. <br /><span class="descripcionLinea">Balances hídricos, Evaporación. Análisis hidrológico. Análisis hidráulico. Relaciones geohidrológicas. Relaciones agua- biocenosis. Hidroperíodos. Régimen hídrico del suelo y la vegetación. Modelación hidrológica e hidráulica. Calidad de las aguas y su modelación.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Hidráulica Fluvial. <br /><span class="descripcionLinea">Estudio de la hidráulica del transporte de sedimentos y morfología fluvial. Análisis teórico-experimental de erosiones locales en estructuras insertas en cauces y desarrollo de metodologías de protección. Cuantificación de la vulnerabilidad de puentes sobre cauces al paso de avenidas. Estudio de los efectos de resistencia al avance del flujo de la vegetación, rígida y flexible, total y parcialmente sumergida, en cauces y llanuras de inundación.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Hidráulica de grandes presas. <br /><span class="descripcionLinea">Análisis y diseño hidráulico de aliviaderos y desagües. Estudio de flujos aireados y rápidas escalonadas. Estudio teórico-experimental de los criterios metodológicos de adaptación de diseños existentes de presas con cuenco amortiguador de resalto o trampolín semisumergido, a caudales superiores a los de proyecto. Análisis experimental y diseños hidráulicos de nuevos elementos-estructuras de disipación de energía.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Hidráulica medioambiental. <br /><span class="descripcionLinea">Transporte de masa en flujo turbulento. Flujos estratificados. Procesos de calidad en lagos y embalses. Hidrodinámica de Embalses. Relaciones hidráulicas y geomorfológicas con la vegetación de riberas. Flujos térmicos en ríos y masas de agua. Extracción selectiva. Corrientes de densidad. Estratificación salina en estuarios.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Modelación de la precipitación. <br /><span class="descripcionLinea">Predicción cuantitativa de lluvia. Desagregación. Modelación estocástica. Reducción de escala a partir de modelos de circulación atmosférica. Modelación multidimensional. Completado de series. Modelos de simulación continua. Distribuciones de extremos. Estimación de curvas IDF. Análisis de curvas IDF en intervalos menores. Regionalización. Chaparrones de diseño. Generación sintética de lluvia de alta resolución temporal. Aplicaciones en hidrología urbana. Factores de reducción areal. Estimación areal de la precipitación. Calibración de modelos con información de radar.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Modelación estocástica. Predicción y simulación hidrológica. <br /><span class="descripcionLinea">Generación de series sintéticas de precipitaciones y aportaciones de caudales con modelos tipo ARMA, ARMAX y no lineales. Series intermitentes. Completado de datos. Análisis y predicción de sequías. Aplicaciones de redes neuronales artificiales: Predicción hidrológica, Predicción y simulación de demandas, generación de series sintéticas. Incorporar variables cualitativas y conocimiento experto en modelos hidrológicos. Predicción en tiempo real para control de crecidas, y como soporte para criterios y normas de explotación de presas. Clasificación de problemáticas hidrológicas con funciones de influencia radial (RBF) - soporte a la toma de decisiones. Conexión de modelos estocásticos de lluvia con modelos de balance hídrico.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Modelación física en Ingeniería Hidráulica. <br /><span class="descripcionLinea">Modelos físicos de Obras Hidráulicas. Aliviaderos de grandes presas. Modelación de encauzamientos y transporte de sedimentos. Disipadores de energía. Efectos de escala. Flujo emulsionado. Instrumentación de laboratorio.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Redes hidrológicas automáticas: aplicaciones en tiempo real. <br /><span class="descripcionLinea">Medición y estimación de variables climáticas, hidráulicas e hidrológicas en tiempo real con alta resolución. Hidrometría. Sensores y organización de la información. Redes automáticas. Bases de datos hidrológicas. Verificación, completado y proceso en tiempo real de la información. Utilización de modelos robustos en tiempo real para ayuda a la toma de decisiones y gestión óptima de sistemas de recursos hidráulicos. Cuantificación de la incertidumbre y predicción de escenarios a corto plazo.. </span>
+						</li>
+						<li><b>HIDRÁULICA E HIDROLOGÍA</b>. Sistemas de drenaje sostenible. <br /><span class="descripcionLinea">Depósitos de retención. Diseño hidrológico e hidráulico. Control y gestión de Descargas de Sistemas Unitarios. Reducción de la escorrentía urbana. Pavimentos filtrantes. Estanques de laminación y filtración. Control en origen de la escorrentía urbana.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Análisis y optimización de sistemas de recursos hídricos. <br /><span class="descripcionLinea">Análisis de sistemas de recursos hídricos mediante simulación y optimización de cuencas. Asignación de recursos hídricos y estimación de garantía de las demandas. Optimización de reglas de operación. Algoritmos evolutivos aplicados a la optimización de recursos hídricos.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Aplicación del análisis de riesgos a la gestión de seguridad de presas y otras infraestructuras hidráulicas. <br /><span class="descripcionLinea">Análisis de riesgos. Seguridad de presas. Modelos de riesgo. Priorización de inversiones.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Detección, análisis, predicción y gestión de sequías. <br /><span class="descripcionLinea">Implementación de sistemas de indicadores de sequía en tiempo quasi-real. Análisis de las características de los diferentes tipos de sequía. Desarrollo de herramientas para la predicción de sequías. Evaluación de impactos y medidas de mitigación de sequías.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Diseño, instrumentación y estudio del comportamiento de obras y aprovechamientos hidráulicos. <br /><span class="descripcionLinea">Diseño de obras y aprovechamientos hidráulicos. Proyectos de instrumentación, auscultación y desarrollo de sistemas de análisis de datos. Modelación del comportamiento mecánico (tenso-deformacional) e hidráulico de presas así como de otras obras y aprovechamientos hidráulicos.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Evaluaciones de sostenibilidad y eficiencia energética en infraestructuras del ciclo del agua. <br /><span class="descripcionLinea">Eficiencia energética. Sostenibilidad. Ciclo urbano del agua. Funciones de utilidad y toma de decisiones. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Evaluación de impactos y adaptación al cambio climático. <br /><span class="descripcionLinea">Generación de escenarios de cambio climático. Simulación de impactos en la hidrología y gestión de cuencas. Simulación de impactos en la hidrología y gestión de acuíferos. Impactos económicos. Métodos participativos para adaptación (bottom-up). Modelos de gestión y adaptación al cambio climático. Incertidumbre y robustez.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Evaluación del Cambio Climático en los Recursos Hídricos y la Gestión del agua. <br /><span class="descripcionLinea">Desarrollo de modelos para evaluar el impacto del cambio climático en los recursos superficiales y subterráneos. Análisis del impacto del Cambio Climático en: los Recursos Hídricos, los ecosistemas acuáticos y la gestión del agua. Análisis y evaluación de las medidas de adaptación.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Generación de escenarios hidrológicos. <br /><span class="descripcionLinea">Análisis multivariado de datos hidrológicos para la formulación de modelos estadísticos de generación de series: Técnicas clásicas y otras.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Gestión integral de sistemas de recursos hídricos. <br /><span class="descripcionLinea">Modelación integral del agua mediante acople de modelos de gestión, calidad y ambientales. La gestión de sistemas y su influencia en la calidad del agua y el medio ambiente. Definición de caudales ecológicos. Medidas para la mejora ambiental de los recursos hídricos. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Metodologías y Sistemas Soportes de Decisión para la Planificación y Gestión Integrales de Cuencas y Sistemas de Recursos Hídricos. <br /><span class="descripcionLinea">Desarrollo y aplicación de modelos de simulación y optimización contemplando aspectos cuantitativos, cualitativos, económicos, ambientales y sociales del agua, y su integración en sistemas soportes de decisión y de información. Desarrollo y análisis de escenarios futuros, incluyendo cambio climático y adaptación al mismo.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Modelación y restauración de la calidad del agua en tramos de río, lagos y embalses. <br /><span class="descripcionLinea">Modelación de contaminantes físico químicos en tramos de río. Técnicas de remediación de la calidad del agua en ríos. Métodos numéricos en calidad de aguas. Modelos de eutrofización de embalses. Modelos hidrodinámicos. Técnicas de restauración de lagos y embalses. Modelos ligeros de modelación de la calidad del agua a escala de cuenca.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Modelos hidroeconómicos y economía del agua. <br /><span class="descripcionLinea">Modelos hidroeconómicos de simulación y optimización de la gestión de cuencas. Modelos estocásticos de gestión de embalses. Mercados del agua. Impactos de las sequías. Coste del recurso y costes ambientales. Modelos de agente. Análisis Coste-Eficacia y Coste-Beneficio. Aplicación a la implementación de la Directiva Marco del Agua.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Modelos hidrológicos con calidad del agua superficial y subterránea a escala de cuenca. <br /><span class="descripcionLinea">Desarrollo de modelos hidrológicos de simulación continua que incluye las aguas superficiales y subterráneas y la relación río-acuífero. Desarrollo de modelos que evalúen: la contaminación por nitrato en aguas superficiales y subterráneas y las medidas de recuperación; la erosión y el transporte de sedimentos; y las condiciones de calidad en el agua como: la conductividad eléctrica del agua, los sólidos suspendidos y el fósforo.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Planificación y Gestión de las Sequías. <br /><span class="descripcionLinea">Análisis de riesgos relacionados con la sequía a largo plazo y reducción de la vulnerabilidad. Adaptación a las sequías. Indicadores sequía. Análisis de riesgos a corto plazo. Gestión en tiempo real y aumento de la resiliencia.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Planificación y gestión de la demanda. <br /><span class="descripcionLinea">Proyección de demandas. Binomio agua-energía. Modelos de impactos y gestión del agua en sequías para la agricultura. Modernización de regadíos, eficiencia y efecto rebote. Modelos de participación pública. Gestión de la demanda urbana. Instrumentos económicos (políticas tarifarias, seguros, tasas, etc.). Instrumentos para control de la contaminación difusa.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Toma de decisiones y resolución de conflictos del agua. <br /><span class="descripcionLinea">Decisiones con objetivos múltiples y con múltiples actores. Análisis Multiobjetivo y Aplicaciones de Teoría de Juegos.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Técnicas y software para la modelación de la gestión de sistemas de recursos hídricos. <br /><span class="descripcionLinea">Diseño y desarrollo de métodos y herramientas informáticas para el análisis de sistemas de recursos hídricos complejos (cuencas hidrográficas) con propósitos de evaluación de reglas de operación y toma de decisiones para la gestión de cuencas hidrográficas. Desarrollo de herramientas gráficas en entorno de Sistemas de Información Geográfica para la ayuda al tomador de decisiones en el manejo del software y de la información de interés sobre la gestión de la cuenca.. </span>
+						</li>
+						<li><b>INGENIERÍA DE RECURSOS HÍDRICOS</b>. Uso conjunto de aguas superficiales y subterráneas. <br /><span class="descripcionLinea">Técnicas y estudios de gestión de cuencas incluyendo recursos superficiales, subterráneos reutilización y recursos de otras procedencias. Teniendo por objetivo anticiparse a las sequias, así como diseñar de estrategias de mitigación de las mismas.. </span>
+						</li>
+						<li><b>MODELACIÓN HIDROLÓGICA Y AMBIENTAL</b>. Ecohidrología y medioambiente. <br /><span class="descripcionLinea">Modelación de la vegetación de ladera y ecosistemas vegetales. Relaciones geohidrológicas. Relaciones agua- biocenosis. Interacciones entre el régimen hídrico del suelo y la vegetación dinámica. Modelización de la vegetación riparia. Caudales ambientales. Efectos antrópicos y cambio climático en ecosistema ripario. Modelación distribuida de los ciclos de N y C a escala de cuenca. Procesos de erosión y sedimentación. Aterramiento de embalses. Asimilación de datos de radar y satélite.. </span>
+						</li>
+						<li><b>MODELACIÓN HIDROLÓGICA Y AMBIENTAL</b>. Evaluación de recursos hídricos. <br /><span class="descripcionLinea">Modelación hidrológica distribuida. Modelos hidrológicos de simulación continua. Variabilidad espacial de la precipitación y temperatura. Balances hídricos multiescala. Recarga de acuíferos distribuida. Efectos del cambio climático en el ciclo hidrológico. Efectos de cambios en usos del suelo y/o cubierta vegetal en el ciclo hidrológico. Modelización de la evapotranspiración. Hidrología de climas áridos. Caudales ambientales.. </span>
+						</li>
+						<li><b>MODELACIÓN HIDROLÓGICA Y AMBIENTAL</b>. Hidrología estadística. <br /><span class="descripcionLinea">Modelos estadísticos de extremos (crecidas y sequías). Técnicas de incorporación de información histórica y de paleoavenidas. Análisis regional. Modelos estadísticos multivariados. Modelación no estacionaria. Teleconexiones entre extremos e indicadores climáticos. Estimación de curvas IDF. Escalabilidad. Crecidas en pequeñas cuencas. Análisis de sensibilidad de modelos. Modelos de error y estimación de la incertidumbre en simulación y predicción.. </span>
+						</li>
+						<li><b>MODELACIÓN HIDROLÓGICA Y AMBIENTAL</b>. Inundaciones y modelación hidráulica. <br /><span class="descripcionLinea">Estudios de inundabilidad. Impacto de las inundaciones. Generación de mapas de peligrosidad y riesgo de inundación mediante técnicas SIG. Diseño de actuaciones de defensa y Ecoingeniería. Modelación numérica del flujo desbordado 2D. Control automático de canales. Gestión de información de redes de colectores. Modelación hidráulica de redes de colectores. Estrategias óptimas de laminación y resguardos en embalses. Sistemas de predicción en tiempo real.. </span>
+						</li>
+						<li><b>MODELACIÓN MATEMÁTICA DE FLUJO Y TRANSPORTE</b>. Análisis de riesgo. <br /><span class="descripcionLinea">Aplicación de modelos matemáticos y técnicas estocásticas para el análisis de riesgo asociado a problemas de contaminación medioambiental y almacenamiento de residuos. Evaluación del comportamiento del almacenamiento subterráneo de residuos nucleares.. </span>
+						</li>
+						<li><b>MODELACIÓN MATEMÁTICA DE FLUJO Y TRANSPORTE</b>. Aplicaciones de la geoestadística al análisis de variables hidrológicas y medioambientales. <br /><span class="descripcionLinea">Aplicaciones de la estadística espacial para la estimación de variables hidrológicas y medioambientales. Estimación, kriging y simulaciones estocásticas. Modelación inversa estocástica. Aplicación de análisis de incertidumbre a la estimación de reservas de acuíferos y de presencia de contaminantes en suelos y aguas. Modelación inversa estocástica.. </span>
+						</li>
+						<li><b>MODELACIÓN MATEMÁTICA DE FLUJO Y TRANSPORTE</b>. Modelación física en laboratorio de Flujo y Transporte. <br /><span class="descripcionLinea">Diseño y construcción de modelos físicos de medio poroso a escala de laboratorio para el estudio de la modelación matemática del flujo y transporte de masa.. </span>
+						</li>
+						<li><b>MODELACIÓN MATEMÁTICA DE FLUJO Y TRANSPORTE</b>. Modelación integrada de sistemas de recursos hídricos. <br /><span class="descripcionLinea">Integración de modelos de aguas superficiales y subterráneas para la modelación destinada a la resolución de problemas de planificación y gestión. Realización de análisis de incertidumbre. Modelación de la contaminación de acuíferos. Gestión con Uso Conjunto.. </span>
+						</li>
+						<li><b>MODELACIÓN MATEMÁTICA DE FLUJO Y TRANSPORTE</b>. Modelación matemática del flujo y transporte de contaminantes en el subsuelo. <br /><span class="descripcionLinea">Desarrollo de modelos matemáticos de flujo en acuíferos y, en general, en medios porosos. Estudio de las relaciones entre aguas superficiales y subterráneas. Modelación de medios saturados y no-saturados. Desarrollo de modelos estocásticos de flujo. Modelación inversa. Análisis de la heterogeneidad y variabilidad espacial de los medios permeables. Calibración de parámetros de acuíferos. Estudio del almacenamiento geológico de residuos. Modelación de los procesos de generación y movimiento de lixiviados a partir de almacenamientos de residuos.. </span>
+						</li>
+						<li><b>QUÍMICA Y MICROBIOLOGÍA DEL AGUA</b>. Bioindicación y control de procesos biológicos en depuración de aguas residuales. <br /><span class="descripcionLinea">Estudios de ecología de protistas, micrometazoos, bacterias filamentosas, variables fisicoquímicas y operacionales para la optimización y monitorización del proceso de fangos activos en EDAR. </span>
+						</li>
+						<li><b>QUÍMICA Y MICROBIOLOGÍA DEL AGUA</b>. Detección de microorganismos patógenos e indicadores de contaminación fecal. <br /><span class="descripcionLinea">Puesta a punto de técnicas para la detección de bacterias patógenas por métodos convencionales y moleculares. Detección de protozoos patógenos por inmunocaptura, inmunofluorescencia y métodos moleculares.. </span>
+						</li>
+						<li><b>QUÍMICA Y MICROBIOLOGÍA DEL AGUA</b>. Metagenómica de protozoos y bacterias en aguas de riego y potables. <br /><span class="descripcionLinea">Caracterización microbiológica de las aguas residuales reutilizadas para riego. Determinación de protozoos y bacterias patógenas emergentes. </span>
+						</li>
+						<li><b>QUÍMICA Y MICROBIOLOGÍA DEL AGUA</b>. Supervivencia de bacterias patógenas en sistemas acuáticos. <br /><span class="descripcionLinea">Estudio de fluoróforos como marcadores de viabilidad. Estudio de cambios morfológicos con microscopía electrónica de barrido. Cambios en el ADN y ARN con las técnicas de PCR y FISH. Estudios de supervivencia en diferentes sistemas acuáticos. Técnicas directas e indirectas de recuento.. </span>
+						</li>
+						<li><b>QUÍMICA Y MICROBIOLOGÍA DEL AGUA</b>. Técnicas moleculares aplicadas al estudio de la ecología de los fangos activos y el bioensuciamiento de MBR. <br /><span class="descripcionLinea">Técnica FISH para la determinación de grupos filogenéticos y grupos funcionales. </span>
+						</li>
+						<li><b>REDES HIDRÁULICAS Y SISTEMAS A PRESIÓN</b>. Aplicación de los SIG a la gestión de las redes de distribución de agua. <br /><span class="descripcionLinea">Integración de modelos de simulación en un Sistema de Información Geográfica y desarrollo de herramientas de ayuda en la toma de decisiones. Calibración y simplificación de modelos y herramientas para el mantenimiento actualizado del modelo. Aplicaciones de gestión basadas en el modelo de la red: balances de producción, sectorización, gestión de la demanda, gestión de averías, situaciones de emergencias, evaluación de la calidad del servicio, mapas de localización, inventarios, seguimiento proyectos, etc.. </span>
+						</li>
+						<li><b>REDES HIDRÁULICAS Y SISTEMAS A PRESIÓN</b>. Control y optimización en tiempo real de las redes de distribución de agua. <br /><span class="descripcionLinea">Integración y uso de modelos en la operación diaria de las redes. Análisis y filtrado de datos de campo, predicción de la demanda, confección de sinópticos para sistemas SCADA, conexión SCADA-modelos, entrenamiento de operadores, anticipación de actuaciones, previsión de la evolución del sistema y optimización del régimen de explotación en tiempo real.. </span>
+						</li>
+						<li><b>REDES HIDRÁULICAS Y SISTEMAS A PRESIÓN</b>. Desarrollo de software para el análisis de redes de agua a presión. <br /><span class="descripcionLinea">Mejora de los algoritmos de análisis del estado hidráulico permanente y no permanente de las redes hidráulicas. Conversiones de datos. Simplificación de redes. Algoritmos de topología y sectorización. Algoritmos de optimización energética. Evaluación de fugas y demandas dependientes de la presión. Traducción de software comercial o libre a otros idiomas. Desarrollos basados en el software EPANET.. </span>
+						</li>
+						<li><b>REDES HIDRÁULICAS Y SISTEMAS A PRESIÓN</b>. Diseño y explotación óptima de redes de riego a presión. <br /><span class="descripcionLinea">Soluciones óptimas para el trazado y dimensionado de las redes de riego a presión, incorporando datos agro-climáticos para la evaluación de necesidades de los cultivos, con la ayuda de un SIG. Gestión de la explotación de una Comunidad de Regantes desde SIG. Estimación de las necesidades de agua de los cultivos a partir de datos agroclimáticos en tiempo real. Optimización de la programación de los riegos, y optimización energética en tiempo real.. </span>
+						</li>
+						<li><b>REDES HIDRÁULICAS Y SISTEMAS A PRESIÓN</b>. Evaluación y planificación de mejoras en abastecimientos de agua. <br /><span class="descripcionLinea">Diseño de redes de nueva implantación, confección y calibración de modelos de redes en servicio, asesoramiento para la toma de medidas en campo, mejora y rehabilitación de redes en explotación, evaluación y localización de fugas, propuesta de planes de mantenimiento, optimización del régimen de funcionamiento a corto y medio plazo, confección de modelos de calidad del agua en las redes, y en general asistencia técnica en la confección de Planes Directores.. </span>
+						</li>
+						<li><b>REDES HIDRÁULICAS Y SISTEMAS A PRESIÓN</b>. Gestión del agua de riego mediante teledetección, sensores de suelo y planta. <br /><span class="descripcionLinea">Esta línea de investigación se centra en el cálculo de las necesidades hídricas y la determinación del estrés hídricos de los cultivos mediante técnicas de teledetección a distintas escalas, la medida del contenido de humedad en el suelo y la determinación del estrés hídrico mediante la medida de parámetros fisiológicos en la planta.. </span>
+						</li>
+				</ul>
+			</div>
+		<div class="imc--resultats-mes"><div id="f:j_idt48" class="ui-accordion ui-widget ui-helper-reset ui-hidden-container imc--rm" style="background-color:#f0f0f0;" role="tablist" data-widget="widget_f_j_idt48"><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Patentes</div><div id="f:j_idt48:j_idt49" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-tecnologia/patente_software/15462" class="search-result enlace-linea">
+	                                <span>
+										Método para el tratamiento de aguas residuales e instalación para llevar a cabo dicho método
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-tecnologia/patente_software/15499" class="search-result enlace-linea">
+	                                <span>
+										K9103-2006 - DISPOSITIVO PARA LA CALIBRACIÓN DE LOS MODELOS DE FANGOS ACTIVADOS MEDIANTE EL ANÁLISIS DE LA ACTIVIDAD BIOLÓGICA EN CONDICIONES AEROBIAS
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-tecnologia/patente_software/16186" class="search-result enlace-linea">
+	                                <span>
+										Métodos y sistemas para el cultivo y pre-cosechado de biomasa algal
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-tecnologia/patente_software/16306" class="search-result enlace-linea">
+	                                <span>
+										R12381-2008 - Sistema de cotrol para la optimización de la eliminación biológica de nitrógeno en procesos continuos de predesnitrificación de eliminación biológica de nutrientes con sondas de bajo coste (pH y ORP)
+	                                </span>
+	                            </a>	
+										
+								</li>
+						</ul></div><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Software </div><div id="f:j_idt48:j_idt54" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15406" class="search-result enlace-linea">
+	                                <span>
+										EVALHID: Programa de EVALuación de los recursos HIDrícos
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/35210" class="search-result enlace-linea">
+	                                <span>
+										QT-RISK : Módulo para estimaciones probabilísticas de evolución de los flujos de agua, de la calidad de la misma, de indicadores cuantitativos, ambientales, y otros, con paso de tiempo básico variable
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/35211" class="search-result enlace-linea">
+	                                <span>
+										AQT-OPT : Módulo para la optimización de la gestión de sistemas de recursos hídricos con paso de tiempo básico variable
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/35829" class="search-result enlace-linea">
+	                                <span>
+										AQT-CAL: Módulo para la simulación de la calidad del agua en sistemas de recursos hídricos con paso de tiempo variable
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/35209" class="search-result enlace-linea">
+	                                <span>
+										AQT-SIM : Módulo para la simulación de la gestión de sistemas de recursos hídricos con paso de tiempo variable
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/26082" class="search-result enlace-linea">
+	                                <span>
+										E2STORMED DST - Software de apoyo al proceso de toma de decisiones en la gestión de aguas pluviales urbanas
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/34082" class="search-result enlace-linea">
+	                                <span>
+										QGISRED v1.0 - Plugin de QGIS para la confección y explotación de modelos de redes de transporte y distribución de agua y gemelos digitales
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/27642" class="search-result enlace-linea">
+	                                <span>
+										BIOLEACH: Modelo matemático para la evaluación conjunta de la producción de lixiviados y biogás en vertederos de RSU
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/32023" class="search-result enlace-linea">
+	                                <span>
+										Programa informático RREA:  Respuesta Rápida al Estado Ambiental
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15144" class="search-result enlace-linea">
+	                                <span>
+										SCARed 2.0 - Datos: Software para la captura, tratamiento y análisis de datos de grandes abastecimientos de agua y sistemas de riego.
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/51833" class="search-result enlace-linea">
+	                                <span>
+										GeoAquaTool: Plataforma GIS avanzada para la toma de decisiones en gestión hídrica
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15265" class="search-result enlace-linea">
+	                                <span>
+										R9105-2006 - Programa HURAGIS para la gestión optimizada del agua en tiempo real en redes de riego localizado
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15215" class="search-result enlace-linea">
+	                                <span>
+										R11874-2008 - AQUATOOLDMA  software para la ayuda en el diseño y análisis gráfico de modelos de simulación hidrológica y de calidad de aguas a escala de cuenca
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15220" class="search-result enlace-linea">
+	                                <span>
+										R11875-2008 - Modelo OPTIGES de Optimización de la Gestión de Recursos Hídricos
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15303" class="search-result enlace-linea">
+	                                <span>
+										TETIS: Modelo de simulación hidrológica e hidráulica orientado a cuencas de montaña
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15307" class="search-result enlace-linea">
+	                                <span>
+										CAUDECO: Software para el cálculo de indicadores biológicos en tramos de río.
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15290" class="search-result enlace-linea">
+	                                <span>
+										PATRICAL: Software para la construcción de modelos de simulación del ciclo hidrológico
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15260" class="search-result enlace-linea">
+	                                <span>
+										R11960-2007 - GESCAL Modelo para la simulación de la calidad del agua en sistemas de recursos hidráulicos // GESCAL Model for the simulation of the water quality in hydraulic resources systems
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15263" class="search-result enlace-linea">
+	                                <span>
+										i-PRESAS: cálculo de riesgos asociados a la rotura de presas
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/41908" class="search-result enlace-linea">
+	                                <span>
+										M-GRCT Modelo para la evaluación de sistemas de gestión de residuos sólidos reciclables en municipios pequeños
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15348" class="search-result enlace-linea">
+	                                <span>
+										SCARed 2.0 - Modelo hidráulico para el apoyo a  la toma de decisiones en redes de abastecimiento de agua
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15391" class="search-result enlace-linea">
+	                                <span>
+										Modelo SIMGES: Modelo para la Simulación de la Gestión de Cuencas
+	                                </span>
+	                            </a>	
+										
+								</li>
+						</ul></div><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Servicios de I+D </div><div id="f:j_idt48:j_idt59" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/34084" class="search-result enlace-linea">
+                                        <span>
+                                            Análisis, diagnóstico y seguimiento ambiental de ecosistemas acuáticos
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/8572" class="search-result enlace-linea">
+                                        <span>
+                                            Planificación y gestión de sequías: Evaluación de los riesgos y de las medidas preventivas y reactivas para mitigar sus impactos.
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/12402" class="search-result enlace-linea">
+                                        <span>
+                                            Detección rápida de bacterias patógenas viables en aguas y alimentos
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/12702" class="search-result enlace-linea">
+                                        <span>
+                                            Nuevas Tecnologías en el diseño y explotación de redes de saneamiento
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/14402" class="search-result enlace-linea">
+                                        <span>
+                                            Estudios y diseños de ingeniería de ríos y restauración fluvial
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/52229" class="search-result enlace-linea">
+                                        <span>
+                                            Detección microbiológica rápida para toma de decisiones segura mediante la técnica LAMP PCR
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/12352" class="search-result enlace-linea">
+                                        <span>
+                                            Aplicación de análisis de riesgos a los programas de conservación, mantenimiento, rehabilitación y gestión de la seguridad de presas y embalses
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/13122" class="search-result enlace-linea">
+                                        <span>
+                                            Humedales artificiales para restauración ambiental
+                                        </span>
+	                            	</a>
+								</li>
+						</ul></div><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Proyectos</div><div id="f:j_idt48:j_idt64" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19960274" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EVALUACION DE LOS PARAMETROS DE GESTION EN ABASTECIMIENTOS DE AGUA PARA LA OPTIMIZACION DE LOS RECURSOS HIDRICOS MEDIANTE TECNOLOGIAS GIS.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19960295" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORA DE LA CARACTERIZACION DE LAS PROPIEDADES HIDRAULICAS DE LOS ACUIFEROS MEDIANTE EL USO DE MEDIDAS GEOFISICAS.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19950358" class="search-result enlace-linea">
+	                                	<span>
+	                                    	S_JEP-09109-95
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19970408" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTRODUCING LOW-COST HPCN TECHNIQUES IN WATER NETWORK ANALYSIS AND OPTIMISATION PROCESSES (HIPERWATER)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19970417" class="search-result enlace-linea">
+	                                	<span>
+	                                    	WATER RESOURCES SYSTEM PLANNING - WARSYP
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19970053" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SISTEMAS DE INFORMACION GEOGRAFICA Y MODELIZACION HIDROLOGICA DE CRECIDAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19970074" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PROYECTOS DE INVESTIGACION CONJUNTA DEL PROGRAMA DE COOPERACION CIENTIFICA CON IBEROAMERICA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19960166" class="search-result enlace-linea">
+	                                	<span>
+	                                    	FLOODAWARE APPLIED RESEARCH ON TRANSFER
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19950039" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO Y CONTRASTACION DE MODELOS DE CALIDAD DEL AGUA POTABLE. APLICACION AL DISEÑO Y OPERACION DE LAS REDES DE DISTRIBUCION DE AGUA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19950052" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELO ESTADISTICO DE EFICIENCIA EN LA DISTRIBUCION PARA LOS REGADIOS VALENCIANOS DE AGUAS SUPERFICIALES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19980079" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EUROTAS. EUROPEAN RIVER FLOOD OCCURRENCE &amp; TOTAL RISK ASSESSMENT SYSTEM
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19970477" class="search-result enlace-linea">
+	                                	<span>
+	                                    	FLASH-FLOOD RISK ASSESSMENT UNDER THE IMPACT OF LAND USE CHANGES AND RIVER ENGINEERING WORKS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19980296" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTEGRACION DE HERRAMIENTAS DE DISEÑO Y GESTION DE REDES COLECTIVAS DE RIEGO A PRESION EN SISTEMAS DE INFORMACION GEOGRAFICA (S.I.G.)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20000082" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SYSTEMATIC, PALEOFLOOD AND HISTORICAL DATA FOR THE IMPROVEMENT OF FLLOD RISK ESTIMATION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20000092" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELIZACION ESTOCASTICA INVERSA DE FLUJO SUBTERRANEO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20000011" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE ELEMENTOS DE SISTEMA SOPORTE DE DECISION PARA LA GESTION DE RECURSOS HIDRICOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20000154" class="search-result enlace-linea">
+	                                	<span>
+	                                    	WAM-ME
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20000600" class="search-result enlace-linea">
+	                                	<span>
+	                                    	BENCHMARK TESTS AND GUIDANCE ON COUPLED PROCESSES FOR PERFORMANCE ASSESMENT OF NUCLEAR WASTE REPOSITORIES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20000747" class="search-result enlace-linea">
+	                                	<span>
+	                                    	POTABLE WATER DISTRIBUTION MANAGEMENT
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010148" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PARTICIPACION EN FERIAS: XXI JORNADAS DE LA AEAS Y XIX CONGRESO NACIONAL DE RIEGO.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010257" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ACCIONES DE DIFUSION Y DISEMINACION DE LOS RESULTADOS DE INVESTIGACION DE LA UPV
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010285" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA ADIC. A LA "CARTA" DE GRUPOS I+D+I (INNOVA)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010751" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA ADICIONAL-ACTIVIDADES DEL INSTITUTO (INNOVA)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010752" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PROMOCION Y DIFUSION DE LAS ACTIVIDADES DEL GRUPO DE INGENIERIA DE RECURSOS HIDRICOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010764" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORA DE LA DIFUSION DE LAS ACTIVIDADES Y CAPACIDADES DEL GRUPO DE HIDRAULICA E HIDROLOGIA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010961" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CALIBRACION Y EXPLOTACION DE MODELOS HIDRAULICOS DE REDES DE ABASTECIMIENTO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20011004" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INCORPORACION DE GESTOR DE PROYECTOS AL INSTITUTO DE INGENIERIA DEL AGUA Y MEDIO AMBIENTE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20020080" class="search-result enlace-linea">
+	                                	<span>
+	                                    	VENTILATION EXPERIMENT IN OPALINUS CLAY
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20020307" class="search-result enlace-linea">
+	                                	<span>
+	                                    	HERRAMIENTAS PARA EL USO RACIONAL DEL AGUA EN SISTEMAS DE RIEGO A PRESION CON EL APOYO DE UN GIS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20020160" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELACION DE PARAMETROS DE FLUJO Y TRANSPORTE NO MULTIGAUSSIANOS EN LABORATORIO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20020711" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORAS DEL MODELO DE SIMULACION HIDROLOGICA DISTRIBUIDA TETIS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20020594" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTEGRACION DE ESQUEMAS DE REUTILIZACION EN PLANIFICACION HIDRAULICA GLOBAL
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20020692" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESCALADO DE COEFICIENTE DE PARTICION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20020583" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SISTEMA DE APOYO A LA DECISION PARA GESTION CUANTITATIVA, CUALITATIVA Y AMBIENTAL DE CUENCAS HIDROGRAFICAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20030250" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SECHERESSE ET DESERTIFICATION DANS LE BASSIN MEDITERRANEE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20030521" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EXTENSION DEL METODO AUTO-CALIBRANTE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20030822" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANALISIS DE LA INFLUENCIA DE LA DISMINUCION DE RIESGOS DE ROTURA DE PRESAS SOBRE EL INCREMENTO DE LOS RIESGOS DE INSATISFACCION DE LAS DEMANDAS EN SISTEMAS DE RECURSOS HIDRICOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20030826" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELACION DE PARAMETROS DE FLUJO Y TRANSPORTE EN MEDIOS POROSOS BASADA EN UN TANQUE EXPERIMENTAL DE LABORATORIO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040244" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA DEL MCYT PARA LA CONTRATACION DE PERSONAL DE APOYO TECNICO A PROYECTOS DE I+D
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040722" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PLAN ESTRATEGICO DEL INSTITUTO DE INGENIERIA DEL AGUA Y MEDIO AMBIENTE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040723" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA DE DINAMIZACION A LA CONTRATACION GESTOR INNOVA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040724" class="search-result enlace-linea">
+	                                	<span>
+	                                    	JORNADA INTERNACIONAL SOBRE SISTEMAS DE INFORMACION GEOGRAFICA (GIS) UTILIZADOSEN EL TRATAMIENTO DE INFORMACION HIDROLIGICA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040725" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PLAN DE PROMOCION Y DIFUSION DEL INSTITUTO DE INGENIERIA DEL AGUA Y MEDIO AMBIENE, IIAMA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040985" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ELABORACION MATERIAL DIFUSION DEL GRUPO Y MEJORA DE LA PAGINA WEB	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040986" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ELABORACION MATERIAL DIFUSION DEL IIAMA	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20041016" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PARTICIPACION EN FERIAS, REALIZACION DE UNA JORNADA DE PRESENTACION DEL IIAMA Y EDICION DE UN VIDEO PROMOCIONAL	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20041066" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SECHERESSE ET DESERTIFICATION DANS LE BASSIN MEDITERRANEE II
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20050049" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE UN SOFTWARE AVANZADO PARA EL ANALISIS, DISEÑO Y OPERACION DE REDES HIDRAULICAS A PRESION.	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20050050" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20050049)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040673" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SEQUIA Y DESERTIFICACION EN LA CUENCA MEDITERRANEA II, SEDEMED II
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20050144" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE UNA METODOLOGIA DE INTEGRACION DE DATOS DE PLUVIOGRAFOS, DE RADAR Y DE SATELITE CON FINES HIDROLOGICOS. APLICACION AL DISEÑO DE UN PROTOCOLO DE VALIDACION DE LA MISION GPM	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20050145" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20050144)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20050764" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PREPARACION  PROYECTO SINTESEC	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20050675" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA DE LA CONSELLERIA DE TERRITORIO Y VIVIENDA PARA REALIZAR TRABAJOS DE INVESTIGACION EN LA FRANJA DEL LITORAL VALENCIANO DENTRO DE LA DIRECTIVA MARCO DEL AGUA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060097" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SISTEMA DE APOYO A LA DECISION DE PLANIFICACION DE CUENCAS HIDROGRÁFICAS PARA LA ADAPTACION A LA DIRECTIVA MARCO COMUNITARIA EN MATERIA DE AGUAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060098" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20060097)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060149" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELACION MATEMÁTICA ACOPLADA DE VEGETACIÓN E HIDROLOGÍA PARA LA MEJORA EN LA PREDICCIÓN DE SUS RESPUESTAS FRENTE A ACCIONES ANTROPICAS Y DE CAMBIOS CLIMÁTICOS.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060150" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20060149)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060167" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DETECCION DE PROTOZOOS EN AGUAS Y ALIMENTOS CON MÉTODOS MOLECULARES EN TIEMPO REAL
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060168" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20060167)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060212" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELO DE LA INTERACCION DE LA ZONA DE LA RIBERA CON EL REGIMEN HIDRICO EN UNA CUENCA DE LA ZONA SEMIARIDA DEL VALLE DEL MOTAGUA. GUATEMALA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060236" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SISTEMA DE APOYO A LA DECISION PARA ANALISIS COSTE-EFICACIA Y SELECCIONDEL PROGRAMA DE MEDIDAS PARA CUMPLIMIENTO DE LOS OBJETIVOS DE CALIDAD EN UNA CUENCA HIDROGRAFICA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20051055" class="search-result enlace-linea">
+	                                	<span>
+	                                    	FUNDAMENTAL PROCESSES OF RADIONUCLIDE MIGRATION	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060700" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DEVELOPMENT AND TESTING OF PRACTICAL GUIDELINES FOR THE ASSESSMENT OF ENVIRONMENTAL AND RESOURCE COSTS AND BENEFITS IN THE WFD
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060573" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EFECTO DE DIFERENTES SISTEMAS DE ACLAREO DE MASA FORESTAL SOBRE LA DISPONIBILIDAD DE AGUA, NUTRIENTES Y LA REGENERACION DE LA MASA ARBOREA Y ARBUSTIVA EN PARCELAS DE PINAR	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060579" class="search-result enlace-linea">
+	                                	<span>
+	                                    	VULNERABILIDAD A LA CONTAMINACION DE SUELOS Y AGUAS SUBTERRANEAS FRENTE A LA CONTAMINACION ORIGINADA POR ACTIVIDADES INDUSTRIALES LOCALIZADAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060621" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTEGRACION Y SESARROLLO DE HERRAMIENTAS INFORMATICAS DE AYUDA PARA LA GESTION DE LA DEMANDA DE AGUA URBANA Y DE RIEGO SEGUN CRITERIOS ECONOMICOS EN EL ENTORNO DE LA PLANIFICACION HIDRAGRAFICA DE CUENCAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060643" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA COMPLEMENTARIA GV AL PROYECTO: SEDEMED II (SEQUIA Y DESERTIFICACION EN LA CUENCA MEDITERRANEA	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060861" class="search-result enlace-linea">
+	                                	<span>
+	                                    	BOLSA INNOVA IIAMA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060874" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INNOVA 2005 TIP SONDAS PARA MEDICION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060875" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INNOVA 2005 TIP DESASS, BOICONTROL Y CALIBRACION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060876" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INNOVA 2005 TIP HURAGIS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060882" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INNOVA 2005 SPIN-OFF GISRED
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060883" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INNOVA 2005 SPIN-OFF CALAGUA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060890" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CONTRATACION GESTOR DE I+D+I
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060835" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20060834)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070125" class="search-result enlace-linea">
+	                                	<span>
+	                                    	APLICACION DE ANALISIS DE RIESGOS A LOS PROGRAMAS DE CONSERVACION, MANTENIMIENTO, REHABILITACION Y GESTION DE LA SEGURIDAD DE PRESAS Y EMBALSES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070126" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20070125)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070413" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ACTUALIZACION DEL SISTEMA SOPORTE A LA DECISION (SSD) ACUATOOL PARA LA GESTION DE SEQUIAS DEL AREA DE EXPLOTACION DE LA CONFEDERACION HIDROGRAFICA DEL JUCAR	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070414" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20070413)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20061253" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDAS PARA LA CONTRATACION DE PERSONAL TECNICO DE APOYO EN LA MODALIDAD DE TECNICOS DE PROYECTOS I+D (SADIDMA)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070229" class="search-result enlace-linea">
+	                                	<span>
+	                                    	RIAMA, RED DE INSTITUTOS DEL AGUA Y MEDIO AMBIENTE PARA LA GESTION SOSTENIBLE DEL AGUA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070542" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EFECTO DE DIFERENTES SISTEMAS DE ACLAREO DE MASA FORESTAL SOBRE LA DISPONIBILIDAD DE AGUA, NUTRIENTES Y LA REGENERACION DE LA MASA ARBOREA Y ARBUSTIVA EN PARCELAS DE PINAR (2007)	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070286" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EFFICIENCY OF NON-STRUCTURAL FLOOD MITIGATION MEASURES: "ROOM FOR THE RIVER" AND ¿RETAINING WATER IN THE LANDSCAPE?
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070287" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GESTION ANTICIPO REINTEGRABLE (20070286)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070300" class="search-result enlace-linea">
+	                                	<span>
+	                                    	A EUROPEAN METHODOLOGY FOR THE SECURITY ASSESSMENT OF DAMS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070064" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SUBPROYECTO: MODELACIÓN DE LOS PROCESOS IMPLICADOS EN LA ELIMINACIÓN DE NITRÓGENO AMONIACAL EN EL SOBRENADANTE DE LA DESHIDRATACIÓN DE FANGOS. APLICACIÓN AL DISEÑO Y GESTIÓN DE UNA EDAR SOSTENIBLE.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070066" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EFFICIENCY OF NON-STRUCTURAL FLOOD MITIGATION MEASURES: ROOM FOR THE RIVER AND RETAINING WATER IN THE LANDSCAPE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070364" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELO DE LA INTERACCION DE LA ZONA DE LA RIBERA CON EL REGIMEN HIDRICO EN UNA CUENCA DE LA ZONA SEMIARIDA DEL VALLE DEL MONTAGUA; UNIVERSIDAD RAFAEL LANDIVAR GUATEMALA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070693" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA COMPLEMENTARIA GVA AL PROYECTO ADAPTACION DEL MODELO DE RIBERA A LOS RIOS DE LA COMUNITAT VALENCIANA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070554" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PERFORMANCE ASSESSMENT METHODOLOGIES IN APPLICATION TO GUIDE THE DEVELOPEMENT OF THE SAFETY CASE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070899" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA PARA LA CONSTITUCION DE UNA RED DE GRUPOS Y CENTROS DE INVESTIGACION AL INSTITUTO DE INGENIERIA DEL AGUA Y MEDIO AMBIENTE.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070609" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SISTEMA DE SUPORTE A LA DECISION FINALIZADO A LA DEFINICION DE UN PROGRAMA DE MEDIDAS ECONOMICAS Y MEDIOAMBIENTALES PARA EL CONSEGUIMIENTO DE LOS OBJETIVOS PREVISTOS POR LA DIRECTIVA MARCO EUROPEA 2000/60; ITALIA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070910" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA PARA LA CONSTITUCION DE UNA RED DE GRUPOS Y CENTROS DE INVESTIGACION AL GRUPO DE HIDROGEOLOGIA.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070768" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELACION Y MEJORA DE LA GESTION A DIFERENTES ESCALAS TEMPORALES DE EMBALSES EUTROFIZADOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070778" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE HERRAMIENTAS PARA GESTION DE DATOS SOBRE SISTEMAS DE RECURSOS HIDRICOS MEDIANTE ENTORNO DE SISTEMAS DE INFORMACION GEOGRAFICA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20071397" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MECANISMOS EFECTIVOS DE ADSORCION DE CONTAMINANTES EN FORMACIONES HETEROGENEAS.	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080027" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INVESTIGACION PARA LA EVALUACION DE LOS EFECTOS DEL CAMBIO CLIMATICO EN LOS SISTEMAS COMPLEJOS DE RECURSOS HIDRICOS.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080031" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CARACTERIZACION DEL ESTADO ECOLOGICO DE ZONAS LITORALES CON INFLUENCIA CONTINENTAL EN LA COMUNIDAD VALENCIANA.	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080125" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA UPV PROYECTOS INTERDISCIPLINARES: MODELACION MATEMATICA ACOPLADA DE VEGETACION E HIDROLOGIA PARA LA MEJORA EN LA PREDICCION DE SUS RESPUESTAS FRENTE A ACCIONES ANTROPICAS Y DE CAMBIOS CLIMATICOS (CGL2005-06219/HID)	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080136" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA UPV PROYECTO INTERDISCIPLINAR: REVISION DE LOS METODOS DE DISEÑO DE REDES DE RIEGO A PRESION Y SU INCORPORACION AL PROYECTO AQUA-RED	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080332" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ACCION COMPLEMENTARIA DEL MEC A LA PREPARACION DE ALGUNAS PROPUESTAS DE PROYECTOS EUROPEOS AL VII PROGRAMA MARCO ADAPT, HYDROCYCLE, ETC...	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080333" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ACCION COMPLEMENTARIA DEL MEC AL PROYECTO EUROPEO DEVELOPMENT AND TESTING OF PRACTICAL GUIDELINES FOR THE ASSESSMENT OF ENVIRONMENTAL AND RESOURCE COSTS AND BENEFITS IN THE WFD (AQUAMONEY)	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20081146" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO Y MODELACION MATEMATICA DEL COMPORTAMIENTO METABOLICO DE LAS BACTERIAS RESPONSABLES DE LA ELIMINACION BIOLOGICA DE FOSFORO EN EL TRATAMIENTO DE AGUAS RESIDUALES	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090121" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANALISIS INTEGRADO DE PROTOZOOS PATOGENOS EN ALIMENTOS	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090123" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SIMULACION Y ANALISIS DE FRECUENCIA DE LAS CRECIDAS CON ESCENARIOS DE CAMBIOS CLIMATICOS Y MEDIOAMBIENTALES EN CUENCAS MEDITERRANEAS	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20081165" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CARACTERIZACION BIOLOGICA Y BIOQUIMICA DE SUELOS BAJO DISTINTOS TRATAMIENTOS SELVICOLAS EN TUEJAR	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080898" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTABLECIMIENTO DEL POTENCIAL ECOLOGICO DE LAS SALINAS DE LA COMUNIDAD VALENCIANA EN EL AMBITO DE LA DIRECTIVA MARCO DEL AGUA	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20081168" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO DE LA POTENCIAL TOXICIDAD DE LOS METALES PESADOS EN EL PERFIL DE LOS SEDIMENTOS DE LA ALBUFERA DE VALENCIA MEDIANTE LA DETERMINACION DE LOS SULFUROS ACIDOS VOLATILES	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090011" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELADO DE LAS RELACIONES RIO-ACUIFERO. APLICACION AL SISTEMA DE LA MANCHA ORIENTAL	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080772" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PRODUCCION Y EMISION DEL PROGRAMA DE DIVULGACION CIENTIFICA PLACEBUS: CIENCIA O MAGIA	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080797" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EVALUACION DE LA SEGURIDAD HIDROLOGICA DE PRESAS BASADA EN RIESGO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080817" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO DEL CAMBIO METABOLICO DE LAS BACTERIAS RESPONSABLES DE LA ELIMINACION BIOLOGICA DE FOSFORO EN EL TRATAMIENTO DE AGUAS RESIDUALES	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090483" class="search-result enlace-linea">
+	                                	<span>
+	                                    	COLABORACION EN EL PROYECTO DE ACOPLAMIENTO DE LOS CICLOS HIDROBIOGEOQUIMICOS DEL CARBONO Y NITROGENO EN CUENCAS LACUSTRES DE ALTA MONTAÑA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090708" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Groundwater and dependent Ecosystems: New Scientific basis on climate change and land-use impacts for the update of the EU Groundwater Directive
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090743" class="search-result enlace-linea">
+	                                	<span>
+	                                    	GEOSTATS2012-VALENCIA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090356" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELACION DE LA VEGETACION DE RIBERA PARA LA DETERMINACION DE REGIMENES DE CAUDALES ECOLOGICOS	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090826" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SUSTAINABLE STRATEGIES OF URBAN FLOOD RISK MANAGEMENT TO COPE WITH THE RESIDUAL RISK (SUFRI)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20091144" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTEGRACION  DE METODOLOGIAS MULTIDISCIPLINARES EN LA PLANIFICACION HIDROLOGICA DENTRO DEL AMBITO DE LA DIRECTIVA MARCO EUROPEA EN POLITICA DE AGUAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20100039" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DETERMINACION Y REESCALADO DE DISPERSIVIDADES LOCALES EN MEDIOS PROROSOS BASADA EN MODELACION FISICA EXPERIMENTAL EN TANQUE DE LABORATORIO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20100047" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELOS HIDROECONOMICOS PARA ADAPTAR LA GESTION DE SISTEMAS DE RECURSOS HIDRICOS AL CAMBIO CLIMATICO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20100537" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ASSESSING AND PREDICTING EFFECTS ON WATER QUANTITY AND QUALITY IN IBERIAN RIVERS CAUSED BY GLOBAL CHANGE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20100087" class="search-result enlace-linea">
+	                                	<span>
+	                                    	TECNICAS HEURISTICAS Y SISTEMAS INTELIGENTES PARA AYUDA A LA GESTION ANTICIPADA DE SISTEMAS DE RECURSOS FRENTE A SEQUIAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20101145" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INCORPORACION DE LOS COMPONENTES DE RIESGO ANTROPICO A LOS SISTEMAS DE GESTION INTEGRAL DE SEGURIDAD DE PRESAS Y EMBALSES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20100721" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ORGANIZACION DE UN ENCUENTRO-TALLER DE EMPRESAS Y ENTIDADES A NIVEL NACIONAL PARA LA PREPARACION DE PROPUESTAS EN EL TEMA DE MEDIO AMBIENTE DEL VII PROGRAMA MARCO DE I+D
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20101102" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Sustainable Irrigation water management and River-basin governance: Implementing User-driven Services
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110258" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DETERMINACION Y REESCALADO DE DISPERSIVIDADES LOCALES EN MEDIOS POROSOS BASADA EN MODELACION FISICA EXPERIMENTAL EN TANQUE DE LABORATORIO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110761" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Fostering European Drought Research and Science-Policy Interfacing
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110872" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EL USO DE LA AIREACION FORZADA DEL FLUJO EN RAPIDAS COMO EXTENSION DEL CAMPO DE UTILIZACION DE LAS OBRAS DE DISIPACION DE ENERGIA A PIE DE PRESA MEDIANTE RESALTO HIDRAULICO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110861" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELACION ECOHIDROLOGICA DISTRIBUIDA A ESCALA DE CUENCA PARA BOSQUES EN CLIMAS SEMIARIDOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110865" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MODELACION ESTOCASTICA INVERSA FUERA DE LO NORMAL
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120211" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SCARCE: ASSESSING AND PREDICTING EFFECTS ON WATER QUANTITY AND QUALITY IN IBERIAN RIVERS CAUSED BY GLOBAL CHANGE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120515" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Flexible and PrecIse IrriGation PlAtform to Improve FaRm Scale Water PrOductivity
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130204" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Working with nature: ecosystem engineering along coasts and rivers
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20111041" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANALISIS INTEGRADO DE LA DINAMICA DE COMUNIDADES BACTERIANAS Y VIABILIDAD CELULAR EN BIORREACTORES DE MEMBRANAS DE AGUAS RESIDUALES URBANAS E INDUSTRIALES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20111047" class="search-result enlace-linea">
+	                                	<span>
+	                                    	COLABORACION CON LA UNIVERSIDAD DE CAGLIARI
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120074" class="search-result enlace-linea">
+	                                	<span>
+	                                    	FORTALECIMIENTO CIENTIFICO E INSTITUTCIONAL PARA LA IMPLANTACION DE INDICADORES DE CALIDAD DEL AGUA EN LA ZONA ALTOANDINA, CON FINES DE MEJORAR LA SALUD PUBLICA.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130020" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CARACTERIZACIÓN ESTOCÁSTICA DE LA ACUMULACIÓN DE CONTAMINANTES Y LAVADO POR ESCORRENTÍA SUPERFICIAL EN CALZADAS URBANAS A ESCALA DE IMBORNAL EN CONDICIONES CLIMÁTICAS SEMI-ÁRIDAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130275" class="search-result enlace-linea">
+	                                	<span>
+	                                    	NUEVAS TÉCNICAS PARA LA PLANIFICACIÓN, GESTIÓN Y OPTIMIZACIÓN DE RECURSOS HÍDRICOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130244" class="search-result enlace-linea">
+	                                	<span>
+	                                    	IMPROVEMENT OF ENERGY EFFICIENCY IN THE WATER CYCLE BY THE USE OF INNOVATIVE STORM WATER MANAGEMENT IN SMART MEDITERRANEAN CITIES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130053" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE UNA METODOLOGÍA DE CALIBRACIÓN MULTI-OBJETIVO CON INFORMACIÓN DE SATÉLITE Y CÁLCULO DE LA INCERTIDUMBRE PREDICTIVA CONDICIONADA A LA FRONTERA DE PARETO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120127" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Adapting water use by the agriculture sector
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110944" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO DE LA VIABILIDAD DE LA UTILIZACIÓN DE LENGUAS ELECTRÓNICAS POTENCIOMÉTRICAS COMO HERRAMIENTA DE MONITORIZACIÓN EN LOS PROCESOS DE ELIMINACIÓN BIOLÓGICA DE FÓSFORO Y NITRIFICACIÓN PARCIAL EN EL TRATAMIENTO DE AGUAS RESIDUALES.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130094" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Enhancing risk management partnerships for catastrophic natural disasters in Europe
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130631" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Gestión integrada de tres humedales artificiales en cumplimiento de las Directivas Marco del Agua, Aves y Hábitats
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130640" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Working with nature: ecosystem engineering along coasts and rivers
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140202" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PREPARACIÓN PARA LA PRESENTACION DEL PROYECTO EUROPEO NEW METAGENOMICS AND MOLECULAR BASED TOOLS FOR EUROPEAN SCALE IDENTIFICATION AND CONTROL OF EMERGENT
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140501" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ADAPTACION AL CAMBIO GLOBAL EN SISTEMAS DE RECURSOS HIDRICOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140502" class="search-result enlace-linea">
+	                                	<span>
+	                                    	METODOLOGIA DE EVALUACION DE INVERSIONES EN INFRAESTRUCTURAS DEL CICLO
+INTEGRAL DEL AGUA BASADA EN INDICADORES DE RIESGO Y DE EFICIENCIA
+ENERGETICA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150047" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO A ESCALA DE LABORATORIO DEL TRATAMIENTO DE EFLUENTES ENRIQUECIDOS EN NUTRIENTES (N Y P) PARA SU RECUPERACIÓN POR MICROALGAS: EFECTO DE LA LUZ
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150065" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DETERMINACION DEL PAPEL DE LAS AMEBAS DE VIDA LIBRE (FLA) COMO VEHICULO DE TRASMISION DE LOS PATOGENOS H. PYLORI Y L. PNEUMOPHILA EN AGUAS POTABLES Y DE RIEGO DE LA COMUNIDAD VALENCIANA MEDIANTE TECNICAS MOLECULARES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150496" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORAS BIOGEOQUIMICAS EN EL MODELO TETIS Y SU EXPLOTACION EN EL ANALISIS DEL
+IMPACTO DEL CAMBIO GLOBAL EN LOS CICLOS DEL AGUA, CALIDAD Y SEDIMENTOS EN CUENCAS MEDITERRANEAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150527" class="search-result enlace-linea">
+	                                	<span>
+	                                    	¿QUIEN HA SIDO?
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150084" class="search-result enlace-linea">
+	                                	<span>
+	                                    	NUEVOS INSTRUMENTOS MOLECULARES Y DE METAGENOMICA PARA LA IDENTIFICACION Y CONTROL A ESCALA EUROPEA DE CONTAMINANTES MICROBIANOS EMERGENTES EN AGUA DE RIEGO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150847" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CONTROL DE CALIDAD DEL AGUA EN EL PROYECTO LIFE+12 DE GESTION INTEGRADA DE TRES HUMEDALES ARTIFICIALES EN CUMPLIMIENTO DE LAS DIRECTIVAS MARCO DEL AGUA, AVES Y HABITATS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150605" class="search-result enlace-linea">
+	                                	<span>
+	                                    	IMPREX: IMPROVING PREDICTIONS AND MANAGEMENT OF HYDROLOGICAL EXTREMES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150361" class="search-result enlace-linea">
+	                                	<span>
+	                                    	FORMULACION DE UN HIETOGRMA SINTETICO CON REPRODUCCION DE LAS RELACIONES DE DEPENDENCIA ENTRE VARIABLES DE EVENTO Y DE LA ESTRUCTURA INTERNA ESPACIO-TEMPORAL.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150375" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Pionero Grupo IG04 Land and water
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140738" class="search-result enlace-linea">
+	                                	<span>
+	                                    	NUEVOS INSTRUMENTOS MOLECULARES Y DE METAGENOMICA PARA LA IDENTIFICACION Y CONTROL A ESCALA EUROPEA DE CONTAMINANTES MICROBIANOS EMERGENTES EN AGUA DE RIEGO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160089" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Accessibility and harmonization of higher education in Central Asia through curriculum modernization and development.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160148" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Thinking Smart: Toolkit for the engagement of HEI in regional growth
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160029" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SMARTH2O: AN ICT PLATFORM TO LEVERAGE ON SOCIAL COMPUTING FOR THE EFFICIENT MANAGEMENT OF WATER CONSUMPTION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160321" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Ceramic Sustainable Urban Drainage System
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160221" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SUPERFICIES URBANAS PERMEABLES E INTELIGENTES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160320" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Collaborative transition towards sustainable urban drainage: Making it happen at district scale
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160430" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Desarrollo de una plataforma de gestión de recursos hídricos durante el estiaje en el territorio SUDOE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160673" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTIMACION DEL RIESGO AMBIENTAL FRENTE A LAS SEQUIAS Y EL CAMBIO CLIMATICO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20170464" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Enhaced Nitrogen and phosphorus Recovery from wastewater and Integration in the value Chain
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20170516" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INNOVACION EN LA PROVISION DE SERVICIOS CLIMATICOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20170729" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORA DE LA GESTION EN TIEMPO REAL DEL AGUA Y LA ENERGIA EN UNA COMUNIDAD DE REGANTES (SECTOR XI PICASSENT)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20170719" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANALISIS DE LA VULNERABILIDAD DE PUENTES SOBRE CAUCES CON SOLERA PROTEGIDA FRENTE A AVENIDAS FLUVIALES.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20170663" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SMART DECISION SYSTEMS FOR LAND USE POLICY SUPORT (SMARTLAND)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180174" class="search-result enlace-linea">
+	                                	<span>
+	                                    	HARMONIOUS KICKOFF WORKSHOP
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180381" class="search-result enlace-linea">
+	                                	<span>
+	                                    	LA AIREACION DEL FLUJO Y SU IMPLEMENTACION EN PROTOTIPO PARA LA MEJORA DE LA DISIPACION DE ENERGIA DE LA LAMINA VERTIENTE POR RESALTO HIDRAULICO EN DISTINTOS TIPOS DE PRESAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180400" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA PARQUES MANUEL PULIDO VELAZQUEZ
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180873" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CREACION DE UNA PLATAFORMA DE INNOVACION PARA EL SECTOR DEL AGUA Y MEDIO AMBIENTE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180888" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PROYECTOS DE INVESTIGACION APLICADA A RECURSOS HIDRICOS EN LA COMUNITAT VALENCIANA. EJERCICIO 2018.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180922" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CONTROL DE LA HIPERAMONEMIA MEDIANTE BACTERIAS OXIDANTES DE AMONIO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180779" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PROMOCION DE LA INNOVACION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190244" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA PARQUES PULIDO VELAZQUEZ
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190724" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEDIDAS PARA LA ADAPTACION DE LA GESTION DEL AGUA Y LA PLANIFICACION HIDROLOGICA AL CAMBIO CLIMATICO. APLICACION EN LA DEMARCACION DEL JUCAR
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190426" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CARACTERIZACION AMBIENTAL DE SECCIONES FILTRANTES Y HERRAMIENTAS DE GOBERNANZA INTELIGENTE PARA UN DRENAJE URBANO SOSTENIBLE A ESCALA CIUDAD
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190659" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANALISIS Y PROPUESTA DE LIVING LABS EN AGUA LA COMUNITAT VALENCIANA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190385" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORAS DEL CONOCIMIENTO Y DE LAS CAPACIDADES DE MODELIZACION PARA LA PROGNOSIS DE  LOS EFECTOS DEL CAMBIO GLOBAL EN UNA CUENCA HIDROLOGICA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190394" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PLANIFICACION, DISEÑO Y EVALUACION DE LA ADAPTACION DE CUENCAS MEDITERRANEAS A ESCENARIOS SOCIOECONOMICOS Y DE CAMBIO CLIMATICO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200152" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Innovative and Sustainable Groundwater Management in the Mediterranean
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200153" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Citizen science and ICT-based enhanced information systems for groundwater assessment, modelling and sustainable participatory management
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190943" class="search-result enlace-linea">
+	                                	<span>
+	                                    	UN ACUEDUCTO DE INFORMACION INTEGRADORA PARA CERRAR LAS BRECHAS ENTRE LA OBSERVACION SATELITAL GLOBAL DEL CICLO DEL AGUA Y LA GESTION LOCAL SOSTENIBLE DE LOS RECURSOS HIDRICOS.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190988" class="search-result enlace-linea">
+	                                	<span>
+	                                    	HUMEDADES ARTIFICIALES: HACIA EL DESARROLLO DE UN SANEAMIENTO Y REGENERACION SOSTENIBLES DE LAS AGUAS RESIDUALES DE COMUNIDADES RURALES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200613" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO DEL APROVECHAMIENTO DEL AZUFRE EN LA TRANSACIONES DE LAS EDAR ACTUALES HACIA EL CONCEPTO DE BIORREFINERÍAS MAXIMIZANDO LA UTILIZACIÓN DE LAS INSTALACIONES EXISTENTES.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200704" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INVESTIGA! SALVA EL PLANETA!
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200523" class="search-result enlace-linea">
+	                                	<span>
+	                                    	APRENDIZAJE AUTOMATICO PARA HIDROGEOLOGOS FORENSES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200540" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Integrating circular economy and biodiversity in sustainable wastewater treatments based on constructed wetlands
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200355" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTERNACIONALIZACIÓN Y GESTIÓN DE PROYECTOS INTERNACIONALES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200383" class="search-result enlace-linea">
+	                                	<span>
+	                                    	REDUCCION DE LA ESCALA TEMPORAL EN LA PLANIFICACION HIDROLOGICA PARA LA GESTION DE RECURSOS Y EL MEDIO AMBIENTE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210182" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PROYECTO DE INVESTIGACION APLICADA A RECURSOS HIDRICOS EN LA COMUNITAT VALENCIANA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210365" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTERNACIONALIZACION Y GESTION DE PROYECTOS INTERNACIONALES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210562" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Diseño y creación de un LIVINGLAB de agua orientado a la recuperación de recursos y reutilización de aguas residuales para la provincia de Castellón. CASwaterLAB.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210524" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PREDICCIÓN DE COMPUESTOS SÁPIDOS EN EL AGUA PREPOTABLE PARA LA MEJORA DE SU GESTIÓN Y ADAPTACIÓN AL CAMBIO CLIMÁTICO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210282" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INNOVATIVE TOOLS AND SOLUTIONS FOR GOVERNING THE WATER-ENERGY-FOOD-ECOSYSTEMS NEXUS UNDER GLOBAL CHANGE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210536" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE NUEVAS METODOLOGÍAS PARA PREVENIR LA GENERACIÓN Y LA LIBERACIÓN DE MICROPLÁSTICOS A PARTIR DE PROCESOS INDUSTRIALES
+
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210602" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO DE TECNOLOGIAS PARA LA RECUPERACION DE NUTRIENTES DE LAS CORRIENTES OBTENIDAS EN INSTALACIONES DE RECUPERACION DE RECURSOS CON
+CARBONIZACION HIDROTERMAL DE LODOS.
+
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210700" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INtegrated FORecasting System for Water and the Environment (WATER4CAST)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20220312" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORAR LA CAPACITACION TECNOLOGICA, LA CALIDAD Y LA INTEROPERABILIDAD DE LOS SISTEMAS DE GESTION DE INFORMACION CURRICULAR O SISTEMAS CRIS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20220595" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Water Resources System Safe Operating Space in a Changing Climate and Society
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20220772" class="search-result enlace-linea">
+	                                	<span>
+	                                    	THE HUMAN-TECH NEXUS - BUILDING A SAFE HAVEN TO COPE WITH CLIMATE EXTREMES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20220633" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Adaptive agreements on benefits sharing for managed aquifer recharge in the Mediterranean region
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20220815" class="search-result enlace-linea">
+	                                	<span>
+	                                    	EVALUACIÓN A LARGO PLAZO DE SUDS MADUROS Y DE SU CONTRIBUCIÓN A LA MEJORA DE LA RESILIENCIA URBANA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20221067" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE HERRAMIENTAS Y METODOS PARA LA SIMULACIÓN MATEMATICA DE LA CONTAMINACION DE LAS AGUAS SUBTERRANEAS POR PESTICIDAS EN LA COMUNIDAD VALENCIANA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20221098" class="search-result enlace-linea">
+	                                	<span>
+	                                    	UNA NUEVA MODERNIZACIÓN DEL REGADÍO VALENCIANO BASADA EN LA DIGITALIZACIÓN Y LAS NUEVAS TECNOLOGÍAS (DIGITAL RIEGO)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20221227" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANALISIS DEL PAPEL DE HUMEDALES ARTIFICIALES DE FLUJO SUPERFICIAL EN EL CONTROL DE LA CONTAMINACION DE PROCEDENTE DE ESCORRENTIAS URBANAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20221420" class="search-result enlace-linea">
+	                                	<span>
+	                                    	REsilienT water gOvernance Under climate CHange within the WEFE NEXUS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20221421" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Transformational and Robust AdaptatioN to water Scarcity and ClimatE chaNge under Deep uncertainty
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230071" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Aplicación de soluciones basadas en la naturaleza para mejorar la depuración de las aguas residuales
+domésticas y potenciar su reutilización en comunidades rurales de la Región del Maule, Chile
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230765" class="search-result enlace-linea">
+	                                	<span>
+	                                    	VALORIZACIÓN DE BIOPLÁSTICOS MEDIANTE CODIGESTIÓN ANAEROBIA EN ESTACIONES DEPURADORAS DE AGUAS RESIDUALES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230766" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MONITORIZACIÓN DE CONTAMINANTES EMERGENTES EN LA RED DE SANEAMIENTO DE LA CIUDAD DE VALÈNCIAMONITORIZACIÓN DE CONTAMINANTES EMERGENTES EN LA RED DE SANEAMIENTO DE LA CIUDAD DE VALÈNCIA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230355" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Sustainable water storage and distribution in the Mediterranean
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230770" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE SOLUCIONES BASADAS EN LA NATURALEZA PARA EL TRATAMIENTO SOSTENIBLE DEL PURÍN Y POSTERIOR VALORIZACIÓN DE SUS FRACCIONES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230875" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MEJORAS EN LA PREDICCION ECOHIDROLOGICA A DIFERENTES ESCALAS ESPACIALES Y CON HORIZONTES DE PREDICCION A CORTO (INUNDACIONES), MEDIO (SEQUIAS) Y LARGO PLAZO (CAMBIO GLOBAL)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240848" class="search-result enlace-linea">
+	                                	<span>
+	                                    	NITRATEST 4.0. (Calibración, validación y diseño de métodos rápidos y sencillos  para determinación de nitrógeno mineral  en suelos con vistas a realizar recomendaciones de abonado nitrogenado)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240080" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Optimización de los efectos de los caudales ecológicos en la biodiversidad fluvial y la calidad del agua
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240736" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Detección y cuantificación automática de emisiones de metano desde el espacio
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240720" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ENHANCED INTEGRATED MULTISCALE FORECASTING SYSTEM FOR AGRICULTURE, WATER AND THE ENVIRONMENT
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240999" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO GLOBAL DE LA TRANSFERENCIA DE RESISTENCIAS DE RESISTENCIAS A ANTIBIÓTICOS MEDIANTE ESTRATEGIAS GENÓMICAS Y BIOINFORMÁTICAS, EN LOS SISTEMAS HÍDRICOS QUE PUEDAN CAUSAR IMPACTO EN EL MEDIO AMBIENTE Y EN EL HOMBRE (WaterOneHealth)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240510" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDAS PARA CONTRATACIÓN DE TÉCNICOS/AS GESTIÓN C-T- IIAMA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240805" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CONCIENCIA FORESTAL
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20241029" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INvestigación iNdustrial en tecnOlogías CUAternarias para garantizar la seguridad sanitaria y ambiental en la reutilización de aguas depuradas
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240035" class="search-result enlace-linea">
+	                                	<span>
+	                                    	International Methane Emissions Observatory to Reduce Short-Lived Climate Pollutants
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20241052" class="search-result enlace-linea">
+	                                	<span>
+	                                    	QGisRed
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20251025" class="search-result enlace-linea">
+	                                	<span>
+	                                    	International Methane Emissions Observatory to Reduce Short-Lived Climate Pollutants 2
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260823" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Integrated management of urban sanitation systems using Nature-based Solutions for micropollutants control
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260827" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Mitigación de los impactos del cambio climático en la alteración hidrológica, la calidad del agua y la seguridad hídrica
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250196" class="search-result enlace-linea">
+	                                	<span>
+	                                    	QGisRed
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260919" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTERACCIONES ENTRE LA ATMOSFERA, LA BIOSFERA Y EL CLIMA EN EL CONTEXTO DEL CAMBIO GLOBAL
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250791" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Adaptación de las actuales plantas de tratamiento de aguas residuales a la nueva directiva europea en el marco de la circularidad y seguridad sanitaria
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260063" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Innovative solutions for enhancing village water supply and addressing water scarcity for resilient rural and mountain areas 
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250049" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Red de monitoreo hidrológico comunitario para la subcuenca del río Mulato, Putumayo - Colombia.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20251100" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Integración de VALORización energética de plásticos no reciclables eliminación de contaminantes de preocupación EMergente en estaciones depuradoras de aguas residuales. VALOREM
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260986" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Integrated Innovation Ecosystems for Transformative Nexus Governance towards Enhanced
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20251109" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Plataforma Avanzada para el Control Digital e Integral de la Calidad de Aguas Regeneradas (ERAGUA)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250078" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Aplicación de técnicas geoestadísticas para la evaluación del riesgo de contaminación de las aguas subterráneas por fertilizantes: el caso del acuífero de la Plana de Valencia y el Parque Natural de L¿Albufera
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250085" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Modelización de la eliminación de patógenos en humedales artificiales de flujo superficial
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250504" class="search-result enlace-linea">
+	                                	<span>
+	                                    	NBS Services Promoting Local Biodiversity, Wellbeing and Scalable Solutions
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260444" class="search-result enlace-linea">
+	                                	<span>
+	                                    	A Transformative Innovation Ecosystem for Resilient Water Management through Scalable Nature-Based Solutions in the Mediterranean
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250100" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Optimización de la recuperación de recursos en EDAR mediante la integración de la co-carbonización hidrotermal para la valorización de lodos y otros residuos carbonosos (CARBON4REC)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260176" class="search-result enlace-linea">
+	                                	<span>
+	                                    	De residuo a recurso: producción de biogás a partir de bivalvos empleados en la descontaminación de ecosistemas acuáticos
+	                                    </span>
+	                            	</a>
+								</li>
+						</ul></div><input type="hidden" id="f:j_idt48_active" name="f:j_idt48_active" value="-1" autocomplete="off" /></div><script id="f:j_idt48_s" type="text/javascript">PrimeFaces.cw("AccordionPanel","widget_f_j_idt48",{id:"f:j_idt48",multiple:true});</script>
+		</div><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:0" value="-3042134525766919163:8503061571169433661" autocomplete="off" />
+</form>
+						
+					</div>
+				</div>
+				
+        	</main>
+        
+        <footer class="imc--peu" id="imc--peu">
+			<!-- informaci&oacute; -->
+			<div class="imc--informacio">
+				<ul>
+					<li>
+						<a href="#"><span>Política de cookies</span></a>
+					</li>
+					<li>
+						<a href="http://www.upv.es/otros/como-llegar-upv/index-es.html" class="imc--ico imc--ubicacio"><span>Ubicación</span></a>
+					</li>
+					<li>
+						<a href="mailto:i2t@upv.es" class="imc--ico imc--correu"><span>i2t@upv.es</span></a>
+					</li>
+				</ul>
+			</div>
+			<!-- copy -->
+			<div class="imc--copy">
+				<p>© Universitat Politècnica de València</p> 
+			</div>
+		</footer>
+        
+        <script src="/exploraupv/js/plugins.js"></script>
+        <script src="/exploraupv/js/main.js"></script><div id="j_idt81"></div><script id="j_idt81_s" type="text/javascript">$(function(){PrimeFaces.cw("AjaxStatus","widget_j_idt81",{id:"j_idt81",start:function(){PF('statusDialog').show()},success:function(){PF('statusDialog').hide()}});});</script><div id="j_idt82" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container"><div class="ui-dialog-content ui-widget-content"><img id="j_idt83" src="/exploraupv/javax.faces.resource/ajaxloadingbar.gif.xhtml" alt="" /></div></div><script id="j_idt82_s" type="text/javascript">$(function(){PrimeFaces.cw("Dialog","statusDialog",{id:"j_idt82",draggable:false,resizable:false,modal:true});});</script>
+		
+		</div>
+		</div></body>
+
+</html>

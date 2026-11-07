@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html class="no-js" lang="es" xmlns="http://www.w3.org/1999/xhtml"><head id="j_idt2"><link type="text/css" rel="stylesheet" href="/exploraupv/javax.faces.resource/theme.css.xhtml?ln=primefaces-jupv2" /><link type="text/css" rel="stylesheet" href="/exploraupv/javax.faces.resource/components.css.xhtml?ln=primefaces&amp;v=6.2" /><script type="text/javascript" src="/exploraupv/javax.faces.resource/jquery/jquery.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/jquery/jquery-plugins.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/core.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript" src="/exploraupv/javax.faces.resource/components.js.xhtml?ln=primefaces&amp;v=6.2"></script><script type="text/javascript">if(window.PrimeFaces){PrimeFaces.settings.locale='es';PrimeFaces.settings.projectStage='Development';}</script>
+    	<meta charset="utf-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+        <title>Centro Propio de Investigación Pattern Recognition and Human Language Technology - Explora I+D+i UPV</title>
+		<meta property="og:site_name" content="Explora I+D+i UPV" />
+        <meta property="og:title" content="Centro Propio de Investigación Pattern Recognition and Human Language Technology - Explora I+D+i UPV" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">
+        {
+          "@context" : "https://schema.org",
+          "@type" : "WebSite",
+          "name" : "Explora I+D+i UPV",
+          "alternateName" : ["Explora I+D UPV", "eXplora I+D+i UPV"],
+          "url" : "https://aplicat.upv.es/exploraupv/"
+        }
+        </script>
+        <meta name="description" content="" />
+        <meta name="viewport" content="width=device-width, user-scalable=no" />
+        <meta name="_csrf" content="bf281e0a-cec4-48ac-99f2-a451322c9866" />
+		<meta name="_csrf_header" content="X-CSRF-TOKEN" />
+        <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+        <link href="https://fonts.googleapis.com/css?family=Droid+Sans:400,700|Oxygen:300,400,700|Montserrat:400" rel="stylesheet" />
+        
+        <link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app.css" />
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-ui-cap.css" />
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-ui-peu.css" />
+	
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-pag.css" />
+		<link rel="stylesheet" media="screen" href="/exploraupv/css/imc-upv-xplora--app-pag-detall.css" />
+		<link rel="stylesheet" media="print" href="/exploraupv/css/imc-upv-xplora--imprimir.css" />
+	
+		<!-- js -->
+		<script src="/exploraupv/js/imc-upv-xplora--app.js" type="text/javascript"></script>
+		
+		<!-- Google Tag Manager -->
+		<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+		new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+		j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+		'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+		})(window,document,'script','dataLayer','GTM-5J3469P');</script>
+		<!-- End Google Tag Manager -->
+		<!-- Google tag (gtag.js) -->
+		<script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-HEXQXX89QZ"></script>
+		<script> window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-HEXQXX89QZ'); </script>
+		<!-- End Google tag (gtag.js) -->
+        <script src="/exploraupv/js/vendor/modernizr-2.8.3.min.js"></script>
+		<script src="/exploraupv/js/vendor/mark.min.js"></script>
+        <!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async="async" src="https://www.googletagmanager.com/gtag/js?id=UA-2297886-7"></script>
+		<style>
+        highlight {
+            padding: 5px;
+            background: greenyellow;
+        }
+		</style>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-2297886-7');
+
+		  $(document).ready(function() {
+		    var cadenaBusqueda = '';
+			if (!cadenaBusqueda){
+				return;
+			}
+			var busquedas = cadenaBusqueda.split(" ");
+
+			let text = document.body.innerHTML;
+			let newText = text;
+			busquedas.forEach(busqueda => {
+				/*let regex = new RegExp('('+busqueda+')(?![^<]*>)', 'gi');
+				newText = newText.replace(regex, function(m){
+				return '<mark class="highlight">'+m+'</mark>';
+				});*/
+				var ob = new Mark(document.querySelector(".main-container"));
+				ob.mark(
+					busqueda,
+					{ className: 'highlight'}
+				);
+			});
+
+			//document.body.innerHTML = newText;
+
+		});
+		</script></head><body>    
+    	<!-- Google Tag Manager (noscript) -->
+		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5J3469P" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+		<!-- End Google Tag Manager (noscript) -->
+    	<div id="imc--contenidor" class="imc--contenidor" data-login="no">
+		<div class="imc--co">
+
+            <header id="imc--cap" class="imc--cap">
+				<!-- logos -->
+				<a href="http://www.upv.es/" class="imc--app-logo"><span>Universitat Politècnica de València</span></a>
+				
+				<a href="/exploraupv/" class="imc--app-logo-index"><span>Explora I+D+i UPV</span></a>
+				
+				<!-- favorits -->
+				
+				<!-- idiomes -->
+				<ul class="imc--idioma">
+					<li>
+						<button type="button" aria-label="Valencià" data-idioma="ca" onclick="javascript:changeIdioma('v')"><span>VA</span></button>
+					</li>
+					<li>
+						<button type="button" aria-label="Español" data-idioma="es" onclick="javascript:changeIdioma('c')"><span>ES</span></button>
+					</li>
+					<li>
+						<button type="button" aria-label="English" data-idioma="en" onclick="javascript:changeIdioma('i')"><span>EN</span></button>
+					</li>
+				</ul>
+			</header>
+        	
+        	<main id="imc--pag" class="imc--pag imc--detall">
+        		<div class="imc--pag-cap imc--estructures-inv">
+					<p>
+						<a href="#" class="imc--img imc--torna btn-back"><span class="visuallyhidden">Volver atrás</span></a>
+						<strong>Estructura de investigación</strong>
+					</p>
+				</div>
+				
+				<div class="imc--detall">
+					<div class="imc--detall-titol">
+
+						<header>
+							<h1><span>Centro Propio de Investigación Pattern Recognition and Human Language Technology</span></h1>
+						</header>
+							<div class="imc--foto" style="background-image: url(https://i2t.webs.upv.es/i2t/carta2/ei/PRHLT.jpg);">
+							</div>
+						<div class="more-url">
+		                    <p><a href="http://www.prhlt.upv.es/" class="talla-url" target="_blank"><span>http://www.prhlt.upv.es/</span></a></p>
+		                </div>
+						
+						<div class="imc--modul"><a id="printButton" name="printButton" href="/exploraupv/ficha-investigacion.xhtml" class="no_print estructura" onclick="DisparaEventoImpresion('Centro Propio de Investigación Pattern Recognition and Human Language Technology','estructura');window.print();return false;">Imprimir</a>
+						</div>
+
+						<div class="imc--modul">
+
+							<span class="imc--compartir">Compartir</span>
+
+							<button type="button" class="imc--img imc--twitter share-twitter"><span class="visuallyhidden">Compartir en Twitter</span></button>
+							<button type="button" class="imc--img imc--facebook share-facebook"><span class="visuallyhidden">Compartir en Facebook</span></button>
+							<button type="button" class="imc--img imc--linkedin share-linkedin"><span class="visuallyhidden">Compartir en Linkedin</span></button>
+							
+						</div>
+						<div class="imc--modul">
+							<a class="imc--subratllat" href="https://www.upv.es/demandastecnologicas" target="blank" id="contactarBtn">¿Quieres contarnos tu reto? Pincha aquí y te ayudamos a encontrar una solución</a>
+						</div>
+
+					</div>
+					<div class="imc--detall-contingut main-container">
+<form id="f" name="f" method="post" action="/exploraupv/ficha-estructura/estructura/PRHLT" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="f" value="f" />
+<input id="f:identificado" type="hidden" name="f:identificado" value="false" /><span id="f:growl"></span><script id="f:growl_s" type="text/javascript">$(function(){PrimeFaces.cw("Growl","widget_f_growl",{id:"f:growl",sticky:false,life:6000,escape:true,keepAlive:false,msgs:[]});});</script>
+							<input type="hidden" name="_csrf" value="bf281e0a-cec4-48ac-99f2-a451322c9866" />
+		
+		<div class="imc--cifres">
+
+			<p><span>Principales cifras de actividad del último año</span></p>
+
+			<ul>
+				<li>
+					<strong>investigadores</strong>
+					<span>18</span>
+				</li>
+				<li>
+					<strong>subvenciones</strong>
+					<span>871.634 €</span>
+				</li>
+				<li>
+					<strong>contratación</strong>
+					<span>157.148 €</span>
+				</li>
+			</ul>
+		</div>
+		<div class="imc--definicio-llista">
+			<strong>Principales clientes</strong>
+			<p>HAMAD BIN KHALIFA UNIVERSITY, TRANSKRIPTORIUM AI, TYRIS AI SOCIEDAD LIMITADA, SOLVER MACHINE LEARNING S.L</p>
+		</div>
+			<div class="imc--llistat">
+				<p><span>Líneas I+D+i</span></p>
+				<ul>
+						<li><b>Image Analysis</b>. Análisis de imagen. <br /><span class="descripcionLinea">Identificación de los objetos en una imagen. Se utilizan técnicas de reconocimiento de patrones estadísticos y sintácticos. Aplicaciones: OCR y análisis de documentos, diagnóstico médico, identificación biométrica, recuperación de imágenes y videos, clasificación de cromosomas, ayudas para minusválidos, control de calidad de fabricación, etc. . </span>
+						</li>
+						<li><b>Interacción multimodal</b>. Interacción multimodal. <br /><span class="descripcionLinea">Tecnologías para hacer frente a un cambio de paradigma reciente en el diseño de sistemas de Reconocimiento de Patrones, donde el concepto tradicional de automatización total se está cambiando a sistemas en los que el proceso de decisión está condicionado por los comentarios humanos. Los problemas y las aplicaciones consideradas en esta área incluyen: recuperación de información basada en la relevancia (imagen) y procesamiento Predictivo Interactivo para la Traducción Automática Asistida por Computadora, así como para la Transcripción Interactiva de flujos de audio de voz y documentos de imagen de texto.. </span>
+						</li>
+						<li><b>Procesamiento de lenguaje natural</b>. Recuperación de script y recuperación de información en varios idiomas. <br /><span class="descripcionLinea">Para muchos idiomas que usan scripts indígenas no basados en Romanos (por ejemplo, árabe, griego e idiomas índicos) a menudo se puede encontrar una gran cantidad de contenido transliterado generado por el usuario en la Web en la escritura romana. El IR en dicho espacio es un desafío porque las consultas escritas en los guiones nativos o romanos deben coincidir con los documentos escritos en ambos guiones. Además, el contenido transliterado presenta amplias variaciones de ortografía. Proponemos una solución de principios para manejar la coincidencia de términos entre guiones y la variación de ortografía, donde los términos de los guiones se modelan conjuntamente en una arquitectura de aprendizaje profundo y se pueden comparar en un espacio abstracto de baja dimensionalidad.. </span>
+						</li>
+						<li><b>Reconocimiento de texto manuscrito</b>. Reconocimiento de texto manuscrito. <br /><span class="descripcionLinea">Reconocimiento de texto escrito a mano. Los modelos ocultos de Markov se emplean en el back-end de esta tecnología después del preprocesamiento y la extracción de características de las imágenes de línea. Aplicaciones: extracción de texto legible electrónicamente a partir de documentos escritos a mano, como formularios, encuestas, documentos antiguos históricos, etc.. </span>
+						</li>
+						<li><b>Reconocimiento de voz</b>. Reconocimiento automático de voz. <br /><span class="descripcionLinea">Las expresiones del habla se decodifican en cadenas de palabras o en cadenas de unidades semánticas. Las gramáticas de estados finitos se utilizan como base de dichos sistemas. Estas gramáticas de estado finito se aprenden automáticamente a partir de ejemplos reales de enunciados o texto. Aplicaciones: servicios de central telefónica, control de dispositivos por voz, consultas de información, etc.. </span>
+						</li>
+						<li><b>Traducción automática</b>. Máquina traductora. <br /><span class="descripcionLinea">Las actividades del grupo de traducción automática comenzaron hace algunos años con el uso de modelos de estado finito para la traducción de voz a voz y para la traducción de texto a texto en dominios limitados. Este grupo ha desarrollado varios modelos de traducción con los algoritmos de aprendizaje correspondientes y una serie de prototipos para la traducción del habla y la traducción asistida por computadora. Actualmente, el grupo de traducción automática está dedicado al desarrollo de nuevas técnicas predictivas interactivas para la traducción asistida por computadora, técnicas para la adaptación de dominio y para representaciones de texto continuo.. </span>
+						</li>
+				</ul>
+			</div>
+		<div class="imc--resultats-mes"><div id="f:j_idt48" class="ui-accordion ui-widget ui-helper-reset ui-hidden-container imc--rm" style="background-color:#f0f0f0;" role="tablist" data-widget="widget_f_j_idt48"><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Patentes</div><div id="f:j_idt48:j_idt49" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-tecnologia/patente_software/16517" class="search-result enlace-linea">
+	                                <span>
+										Mejora de imagen radiológica mediante incorporación de imagen 3D
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-tecnologia/patente_software/17276" class="search-result enlace-linea">
+	                                <span>
+										Medidas tridimensionales a través de la adaptación de sistemas radiográficos
+	                                </span>
+	                            </a>	
+										
+								</li>
+						</ul></div><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Software </div><div id="f:j_idt48:j_idt54" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15415" class="search-result enlace-linea">
+	                                <span>
+										Deep Learning Library: software para el aprendizaje automático y el tratamiento masivo de datos
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15410" class="search-result enlace-linea">
+	                                <span>
+										Software para la detección de textos engañosos y opiniones fake en redes sociales.
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15411" class="search-result enlace-linea">
+	                                <span>
+										iATROS: Software de reconocimiento de habla y de textos manuscritos
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/27382" class="search-result enlace-linea">
+	                                <span>
+										Interactive Keras Captioning: librería para la descripción automática de imágenes y vídeos
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15171" class="search-result enlace-linea">
+	                                <span>
+										Toolkit para el preprocesamiento de imágenes para Reconocimiento de Texto Manuscrito
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15289" class="search-result enlace-linea">
+	                                <span>
+										R-17452-2015 - Predicciones de consumo eléctrico para comercializadoras del sector
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/36895" class="search-result enlace-linea">
+	                                <span>
+										Software para la detección de la desinformación
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15365" class="search-result enlace-linea">
+	                                <span>
+										Software de ayuda al diagnóstico temprano de cáncer de mama
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15384" class="search-result enlace-linea">
+	                                <span>
+										Software para la identificación de edad y sexo de usuarios en redes sociales a partir de sus textos.
+	                                </span>
+	                            </a>	
+										
+								</li>
+								<li class="imc--rm-llista">
+								<a href="/exploraupv/ficha-software/software/15371" class="search-result enlace-linea">
+	                                <span>
+										Software para la identificación de la variedad geográfica del lenguaje de usuarios en redes sociales a partir de sus textos.
+	                                </span>
+	                            </a>	
+										
+								</li>
+						</ul></div><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Servicios de I+D </div><div id="f:j_idt48:j_idt59" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/8292" class="search-result enlace-linea">
+                                        <span>
+                                            Interfaces interactivas
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/7942" class="search-result enlace-linea">
+                                        <span>
+                                            Desarrollo de sistemas de traducción y ayuda a la traducción con entrada de texto y voz
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/8742" class="search-result enlace-linea">
+                                        <span>
+                                            Reconocimiento de Patrones y Minería de Datos
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/8752" class="search-result enlace-linea">
+                                        <span>
+                                            Recuperación interactiva de contenidos multimedia: realimentación relevante interactiva
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/13142" class="search-result enlace-linea">
+                                        <span>
+                                            Aprendizaje automático (¿machine learning¿) y reconocimiento de formas (¿pattern recognition¿)
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/8762" class="search-result enlace-linea">
+                                        <span>
+                                            Traducción automática predictiva e interactiva
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/12982" class="search-result enlace-linea">
+                                        <span>
+                                            Big Data Analytics
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/10142" class="search-result enlace-linea">
+                                        <span>
+                                            Crawling, adquisición e indexación de datos de Internet
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/6072" class="search-result enlace-linea">
+                                        <span>
+                                            Sistemas de comprensión de textos para la Empresa 2.0
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/5962" class="search-result enlace-linea">
+                                        <span>
+                                            Desarrollo de sistemas de reconocimiento de textos manuscritos
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/10872" class="search-result enlace-linea">
+                                        <span>
+                                            Desarrollo de sistemas de reconocimiento del habla
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/11032" class="search-result enlace-linea">
+                                        <span>
+                                            Reconocimiento facial automatizado
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/11202" class="search-result enlace-linea">
+                                        <span>
+                                            Recuperación de información multimedia
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/14362" class="search-result enlace-linea">
+                                        <span>
+                                            Análisis de sentimiento en contenidos textuales mediante tecnologías de procesamiento del lenguaje
+                                        </span>
+	                            	</a>
+								</li>
+								<li class="imc--rm-llista">
+									<a href="/exploraupv/ficha-servicio/capacidad/10842" class="search-result enlace-linea">
+                                        <span>
+                                            Desarrollo de sistemas de identificación biométricos
+                                        </span>
+	                            	</a>
+								</li>
+						</ul></div><div class="ui-accordion-header ui-helper-reset ui-state-default ui-corner-all" role="tab" aria-expanded="false" aria-selected="false" tabindex="0"><span class="ui-icon ui-icon-triangle-1-e"></span>Proyectos</div><div id="f:j_idt48:j_idt64" class="ui-accordion-content ui-helper-reset ui-widget-content ui-helper-hidden" role="tabpanel" aria-hidden="true">
+			            <ul>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/19950254" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CONSTRUCCION DE SISTEMAS ROBUSTOS DE RECONOCIMIENTO DEL HABLA CONTINUA Y GRANDES VOCABULARIOS MEDIANTE TECNICAS DE APRENDIZAJE AUTOMATICO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010156" class="search-result enlace-linea">
+	                                	<span>
+	                                    	PROTOTIPO: EUTRANS, TRADUCCION AUTOMATICA DE VOZ A VOZ
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20010271" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA ADIC. A LA "CARTA" DE GRUPOS I+D+I (INNOVA)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20030220" class="search-result enlace-linea">
+	                                	<span>
+	                                    	COMBINING CORPUS-BASED AND KNOWLEDGE-BASED METHODS FOR WORD SENSE DISAMBIGUATION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040059" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INFERENCIA DE TRADUCTORES DE ESTADOS FINITOS PARA LA TRADUCCION AUTOMATICA Y LA AYUDA A LA TRADUCCION EN TAREAS ESPECIFICAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20040676" class="search-result enlace-linea">
+	                                	<span>
+	                                    	RECUPERACION DE TEXTOS Y SU CATEGORIZACION CONCEPTUAL
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20050413" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA DE MOVILIDAD EN PROGRAMA DOCTORADO: RECONOCIMIENTO DE FORMAS E INTELIGENCIA ARTIFICIAL.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060241" class="search-result enlace-linea">
+	                                	<span>
+	                                    	UTILIZACION DE INFORMACION LINGÜISTICA EN UN SISTEMA ESTADISTICO DE TRADUCCION AUTOMATICA (ILETA)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20060312" class="search-result enlace-linea">
+	                                	<span>
+	                                    	RECONOCIMIENTO DE FORMAS E INTELIGENCIA ARTIFICIAL (RFIA)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070315" class="search-result enlace-linea">
+	                                	<span>
+	                                    	IMPLEMENTACION DE UN SISTEMA DE RECONOCIMIENTO DE VOZ PARA LA AYUDA EN LA TRANSCRIPCION DE TEXTO MANUSCRITO (REVOTE)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20070374" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SYSTEME DE RECUPERATION DE REPONSES ARAESP; ECOLE NATIONALE DES SCIENCES APPLIQUEES (MAR)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080001" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MULTIMODAL INTERACTION IN PATTERN RECOGNITION AND COMPUTER VISION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080279" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SISTEMA DE BUSQUEDA DE RESPUESTAS INTELIGENTE BASADO EN AGENTES (ARA-ESP)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080902" class="search-result enlace-linea">
+	                                	<span>
+	                                    	TRADUCCION AUTOMATICA DEL CORPUS UPENN TREEBANK MEDIANTE TECNICAS INTERACTIVAS	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090226" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANSWER EXTRACTION FOR DEFINITION QUESTIONS IN ARABIC
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090064" class="search-result enlace-linea">
+	                                	<span>
+	                                    	RISE: RELEVANCE IMAGE SEARCH ENGINE	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20080809" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INDEXACION DE CARAS PARA VIDEOVIGILANCIA	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20081034" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA COFINANCIACION UPV PROYECTO: MULTIMODAL INTERACTION IN PATTERN RECOGNITION AND COMPUTER VISION	
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090619" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ADAPTIVE LEARNING AND MULTIMODALY IN PATTERN RECOGNITION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20090678" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MULTIMODAL INTERACTION IN PATTERN RECOGNITION AND COMPUTER VISION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20091135" class="search-result enlace-linea">
+	                                	<span>
+	                                    	NUEVAS TECNICAS PARA VIDEO VIGILANCIA INTELIGENTE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20091151" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MULTIMODAL INTERACTION FOR TEXT TRANSCRIPTION WITH ADAPTIVE LEARNING
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20100017" class="search-result enlace-linea">
+	                                	<span>
+	                                    	TEXT-ENTERPRISE 2.0: TECNICAS DE COMPRENSION DE TEXTOS APLICADAS A LAS NECESIDADES DE LA EMPRESA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20100525" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MULTIMODAL INTERACTION FOR TEXT TRANSCRIPTION WITH ADAPTIVE LEARNING
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110396" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Web Information Quality Evaluation Initiative
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110720" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Cognitive Analysis and Statistical Methods for Advanced Computer Aided
+Translation
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20111014" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO DE UNA APROXIMACION DESACOPLADA EN LA INTEGRACION MEDIA DE SEÑALES MULTIMODALES ASINCRONAS PARA LA CREACION DE INTERFACES FLEXIBLES.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120232" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AYUDA COMPLEMENTARIA DEL PROYECTO: MULTIMODAL INTERACTION IN PATTERN RECOGNITION AND COMPUTER VISION (MIPRCV)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120238" class="search-result enlace-linea">
+	                                	<span>
+	                                    	TEXT-ENTERPRISE 2.0
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130264" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DIANA-Applications: Finding Hidden Knowledge in Texts: Applications
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130266" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Search in Transcribed Manuscripts and Document Augmentation
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120603" class="search-result enlace-linea">
+	                                	<span>
+	                                    	tranScriptorium
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20120088" class="search-result enlace-linea">
+	                                	<span>
+	                                    	APPLICATION OF NATURAL LANGUAGE PROCESSING TO THE NEED OF THE UNIVERSITY.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110922" class="search-result enlace-linea">
+	                                	<span>
+	                                    	HERRAMIENTAS INTERACTIVAS PARA EL ANALISIS GENOMICO (HINT-GENOMIC)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20110941" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CAPTURA, TRANSCRIPCION Y GESTION MULTIMODAL E INTERACTIVA DE DOCUMENTOS MANUSCRITOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20130415" class="search-result enlace-linea">
+	                                	<span>
+	                                    	COGNITIVE ANALYSIS AND STATISTICAL METHODS FOR ADVANCED COMPUTER AIDED TRANSLATION (CASMACAT)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140444" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ESTUDIO DE LA ESCALABILIDAD DE LOS SISTEMAS DE KEY WORD SPOOTING.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140103" class="search-result enlace-linea">
+	                                	<span>
+	                                    	HERRAMIENTAS PARA EL INDEXADO, BUSQUEDA Y TRANSCRIPCION DE DOCUMENTOS MANUSCRITOS.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140261" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Copy detection on large scale social communities
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140337" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Adaptive learning and multimodality in machine translation and text transcription
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140550" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESARROLLO DE UNA PLATAFORMA TECNOLÓGICA ORIENTADA A LA EFICIENCIA DE LOS
+RECURSOS EN EL CAMPO DE LAS NUEVAS TECNOLOGÍAS INTERNET OF THINGS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150795" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INDEXACION DE MANUSCRITOS HISTORICOS PARA BUSQUEDAS CONTROLADAS POR EL USUARIO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150800" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Recognition and Enrichment of Archival Documents-READ
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150061" class="search-result enlace-linea">
+	                                	<span>
+	                                    	INTERNACIONALIZACION AUTOMATICA PARA LOCALIZACION JIT DE INTERFACES WEB
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150069" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SEGMENTACION Y TRANSCRIPCION INTERACTIVA DE DOCUMENTOS MANUSCRITOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20150266" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CAPTCHA BASADO EN EXPRESIONES MATEMATICAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140731" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Informes radiológicos y procesado de lenguaje natural-IR-LENA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20140749" class="search-result enlace-linea">
+	                                	<span>
+	                                    	RED DE EXCELENCIA MULTIMODAL INTERACTION IN PATTERN RECOGNITION AND COMPUTER VISION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160185" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CONTEXTO, MULTIMODOLIDAD Y COLABORACION DEL USUARIO EN PROCESO DE TEXTO MANUSCRITO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20160231" class="search-result enlace-linea">
+	                                	<span>
+	                                    	COMPRENSION DEL LENGUAJE EN LOS MEDIOS DE COMUNICACION SOCIAL-REPRESENTANDO CONTEXTOS DE FORMA CONTINUA
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180106" class="search-result enlace-linea">
+	                                	<span>
+	                                    	CARABELA: INDEZACION PROBABILISTICA DE COLECCIONES DE MANUSCRITOS PARA PROTECCION DEL PATRIMONIO HISTORICO SUBACUATICO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180054" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DEEP LEARNING FOR ADAPTATIVE AND MULTIMODAL INTERACTION IN PATTERN RECOGNITION (DELAMIPAR)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180452" class="search-result enlace-linea">
+	                                	<span>
+	                                    	RED TEMATICA EN TECNOLOGIAS DEL HABLA 2017
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190354" class="search-result enlace-linea">
+	                                	<span>
+	                                    	HISCLIMA: DOS SIGLOS DE DATOS CLIMATICOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20180967" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DEEP-LEARNING AND HPC TO BOOST BIOMEDICAL APPLICATIONS FOR HEALTH
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190711" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DEEP LEARNING FOR ADAPTATIVE AND MULTIMODAL INTERACTION IN PATTERN RECOGNITION
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190536" class="search-result enlace-linea">
+	                                	<span>
+	                                    	TRANSCRIPCION DE DOCUMENTOS CON PLATAFORMAS INTERACTIVAS UBICUAS MULTIMODALES
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190592" class="search-result enlace-linea">
+	                                	<span>
+	                                    	DESINFORMACION Y AGRESIVIDAD EN SOCIAL MEDIA: AGREGANDO INFORMACION Y ANALIZANDO EL LENGUAJE.
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190544" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SISTEMA AUTOMATICO DE ALERTA Y RECOMENDACION DE PRODUCTOS ALIMENTICIOS A PARTIR DE LA INFORMACION NUTRICIONAL CAPTURADA MEDIANTE UNA IMAGEN
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20190383" class="search-result enlace-linea">
+	                                	<span>
+	                                    	HOME- HISTORIA DE EUROPA MEDIEVAL
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20200081" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SELENE: SELF-MONITORED DEPENDABLE PLATFORM FOR HIGH-PERFORMANCE SAFETY-CRITICAL SYSTEMS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210639" class="search-result enlace-linea">
+	                                	<span>
+	                                    	SEARCHING IN THE SIMANCA ARCHIVE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20211063" class="search-result enlace-linea">
+	                                	<span>
+	                                    	IA EXPLICABLE PARA DESINFORMACIÓN Y DETECCIÓN DE CONSPIRACIÓN DURANTE INFODEMIAS (XAI-DISINFODEMICS)
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20210689" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Iberian Digital Media Research and Fact-Checking Hub
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20220868" class="search-result enlace-linea">
+	                                	<span>
+	                                    	LECTURA DE LABIOS EN ESPAÑOL EN ESCENARIOS REALISTAS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20220886" class="search-result enlace-linea">
+	                                	<span>
+	                                    	FAIRTRANSNLP-STEREOTYPES: IDENTIFICACIÓN DE ESTEREOTIPOS Y PREJUICIOS Y DESARROLLO DE SISTEMAS EQUITATIVOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20221492" class="search-result enlace-linea">
+	                                	<span>
+	                                    	MALICIOUS ACTORS PROFILING AND DETECTION IN ONLINE SOCIAL NETWORKS THROUGH ARTIFICIAL INTELLIGENCE
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20221449" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Desinformación y discurso de odio
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230848" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Red Temática en Tecnologías del Habla 2022
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20230594" class="search-result enlace-linea">
+	                                	<span>
+	                                    	TRUSTSEARCH
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240435" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Iberian Digital Media Observatory
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20240719" class="search-result enlace-linea">
+	                                	<span>
+	                                    	LIGHTWEIGHT VISION ENCODER DECODER FOR MULTI-MODAL TRANSCRIPTION PROBLEMS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20241133" class="search-result enlace-linea">
+	                                	<span>
+	                                    	Advancing Robust and Creative Human language technologies through CHallenge Events and Research
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20241001" class="search-result enlace-linea">
+	                                	<span>
+	                                    	BÚSQUEDA DE PATRONES MUSICALES EN MEDIOS DIGITALES DE IMAGEN Y AUDIO
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250782" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ADOPTANDO LA INCERTIDUMBRE EN MODELOS NEURONALES PROFUNDOS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20260921" class="search-result enlace-linea">
+	                                	<span>
+	                                    	LIGHTWEIGHT VISION ENCODER DECODER FOR MULTI-MODAL TRANSCRIPTION PROBLEMS
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20250759" class="search-result enlace-linea">
+	                                	<span>
+	                                    	ANNOTATE-MULTI2: Multimodal and Multisensor data-centric AI models
+	                                    </span>
+	                            	</a>
+								</li>
+								<li>
+									<a href="/exploraupv/ficha-proyecto/proyecto/20261065" class="search-result enlace-linea">
+	                                	<span>
+	                                    	AI-RESIST: Twinning for Trustworthy AI Against Propaganda, Polarization and Foreign Information Manipulation
+	                                    </span>
+	                            	</a>
+								</li>
+						</ul></div><input type="hidden" id="f:j_idt48_active" name="f:j_idt48_active" value="-1" autocomplete="off" /></div><script id="f:j_idt48_s" type="text/javascript">PrimeFaces.cw("AccordionPanel","widget_f_j_idt48",{id:"f:j_idt48",multiple:true});</script>
+		</div><input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:0" value="-7599804711440627758:1001576817429264651" autocomplete="off" />
+</form>
+						
+					</div>
+				</div>
+				
+        	</main>
+        
+        <footer class="imc--peu" id="imc--peu">
+			<!-- informaci&oacute; -->
+			<div class="imc--informacio">
+				<ul>
+					<li>
+						<a href="#"><span>Política de cookies</span></a>
+					</li>
+					<li>
+						<a href="http://www.upv.es/otros/como-llegar-upv/index-es.html" class="imc--ico imc--ubicacio"><span>Ubicación</span></a>
+					</li>
+					<li>
+						<a href="mailto:i2t@upv.es" class="imc--ico imc--correu"><span>i2t@upv.es</span></a>
+					</li>
+				</ul>
+			</div>
+			<!-- copy -->
+			<div class="imc--copy">
+				<p>© Universitat Politècnica de València</p> 
+			</div>
+		</footer>
+        
+        <script src="/exploraupv/js/plugins.js"></script>
+        <script src="/exploraupv/js/main.js"></script><div id="j_idt81"></div><script id="j_idt81_s" type="text/javascript">$(function(){PrimeFaces.cw("AjaxStatus","widget_j_idt81",{id:"j_idt81",start:function(){PF('statusDialog').show()},success:function(){PF('statusDialog').hide()}});});</script><div id="j_idt82" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container"><div class="ui-dialog-content ui-widget-content"><img id="j_idt83" src="/exploraupv/javax.faces.resource/ajaxloadingbar.gif.xhtml" alt="" /></div></div><script id="j_idt82_s" type="text/javascript">$(function(){PrimeFaces.cw("Dialog","statusDialog",{id:"j_idt82",draggable:false,resizable:false,modal:true});});</script>
+		
+		</div>
+		</div></body>
+
+</html>

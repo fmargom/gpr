@@ -1,0 +1,100 @@
+"""Tests de dataset + carga (SCRUM-35, 36) y de permisos de la Data API (SCRUM-58)."""
+
+from __future__ import annotations
+
+import csv
+from datetime import UTC, datetime
+
+import psycopg
+import pytest
+
+from connectors.uc3m import mapper as uc3m_mapper
+from connectors.uc3m import parser as uc3m
+from connectors.upv import mapper as upv_mapper
+from connectors.upv import parser as upv
+from connectors.uv import mapper as uv_mapper
+from connectors.uv import parser as uv
+from pipeline.build_dataset import build
+from pipeline.load import load
+from tests.conftest import fixture
+
+NOW = datetime(2026, 11, 7, tzinfo=UTC)
+
+
+@pytest.fixture
+def dataset(tmp_path):
+    """Dataset real en miniatura: 1 grupo por universidad, a partir de los fixtures HTML."""
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    records = {
+        "UPV": upv_mapper.to_record(
+            "IIAMA", upv.parse_lines_page(fixture("upv/lineas_IIAMA.html")),
+            url="https://aplicat.upv.es/exploraupv/ficha-investigacion/linea_investigacion/IIAMA", retrieved_at=NOW,
+        ),
+        "UV": uv_mapper.to_record(
+            "1286263401233", uv.parse_group_page(fixture("uv/grupo_1286263401233.html")),
+            url="https://www.uv.es/oferta-cientific-tecnologica/ca/g/GrupsInves.html?id=1286263401233",
+            retrieved_at=NOW,
+        ),
+        "UC3M": uc3m_mapper.to_record(
+            "1418666185270", uc3m.parse_group_page(fixture("uc3m/grupo_polymer_composites.html")),
+            url="https://www.uc3m.es/ss/Satellite/GruposInvestigacion/en/Detalle/Organismo_C/1418666185270/x",
+            retrieved_at=NOW,
+        ),
+    }  # fmt: skip
+    for code, rec in records.items():
+        (raw / f"{code}.jsonl").write_text(rec.model_dump_json() + "\n", encoding="utf-8")
+    out = tmp_path / "dataset"
+    manifest = build("test", raw_dir=raw, out_dir=out)
+    return out, manifest
+
+
+def test_build_dataset_cleans_and_counts(dataset):
+    out, manifest = dataset
+    assert manifest["counts"]["groups"] == 3
+    assert manifest["records_with_html"] == 0
+    with (out / "groups.csv").open(encoding="utf-8") as fh:
+        groups = {r["university_code"]: r for r in csv.DictReader(fh)}
+    assert groups["UV"]["language"] == "ca"
+    assert groups["UC3M"]["language"] == "en"
+    assert groups["UPV"]["language"] == "es"
+    with (out / "researchers.csv").open(encoding="utf-8") as fh:
+        names = {r["full_name"] for r in csv.DictReader(fh)}
+    assert "Girbes Juan, Vicent" in names  # mayúsculas normalizadas
+
+
+@pytest.mark.db
+def test_load_is_idempotent(seeded_db, dataset):
+    out, manifest = dataset
+    with psycopg.connect(seeded_db) as conn:
+        first = load(conn, out)
+        second = load(conn, out)
+    assert first == second  # 2ª ejecución: mismos totales, sin duplicados
+    assert first["groups"]["en_dataset"] == 3
+    assert first["lines"]["en_dataset"] == manifest["counts"]["lines"]
+    with psycopg.connect(seeded_db) as conn:
+        ror, city = conn.execute("SELECT ror_id, city FROM university WHERE code = 'UC3M'").fetchone()
+        director = conn.execute(
+            """SELECT r.full_name FROM group_researcher gr JOIN researcher r ON r.id = gr.researcher_id
+               JOIN research_group g ON g.id = gr.group_id WHERE g.external_id = 'grp2281' AND gr.role = 'director'"""
+        ).fetchone()[0]
+    assert (ror, city) == ("https://ror.org/03ths8210", "Madrid")
+    assert director == "González Benito, Francisco Javier"
+
+
+@pytest.mark.db
+def test_anon_role_is_read_only_and_hides_embeddings(seeded_db):
+    with psycopg.connect(seeded_db, autocommit=True) as conn:
+        conn.execute("SET ROLE anon")
+        assert conn.execute("SELECT count(*) FROM university").fetchone()[0] >= 3
+        assert conn.execute("SELECT count(name) FROM research_line").fetchone()[0] > 0
+        for stmt in (
+            "SELECT embedding FROM research_line LIMIT 1",
+            "SELECT search_tsv FROM research_group LIMIT 1",
+            "INSERT INTO university (code, name, city, source_url) VALUES ('X', 'x', 'x', 'x')",
+            "UPDATE research_group SET name = 'x'",
+            "DELETE FROM group_researcher",
+            "SELECT * FROM search_lexical('agua')",
+        ):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(stmt)

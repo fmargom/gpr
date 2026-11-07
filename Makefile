@@ -1,0 +1,22 @@
+# Requiere DATABASE_URL, p.ej.:
+#   export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/gpr
+PSQL = psql "$(DATABASE_URL)" -v ON_ERROR_STOP=1 -q
+SCHEMA ?= db/create_schema.sql
+SEARCH_SQL ?= db/search.sql
+
+.PHONY: db-schema db-seed db-unseed db-check
+
+db-schema:  ## Crea/actualiza el esquema y las funciones de búsqueda (idempotente)
+	$(PSQL) -f $(SCHEMA)
+	$(PSQL) -f $(SEARCH_SQL)
+	$(PSQL) -f db/rls.sql
+
+db-seed: db-schema  ## Carga los datos sintéticos (idempotente)
+	$(PSQL) -f db/seed.sql
+	@$(MAKE) --no-print-directory db-check
+
+db-unseed:  ## Borra solo los datos sintéticos
+	$(PSQL) -f db/unseed.sql
+
+db-check:  ## Muestra el recuento de filas por tabla
+	@$(PSQL) -c "SELECT (SELECT count(*) FROM university) AS universidades, (SELECT count(*) FROM research_group) AS grupos, (SELECT count(*) FROM research_line) AS lineas, (SELECT count(*) FROM researcher) AS investigadores, (SELECT count(*) FROM group_researcher) AS pertenencias"
