@@ -7,27 +7,62 @@ Jira: proyecto **SCRUM** · <https://fmargom.atlassian.net/jira/software/project
 ## Estructura
 
 ```
+backend/app/        API FastAPI: /health, /search                          SCRUM-57, 79
+connectors/         Conectores UPV, UV y UC3M (extractor/parser/mapper)     SCRUM-30..34
+pipeline/           scrape -> build_dataset (limpieza) -> load; quality     SCRUM-35..40
+data/
+  universities.csv  Universidades normalizadas con ROR                     SCRUM-37
+  raw/<fecha>/      Salida cruda del scraping (JSONL) + manifiesto
+  dataset/<fecha>/  Dataset versionado (CSV) + manifest.json con checksums
 db/
-  create_schema.sql   Esquema MVP idempotente (PostgreSQL + pgvector)      SCRUM-28
-  seed.sql            Datos sintéticos: 3 universidades, 10 grupos, 30 líneas SCRUM-29
-  unseed.sql          Borra solo los datos sintéticos
-docs/
-  fuentes/            Fichas de las 3 fuentes de datos                     SCRUM-22, 23, 25
-  modelo-datos/       Modelo de datos, diagrama ER, multigrupo y nulos     SCRUM-26, 27
-  gestion/            Registro de riesgos y decisiones                     SCRUM-18
-Makefile
+  create_schema.sql Esquema MVP idempotente (PostgreSQL + pgvector)         SCRUM-28
+  search.sql        Búsqueda léxica multicampo + filtros                   SCRUM-41, 42
+  rls.sql           RLS y permisos de solo lectura para la Data API         SCRUM-58
+  seed.sql          Datos sintéticos (3 universidades, 10 grupos, 30 líneas) SCRUM-29
+docs/               Fuentes, modelo de datos, gestión, calidad, desarrollo
+frontend/           Next.js (SCRUM-61 y siguientes)
+tests/              pytest: parsers con fixtures HTML, pipeline, API, permisos
 ```
 
-## Base de datos
+## Puesta en marcha (local)
 
-Requisitos: `psql` y una base PostgreSQL ≥ 13 con las extensiones **pgvector** (≥ 0.5, para HNSW) y **unaccent**. Supabase incluye las dos.
+Requisitos: [uv](https://docs.astral.sh/uv/), `psql` y Docker (o OrbStack).
 
 ```bash
-export DATABASE_URL=postgresql://usuario:clave@host:5432/basedatos
+uv sync                                    # Python 3.11 + dependencias
+cp .env.example .env                       # y rellenar
 
-make db-schema   # crea/actualiza el esquema (se puede repetir)
-make db-seed     # esquema + datos sintéticos + recuento de filas (se puede repetir)
-make db-unseed   # elimina solo los datos sintéticos (external_id 'SEED-%')
+# Postgres local con pgvector (la misma imagen que usa la CI)
+docker run -d --name gpr-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=gpr -p 55433:5432 pgvector/pgvector:pg16
+export DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr
+
+make db-schema                             # esquema + búsqueda + RLS (idempotente)
+make db-seed                               # o cargar el dataset real:
+uv run python -m pipeline.load             # último data/dataset/<fecha>/
+
+uv run uvicorn backend.app.main:app --reload
+curl "localhost:8000/search?q=visión%20por%20computador&city=Valencia"
 ```
 
-En local con macOS/Homebrew: `brew install pgvector` (para la versión de PostgreSQL instalada).
+## Pipeline de datos
+
+```bash
+uv run python -m pipeline.scrape                         # ~40 min; respeta robots.txt y rate limit
+uv run python -m pipeline.build_dataset --date AAAA-MM-DD   # limpieza + idioma -> CSV
+uv run python -m pipeline.quality --date AAAA-MM-DD --check-urls 10
+DATABASE_URL=... uv run python -m pipeline.load          # idempotente
+```
+
+## Tests y calidad
+
+```bash
+docker exec gpr-pg psql -U postgres -c "CREATE DATABASE gpr_test"   # una vez
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr_test uv run pytest
+uv run ruff check . && uv run ruff format --check .
+```
+
+Sin `TEST_DATABASE_URL`, los tests de base de datos se saltan. La CI (GitHub Actions) los ejecuta siempre contra `pgvector/pgvector:pg16`.
+
+## Ramas y despliegue
+
+Ver [docs/desarrollo/ramas.md](docs/desarrollo/ramas.md): `feature/*` → PR a `develop` (Dev) → PR a `main` (Prod, al final de cada sprint).
