@@ -76,7 +76,8 @@ def test_load_is_idempotent(seeded_db, dataset):
         ror, city = conn.execute("SELECT ror_id, city FROM university WHERE code = 'UC3M'").fetchone()
         director = conn.execute(
             """SELECT r.full_name FROM group_researcher gr JOIN researcher r ON r.id = gr.researcher_id
-               JOIN research_group g ON g.id = gr.group_id WHERE g.external_id = 'grp2281' AND gr.role = 'director'"""
+               JOIN research_group g ON g.id = gr.group_id
+               WHERE g.external_id = 'uc3m-1418666185270' AND gr.role = 'director'"""
         ).fetchone()[0]
     assert (ror, city) == ("https://ror.org/03ths8210", "Madrid")
     assert director == "González Benito, Francisco Javier"
