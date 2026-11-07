@@ -48,6 +48,40 @@ def _norm_person(name: str) -> frozenset[str]:
     return frozenset(re.findall(r"[a-z]+", s))
 
 
+_NUM = re.compile(r"^(\d+(?:\.\d+)*)\.?\s*(.*)$")
+
+
+def _parse_lines(block) -> list[dict]:
+    """Líneas de investigación. Maquetación habitual: <ul><li>. Alternativa: texto numerado en <p>/<br>
+    ("1. Categoría" y debajo "1.1 Línea"): los títulos de primer nivel con hijos pasan a ser categoría."""
+    if block is None:
+        return []
+    items = [_text(li) for li in block.select("li") if _text(li)]
+    if items:
+        return [{"name": t, "category": None} for t in items]
+    for br in block.find_all("br"):
+        br.replace_with("\n")
+    h2 = block.find("h2")
+    if h2:
+        h2.extract()
+    frags = [" ".join(f.split()) for f in block.get_text("\n").split("\n")]
+    frags = [f for f in frags if f]
+    parsed = []
+    for f in frags:
+        m = _NUM.match(f)
+        parsed.append((m.group(1), m.group(2).strip()) if m and m.group(2) else (None, f))
+    out, category = [], None
+    for i, (num, text) in enumerate(parsed):
+        nxt = parsed[i + 1][0] if i + 1 < len(parsed) else None
+        if num and "." not in num and nxt and nxt.startswith(num + "."):
+            category = text  # encabezado con sub-líneas
+            continue
+        if num and "." not in num:
+            category = None
+        out.append({"name": text, "category": category})
+    return out
+
+
 def parse_group_page(html: str) -> dict:
     soup = _soup(html)
     name = _text(soup.select_one(".contTitulo h1"))
@@ -57,7 +91,7 @@ def parse_group_page(html: str) -> dict:
     head = _text(soup.select_one("dd.Responsable")) or None
     web = soup.select_one("dd.Web a[href]")
 
-    lines = [_text(li) for li in soup.select(".LineasInvestigacion li") if _text(li)]
+    lines = _parse_lines(soup.select_one(".LineasInvestigacion"))
 
     members = [_text(li) for li in soup.select(".MiembrosGrupo li") if _text(li)]
     head_key = _norm_person(head) if head else None
@@ -87,7 +121,7 @@ def parse_group_page(html: str) -> dict:
         "name": name,
         "acronym": acronym,
         "area": area,
-        "website": web["href"].strip() if web else None,
+        "website": urljoin(ORIGIN, web["href"].strip()) if web else None,  # a veces es relativa
         "lines": lines,
         "people": people,
         "vivo_id": vivo_id,

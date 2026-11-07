@@ -17,6 +17,7 @@ PEOPLE_SECTIONS = {
     "membres": "member",
     "integrants": "member",
     "investigadors/es": "member",
+    "equip de treball": "member",
 }
 
 
@@ -78,13 +79,35 @@ def parse_group_page(html: str) -> dict:
             title_node.extract()
             description = "\n".join(_text(p) for p in block.find_all("p") if _text(p)) or _text(block)
         elif titol == "línies d'investigació":
-            for li in block.select("li"):
-                a = li.find("a", href=True)
-                if not a:
+            # Dos maquetaciones: <li><a>título</a><p>desc</p></li>  y  <p><a>título</a></p><p>desc</p>
+            for a in block.find_all("a", href=True):
+                if "OCTLiniaInves" not in a["href"]:
                     continue
                 lid = parse_qs(urlsplit(a["href"]).query).get("id", [None])[0]
-                p = li.find("p")
-                lines.append({"name": _text(a), "description": _text(p) or None, "external_id": lid})
+                li = a.find_parent("li")
+                if li is not None:
+                    desc = li.find("p")
+                else:
+                    par = a.find_parent("p")
+                    nxt = par.find_next_sibling("p") if par else None
+                    desc = nxt if nxt is not None and not nxt.find("a") else None
+                lines.append({"name": _text(a), "description": _text(desc) or None, "external_id": lid})
+        elif titol == "personal investigador no uv":
+            # Lista simple "Nombre - Institución" bajo subtítulos <strong> (p.ej. "Col·laboradors/es").
+            for li in block.find_all("li"):
+                heading = li.find_previous("strong")
+                sub = _text(heading).casefold() if heading else ""
+                person, _, institution = _text(li).partition(" - ")
+                if person:
+                    people.append(
+                        {
+                            "full_name": person.strip(),
+                            "role": PEOPLE_SECTIONS.get(sub, "collaborator"),
+                            "position": institution.strip() or None,  # institución de origen (externo)
+                            "external_id": None,
+                            "profile_url": None,
+                        }
+                    )
         elif titol in PEOPLE_SECTIONS:
             role = PEOPLE_SECTIONS[titol]
             for card in block.select(".contacte-card"):

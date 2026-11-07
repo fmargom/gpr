@@ -11,12 +11,14 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import ssl
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.robotparser import RobotFileParser
 
 import httpx
+import truststore
 
 log = logging.getLogger(__name__)
 
@@ -48,6 +50,8 @@ class PoliteClient:
             headers={"User-Agent": user_agent, "Accept-Language": "es,ca;q=0.8,en;q=0.5"},
             timeout=timeout,
             follow_redirects=True,
+            # Almacén de certificados del sistema: tolera cadenas incompletas (p.ej. www.uc3m.es)
+            verify=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT),
         )
         self._last_request: dict[str, float] = {}
         self._robots: dict[str, RobotFileParser] = {}

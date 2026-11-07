@@ -136,6 +136,13 @@ def build(date: str, raw_dir: Path | None = None, out_dir: Path | None = None) -
 
     rows["researchers"] = list(researchers.values())
 
+    # Claves naturales únicas: si una fuente repite un id, se para aquí y no en la carga.
+    dup_groups = Counter((r["university_code"], r["external_id"]) for r in rows["groups"])
+    dup_lines = Counter((r["university_code"], r["group_external_id"], r["name"]) for r in rows["lines"])
+    dups = [k for k, n in (dup_groups + dup_lines).items() if n > 1]
+    if dups:
+        raise ValueError(f"Claves duplicadas en el dataset: {dups[:10]}")
+
     # Comprobación SCRUM-38: ningún texto con HTML residual
     html_left = sum(
         1 for kind in ("groups", "lines") for r in rows[kind] for f in ("name", "description") if has_html(r[f])

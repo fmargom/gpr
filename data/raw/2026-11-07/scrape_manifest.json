@@ -1,0 +1,37 @@
+{
+  "universities": {
+    "UPV": {
+      "finished_at": "2026-11-07T18:26:56+00:00",
+      "duration_s": 69.2,
+      "discovered": 67,
+      "groups": 67,
+      "lines": 1121,
+      "memberships": 0,
+      "errors": [],
+      "limit": null
+    },
+    "UV": {
+      "finished_at": "2026-11-07T19:15:26+00:00",
+      "duration_s": 4.6,
+      "discovered": 451,
+      "groups": 451,
+      "lines": 1573,
+      "memberships": 2564,
+      "errors": [],
+      "limit": null
+    },
+    "UC3M": {
+      "finished_at": "2026-11-07T19:13:15+00:00",
+      "duration_s": 0.4,
+      "discovered": 136,
+      "groups": 136,
+      "lines": 1086,
+      "memberships": 2346,
+      "errors": [],
+      "limit": null
+    }
+  },
+  "user_agent": "GPR-research-bot/0.1 (academic project; +https://github.com/fmargom/gpr)",
+  "date": "2026-11-07",
+  "http_requests": 722
+}
