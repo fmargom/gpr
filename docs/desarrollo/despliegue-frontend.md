@@ -1,6 +1,9 @@
 # Despliegue del frontend en Vercel (SCRUM-73)
 
-Un único proyecto Vercel conectado al repositorio de GitHub:
+Un único proyecto Vercel (`gpr`, team `ordantis-8590s-projects`) conectado al repositorio de GitHub:
+
+- **Prod:** https://gpr-plum.vercel.app
+- **Dev** (alias fijo de la rama `develop`): https://gpr-git-develop-ordantis-8590s-projects.vercel.app
 
 | Entorno | Rama | Tipo en Vercel | Backend (`NEXT_PUBLIC_API_URL`) | Supabase |
 |---|---|---|---|---|
@@ -28,8 +31,8 @@ Un único proyecto Vercel conectado al repositorio de GitHub:
 
 Cada servicio de Render debe permitir el dominio de su frontend en `CORS_ORIGINS` (SCRUM-57):
 
-- Render Prod: `CORS_ORIGINS=https://<dominio-prod>.vercel.app`
-- Render Dev: `CORS_ORIGINS=https://<dominio-dev>.vercel.app`
+- Render Prod: `CORS_ORIGINS=https://gpr-plum.vercel.app`
+- Render Dev: `CORS_ORIGINS=https://gpr-git-develop-ordantis-8590s-projects.vercel.app,http://localhost:3000`
 
 Supabase no necesita CORS: la clave publicable funciona desde cualquier origen y RLS solo permite lectura.
 

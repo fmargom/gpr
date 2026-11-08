@@ -5,8 +5,8 @@ Dos servicios web definidos en [`render.yaml`](../../render.yaml) (Blueprint), c
 
 | Entorno | Servicio | Rama | `APP_ENV` | Base de datos | `CORS_ORIGINS` |
 |---|---|---|---|---|---|
-| **Dev** | `gpr-api-dev` | `develop` | `dev` | Supabase (proyecto compartido, D-05) | URL del frontend Dev (Vercel, rama `develop`) |
-| **Prod** | `gpr-api-prod` | `main` | `prod` | Supabase (el mismo) | URL de producción del frontend (Vercel) |
+| **Dev** | `gpr-api-dev` | `develop` | `dev` | Supabase (proyecto compartido, D-05) | `https://gpr-git-develop-ordantis-8590s-projects.vercel.app,http://localhost:3000` |
+| **Prod** | `gpr-api-prod` | `main` | `prod` | Supabase (el mismo) | `https://gpr-plum.vercel.app` |
 
 Plan *free*, región Frankfurt (la más cercana a Supabase `eu-west-3`). Cada push a la rama redespliega
 solo si cambian `backend/`, `pyproject.toml`, `uv.lock` o `render.yaml`.
@@ -18,8 +18,8 @@ solo si cambian `backend/`, `pyproject.toml`, `uv.lock` o `render.yaml`.
    - `DATABASE_URL`: Supabase → *Connect* → **Session pooler**
      (`postgresql://postgres.<ref>:<contraseña>@aws-1-eu-west-3.pooler.supabase.com:5432/postgres`).
      Es la misma cadena que el `.env` local. Usar el pooler (IPv4), no la conexión directa (solo IPv6).
-   - `CORS_ORIGINS`: la URL del frontend de ese entorno, sin barra final (p. ej. `https://gpr-dev.vercel.app`).
-     Varias, separadas por comas. Si aún no existe el frontend, poner `http://localhost:3000` y cambiarla después.
+   - `CORS_ORIGINS`: la URL del frontend de ese entorno, sin barra final; varias, separadas por comas
+     (valores en la tabla de arriba). Dev usa el alias fijo de la rama `develop` en Vercel, no las URLs por commit.
 3. *Apply*. La primera build tarda unos minutos.
 4. Copiar las URLs `https://gpr-api-dev.onrender.com` y `https://gpr-api-prod.onrender.com` (Render puede añadir un
    sufijo si el nombre está cogido) y ponerlas en Vercel como `NEXT_PUBLIC_API_URL`

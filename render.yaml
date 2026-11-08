@@ -20,7 +20,7 @@ services:
         value: dev
       - key: DATABASE_URL       # Supabase -> Connect -> Session pooler (postgresql://postgres.<ref>:...@aws-1-eu-west-3.pooler.supabase.com:5432/postgres)
         sync: false
-      - key: CORS_ORIGINS       # URL del frontend Dev en Vercel (sin barra final); varias separadas por comas
+      - key: CORS_ORIGINS       # https://gpr-git-develop-ordantis-8590s-projects.vercel.app,http://localhost:3000
         sync: false
       - key: DB_POOL_MAX
         value: "3"
@@ -42,7 +42,7 @@ services:
         value: prod
       - key: DATABASE_URL
         sync: false
-      - key: CORS_ORIGINS       # URL de producción del frontend en Vercel
+      - key: CORS_ORIGINS       # https://gpr-plum.vercel.app
         sync: false
       - key: DB_POOL_MAX
         value: "3"
