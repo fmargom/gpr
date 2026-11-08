@@ -82,9 +82,7 @@ export function warmUpApi(): void {
   if (warmedUp || typeof window === "undefined") return;
   warmedUp = true;
   try {
-    fetch(`${apiBaseUrl()}/health`, { cache: "no-store", signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(
-      () => {},
-    );
+    fetch(`${apiBaseUrl()}/health`, { cache: "no-store", signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => {});
   } catch {
     // Sin NEXT_PUBLIC_API_URL: no hay nada que despertar.
   }

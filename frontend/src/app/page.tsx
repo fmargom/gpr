@@ -36,6 +36,12 @@ export default function HomePage() {
           <div className="mt-8 text-left">
             <SearchBox autoFocus />
           </div>
+          <p className="mt-3 text-sm text-muted">
+            ¿Prefieres contarlo con tus palabras?{" "}
+            <Link href="/chat" className="font-medium text-brand hover:underline">
+              Habla con el asistente →
+            </Link>
+          </p>
           <div className="mt-5">
             <p className="text-sm text-subtle">Prueba con:</p>
             <ul className="mt-2 flex flex-wrap justify-center gap-2">
