@@ -1,0 +1,14 @@
+# Solo backend/, pyproject.toml y uv.lock entran en la imagen; nada de secretos ni datos.
+.env
+.env.*
+.git
+.venv
+**/__pycache__
+data/
+frontend/
+docs/
+tests/
+evaluation/
+connectors/
+pipeline/
+db/
