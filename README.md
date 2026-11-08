@@ -81,3 +81,5 @@ Ver [docs/desarrollo/ramas.md](docs/desarrollo/ramas.md): `feature/*` → PR a `
 
 - Backend en Render (Dev y Prod): [docs/desarrollo/despliegue-backend.md](docs/desarrollo/despliegue-backend.md), `render.yaml` y `backend/Dockerfile`.
 - Frontend en Vercel: [docs/desarrollo/despliegue-frontend.md](docs/desarrollo/despliegue-frontend.md).
+- Release a Prod y comprobación post-despliegue: [docs/desarrollo/release.md](docs/desarrollo/release.md) (`uv run python scripts/smoke.py`).
+- Sprint Review 1, guion de la demo y vídeo de respaldo: [docs/gestion/sprint-review-1.md](docs/gestion/sprint-review-1.md).
