@@ -1,0 +1,105 @@
+{
+  "version": "2026-11-08",
+  "dataset": "2026-11-07",
+  "criteria": "docs/evaluacion/benchmark.md",
+  "grades": {
+    "2": "Muy relevante: trabaja explícitamente las dos facetas de la consulta (técnica aplicada al dominio).",
+    "1": "Relevante: una faceta es central en el grupo y la otra aparece de forma explícita aunque secundaria."
+  },
+  "queries": [
+    {
+      "id": "Q1",
+      "topic": "Data Science + aviación",
+      "query": "ciencia de datos y aprendizaje automático para aviación y tráfico aéreo",
+      "relevant": [
+        {"university_code": "UC3M", "external_id": "uc3m-1418664718682", "name": "Aerospace Engineering Research Group", "grade": 2, "why": "Líneas 'Artificial Intelligence Applications to Air Traffic Management' y optimización de trayectorias"},
+        {"university_code": "UC3M", "external_id": "uc3m-1422545966182", "name": "Applied Artificial Intelligence Group (GIAA)", "grade": 2, "why": "Aprendizaje automático y fusión de datos con línea 'Air Traffic Control (ATC)'"}
+      ]
+    },
+    {
+      "id": "Q2",
+      "topic": "IA + energía",
+      "query": "inteligencia artificial aplicada a la energía",
+      "relevant": [
+        {"university_code": "UC3M", "external_id": "uc3m-1418710009537", "name": "Energy Analytics", "grade": 2, "why": "Predicción de series temporales masivas y optimización con big data para energía"},
+        {"university_code": "UPV", "external_id": "vrAIn", "name": "Institut Universitari Valencià d'investigació en Intel·ligència Artificial", "grade": 1, "why": "Instituto de IA; línea 'IA e industria: sostenibilidad' con asignación de energía y eficiencia energética"},
+        {"university_code": "UPV", "external_id": "ITACA", "name": "Instituto Universitario de Tecnologías de la Información y Comunicaciones", "grade": 1, "why": "Líneas de redes de energía inteligente y uso eficiente de la energía junto a big data"},
+        {"university_code": "UPV", "external_id": "ITI", "name": "Instituto Universitario Mixto de Tecnología Informática", "grade": 1, "why": "Línea de IA y aprendizaje más línea de eficiencia energética"},
+        {"university_code": "UPV", "external_id": "17", "name": "Departamento De Informática De Sistemas Y Computadores", "grade": 1, "why": "Planificación con técnicas de IA y planificación orientada al ahorro energético"}
+      ]
+    },
+    {
+      "id": "Q3",
+      "topic": "Computer vision + agricultura",
+      "query": "visión por computador aplicada a la agricultura",
+      "relevant": [
+        {"university_code": "UPV", "external_id": "AI2", "name": "Instituto Universitario de Automática e Informática Industrial", "grade": 2, "why": "Inspección hiperespectral y visual automática de productos alimenticios"},
+        {"university_code": "UPV", "external_id": "14", "name": "Departamento De Ingeniería Rural Y Agroalimentaria", "grade": 1, "why": "Imagen térmica para estrés hídrico de cultivos y robótica agrícola"},
+        {"university_code": "UV", "external_id": "1286221094541", "name": "Grup d'Investigació en Laboratori d'Observació de la Terra", "grade": 1, "why": "Procesado de imágenes de teledetección con aplicaciones en agricultura"},
+        {"university_code": "UPV", "external_id": "IIAMA", "name": "Instituto Universitario de Ingeniería del Agua y del Medio Ambiente", "grade": 1, "why": "Gestión del riego mediante teledetección"}
+      ]
+    },
+    {
+      "id": "Q4",
+      "topic": "NLP + derecho",
+      "query": "procesamiento del lenguaje natural para textos jurídicos",
+      "relevant": [
+        {"university_code": "UPV", "external_id": "vrAIn", "name": "Institut Universitari Valencià d'investigació en Intel·ligència Artificial", "grade": 1, "why": "PLN y minería de textos; argumentación computacional, privacidad e IA responsable"},
+        {"university_code": "UC3M", "external_id": "uc3m-1418694608758", "name": "Society, Technology and Business Law (SOCITEC)", "grade": 1, "why": "Derecho con línea 'Commercial law and artificial intelligence'"},
+        {"university_code": "UC3M", "external_id": "uc3m-1418694147364", "name": "Private Law in the digital environment", "grade": 1, "why": "Derecho privado digital con línea sobre IA y responsabilidad civil"}
+      ]
+    },
+    {
+      "id": "Q5",
+      "topic": "Ciberseguridad + redes",
+      "query": "ciberseguridad en redes de comunicaciones",
+      "relevant": [
+        {"university_code": "UC3M", "external_id": "uc3m-1371276113709", "name": "Network Technologies", "grade": 2, "why": "Redes (5G, inalámbricas, vehiculares) con línea 'Security in Computer Networks'"},
+        {"university_code": "UC3M", "external_id": "uc3m-1438388918079", "name": "COSEC (COmputer SECurity Lab)", "grade": 2, "why": "Seguridad y privacidad, incluida seguridad en VANET y dispositivos conectados"},
+        {"university_code": "UPV", "external_id": "39", "name": "Departamento De Comunicaciones", "grade": 2, "why": "Ejecución segura en CPS e IoT junto a comunicaciones y redes IoT"},
+        {"university_code": "UPV", "external_id": "ITEAM", "name": "Instituto Universitario de Telecomunicación y Aplicaciones Multimedia", "grade": 1, "why": "Telecomunicaciones con línea de criptografía cuántica"},
+        {"university_code": "UV", "external_id": "1286228135740", "name": "Grup d'Investigació en Laboratori Integrat de Sistemes Intel·ligents i Tecnologies de la Informació a Trànsit", "grade": 1, "why": "Seguridad informática y privacidad junto a comunicaciones móviles"}
+      ]
+    },
+    {
+      "id": "Q6",
+      "topic": "Optimización + logística",
+      "query": "optimización de rutas y logística",
+      "relevant": [
+        {"university_code": "UPV", "external_id": "CIGIP", "name": "Centro de Investigación en Gestión e Ingeniería de la Producción", "grade": 2, "why": "Algoritmos para transporte y logística; optimización de la cadena de suministro"},
+        {"university_code": "UPV", "external_id": "ITI", "name": "Instituto Universitario Mixto de Tecnología Informática", "grade": 2, "why": "Optimización aplicada con metaheurísticas a routing y logística"},
+        {"university_code": "UPV", "external_id": "28", "name": "Departamento De Organización De Empresas", "grade": 2, "why": "Planificación y programación de la producción y sistemas de suministro"},
+        {"university_code": "UC3M", "external_id": "uc3m-1422550438519", "name": "Engineering Management Group", "grade": 1, "why": "Cadena de suministro y logística industrial"},
+        {"university_code": "UPV", "external_id": "39", "name": "Departamento De Comunicaciones", "grade": 1, "why": "Línea de transformación digital del transporte y la logística"},
+        {"university_code": "UPV", "external_id": "ITT", "name": "Instituto del Transporte y Territorio", "grade": 1, "why": "Modelos de transporte y optimización de recursos ferroviarios"}
+      ]
+    },
+    {
+      "id": "Q7",
+      "topic": "Imágenes + cáncer",
+      "query": "análisis de imagen médica para el diagnóstico del cáncer",
+      "relevant": [
+        {"university_code": "UV", "external_id": "1286229465003", "name": "Grup d'Investigació en Traslacional de Tumors Sòlids Pediàtrics", "grade": 2, "why": "Análisis de microscopía digital en histopatología de tumores"},
+        {"university_code": "UPV", "external_id": "09", "name": "Departamento De Estadística E Investigación Operativa Aplicadas Y Calidad", "grade": 2, "why": "Análisis de imágenes de resonancia magnética, con tumores como caso de uso"},
+        {"university_code": "UPV", "external_id": "ISIRYM", "name": "Instituto Universitario de Investigación de Seguridad Industrial, Radiofísica y Medioambiental", "grade": 2, "why": "Evaluación de imágenes radiográficas para localizar tumores; cribado de cáncer de mama"},
+        {"university_code": "UC3M", "external_id": "uc3m-1418660804374", "name": "Biomedical Imaging and Instrumentation Group", "grade": 1, "why": "Procesado avanzado de imagen biomédica con IA (radiología, microscopía)"},
+        {"university_code": "UC3M", "external_id": "uc3m-1371353738082", "name": "BSEL - Biomedical Sciences and Engineering Laboratory", "grade": 1, "why": "Imagen biomédica y tratamientos guiados por imagen; terapias para cáncer"},
+        {"university_code": "UV", "external_id": "1286229850462", "name": "Grup d'Investigació en Radiofísica i Instrumentació Nuclear en Medicina", "grade": 1, "why": "Oncología radioterápica e instrumentación nuclear; algoritmos para lesiones tumorales"},
+        {"university_code": "UPV", "external_id": "ITACA", "name": "Instituto Universitario de Tecnologías de la Información y Comunicaciones", "grade": 1, "why": "Línea de procesamiento de imágenes médicas"},
+        {"university_code": "UPV", "external_id": "I3M", "name": "Instituto de Instrumentación para Imagen Molecular", "grade": 1, "why": "Imagen molecular e imagen médica"}
+      ]
+    },
+    {
+      "id": "Q8",
+      "topic": "Satélites + incendios",
+      "query": "teledetección por satélite de incendios forestales",
+      "relevant": [
+        {"university_code": "UV", "external_id": "1286229541778", "name": "Grup d'Investigació en Unitat de Canvi Global", "grade": 2, "why": "Imágenes de satélite para seguimiento de desastres naturales e incendios forestales"},
+        {"university_code": "UV", "external_id": "1286234270510", "name": "Grup d'Investigació en Canvi Climàtic, Riscos Meteorològics i Inputs al Sistema Hidrològic en la Mediterrània", "grade": 2, "why": "Teledetección y riesgos meteorológicos, incluidos los incendios forestales"},
+        {"university_code": "UPV", "external_id": "15", "name": "Departamento De Ingeniería Cartográfica Geodesia Y Fotogrametría", "grade": 2, "why": "Cartografía de combustibles forestales con LiDAR y teledetección"},
+        {"university_code": "UPV", "external_id": "ITEAM", "name": "Instituto Universitario de Telecomunicación y Aplicaciones Multimedia", "grade": 2, "why": "Aplicaciones satelitales de detección remota para desastres, incluidos incendios"},
+        {"university_code": "UPV", "external_id": "IIAMA", "name": "Instituto Universitario de Ingeniería del Agua y del Medio Ambiente", "grade": 1, "why": "Incendios forestales y sequías; teledetección aplicada al riego"}
+      ]
+    }
+  ]
+}
