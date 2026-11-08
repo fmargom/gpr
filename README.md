@@ -7,7 +7,7 @@ Jira: proyecto **SCRUM** · <https://fmargom.atlassian.net/jira/software/project
 ## Estructura
 
 ```
-backend/app/        API FastAPI: /health, /search                          SCRUM-57, 79
+backend/app/        API FastAPI: /health, /search, /recommend, /chat        SCRUM-57, 59, 79
 connectors/         Conectores UPV, UV y UC3M (extractor/parser/mapper)     SCRUM-30..34
 pipeline/           scrape -> build_dataset (limpieza) -> load; quality     SCRUM-35..40
 evaluation/         Benchmark de 8 consultas + P@5, P@10 y MRR              SCRUM-75, 76
@@ -61,6 +61,9 @@ uv run python -m evaluation.run      # P@5, P@10 y MRR de la búsqueda sobre el 
 ```
 
 Criterio de anotación y resultados en [docs/evaluacion/benchmark.md](docs/evaluacion/benchmark.md).
+Con `--system concepts` se evalúa la recuperación del asistente (Gemini + `search_concepts`).
+
+API del backend (`/search`, `/recommend`, `/chat`): [docs/desarrollo/api-backend.md](docs/desarrollo/api-backend.md).
 
 ## Tests y calidad
 

@@ -25,8 +25,8 @@ solo si cambian `backend/`, `pyproject.toml`, `uv.lock` o `render.yaml`.
    sufijo si el nombre está cogido) y ponerlas en Vercel como `NEXT_PUBLIC_API_URL`
    (ver [despliegue-frontend.md](despliegue-frontend.md)).
 
-**Clave del LLM:** el backend aún no la usa (`/chat` llega en Sprint 2, SCRUM-59). Cuando se añada, irá como
-otra variable `sync: false` en los dos servicios. La clave `service_role` de Supabase **no** se usa.
+**Clave del LLM:** `GEMINI_API_KEY` (Google AI Studio), variable `sync: false` en los dos servicios. Sin ella,
+`/chat` responde sin LLM (`/health` → `"llm": "not_configured"`). La clave `service_role` de Supabase **no** se usa.
 
 ## Comprobación (criterio de aceptación)
 

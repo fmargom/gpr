@@ -96,6 +96,7 @@ def test_anon_role_is_read_only_and_hides_embeddings(seeded_db):
             "UPDATE research_group SET name = 'x'",
             "DELETE FROM group_researcher",
             "SELECT * FROM search_lexical('agua')",
+            """SELECT * FROM search_concepts('[["agua"]]')""",
         ):
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 conn.execute(stmt)
