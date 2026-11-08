@@ -10,6 +10,7 @@ Jira: proyecto **SCRUM** · <https://fmargom.atlassian.net/jira/software/project
 backend/app/        API FastAPI: /health, /search                          SCRUM-57, 79
 connectors/         Conectores UPV, UV y UC3M (extractor/parser/mapper)     SCRUM-30..34
 pipeline/           scrape -> build_dataset (limpieza) -> load; quality     SCRUM-35..40
+evaluation/         Benchmark de 8 consultas + P@5, P@10 y MRR              SCRUM-75, 76
 data/
   universities.csv  Universidades normalizadas con ROR                     SCRUM-37
   raw/<fecha>/      Salida cruda del scraping (JSONL) + manifiesto
@@ -52,6 +53,14 @@ uv run python -m pipeline.build_dataset --date AAAA-MM-DD   # limpieza + idioma 
 uv run python -m pipeline.quality --date AAAA-MM-DD --check-urls 10
 DATABASE_URL=... uv run python -m pipeline.load          # idempotente
 ```
+
+## Evaluación
+
+```bash
+uv run python -m evaluation.run      # P@5, P@10 y MRR de la búsqueda sobre el benchmark (usa DATABASE_URL)
+```
+
+Criterio de anotación y resultados en [docs/evaluacion/benchmark.md](docs/evaluacion/benchmark.md).
 
 ## Tests y calidad
 

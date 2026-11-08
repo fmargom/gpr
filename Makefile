@@ -20,3 +20,7 @@ db-unseed:  ## Borra solo los datos sintéticos
 
 db-check:  ## Muestra el recuento de filas por tabla
 	@$(PSQL) -c "SELECT (SELECT count(*) FROM university) AS universidades, (SELECT count(*) FROM research_group) AS grupos, (SELECT count(*) FROM research_line) AS lineas, (SELECT count(*) FROM researcher) AS investigadores, (SELECT count(*) FROM group_researcher) AS pertenencias"
+
+.PHONY: eval
+eval:  ## Benchmark de búsqueda: Precision@5, Precision@10 y MRR (SCRUM-75/76)
+	uv run python -m evaluation.run --database-url "$(DATABASE_URL)"
