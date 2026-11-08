@@ -133,9 +133,16 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
           ) : (
             <div key={i} className="max-w-full">
               <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-surface px-4 py-2.5 text-ink">
-                <p className="whitespace-pre-wrap break-words">{t.content}</p>
+                <p className="whitespace-pre-wrap break-words">
+                  <RichText text={t.content} />
+                </p>
               </div>
-              {t.searchQuery && <p className="mt-1 text-xs text-subtle">Buscado: «{t.searchQuery}»</p>}
+              {t.searchQuery && (
+                <details className="mt-1 text-xs text-subtle">
+                  <summary className="cursor-pointer select-none">Ver la búsqueda realizada</summary>
+                  <p className="mt-1 break-words font-mono">{t.searchQuery}</p>
+                </details>
+              )}
               {t.recommendations.length > 0 && (
                 <ol className="mt-3 grid gap-3 sm:grid-cols-2">
                   {t.recommendations.map((r) => (
@@ -199,5 +206,18 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
         </button>
       </form>
     </div>
+  );
+}
+
+/** Muestra **negrita** de las respuestas del asistente sin interpretar HTML. */
+function RichText({ text }: { text: string }) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+      <strong key={i} className="font-semibold">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    ),
   );
 }
