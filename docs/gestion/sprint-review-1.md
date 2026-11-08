@@ -1,7 +1,7 @@
 # Sprint Review 1: MVP (SCRUM-20)
 
 **Sprint:** SCRUM Sprint 1 - MVP (7–8 nov 2026) · **Entorno de la demo:** Prod, https://gpr-plum.vercel.app
-**Vídeo de respaldo:** [`docs/demo/demo-sprint1.mp4`](../demo/demo-sprint1.mp4) (~1 min, grabado sobre Prod)
+**Vídeo de respaldo:** grabado sobre Prod (~1 min, pasos 1–9 del guion); se guarda fuera del repositorio
 
 ## Qué se ha entregado
 
@@ -54,7 +54,7 @@ cáncer» (UPV Estadística, ISIRYM y grupos de oncología de la UV) y «optimiz
 |---|---|
 | La primera consulta tarda más de 10 s | Es el arranque en frío de Render (R-11): esperar o reproducir el vídeo |
 | Respuesta sin texto de Gemini («He encontrado N grupos…») | Gemini está saturado y el chat ha degradado sin LLM (D-21). Las tarjetas siguen siendo válidas |
-| Error en el frontend o en el backend | Reproducir `docs/demo/demo-sprint1.mp4` y seguir con las métricas |
+| Error en el frontend o en el backend | Reproducir el vídeo de respaldo y seguir con las métricas |
 
 ## Limitaciones conocidas (para el Sprint 2)
 
@@ -69,6 +69,5 @@ cáncer» (UPV Estadística, ISIRYM y grupos de oncología de la UV) y «optimiz
 
 ```bash
 uv run python scripts/smoke.py                                    # comprobación y calentamiento de Prod
-uv run --with playwright python scripts/record_demo.py            # vídeo de respaldo (pasos 1–9)
 uv run python -m evaluation.run --system lexical|concepts         # métricas
 ```

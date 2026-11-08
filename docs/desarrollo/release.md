@@ -58,7 +58,7 @@ El plan gratuito de Render duerme el servicio tras ~15 min sin tráfico, y el pr
 - [ ] 10 minutos antes: `uv run python scripts/smoke.py`. Despierta el backend y el frontend y deja hecha una
       consulta al asistente.
 - [ ] Abrir https://gpr-plum.vercel.app en el navegador de la presentación; si pasan más de 10 min, repetir.
-- [ ] Tener a mano el vídeo de respaldo `docs/demo/demo-sprint1.mp4` (se regenera con `scripts/record_demo.py`).
+- [ ] Tener a mano el vídeo de respaldo de la demo (fuera del repositorio).
 
 ## Marcha atrás
 
