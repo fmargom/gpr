@@ -14,7 +14,12 @@ const STORAGE_KEY = "gpr-chat";
 
 type Turn =
   | { role: "user"; content: string }
-  | { role: "assistant"; content: string; recommendations: ChatResponse["recommendations"] };
+  | {
+      role: "assistant";
+      content: string;
+      recommendations: ChatResponse["recommendations"];
+      searchQuery?: string;
+    };
 
 type Status = { kind: "idle" } | { kind: "loading"; slow: boolean } | { kind: "error"; message: string };
 
@@ -35,7 +40,15 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
     const messages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
     try {
       const res = await sendChat(messages, ctrl.signal);
-      setTurns([...history, { role: "assistant", content: res.reply, recommendations: res.recommendations }]);
+      setTurns([
+        ...history,
+        {
+          role: "assistant",
+          content: res.reply,
+          recommendations: res.recommendations,
+          searchQuery: res.search_query,
+        },
+      ]);
       setStatus({ kind: "idle" });
     } catch (err) {
       if (ctrl.signal.aborted) return;
@@ -122,6 +135,7 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
               <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-surface px-4 py-2.5 text-ink">
                 <p className="whitespace-pre-wrap break-words">{t.content}</p>
               </div>
+              {t.searchQuery && <p className="mt-1 text-xs text-subtle">Buscado: «{t.searchQuery}»</p>}
               {t.recommendations.length > 0 && (
                 <ol className="mt-3 grid gap-3 sm:grid-cols-2">
                   {t.recommendations.map((r) => (

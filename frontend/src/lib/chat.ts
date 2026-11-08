@@ -25,6 +25,8 @@ export interface ChatResponse {
   reply: string;
   recommendations: Recommendation[];
   mode: "lexical" | "semantic" | "llm";
+  /** Consulta que el backend ha usado para buscar (trazabilidad). */
+  search_query?: string;
 }
 
 export const MAX_MESSAGES = 20;
@@ -73,7 +75,7 @@ async function searchFallback(messages: ChatMessage[], signal?: AbortSignal): Pr
     recommendations.length === 0
       ? "No he encontrado grupos que encajen con lo que describes. Prueba con otras palabras o con un tema más general."
       : `He encontrado ${data.total} ${data.total === 1 ? "grupo que encaja" : "grupos que encajan"} con «${last}». Estos son los más relevantes:`;
-  return { reply, recommendations, mode: "lexical" };
+  return { reply, recommendations, mode: "lexical", search_query: last };
 }
 
 export function affinityFromScore(score: number, top: number): Affinity {
