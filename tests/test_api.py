@@ -19,7 +19,7 @@ def test_health_without_db():
     with client_for(None) as c:
         r = c.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "env": "test", "db": "not_configured"}
+    assert r.json() == {"status": "ok", "env": "test", "db": "not_configured", "llm": "not_configured"}
 
 
 def test_cors_only_allows_frontend():

@@ -52,3 +52,4 @@ GRANT SELECT (id, group_id, external_id, name, description, category, language, 
 REVOKE EXECUTE ON FUNCTION public.search_lexical(text, text[], text[], integer, integer, text[]) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.search_semantic(extensions.vector, text[], text[], integer) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.gpr_filtered_groups(text[], text[]) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_concepts(jsonb, text[], text[], integer, text[]) FROM PUBLIC, anon, authenticated;

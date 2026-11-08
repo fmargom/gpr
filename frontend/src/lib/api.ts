@@ -61,6 +61,33 @@ export function apiBaseUrl(): string {
   return url.replace(/\/+$/, "");
 }
 
+/**
+ * Tiempo máximo de espera de una petición al backend. El plan gratuito de Render tarda 30–60 s en despertar,
+ * así que el margen es amplio; pasado este tiempo se muestra un error con opción de reintentar.
+ */
+export const API_TIMEOUT_MS = 90_000;
+
+/** Combina la señal del componente (cancelación) con un timeout. */
+export function withTimeout(signal: AbortSignal | undefined, ms = API_TIMEOUT_MS): AbortSignal {
+  const timeout = AbortSignal.timeout(ms);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+let warmedUp = false;
+/**
+ * Despierta el backend en segundo plano (GET /health) para que la primera búsqueda o mensaje no espere al
+ * arranque en frío de Render. Se llama una vez por carga de página; los errores se ignoran.
+ */
+export function warmUpApi(): void {
+  if (warmedUp || typeof window === "undefined") return;
+  warmedUp = true;
+  try {
+    fetch(`${apiBaseUrl()}/health`, { cache: "no-store", signal: AbortSignal.timeout(API_TIMEOUT_MS) }).catch(() => {});
+  } catch {
+    // Sin NEXT_PUBLIC_API_URL: no hay nada que despertar.
+  }
+}
+
 export function buildSearchQuery(p: SearchParams): URLSearchParams {
   const qs = new URLSearchParams({ q: p.q });
   p.university?.forEach((u) => qs.append("university", u));
@@ -74,9 +101,14 @@ export function buildSearchQuery(p: SearchParams): URLSearchParams {
 export async function searchGroups(p: SearchParams, signal?: AbortSignal): Promise<SearchResponse> {
   let res: Response;
   try {
-    res = await fetch(`${apiBaseUrl()}/search?${buildSearchQuery(p)}`, { signal, cache: "no-store" });
+    res = await fetch(`${apiBaseUrl()}/search?${buildSearchQuery(p)}`, {
+      signal: withTimeout(signal),
+      cache: "no-store",
+    });
   } catch (err) {
-    if (err instanceof ApiError || (err instanceof DOMException && err.name === "AbortError")) throw err;
+    if (err instanceof ApiError || signal?.aborted) throw err;
+    if (err instanceof DOMException && err.name === "TimeoutError")
+      throw new ApiError("El servidor de búsqueda está tardando demasiado en responder. Inténtalo de nuevo.");
     throw new ApiError("No se ha podido contactar con el servidor de búsqueda");
   }
   if (!res.ok) {

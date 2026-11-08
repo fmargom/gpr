@@ -26,6 +26,7 @@ Documento vivo. Se revisa en cada Sprint Review y se actualiza cuando cambia un 
 | R-13 | El alcance no cabe en los sprints | Media | Alta | Alta | MoSCoW (SCRUM-17), recortes documentados (D-07, D-09) | En seguimiento |
 | R-14 | Disponibilidad irregular del equipo (exámenes, otras asignaturas) | Media | Media | Media | Tickets pequeños, seed para desacoplar backend y frontend de los conectores | Abierto |
 | R-15 | Calidad de la recomendación no medible o baja | Media | Alta | Alta | Benchmark con resultados esperados y Precision@5/@10 y MRR (SCRUM-75, SCRUM-76) desde el principio | Abierto |
+| R-16 | Cuota, saturación o caída de la Gemini API (plan gratuito) | Media | Media | Media | Modelo de respaldo, timeout y degradación sin LLM (D-21); `/health` informa de `llm` | En seguimiento |
 
 ## Decisiones
 
@@ -60,6 +61,9 @@ Fecha exacta **pendiente**: se tomaron antes del 2026-11-07 y están reflejadas 
 | D-16 | 2026-11-07 | Dos fichas oficiales UC3M distintas enlazan el mismo grupo VIVO (`grp2172`): fallaba la carga por clave duplicada (SCRUM-34, SCRUM-36) | Clave = id VIVO · clave = id de la ficha de uc3m.es | **`external_id = uc3m-<id de uc3m.es>`**. `build_dataset` falla si hay claves duplicadas | El id VIVO de la fuente no es fiable; el de uc3m.es es único por construcción |
 | D-17 | 2026-11-07 | La UV tiene más secciones de personas de las previstas (SCRUM-32) | Ignorarlas · mapearlas | "Direcció" → director; "Membres", "Equip de treball" → member; "Col·laboradors/es" y "Personal investigador no UV" → collaborator (la institución de origen se guarda en `position`); "Persones de contacte" se ignora (no es pertenencia) | Detectado al auditar las 451 fichas: +972 pertenencias. Lista blanca + registro de secciones ignoradas |
 | D-18 | 2026-11-07 | `www.uc3m.es` sirve a veces una cadena TLS incompleta y fallaba la lectura de robots.txt | Desactivar la verificación · almacén de certificados del sistema | **`truststore`** (almacén del sistema) en `PoliteClient` | Mantiene la verificación TLS y tolera la cadena incompleta |
+| D-19 | 2026-11-08 | Proveedor y modelo del LLM del asistente (SCRUM-51, SCRUM-59) | Anthropic · Gemini API | **Gemini API (Google AI Studio)**, `gemini-3.5-flash` con `gemini-3.5-flash-lite` de respaldo, `thinkingLevel: minimal`, timeout 20 s y 2 intentos por modelo. Configurable con `GEMINI_MODEL` | Un único proveedor, con clave del equipo. ~1–2 s por llamada. `gemini-2.5-flash` ya no está disponible para cuentas nuevas y `gemini-3.8-flash` daba 503 por saturación |
+| D-20 | 2026-11-08 | Cómo usa el chat el LLM sin que ordene resultados (SCRUM-11, SCRUM-12, SCRUM-59) | LLM elige grupos · LLM reescribe la consulta y el recomendador ordena | **El LLM solo interpreta** (conceptos con sinónimos y traducciones es/ca/en) **y redacta** con los resultados recibidos. El orden lo da `search_concepts` (SQL, determinista): conceptos cubiertos > misma línea con todos > intensidad | Trazable y sin alucinaciones de grupos. Corrige el hueco multilingüe: benchmark P@5 0,375 → 0,475–0,525 y MRR 0,766 → 0,938 (`docs/evaluacion/resultados-asistente-2026-11-08.md`) |
+| D-21 | 2026-11-08 | Qué hace `/chat` si el LLM falla | Error 503 · degradar | **Degradar**: búsqueda con el texto del usuario y respuesta de plantilla (`mode: "lexical"`). Solo la BD caída devuelve 503 | El asistente sigue siendo útil si Gemini está saturado o sin cuota (R-16) |
 
 ### Problemas de calidad detectados en el dataset 2026-11-07 (SCRUM-40)
 
