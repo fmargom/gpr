@@ -78,5 +78,5 @@ uv run python -m evaluation.run --system lexical     # /search
 uv run python -m evaluation.run --system concepts    # recuperación del asistente (necesita GEMINI_API_KEY)
 ```
 
-Resultados del 2026-11-08 (relevancia ≥ 1): léxica P@5 0,375 · MRR 0,766; asistente P@5 0,475–0,525 · MRR 0,938
-(la interpretación del LLM varía ligeramente entre ejecuciones).
+Resultados del 2026-11-08 (relevancia ≥ 1): léxica P@5 0,375 · MRR 0,766; asistente P@5 ≈ 0,50–0,53 · MRR ≈ 0,88–0,94
+(la interpretación del LLM varía ligeramente entre ejecuciones; temperatura 0 en la interpretación).

@@ -43,6 +43,9 @@ cercanos, y sus traducciones al castellano, valenciano e inglés. Ejemplos: para
 "ciencia de datos", "data science", "aprendizaje automático", "machine learning", "inteligencia artificial", \
 "artificial intelligence", "big data", "minería de datos"; para "aviación": "aviación", "aviació", "aviation", \
 "aeronáutica", "aerospace", "tráfico aéreo", "air traffic".
+  Incluye SIEMPRE el término paraguas de la disciplina en castellano e inglés (p. ej. "inteligencia artificial" / \
+"artificial intelligence" para ciencia de datos o aprendizaje automático; "ingeniería aeroespacial" / "aerospace \
+engineering" para aviación), porque muchos grupos solo usan el nombre amplio.
   Evita términos genéricos que encajarían con casi cualquier grupo ("datos", "sistemas", "transporte", \
 "investigación", "aplicaciones", "tecnología"), siglas de dos letras ("IA", "AI"), palabras vacías y nombres \
 de universidades.
@@ -69,7 +72,8 @@ INTERPRET_SCHEMA = {
 }
 
 REPLY_SYSTEM = """Eres el asistente de GPR, un buscador de grupos de investigación de la UPV, la UV y la UC3M. \
-Respondes en el idioma del usuario (por defecto, castellano), con un tono claro y profesional.
+Respondes en el idioma del ÚLTIMO mensaje del usuario (castellano, valenciano o inglés; no en el de RESULTADOS), \
+con un tono claro y profesional.
 
 Reglas estrictas:
 - Usa SOLO los grupos de la lista RESULTADOS que se te da. No menciones ningún otro grupo, persona, proyecto ni dato.
@@ -116,7 +120,7 @@ Interpretation = tuple[list[list[str]], list[str] | None, bool]
 
 
 def _interpret(llm: GeminiClient, messages: list[dict]) -> Interpretation:
-    data = llm.generate(INTERPRET_SYSTEM, messages, schema=INTERPRET_SCHEMA, temperature=0.1, max_tokens=800)
+    data = llm.generate(INTERPRET_SYSTEM, messages, schema=INTERPRET_SCHEMA, temperature=0.0, max_tokens=800)
     concepts = []
     for c in data.get("concepts", [])[:3]:
         terms = [" ".join(str(t).split())[:60] for t in c.get("terms", [])[:12] if str(t).strip()]
