@@ -40,6 +40,19 @@ jobs:
       - name: Pytest (incluye tests de integración con Postgres + pgvector)
         run: uv run pytest -q
 
+  docker:
+    name: Imagen backend (docker build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # SCRUM-72: la misma imagen que construye Render; si no compila aquí, tampoco allí.
+      - run: docker build -f backend/Dockerfile -t gpr-api .
+      - name: Arranca y responde /health sin base de datos
+        run: |
+          docker run -d --name api -p 8000:8000 gpr-api
+          for i in $(seq 1 20); do curl -sf localhost:8000/health && exit 0; sleep 1; done
+          docker logs api; exit 1
+
   frontend:
     name: Frontend (next build)
     runs-on: ubuntu-latest

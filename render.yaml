@@ -1,0 +1,48 @@
+# Blueprint de Render (SCRUM-72): dos servicios del backend FastAPI.
+#   Dev  <- rama develop   ·   Prod <- rama main
+# Render -> New -> Blueprint -> repositorio fmargom/gpr. Los valores con `sync: false` los pide
+# Render al crear el Blueprint y NO se guardan en el repositorio. Guía: docs/desarrollo/despliegue-backend.md
+services:
+  - type: web
+    name: gpr-api-dev
+    runtime: docker
+    plan: free
+    region: frankfurt          # el más cercano a Supabase (eu-west-3, París)
+    branch: develop
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths: ["backend/**", "pyproject.toml", "uv.lock", "render.yaml"]
+    envVars:
+      - key: APP_ENV
+        value: dev
+      - key: DATABASE_URL       # Supabase -> Connect -> Session pooler (postgresql://postgres.<ref>:...@aws-1-eu-west-3.pooler.supabase.com:5432/postgres)
+        sync: false
+      - key: CORS_ORIGINS       # URL del frontend Dev en Vercel (sin barra final); varias separadas por comas
+        sync: false
+      - key: DB_POOL_MAX
+        value: "3"
+
+  - type: web
+    name: gpr-api-prod
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    buildFilter:
+      paths: ["backend/**", "pyproject.toml", "uv.lock", "render.yaml"]
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS       # URL de producción del frontend en Vercel
+        sync: false
+      - key: DB_POOL_MAX
+        value: "3"

@@ -66,3 +66,6 @@ Sin `TEST_DATABASE_URL`, los tests de base de datos se saltan. La CI (GitHub Act
 ## Ramas y despliegue
 
 Ver [docs/desarrollo/ramas.md](docs/desarrollo/ramas.md): `feature/*` → PR a `develop` (Dev) → PR a `main` (Prod, al final de cada sprint).
+
+- Backend en Render (Dev y Prod): [docs/desarrollo/despliegue-backend.md](docs/desarrollo/despliegue-backend.md), `render.yaml` y `backend/Dockerfile`.
+- Frontend en Vercel: [docs/desarrollo/despliegue-frontend.md](docs/desarrollo/despliegue-frontend.md).
