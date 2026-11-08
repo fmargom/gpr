@@ -24,6 +24,8 @@ services:
         sync: false
       - key: DB_POOL_MAX
         value: "3"
+      - key: GEMINI_API_KEY     # Google AI Studio (asistente /chat). Sin ella, /chat responde sin LLM
+        sync: false
 
   - type: web
     name: gpr-api-prod
@@ -46,3 +48,5 @@ services:
         sync: false
       - key: DB_POOL_MAX
         value: "3"
+      - key: GEMINI_API_KEY     # Google AI Studio (asistente /chat). Sin ella, /chat responde sin LLM
+        sync: false

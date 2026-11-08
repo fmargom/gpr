@@ -3,7 +3,7 @@
     uv run uvicorn backend.app.main:app --reload
 
 Las lecturas de datos (universidades, grupos, detalle) las sirve la API REST de Supabase
-(SCRUM-58); FastAPI solo expone la lógica propia: /search (y en Sprint 2 /recommend y /chat).
+(SCRUM-58); FastAPI solo expone la lógica propia: /search, /recommend y /chat.
 """
 
 from __future__ import annotations
@@ -15,14 +15,15 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import search
+from . import chat, recommend, search
 from .config import Settings, get_settings
 from .db import DatabaseUnavailable, make_pool
+from .llm import GeminiClient, LLMError
 
 log = logging.getLogger("gpr")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, llm: GeminiClient | None = None) -> FastAPI:
     settings = settings or get_settings()
 
     @asynccontextmanager
@@ -31,9 +32,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if pool is not None:
             pool.open(wait=False)
         app.state.pool = pool
+        client = llm
+        if client is None and settings.gemini_api_key:
+            try:
+                client = GeminiClient(settings)
+            except LLMError as exc:
+                log.warning("LLM desactivado: %s", exc)
+        app.state.llm = client
         yield
         if pool is not None:
             pool.close()
+        if client is not None and llm is None:
+            client.close()
 
     app = FastAPI(title="GPR API", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
@@ -60,9 +70,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 db = "ok"
             except Exception:
                 db = "error"
-        return {"status": "ok", "env": settings.app_env, "db": db}
+        llm_state = "configured" if request.app.state.llm is not None else "not_configured"
+        return {"status": "ok", "env": settings.app_env, "db": db, "llm": llm_state}
 
     app.include_router(search.router)
+    app.include_router(recommend.router)
+    app.include_router(chat.router)
     return app
 
 

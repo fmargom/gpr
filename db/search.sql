@@ -178,3 +178,139 @@ AS $$
   ORDER BY l.embedding <=> query_embedding
   LIMIT greatest(1, least(coalesce(p_limit, 20), 100))
 $$;
+
+-- =============================================================================
+-- Recomendación por conceptos (SCRUM-59, base del recomendador SCRUM-11)
+--
+--   SELECT * FROM search_concepts('[["ciencia de datos","data science","machine learning"],
+--                                   ["aviación","aviació","aviation","tráfico aéreo","air traffic"]]');
+--
+-- Cada concepto es una lista de términos (sinónimos y traducciones). Un término de varias palabras
+-- exige todas sus palabras en el mismo texto (AND); los términos de un concepto se unen con OR.
+-- Ranking por grupo:
+--   1. nº de conceptos cubiertos (en el propio grupo o en alguna de sus líneas);
+--   2. co-ocurrencia: una MISMA línea (o el texto del grupo) cubre todos los conceptos;
+--   3. intensidad: suma, por concepto, del mejor ts_rank del grupo o sus líneas.
+-- score = conceptos + 0.5 x co-ocurrencia + 0.49 x intensidad/(1+intensidad)  (la parte entera = conceptos).
+-- =============================================================================
+
+-- Término -> tsquery con AND entre sus palabras (prefijo en palabras de 4+ letras). NULL si no queda nada.
+-- Las siglas de 2 letras sueltas ("IA", "AI") se descartan: casan con demasiados textos.
+CREATE OR REPLACE FUNCTION public.gpr_term_tsquery(term text) RETURNS tsquery
+LANGUAGE sql IMMUTABLE PARALLEL SAFE
+SET search_path = public, extensions
+AS $$
+  SELECT CASE WHEN count(*) = 0 THEN NULL ELSE
+    string_agg(quote_literal(w) || CASE WHEN length(w) >= 4 THEN ':*' ELSE '' END, ' & ')::tsquery
+  END
+  FROM (
+    SELECT DISTINCT w
+    FROM regexp_split_to_table(lower(public.f_unaccent(coalesce(term, ''))), '[^a-z0-9]+') AS w
+    WHERE length(w) >= 3 AND NOT (w = ANY (public.gpr_stopwords()))
+  ) words
+$$;
+
+DROP FUNCTION IF EXISTS public.search_concepts(jsonb, text[], text[], integer, text[]);
+CREATE FUNCTION public.search_concepts(
+    p_concepts     jsonb,                 -- [["término", ...], ...]  (1 a 5 conceptos)
+    p_universities text[]  DEFAULT NULL,
+    p_cities       text[]  DEFAULT NULL,
+    p_limit        integer DEFAULT 10,
+    p_group_types  text[]  DEFAULT NULL
+) RETURNS TABLE (
+    group_id           bigint,
+    group_name         text,
+    acronym            text,
+    group_type         text,
+    university_code    text,
+    university_name    text,
+    city               text,
+    official_url       text,
+    score              real,
+    concepts_matched   integer,
+    cooccurrence       boolean,
+    matched_fields     text[],
+    matched_lines      jsonb,
+    total_count        bigint
+)
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
+  WITH concept AS (
+    SELECT c.ord::int AS ord,
+           (SELECT string_agg('(' || public.gpr_term_tsquery(t)::text || ')', ' | ')
+              FROM jsonb_array_elements_text(c.terms) t
+             WHERE public.gpr_term_tsquery(t) IS NOT NULL)::tsquery AS tsq
+    FROM jsonb_array_elements(coalesce(p_concepts, '[]'::jsonb)) WITH ORDINALITY AS c(terms, ord)
+    WHERE jsonb_typeof(c.terms) = 'array'
+    LIMIT 5
+  ),
+  valid AS (SELECT ord, tsq FROM concept WHERE tsq IS NOT NULL),
+  n AS (SELECT count(*)::int AS k FROM valid),
+  any_q AS (SELECT (SELECT string_agg('(' || tsq::text || ')', ' | ') FROM valid)::tsquery AS tsq),
+  allowed AS (
+    SELECT f.group_id FROM public.gpr_filtered_groups(p_universities, p_cities) f
+    JOIN research_group g ON g.id = f.group_id
+    WHERE coalesce(cardinality(p_group_types), 0) = 0 OR g.group_type = ANY (p_group_types)
+  ),
+  -- Coincidencias por (línea, concepto) y por (grupo, concepto)
+  line_c AS (
+    SELECT l.group_id, l.id AS line_id, l.name, v.ord, ts_rank(l.search_tsv, v.tsq) AS rank
+    FROM research_line l JOIN valid v ON l.search_tsv @@ v.tsq
+    WHERE l.group_id IN (SELECT group_id FROM allowed)
+  ),
+  group_c AS (
+    SELECT g.id AS group_id, v.ord, ts_rank(g.search_tsv, v.tsq) AS rank
+    FROM research_group g JOIN valid v ON g.search_tsv @@ v.tsq
+    WHERE g.id IN (SELECT group_id FROM allowed)
+  ),
+  per_concept AS (
+    SELECT group_id, ord, max(rank) AS rank
+    FROM (SELECT group_id, ord, rank FROM line_c UNION ALL SELECT group_id, ord, rank FROM group_c) x
+    GROUP BY group_id, ord
+  ),
+  per_line AS (
+    SELECT group_id, line_id, name, count(DISTINCT ord) AS k, sum(rank) AS rank
+    FROM line_c GROUP BY group_id, line_id, name
+  ),
+  cooc AS (
+    SELECT group_id FROM per_line, n WHERE per_line.k = n.k
+    UNION
+    SELECT group_id FROM group_c GROUP BY group_id HAVING count(DISTINCT ord) = (SELECT k FROM n)
+  ),
+  scored AS (
+    SELECT pc.group_id,
+           count(*)::int AS covered,
+           sum(pc.rank) AS strength,
+           (pc.group_id IN (SELECT group_id FROM cooc)) AS co
+    FROM per_concept pc GROUP BY pc.group_id
+  ),
+  evidence AS (
+    SELECT group_id,
+           jsonb_path_query_array(
+             jsonb_agg(jsonb_build_object('line_id', line_id, 'name', name, 'score', round(rank::numeric, 4))
+                       ORDER BY k DESC, rank DESC), '$[0 to 2]') AS top_lines,
+           bool_or(true) AS any_line
+    FROM per_line GROUP BY group_id
+  )
+  SELECT g.id, g.name, g.acronym, g.group_type, u.code, u.name, u.city, g.official_url,
+         (s.covered + CASE WHEN s.co THEN 0.5 ELSE 0 END + 0.49 * s.strength / (1 + s.strength))::real,
+         s.covered, s.co,
+         array_remove(ARRAY[
+           CASE WHEN to_tsvector('simple', public.f_unaccent(g.name || ' ' || coalesce(g.acronym, '')))
+                     @@ (SELECT tsq FROM any_q) THEN 'group.name' END,
+           CASE WHEN to_tsvector('simple', public.f_unaccent(coalesce(g.description, '')))
+                     @@ (SELECT tsq FROM any_q) THEN 'group.description' END,
+           CASE WHEN to_tsvector('simple', public.f_unaccent(coalesce(g.area, '')))
+                     @@ (SELECT tsq FROM any_q) THEN 'group.area' END,
+           CASE WHEN e.any_line THEN 'line.name' END
+         ], NULL),
+         coalesce(e.top_lines, '[]'::jsonb),
+         count(*) OVER ()
+  FROM scored s
+  JOIN research_group g ON g.id = s.group_id
+  JOIN university u ON u.id = g.university_id
+  LEFT JOIN evidence e ON e.group_id = s.group_id
+  ORDER BY s.covered DESC, s.co DESC, s.strength DESC, g.name
+  LIMIT greatest(1, least(coalesce(p_limit, 10), 100))
+$$;

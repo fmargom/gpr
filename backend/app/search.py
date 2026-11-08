@@ -52,6 +52,36 @@ FROM search_lexical(%(q)s, %(universities)s, %(cities)s, %(limit)s, %(offset)s, 
 """
 
 
+def lexical_search(
+    pool,
+    q: str,
+    *,
+    universities: list[str] | None = None,
+    cities: list[str] | None = None,
+    group_types: list[str] | None = None,
+    limit: int = 10,
+    offset: int = 0,
+) -> list[dict]:
+    """Filas de `search_lexical` (incluye `total_count`). Lo usan /search, /recommend y /chat."""
+    if pool is None:
+        raise DatabaseUnavailable("DATABASE_URL no configurada")
+    try:
+        with pool.connection() as conn:
+            return conn.execute(
+                SQL,
+                {
+                    "q": q,
+                    "universities": universities,
+                    "cities": cities,
+                    "group_types": group_types,
+                    "limit": limit,
+                    "offset": offset,
+                },
+            ).fetchall()
+    except Exception as exc:  # psycopg / pool timeout
+        raise DatabaseUnavailable(str(exc)) from exc
+
+
 @router.get("/search", response_model=SearchResponse, summary="Búsqueda léxica de grupos y líneas")
 def search(
     request: Request,
@@ -67,25 +97,15 @@ def search(
     offset: Annotated[int, Query(ge=0, le=1000)] = 0,
 ) -> SearchResponse:
     q = " ".join(q.split())
-    pool = request.app.state.pool
-    if pool is None:
-        raise DatabaseUnavailable("DATABASE_URL no configurada")
-    try:
-        with pool.connection() as conn:
-            rows = conn.execute(
-                SQL,
-                {
-                    "q": q,
-                    "universities": university,
-                    "cities": city,
-                    "group_types": group_type,
-                    "limit": limit,
-                    "offset": offset,
-                },
-            ).fetchall()
-    except Exception as exc:  # psycopg / pool timeout
-        raise DatabaseUnavailable(str(exc)) from exc
-
+    rows = lexical_search(
+        request.app.state.pool,
+        q,
+        universities=university,
+        cities=city,
+        group_types=group_type,
+        limit=limit,
+        offset=offset,
+    )
     total = rows[0]["total_count"] if rows else 0
     return SearchResponse(
         query=q,

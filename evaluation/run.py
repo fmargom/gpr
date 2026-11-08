@@ -12,7 +12,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import time
 from collections.abc import Callable
+from contextlib import nullcontext
 from datetime import date
 from pathlib import Path
 
@@ -48,6 +50,50 @@ def load_benchmark(path: Path = BENCHMARK) -> dict:
 def lexical_searcher(conn) -> Searcher:
     def search(q: str) -> list[GroupKey]:
         return [tuple(r) for r in conn.execute(LEXICAL_SQL, {"q": q, "limit": DEPTH}).fetchall()]
+
+    return search
+
+
+class _ConnPool:
+    """Adaptador: las funciones del backend esperan un pool; aquí basta una conexión (con dict_row)."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def connection(self):
+        return nullcontext(self._conn)
+
+
+KEYS_SQL = """
+SELECT g.id, u.code, g.external_id
+FROM research_group g JOIN university u ON u.id = g.university_id
+WHERE g.id = ANY(%s)
+"""
+
+
+def concepts_searcher(dict_conn, llm) -> Searcher:
+    """Recuperación del asistente (/chat): el LLM interpreta la consulta en conceptos y el recomendador
+    (search_concepts) ordena; el LLM no ordena resultados. `dict_conn` debe usar row_factory=dict_row."""
+    from backend.app.chat import _interpret
+    from backend.app.recommend import recommend_by_concepts
+
+    pool = _ConnPool(dict_conn)
+
+    def search(q: str) -> list[GroupKey]:
+        from backend.app.llm import LLMError
+
+        for attempt in range(3):  # la API puede estar saturada un momento
+            try:
+                concepts, universities, _ = _interpret(llm, [{"role": "user", "content": q}])
+                break
+            except LLMError:
+                if attempt == 2:
+                    raise
+                time.sleep(5 * (attempt + 1))
+        rows = recommend_by_concepts(pool, concepts, universities=universities, limit=DEPTH)
+        ids = [r["group_id"] for r in rows]
+        keys = {r["id"]: (r["code"], r["external_id"]) for r in dict_conn.execute(KEYS_SQL, (ids,)).fetchall()}
+        return [keys[i] for i in ids if i in keys]
 
     return search
 
@@ -122,6 +168,12 @@ def main(argv: list[str] | None = None) -> None:
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--database-url", default=os.environ.get("DATABASE_URL") or get_settings().database_url)
+    ap.add_argument(
+        "--system",
+        choices=["lexical", "concepts"],
+        default="lexical",
+        help="lexical: search_lexical; concepts: interpretación con Gemini + search_concepts (necesita GEMINI_API_KEY)",
+    )
     ap.add_argument("--out", type=Path, help="escribe el informe Markdown en esta ruta")
     ap.add_argument("--json", type=Path, help="escribe también los resultados en JSON")
     args = ap.parse_args(argv)
@@ -130,8 +182,18 @@ def main(argv: list[str] | None = None) -> None:
 
     benchmark = load_benchmark()
     with psycopg.connect(args.database_url) as conn:
-        result = evaluate(benchmark, lexical_searcher(conn))
-    report = render(benchmark, result, "búsqueda léxica")
+        if args.system == "concepts":
+            from psycopg.rows import dict_row
+
+            from backend.app.llm import GeminiClient
+
+            conn.row_factory = dict_row
+            search = concepts_searcher(conn, GeminiClient(get_settings()))
+            label = "asistente: conceptos (Gemini) + search_concepts"
+        else:
+            search, label = lexical_searcher(conn), "búsqueda léxica"
+        result = evaluate(benchmark, search)
+    report = render(benchmark, result, label)
     print(report)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

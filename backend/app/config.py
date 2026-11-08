@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:3000"]
     db_pool_min: int = 1
     db_pool_max: int = 5
+    # LLM (SCRUM-51): un único proveedor, Gemini API. Sin clave, /chat responde sin LLM (modo "lexical").
+    gemini_api_key: str | None = Field(default=None, repr=False)
+    gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: str | None = "gemini-3.5-flash-lite"  # si el principal está saturado (429/503)
+    llm_timeout_s: float = 20.0
 
     @field_validator("cors_origins", mode="before")
     @classmethod

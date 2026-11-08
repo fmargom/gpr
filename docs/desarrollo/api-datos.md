@@ -1,6 +1,6 @@
 # Lecturas de datos con la API REST de Supabase (SCRUM-58)
 
-Las lecturas (universidades, grupos, detalle de grupo y líneas) **no pasan por FastAPI**: el frontend las hace directamente con `supabase-js` y la **clave publicable**. FastAPI solo expone la lógica propia: `/search` (y, en el Sprint 2, `/recommend` y `/chat`).
+Las lecturas (universidades, grupos, detalle de grupo y líneas) **no pasan por FastAPI**: el frontend las hace directamente con `supabase-js` y la **clave publicable**. FastAPI solo expone la lógica propia: `/search`, `/recommend` y `/chat` (ver [api-backend.md](api-backend.md)).
 
 ## Seguridad (`db/rls.sql`)
 
@@ -9,7 +9,7 @@ Las lecturas (universidades, grupos, detalle de grupo y líneas) **no pasan por 
 | Lectura de tablas MVP | ✅ RLS con política `SELECT` `using (true)` | ✅ |
 | Columnas `embedding`, `search_tsv` | ❌ (sin permiso de columna) | ✅ |
 | INSERT / UPDATE / DELETE | ❌ (sin políticas ni permisos) | ✅ (`pipeline/load.py`) |
-| Funciones `search_lexical` / `search_semantic` (RPC) | ❌ | ✅ (FastAPI) |
+| Funciones `search_lexical` / `search_concepts` / `search_semantic` (RPC) | ❌ | ✅ (FastAPI) |
 
 - La clave `service_role` **no se usa en ningún sitio**: ni en el frontend ni en el repositorio. Backend y scripts usan `DATABASE_URL`, que solo vive en variables de entorno (Render) o en `.env` local, que no se versiona.
 - Comprobado en `tests/test_pipeline_db.py::test_anon_role_is_read_only_and_hides_embeddings`.
