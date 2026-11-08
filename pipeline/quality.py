@@ -20,6 +20,8 @@ from urllib.parse import urlsplit
 
 from connectors.http import PoliteClient
 
+from .clean import normalize_person_name
+
 ROOT = Path(__file__).resolve().parents[1]
 
 EXPECTED_DOMAINS = {
@@ -47,6 +49,12 @@ def compute(dataset: Path) -> dict:
     lines_by_group = Counter((r["university_code"], r["group_external_id"]) for r in lines)
     members_by_group = Counter((r["university_code"], r["group_external_id"]) for r in members)
     directors = {(r["university_code"], r["group_external_id"]) for r in members if r["role"] == "director"}
+    people_names = {(r["university_code"], r["researcher_key"]): r["normalized_name"] for r in researchers}
+    names_by_group: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for r in members:
+        names_by_group[(r["university_code"], r["group_external_id"])].add(
+            people_names.get((r["university_code"], r["researcher_key"]), "")
+        )
 
     out: dict[str, dict] = {}
     for code in sorted({g["university_code"] for g in groups}):
@@ -79,6 +87,12 @@ def compute(dataset: Path) -> dict:
             "bad_urls": bad_urls,
             "missing_retrieved_at": sum(1 for g in gs if not g["retrieved_at"])
             + sum(1 for r in ls if not r["retrieved_at"]),
+            # Señal de error de parseo: el "nombre del grupo" coincide con el de uno de sus investigadores
+            "name_is_a_person": [
+                g["name"]
+                for g, k in zip(gs, keys, strict=True)
+                if normalize_person_name(g["name"]) in names_by_group[k]
+            ],
             "groups_without_lines": [g["name"] for g, n in zip(gs, n_lines, strict=True) if not n],
             "official_urls": [g["official_url"] for g in gs],
         }
@@ -136,6 +150,7 @@ def render(date: str, stats: dict, url_checks: dict | None) -> str:
         "|---|" + "---|" * len(codes),
         row("URLs oficial/fuente con formato o dominio incorrecto", lambda s: str(len(s["bad_urls"]))),
         row("Registros sin `retrieved_at`", lambda s: str(s["missing_retrieved_at"])),
+        row("Grupos cuyo nombre es el de un investigador (error de parseo)", lambda s: str(len(s["name_is_a_person"]))),
     ]
     if url_checks:
         t.append(
@@ -152,6 +167,11 @@ def render(date: str, stats: dict, url_checks: dict | None) -> str:
         if s["groups_without_lines"]:
             issues[c].append(
                 f"{len(s['groups_without_lines'])} grupos sin líneas: " + "; ".join(s["groups_without_lines"][:10])
+            )
+        if s["name_is_a_person"]:
+            issues[c].append(
+                f"{len(s['name_is_a_person'])} grupos cuyo nombre es el de un investigador: "
+                + "; ".join(s["name_is_a_person"][:10])
             )
         if s["bad_urls"]:
             issues[c].append(f"URLs incorrectas en: {', '.join(s['bad_urls'][:10])}")

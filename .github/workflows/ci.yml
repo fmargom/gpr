@@ -28,7 +28,7 @@ jobs:
     env:
       TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gpr_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
@@ -40,20 +40,33 @@ jobs:
       - name: Pytest (incluye tests de integración con Postgres + pgvector)
         run: uv run pytest -q
 
+  docker:
+    name: Imagen backend (docker build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # SCRUM-72: la misma imagen que construye Render; si no compila aquí, tampoco allí.
+      - run: docker build -f backend/Dockerfile -t gpr-api .
+      - name: Arranca y responde /health sin base de datos
+        run: |
+          docker run -d --name api -p 8000:8000 gpr-api
+          for i in $(seq 1 20); do curl -sf localhost:8000/health && exit 0; sleep 1; done
+          docker logs api; exit 1
+
   frontend:
     name: Frontend (next build)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       # El frontend aún no existe (SCRUM-61): los pasos se activan solo cuando haya package.json.
       - id: detect
         run: |
           if [ -f frontend/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"
           else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::frontend/package.json no existe todavía: build omitido"; fi
       - if: steps.detect.outputs.present == 'true'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - if: steps.detect.outputs.present == 'true'
         working-directory: frontend
-        run: npm ci && npm run build
+        run: npm ci && npm run lint && npm run build

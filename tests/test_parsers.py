@@ -97,9 +97,58 @@ def test_uc3m_group_page_and_director_matching():
     assert p["area"] == "Engineering"
     assert p["vivo_id"] == "grp2281"
     assert len(p["lines"]) == 6
+    assert p["lines"][0] == {
+        "name": "Design and implementation of new nanocomposite materials, thermoplastic matrix multifunctional "
+        "materials (electronic, mechanical and thermal characterization)",
+        "category": None,
+    }
     directors = [x for x in p["people"] if x["role"] == "director"]
     # "Francisco Javier González Benito" (cabecera) == "González Benito, Francisco Javier" (miembros)
     assert directors == [{"full_name": "González Benito, Francisco Javier", "role": "director"}]
     assert len(p["people"]) == 11
     rec = uc3m_mapper.to_record("1418666185270", p, url="https://www.uc3m.es/x", retrieved_at=NOW)
-    assert rec.external_id == "grp2281"
+    assert rec.external_id == "uc3m-1418666185270"  # id de uc3m.es, no el VIVO (no es fiable)
+
+
+def test_uc3m_relative_website_is_made_absolute():
+    html = fixture("uc3m/grupo_polymer_composites.html").replace(
+        "https://www.uc3m.es/research-groups/polymer-composites-interphases", "/research/gotl"
+    )
+    p = uc3m.parse_group_page(html)
+    assert p["website"] == "https://www.uc3m.es/research/gotl"
+    uc3m_mapper.to_record("1", p, url="https://www.uc3m.es/x", retrieved_at=NOW)  # valida sin error
+
+
+def test_uv_work_team_section_counts_as_membership():
+    html = fixture("uv/grupo_1286263401233.html").replace(">Col·laboradors/es<", ">Equip de treball<")
+    p = uv.parse_group_page(html)
+    assert ("PEREZ SOLER, JOAQUIN", "member") in [(x["full_name"], x["role"]) for x in p["people"]]
+
+
+def test_uv_lines_in_paragraph_layout():
+    p = uv.parse_group_page(fixture("uv/grupo_lineas_en_parrafos.html"))
+    assert p["lines"], "la maquetación <p><a>…</a></p><p>…</p> también debe dar líneas"
+    assert p["lines"][0]["name"].startswith("Continguts i Formats Audiovisuals")
+    assert p["lines"][0]["description"].startswith("Hi ha una tendència")
+
+
+def test_uv_external_researchers_section():
+    html = fixture("uv/grupo_personal_no_uv.html")
+    p = uv.parse_group_page(html)
+    # Regresión: el nombre del grupo no debe ser sustituido por el de un investigador externo
+    assert p["name"].startswith("Grup") and p["name"] in html
+    externals = [x for x in p["people"] if x["external_id"] is None and x["profile_url"] is None]
+    assert externals, "Personal investigador no UV debe incluirse"
+    assert all(x["role"] in {"collaborator", "member"} for x in externals)
+    assert all(" - " not in x["full_name"] for x in externals)
+
+
+def test_uc3m_numbered_text_lines():
+    p = uc3m.parse_group_page(fixture("uc3m/grupo_lineas_numeradas.html"))
+    names = [x["name"] for x in p["lines"]]
+    assert "Spray-pirolysis for the production of nanoparticles" in names
+    assert "Nickel based alloys" in names
+    assert not any(n.startswith(("1", "2")) for n in names)  # numeración eliminada
+    cats = {x["name"]: x["category"] for x in p["lines"]}
+    assert cats["Atomization"] == "Special production and characterization techniques"
+    assert cats["Nickel based alloys"] == "Materials"

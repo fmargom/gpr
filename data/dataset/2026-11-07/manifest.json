@@ -1,0 +1,79 @@
+{
+  "dataset_date": "2026-11-07",
+  "counts": {
+    "groups": 654,
+    "lines": 3780,
+    "researchers": 4534,
+    "memberships": 4910
+  },
+  "counts_by_university": {
+    "UC3M": {
+      "groups": 136,
+      "lines": 1086,
+      "researchers": 2173,
+      "memberships": 2346
+    },
+    "UPV": {
+      "groups": 67,
+      "lines": 1121,
+      "researchers": 0,
+      "memberships": 0
+    },
+    "UV": {
+      "groups": 451,
+      "lines": 1573,
+      "researchers": 2361,
+      "memberships": 2564
+    }
+  },
+  "line_languages": {
+    "ca": 1578,
+    "es": 1143,
+    "en": 1059
+  },
+  "records_with_html": 0,
+  "scrape": {
+    "universities": {
+      "UPV": {
+        "finished_at": "2026-11-07T18:26:56+00:00",
+        "duration_s": 69.2,
+        "discovered": 67,
+        "groups": 67,
+        "lines": 1121,
+        "memberships": 0,
+        "errors": [],
+        "limit": null
+      },
+      "UV": {
+        "finished_at": "2026-11-07T19:15:26+00:00",
+        "duration_s": 4.6,
+        "discovered": 451,
+        "groups": 451,
+        "lines": 1573,
+        "memberships": 2564,
+        "errors": [],
+        "limit": null
+      },
+      "UC3M": {
+        "finished_at": "2026-11-07T19:13:15+00:00",
+        "duration_s": 0.4,
+        "discovered": 136,
+        "groups": 136,
+        "lines": 1086,
+        "memberships": 2346,
+        "errors": [],
+        "limit": null
+      }
+    },
+    "user_agent": "GPR-research-bot/0.1 (academic project; +https://github.com/fmargom/gpr)",
+    "date": "2026-11-07",
+    "http_requests": 722
+  },
+  "sha256": {
+    "universities.csv": "9558ed0c2b0ff62841c51d0358150fc3a62de96d04512bc34d19dbabcf9ed83f",
+    "groups.csv": "ad0b2627aaf7686c8028da5750a0f9db8b66fdf3a7643cad6a71ace8014005eb",
+    "lines.csv": "f32f33c614bef95452f98c782f7f006614f613a2ab095fe693c642dbf7268d28",
+    "researchers.csv": "a27c5b64e232eeaf8384e7879b9d990b44505fa7caf341bc897ce72361035d09",
+    "memberships.csv": "71f7265b6f78578a9d831035806067701487c2cbd04ed71cba71d5a7736e66a9"
+  }
+}

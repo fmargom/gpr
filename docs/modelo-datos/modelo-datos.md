@@ -102,7 +102,7 @@ erDiagram
 | researcher | `(university_id, external_id)` si la fuente da id; si no, `(university_id, normalized_name)` (índices únicos parciales) |
 | group_researcher | `(group_id, researcher_id)` |
 
-**Cómo se calcula `external_id` en cada fuente:** UPV, el código de estructura (`PRHLT`); UV, el `id` de la ficha (`1286263401233`); UC3M, el id VIVO (`grp2281`) o, si no hay, el id de uc3m.es.
+**Cómo se calcula `external_id` en cada fuente:** UPV, el código de estructura (`PRHLT`); UV, el `id` de la ficha (`1286263401233`); UC3M, `uc3m-` + el id de la ficha oficial en uc3m.es (`uc3m-1418666185270`). No se usa el id VIVO: alguna ficha enlaza un grupo VIVO equivocado (ver D-16).
 
 ### Validación contra las 3 fuentes
 

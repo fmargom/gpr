@@ -21,7 +21,9 @@ SET client_min_messages = warning;
 SET search_path = public, extensions;
 
 CREATE OR REPLACE FUNCTION public.gpr_stopwords() RETURNS text[]
-LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+LANGUAGE sql IMMUTABLE PARALLEL SAFE
+SET search_path = public, extensions
+AS $$
   SELECT ARRAY[
     -- es
     'de','la','el','en','y','a','los','las','del','al','un','una','unos','unas','por','para','con','sin','sobre',
@@ -39,7 +41,9 @@ $$;
 
 -- Texto libre -> tsquery OR con prefijos. NULL si no queda ninguna palabra útil.
 CREATE OR REPLACE FUNCTION public.gpr_tsquery(q text) RETURNS tsquery
-LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+LANGUAGE sql IMMUTABLE PARALLEL SAFE
+SET search_path = public, extensions
+AS $$
   SELECT CASE WHEN count(*) = 0 THEN NULL ELSE
     string_agg(quote_literal(w) || CASE WHEN length(w) >= 4 THEN ':*' ELSE '' END, ' | ')::tsquery
   END
@@ -53,7 +57,9 @@ $$;
 -- Grupos que pasan los filtros. NULL o array vacío = sin filtro. Ciudad sin acentos ni mayúsculas.
 CREATE OR REPLACE FUNCTION public.gpr_filtered_groups(p_universities text[], p_cities text[])
 RETURNS TABLE (group_id bigint)
-LANGUAGE sql STABLE AS $$
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
   SELECT g.id
   FROM research_group g JOIN university u ON u.id = g.university_id
   WHERE (coalesce(cardinality(p_universities), 0) = 0 OR upper(u.code) = ANY (
@@ -85,7 +91,9 @@ CREATE FUNCTION public.search_lexical(
     matched_lines   jsonb,
     total_count     bigint
 )
-LANGUAGE sql STABLE AS $$
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
   WITH query AS (SELECT public.gpr_tsquery(q) AS tsq),
   allowed AS (
     SELECT f.group_id FROM public.gpr_filtered_groups(p_universities, p_cities) f

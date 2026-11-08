@@ -34,6 +34,7 @@ BEGIN
     EXECUTE format(
         'CREATE OR REPLACE FUNCTION public.f_unaccent(text) RETURNS text
            LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT
+           SET search_path = public, extensions
            AS $f$ SELECT %1$I.unaccent(%2$L::regdictionary, $1) $f$',
         ext_schema, ext_schema || '.unaccent');
 END
@@ -187,7 +188,9 @@ CREATE INDEX IF NOT EXISTS research_line_embedding_idx
 -- updated_at automático
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.set_updated_at() RETURNS trigger
-LANGUAGE plpgsql AS $$
+LANGUAGE plpgsql
+SET search_path = public, extensions
+AS $$
 BEGIN
     NEW.updated_at := now();
     RETURN NEW;

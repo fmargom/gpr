@@ -11,7 +11,7 @@ Documento vivo. Se revisa en cada Sprint Review y se actualiza cuando cambia un 
 
 | ID | Riesgo | P | I | Exp. | Mitigación | Estado |
 |---|---|---|---|---|---|---|
-| R-01 | Un portal cambia su estructura HTML y rompe el conector | Media | Media | Media | Scraping único (sin actualización periódica), dataset versionado (SCRUM-35), parsers con tests sobre HTML guardado | Abierto |
+| R-01 | Un portal cambia su estructura HTML y rompe el conector | Media | Media | Media | Scraping único (sin actualización periódica), dataset versionado (SCRUM-35), parsers con tests sobre HTML guardado | Materializado y mitigado (Sprint 1: 3 variantes de maquetación detectadas y cubiertas por tests) |
 | R-02 | Un portal necesita JavaScript o tiene paginación compleja | Baja | Media | Baja | Análisis Sprint 1: UPV, UV y UC3M funcionan con HTML estático. Plan B: Playwright | Mitigado |
 | R-03 | robots.txt o condiciones de uso prohíben el scraping | Media | Alta | Alta | robots.txt de UPV, UV y UC3M lo permiten para las rutas necesarias. Pendiente: revisar avisos legales de UPV y UV y las condiciones especiales de UC3M | En seguimiento |
 | R-04 | Los campos mínimos no están en todas las fuentes | Alta | Media | Alta | Política de nulos; `group_type` para UPV; descripción generada a partir de las líneas | Mitigado en el modelo |
@@ -56,3 +56,20 @@ Fecha exacta **pendiente**: se tomaron antes del 2026-11-07 y están reflejadas 
 | D-12 | 2026-11-07 | Contenido en CA/ES/EN (SCRUM-23, SCRUM-25) | Traducir todo a ES · modelo multilingüe | **Un único modelo de embeddings multilingüe, 384 dims (provisional)**; léxica con `simple` + `unaccent` | Sin coste de traducción; los modelos de 384 dims son rápidos en CPU. Se revisará con el benchmark |
 | D-13 | 2026-11-07 | UV publica emails de investigadores | Guardarlos · descartarlos | **No almacenar emails ni teléfonos** | Minimización de datos (RGPD); no hacen falta para recomendar (se enlaza a la ficha oficial) |
 | D-14 | 2026-11-07 | Seed antes de los conectores (SCRUM-29) | Datos reales parciales · datos sintéticos | **Datos sintéticos marcados `SEED-`** con URLs `example.org`, borrables con `make db-unseed` | No se confunden con datos reales en la BD compartida (R-12) |
+| D-15 | 2026-11-07 | Ciudad de UC3M para el filtro por ciudad (SCRUM-37, SCRUM-42) | Getafe (sede del rectorado) · Madrid | **Madrid**, igual que ROR (`03ths8210`) | Coherencia con un identificador externo y con lo que buscaría un usuario |
+| D-16 | 2026-11-07 | Dos fichas oficiales UC3M distintas enlazan el mismo grupo VIVO (`grp2172`): fallaba la carga por clave duplicada (SCRUM-34, SCRUM-36) | Clave = id VIVO · clave = id de la ficha de uc3m.es | **`external_id = uc3m-<id de uc3m.es>`**. `build_dataset` falla si hay claves duplicadas | El id VIVO de la fuente no es fiable; el de uc3m.es es único por construcción |
+| D-17 | 2026-11-07 | La UV tiene más secciones de personas de las previstas (SCRUM-32) | Ignorarlas · mapearlas | "Direcció" → director; "Membres", "Equip de treball" → member; "Col·laboradors/es" y "Personal investigador no UV" → collaborator (la institución de origen se guarda en `position`); "Persones de contacte" se ignora (no es pertenencia) | Detectado al auditar las 451 fichas: +972 pertenencias. Lista blanca + registro de secciones ignoradas |
+| D-18 | 2026-11-07 | `www.uc3m.es` sirve a veces una cadena TLS incompleta y fallaba la lectura de robots.txt | Desactivar la verificación · almacén de certificados del sistema | **`truststore`** (almacén del sistema) en `PoliteClient` | Mantiene la verificación TLS y tolera la cadena incompleta |
+
+### Problemas de calidad detectados en el dataset 2026-11-07 (SCRUM-40)
+
+Informe completo: [docs/calidad/informe-calidad-2026-11-07.md](../calidad/informe-calidad-2026-11-07.md).
+
+| Problema | Alcance | Tratamiento |
+|---|---|---|
+| Variantes de maquetación no previstas: líneas en `<p>` (UV, 81 grupos), texto numerado (UC3M, 4 grupos) | Antes de corregir: 18 % de grupos UV y 6 % de UC3M sin líneas | Parsers ampliados, con tests sobre los fixtures reales. Quedan 6 grupos sin líneas porque la fuente no las publica |
+| Error propio de parseo: el nombre de 249 grupos UV quedó sustituido por el de un investigador externo | Detectado al revisar resultados de búsqueda; corregido antes de cerrar el sprint | Corregido, con test de regresión y una métrica nueva en el informe ("grupos cuyo nombre es el de un investigador") |
+| UPV sin investigadores nominales | 67 estructuras | Aceptado (política de nulos). Riesgo R-04 |
+| UC3M sin descripción de grupo ni de línea | 136 grupos | Aceptado: la búsqueda usa nombre + líneas. La semántica (Sprint 2) lo compensará en parte |
+| Idioma no detectable en 4 grupos UC3M (textos muy cortos) | 4 grupos | `language = NULL` |
+| `www.uv.es` devuelve HTTP 429 a 1 petición/s | 38 respuestas 429 en el scraping completo, todas recuperadas con reintento | Intervalo de 3 s para uv.es y respeto de `Retry-After` (R-01, R-02) |
