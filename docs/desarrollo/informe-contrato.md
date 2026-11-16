@@ -67,7 +67,7 @@ Una `Recommendation` (ver [recomendador.md](recomendador.md)) más: `n` (posici�
 
 | Clave | Para | Datos |
 |---|---|---|
-| `affinity` (SCRUM-87) | Barras apiladas por grupo | `components[] {key, label, weight}` (solo las variables que aplican; los pesos suman 1) y `groups[] {n, group_id, label, university_code, score, affinity, contributions, components}`. Las aportaciones suman el `score` |
+| `affinity` (SCRUM-87, SCRUM-90) | Barras apiladas por grupo y, como vista alternativa, un gráfico de araña por alternativa con las variables del ranking (solo si aplican tres o más) | `components[] {key, label, weight}` (solo las variables que aplican; los pesos suman 1) y `groups[] {n, group_id, label, university_code, score, affinity, contributions, components}`. Las aportaciones suman el `score` |
 | `tradeoff` (SCRUM-88) | Gráfico de araña y tabla | `criteria[] {key, label, description}` (ejes) y `series[] {n, group_id, label, values, display}`. `values` de 0 a 1; `null` = sin datos |
 | `map` (SCRUM-89) | Mapa | `universities[] {code, name, city, latitude, longitude, preferred, groups[]}`; incluye las tres universidades |
 | `sdg` (SCRUM-92) | ODS | `goals[] {sdg, name, groups[] {n, group_id, lines}}` |

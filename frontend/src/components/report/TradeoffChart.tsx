@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { COMPARE_COLOR } from "@/lib/labels";
 import type { TradeoffChartData } from "@/lib/report";
 
 const SIZE = 380;
 const C = SIZE / 2;
 const R = 105;
-const SELECTED = "#2a78d6";
-const REFERENCE = "#eb6834";
+const SELECTED = COMPARE_COLOR.selected;
+const REFERENCE = COMPARE_COLOR.reference;
 
 function point(i: number, n: number, v: number): [number, number] {
   const a = (2 * Math.PI * i) / n - Math.PI / 2;

@@ -79,6 +79,7 @@ Fecha exacta **pendiente**: se tomaron antes del 2026-11-07 y están reflejadas 
 | D-29 | 2026-11-15 | Clasificación por ODS (SCRUM-92) | Clasificador supervisado · LLM línea a línea · zero-shot con embeddings | **Zero-shot por margen de similitud**, umbral 0,035, máximo 3 ODS, sin forzar asignación | Reutiliza los embeddings (sin coste de API). Precisión 0,81 en la muestra etiquetada; el 76 % de las líneas queda sin ODS |
 | D-30 | 2026-11-15 | Criterios del trade-off del informe (SCRUM-88) | Los del ticket (proyectos, oportunidades) · los disponibles | **Afinidad temática, skills, ubicación, amplitud, equipo e impacto social (ODS)** | Proyectos y oportunidades están fuera del modelo de datos (D-09); no se inventan |
 | D-31 | 2026-11-15 | Coordenadas para el mapa (SCRUM-89) | Por grupo · por universidad | **Una coordenada por universidad** (campus principal; UC3M: Getafe), en `university.latitude/longitude` | Las fuentes no publican la sede de cada grupo |
+| D-32 | 2026-11-16 | Gráfico de araña con las variables del ranking (SCRUM-90) | Superponer las 5 alternativas en un radar · un radar pequeño por alternativa | **Un radar por alternativa** (mismos ejes), con la recomendación principal en discontinuo como referencia; es una vista más de la gráfica de afinidad | Cinco polígonos de colores superpuestos no se distinguen (la paleta no supera la comprobación de daltonismo entre todos los pares). Sin cambios en el contrato: usa `charts.affinity` |
 
 ### Problemas de calidad detectados en el dataset 2026-11-07 (SCRUM-40)
 

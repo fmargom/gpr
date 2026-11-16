@@ -62,6 +62,15 @@ export const COMPONENT_COLOR: Record<string, string> = {
   skills: "#1baf7a",
   location: "#eda100",
 };
+/** Nombre corto de cada variable, para los ejes de los radares pequeños (SCRUM-90). */
+export const COMPONENT_LABEL_SHORT: Record<string, string> = {
+  semantic: "Semántica",
+  lexical: "Líneas",
+  skills: "Skills",
+  location: "Ubicación",
+};
+/** Gráficos de araña: la alternativa que se mira frente a la recomendación principal (línea discontinua). */
+export const COMPARE_COLOR = { selected: "#2a78d6", reference: "#eb6834" } as const;
 
 /** Consultas de ejemplo para los chips de la página de inicio. */
 export const EXAMPLE_QUERIES = [
