@@ -4,7 +4,7 @@ import { useState } from "react";
 import { COMPARE_COLOR, COMPONENT_LABEL_SHORT } from "@/lib/labels";
 import type { AffinityChartData } from "@/lib/report";
 
-const W = 240;
+const W = 280;
 const H = 200;
 const CX = W / 2;
 const CY = H / 2;
@@ -51,7 +51,7 @@ export function RankingRadar({ data }: { data: AffinityChartData }) {
       )}
       <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {data.groups.map((g) => (
-          <li key={g.group_id}>
+          <li key={g.group_id} className="min-w-0">
             <MiniRadar group={g} reference={g.n === reference.n ? null : reference} axes={axes} />
           </li>
         ))}
@@ -87,7 +87,7 @@ function MiniRadar({
       </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="mx-auto mt-1 w-full max-w-[17rem]"
+        className="mx-auto mt-1 w-full max-w-[19rem]"
         role="img"
         aria-label={`${g.label}: ${axes.map((c) => `${c.label} ${pct(g.components[c.key] ?? 0)}`).join(", ")}${
           reference ? `. Referencia: ${reference.label}` : " (recomendación principal)"
