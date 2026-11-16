@@ -29,6 +29,11 @@ INSERT INTO university (code, name, short_name, city, region, website, source_ur
           'https://www.uc3m.es', 'https://researchportal.uc3m.es/')
 ON CONFLICT (code) DO NOTHING;
 
+-- Coordenadas (SCRUM-89): solo si faltan, para no pisar las del dataset real
+UPDATE university u SET latitude = c.lat, longitude = c.lon
+FROM (VALUES ('UPV', 39.4816, -0.3436), ('UV', 39.4783, -0.3619), ('UC3M', 40.3166, -3.7266)) AS c(code, lat, lon)
+WHERE u.code = c.code AND u.latitude IS NULL;
+
 -- -----------------------------------------------------------------------------
 -- Grupos (10)
 -- -----------------------------------------------------------------------------

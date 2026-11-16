@@ -22,7 +22,7 @@ DATASETS = ROOT / "data" / "dataset"
 
 STAGING = {
     "universities": "code text, name text, short_name text, city text, region text, ror_id text, website text, "
-    "source_url text",
+    "source_url text, latitude double precision, longitude double precision",
     "groups": "university_code text, external_id text, name text, acronym text, group_type text, description text, "
     "area text, parent_unit text, website text, language text, official_url text, source_url text, "
     "retrieved_at timestamptz",
@@ -36,11 +36,14 @@ STAGING = {
 
 UPSERTS = {
     "universities": """
-        INSERT INTO university (code, name, short_name, city, region, ror_id, website, source_url)
-        SELECT code, name, short_name, city, region, ror_id, website, source_url FROM stg_universities
+        INSERT INTO university (code, name, short_name, city, region, ror_id, website, source_url,
+            latitude, longitude)
+        SELECT code, name, short_name, city, region, ror_id, website, source_url, latitude, longitude
+        FROM stg_universities
         ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, short_name = EXCLUDED.short_name,
             city = EXCLUDED.city, region = EXCLUDED.region, ror_id = EXCLUDED.ror_id,
-            website = EXCLUDED.website, source_url = EXCLUDED.source_url, retrieved_at = now()""",
+            website = EXCLUDED.website, source_url = EXCLUDED.source_url, retrieved_at = now(),
+            latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude""",
     "groups": """
         INSERT INTO research_group (university_id, external_id, name, acronym, group_type, description, area,
             parent_unit, website, language, official_url, source_url, retrieved_at)
