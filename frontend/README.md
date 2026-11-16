@@ -5,18 +5,22 @@ Next.js 15 (App Router) + TypeScript + Tailwind CSS 4. Pantallas MVP según `doc
 | Ruta | Pantalla | Ticket | Datos |
 |---|---|---|---|
 | `/` | Inicio con buscador | SCRUM-62 | — |
-| `/explorar` | Explorador con filtros | SCRUM-64 | `GET {NEXT_PUBLIC_API_URL}/search` (FastAPI) |
+| `/explorar` | Explorador con filtros y tipo de búsqueda (combinada, por significado, por palabras) | SCRUM-64, 45 | `GET {NEXT_PUBLIC_API_URL}/search?mode=…` (FastAPI) |
 | `/grupos/[id]` | Detalle de grupo | SCRUM-65 | Supabase (`supabase-js`), una consulta con embebidos |
-| `/chat` | Asistente (marcador) | SCRUM-63 | `POST /chat` (Sprint 2) |
+| `/chat` | Asistente: citas con fuente, sugerencias y botón «Ver sugerencia completa» | SCRUM-63, 85 | `POST /chat` |
+| `/informe` | Informe narrativo con gráficas (afinidad, trade-off, mapa, ODS) | SCRUM-86..89 | `POST /report` |
 
 ## Estructura
 
 ```
 src/
   app/            rutas (layout común con cabecera, páginas, 404 y errores)
-  components/     Header, SearchBox, Explorer, ResultCard, States (carga/error/vacío)
+  components/     Header, SearchBox, Explorer, ResultCard, Chat, RecommendationCard, CitedText, States
+    report/       Report (vista del informe), AffinityChart, TradeoffChart, ReportMap (Leaflet), SdgList
   lib/
     api.ts        cliente tipado de FastAPI (/search)
+    chat.ts       cliente de /chat y tipos de recomendación, perfil y fuentes
+    report.ts     cliente de /report, contrato del informe y paso del perfil desde el chat (sessionStorage)
     supabase.ts   cliente supabase-js con la clave publicable (solo lectura, RLS)
     groups.ts     consulta del detalle de grupo
     labels.ts     universidades, tipos, textos
