@@ -1,0 +1,333 @@
+{
+ "ciencia de datos y aprendizaje automático para aviación y tráfico aéreo": {
+  "concepts": [
+   [
+    "ciencia de datos",
+    "data science",
+    "aprendizaje automático",
+    "machine learning",
+    "inteligencia artificial",
+    "artificial intelligence",
+    "ciència de dades",
+    "aprenentatge automàtic",
+    "inteligència artificial"
+   ],
+   [
+    "aviación",
+    "aviació",
+    "aviation",
+    "tráfico aéreo",
+    "tràfec aeri",
+    "air traffic",
+    "ingeniería aeroespacial",
+    "aerospace engineering",
+    "aeronáutica",
+    "aeronautics",
+    "air traffic management"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "ciencia de datos y aprendizaje automático para aviación y tráfico aéreo",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ },
+ "inteligencia artificial aplicada a la energía": {
+  "concepts": [
+   [
+    "inteligencia artificial",
+    "artificial intelligence",
+    "aprendizaje automático",
+    "machine learning",
+    "deep learning",
+    "aprendizaje profundo",
+    "inteligència artificial",
+    "aprenentatge automàtic"
+   ],
+   [
+    "energía",
+    "energy",
+    "energías renovables",
+    "renewable energy",
+    "eficiencia energética",
+    "energy efficiency",
+    "redes inteligentes",
+    "smart grids",
+    "energies renovables",
+    "eficiència energètica"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "inteligencia artificial aplicada a la energía",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ },
+ "visión por computador aplicada a la agricultura": {
+  "concepts": [
+   [
+    "visión por computador",
+    "visión artificial",
+    "computer vision",
+    "visió per computador",
+    "visió artificial",
+    "procesamiento de imágenes",
+    "image processing",
+    "procesament d'imatges",
+    "inteligencia artificial",
+    "artificial intelligence"
+   ],
+   [
+    "agricultura",
+    "agriculture",
+    "agronomía",
+    "agronomy",
+    "agronomia",
+    "agrotech",
+    "agricultura de precisión",
+    "precision agriculture",
+    "agricultura de precisió",
+    "cultivos",
+    "crops"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "visión por computador aplicada a la agricultura",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ },
+ "procesamiento del lenguaje natural para textos jurídicos": {
+  "concepts": [
+   [
+    "procesamiento del lenguaje natural",
+    "procesament del llenguatge natural",
+    "natural language processing",
+    "NLP",
+    "PLN",
+    "inteligencia artificial",
+    "artificial intelligence",
+    "computación lingüística",
+    "computational linguistics",
+    "minería de texto",
+    "text mining"
+   ],
+   [
+    "derecho",
+    "jurídico",
+    "jurídica",
+    "dret",
+    "jurídic",
+    "jurídica",
+    "law",
+    "legal",
+    "textos legales",
+    "legal tech",
+    "tecnología legal",
+    "documentos jurídicos"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "procesamiento del lenguaje natural para textos jurídicos",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ },
+ "ciberseguridad en redes de comunicaciones": {
+  "concepts": [
+   [
+    "ciberseguridad",
+    "cybersecurity",
+    "seguridad informática",
+    "computer security",
+    "seguretat informàtica",
+    "seguridad de la información",
+    "information security",
+    "seguretat de la informació"
+   ],
+   [
+    "redes de comunicaciones",
+    "communication networks",
+    "xarxes de comunicacions",
+    "redes de ordenadores",
+    "computer networks",
+    "xarxes d'ordinadors",
+    "telecomunicaciones",
+    "telecommunications",
+    "telecomunicacions",
+    "ingeniería de telecomunicaciones",
+    "telecommunications engineering"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "ciberseguridad en redes de comunicaciones",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ },
+ "optimización de rutas y logística": {
+  "concepts": [
+   [
+    "optimización de rutas",
+    "optimizació de rutes",
+    "route optimization",
+    "logística",
+    "logística",
+    "logistics",
+    "gestión de la cadena de suministro",
+    "gestió de la cadena de subministrament",
+    "supply chain management",
+    "investigación operativa",
+    "investigació operativa",
+    "operations research"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "optimización de rutas y logística",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ },
+ "análisis de imagen médica para el diagnóstico del cáncer": {
+  "concepts": [
+   [
+    "análisis de imagen médica",
+    "imagen médica",
+    "medical imaging",
+    "medical image analysis",
+    "imatge mèdica",
+    "radiómica",
+    "radiomics",
+    "procesamiento de imágenes médicas",
+    "inteligencia artificial",
+    "artificial intelligence"
+   ],
+   [
+    "oncología",
+    "oncology",
+    "cáncer",
+    "cancer",
+    "oncologia",
+    "detección de tumores",
+    "tumor detection",
+    "diagnóstico de cáncer",
+    "cancer diagnosis",
+    "biomedicina",
+    "biomedicine"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "análisis de imagen médica para el diagnóstico del cáncer",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ },
+ "teledetección por satélite de incendios forestales": {
+  "concepts": [
+   [
+    "teledetección",
+    "teledetecció",
+    "remote sensing",
+    "satélite",
+    "satèl·lit",
+    "satellite",
+    "imágenes satelitales",
+    "imatges de satèl·lit",
+    "satellite imagery",
+    "observación de la Tierra",
+    "observació de la Terra",
+    "Earth observation"
+   ],
+   [
+    "incendios forestales",
+    "incendis forestals",
+    "wildfires",
+    "incendios",
+    "incendis",
+    "fires",
+    "fuegos forestales",
+    "forest fires",
+    "quemado",
+    "cremat",
+    "burn severity"
+   ]
+  ],
+  "universities": null,
+  "on_topic": true,
+  "profile": {
+   "interest_area": "teledetección por satélite de incendios forestales",
+   "education": null,
+   "skills": [],
+   "location": null,
+   "preferred_cities": [],
+   "mobility": null,
+   "goal": null
+  },
+  "wants_report": false,
+  "language": "es",
+  "suggestions": []
+ }
+}

@@ -24,3 +24,12 @@ db-check:  ## Muestra el recuento de filas por tabla
 .PHONY: eval
 eval:  ## Benchmark de búsqueda: Precision@5, Precision@10 y MRR (SCRUM-75/76)
 	uv run python -m evaluation.run --database-url "$(DATABASE_URL)"
+
+.PHONY: data-enrich eval-all
+data-enrich:  ## Tras cargar el dataset: marca duplicados, calcula embeddings y clasifica por ODS (Sprint 2)
+	uv run python -m pipeline.dedupe --database-url "$(DATABASE_URL)" --apply
+	uv run python -m pipeline.embed --database-url "$(DATABASE_URL)"
+	uv run python -m pipeline.sdg --database-url "$(DATABASE_URL)" --apply --evaluate
+
+eval-all:  ## Evaluación final: todos los sistemas, trazabilidad y duplicados (SCRUM-78)
+	uv run python -m evaluation.final --database-url "$(DATABASE_URL)"

@@ -20,6 +20,10 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 COPY backend ./backend
 
+# Modelo de embeddings de las consultas (SCRUM-45): ~125 MB, revisión fijada en backend/app/embeddings.py.
+# Se descarga al construir la imagen para que el arranque no dependa de Hugging Face.
+RUN python -m backend.app.embeddings --download quantized
+
 RUN useradd --create-home --uid 10001 app
 USER app
 

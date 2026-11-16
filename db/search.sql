@@ -314,3 +314,122 @@ AS $$
   ORDER BY s.covered DESC, s.co DESC, s.strength DESC, g.name
   LIMIT greatest(1, least(coalesce(p_limit, 10), 100))
 $$;
+
+-- =============================================================================
+-- Búsqueda semántica por grupo (SCRUM-45)
+--
+-- El embedding de la consulta lo calcula el backend (backend/app/embeddings.py) con el mismo modelo que el
+-- corpus (D-22). Similitud coseno en pgvector: 1 - (a <=> b).
+--
+--   score de un grupo = 0,7 x mejor línea + 0,3 x embedding del grupo
+--
+-- La mejor línea da precisión (una línea concreta que encaja); el embedding del grupo (nombre, área,
+-- descripción y nombres de líneas) recoge consultas con dos facetas repartidas entre varias líneas.
+-- Pesos elegidos con el benchmark (docs/evaluacion/comparativa-lexica-semantica.md). Con ~4.000 líneas
+-- se recorre todo el corpus (búsqueda exacta, unos milisegundos): no hace falta el índice aproximado.
+-- No cuentan las líneas marcadas 'empty' ni los grupos duplicados (SCRUM-39).
+-- =============================================================================
+DROP FUNCTION IF EXISTS public.search_semantic_groups(vector, text[], text[], integer, integer, text[], real);
+DROP FUNCTION IF EXISTS public.gpr_semantic_scores(vector, bigint[]);
+DROP FUNCTION IF EXISTS public.gpr_semantic_lines(vector, bigint[], integer);
+
+-- Similitud de cada grupo (todos, o solo p_group_ids) con el vector de la consulta.
+CREATE FUNCTION public.gpr_semantic_scores(query_embedding vector, p_group_ids bigint[] DEFAULT NULL)
+RETURNS TABLE (group_id bigint, score real, line_score real, group_score real)
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
+  WITH line_best AS (
+    SELECT l.group_id, max(1 - (l.embedding <=> query_embedding)) AS sim
+    FROM research_line l
+    WHERE l.embedding IS NOT NULL
+      AND NOT ('empty' = ANY (l.quality_flags))
+      AND (p_group_ids IS NULL OR l.group_id = ANY (p_group_ids))
+    GROUP BY l.group_id
+  )
+  SELECT g.id,
+         (0.7 * coalesce(lb.sim, 1 - (g.embedding <=> query_embedding))
+          + 0.3 * (1 - (g.embedding <=> query_embedding)))::real,
+         lb.sim::real,
+         (1 - (g.embedding <=> query_embedding))::real
+  FROM research_group g
+  LEFT JOIN line_best lb ON lb.group_id = g.id
+  WHERE g.embedding IS NOT NULL
+    AND g.duplicate_of IS NULL
+    AND (p_group_ids IS NULL OR g.id = ANY (p_group_ids))
+$$;
+
+-- Evidencia: las p_per_group líneas más parecidas de cada grupo.
+CREATE FUNCTION public.gpr_semantic_lines(query_embedding vector, p_group_ids bigint[], p_per_group integer DEFAULT 3)
+RETURNS TABLE (group_id bigint, line_id bigint, name text, score real)
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
+  SELECT x.group_id, x.id, x.name, x.sim::real
+  FROM (
+    SELECT l.group_id, l.id, l.name, 1 - (l.embedding <=> query_embedding) AS sim,
+           row_number() OVER (PARTITION BY l.group_id ORDER BY l.embedding <=> query_embedding, l.id) AS rn
+    FROM research_line l
+    WHERE l.embedding IS NOT NULL
+      AND NOT ('empty' = ANY (l.quality_flags))
+      AND l.group_id = ANY (p_group_ids)
+  ) x
+  WHERE x.rn <= greatest(1, least(coalesce(p_per_group, 3), 10))
+  ORDER BY x.group_id, x.sim DESC
+$$;
+
+-- Top-N de grupos por similitud, con los mismos filtros y la misma forma de salida que search_lexical.
+CREATE FUNCTION public.search_semantic_groups(
+    query_embedding vector,
+    p_universities  text[]  DEFAULT NULL,
+    p_cities        text[]  DEFAULT NULL,
+    p_limit         integer DEFAULT 20,
+    p_offset        integer DEFAULT 0,
+    p_group_types   text[]  DEFAULT NULL,
+    p_min_score     real    DEFAULT 0     -- umbral de similitud (0 = sin umbral)
+) RETURNS TABLE (
+    group_id        bigint,
+    group_name      text,
+    acronym         text,
+    group_type      text,
+    university_code text,
+    university_name text,
+    city            text,
+    official_url    text,
+    score           real,
+    matched_lines   jsonb,
+    total_count     bigint
+)
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
+  WITH allowed AS (
+    SELECT f.group_id FROM public.gpr_filtered_groups(p_universities, p_cities) f
+    JOIN research_group g ON g.id = f.group_id
+    WHERE coalesce(cardinality(p_group_types), 0) = 0 OR g.group_type = ANY (p_group_types)
+  ),
+  scored AS (
+    SELECT s.group_id, s.score, count(*) OVER () AS total_count
+    FROM public.gpr_semantic_scores(query_embedding) s
+    WHERE s.group_id IN (SELECT group_id FROM allowed) AND s.score >= coalesce(p_min_score, 0)
+  ),
+  page AS (
+    SELECT s.* FROM scored s JOIN research_group g ON g.id = s.group_id
+    ORDER BY s.score DESC, g.name
+    LIMIT greatest(1, least(coalesce(p_limit, 20), 1000)) OFFSET greatest(0, coalesce(p_offset, 0))
+  ),
+  evidence AS (
+    SELECT sl.group_id,
+           jsonb_agg(jsonb_build_object('line_id', sl.line_id, 'name', sl.name, 'score', round(sl.score::numeric, 4))
+                     ORDER BY sl.score DESC) AS top_lines
+    FROM public.gpr_semantic_lines(query_embedding, ARRAY(SELECT group_id FROM page), 3) sl
+    GROUP BY sl.group_id
+  )
+  SELECT g.id, g.name, g.acronym, g.group_type, u.code, u.name, u.city, g.official_url, p.score,
+         coalesce(e.top_lines, '[]'::jsonb), p.total_count
+  FROM page p
+  JOIN research_group g ON g.id = p.group_id
+  JOIN university u ON u.id = g.university_id
+  LEFT JOIN evidence e ON e.group_id = p.group_id
+  ORDER BY p.score DESC, g.name
+$$;
