@@ -15,6 +15,9 @@ Los dos entornos comparten la base de datos de Supabase (D-05).
 - [ ] Todos los PR del sprint están en `develop` y la CI de `develop` está en verde.
 - [ ] Los cambios de base de datos (`db/*.sql`) son **aditivos e idempotentes** y ya están aplicados en Supabase
       (`make db-schema` con el `DATABASE_URL` de Supabase), porque Dev y Prod comparten la BD.
+- [ ] Si el sprint añade datos derivados (Sprint 2: duplicados, embeddings y ODS), están calculados en Supabase:
+      `make data-enrich` con el `DATABASE_URL` de Supabase, **antes** de desplegar el backend que los usa.
+      Comprobación: `select count(embedding), count(*) from research_line` → 3779 de 3780.
 - [ ] Las variables nuevas existen en los **dos** servicios de Render y en Vercel (Production y Preview),
       p. ej. `GEMINI_API_KEY` en el Sprint 1.
 - [ ] La comprobación de Dev pasa: `uv run python scripts/smoke.py --env dev`.
