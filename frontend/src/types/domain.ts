@@ -82,3 +82,14 @@ export type OpportunitiesResponse = { total: number; items: Opportunity[] };
 export type CompareKind = CompareResponse["kind"];
 /** Elemento elegido en el selector del comparador antes de pedir /compare. */
 export type CompareSelection = { id: string; name: string; hint?: string };
+
+// --- Asistente (SCRUM-122): campos de POST /chat para comparar y oportunidades ---
+export type ChatIntent = "recommend" | "compare" | "opportunities";
+export type TopicAffinity = "alta" | "media" | "baja";
+
+/** `comparison` de /chat: lo mismo que GET /compare más el tema, la afinidad con él y la conclusión. */
+export type ChatComparison = CompareResponse & {
+  topic: string | null;
+  topic_affinity: Record<string, TopicAffinity>;
+  conclusion: string;
+};
