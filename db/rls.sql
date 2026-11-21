@@ -27,7 +27,9 @@ DO $$
 DECLARE
   t text;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['university','research_group','research_line','researcher','group_researcher'] LOOP
+  FOREACH t IN ARRAY ARRAY['university','research_group','research_line','researcher','group_researcher',
+                         'project','group_project','publication','group_publication','researcher_publication',
+                         'opportunity','opportunity_group','source_record'] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('DROP POLICY IF EXISTS "lectura publica" ON public.%I', t);
     EXECUTE format('CREATE POLICY "lectura publica" ON public.%I FOR SELECT TO anon, authenticated USING (true)', t);
@@ -39,6 +41,17 @@ $$;
 
 -- ...y se concede SELECT solo sobre las columnas públicas.
 GRANT SELECT ON public.university, public.researcher, public.group_researcher TO anon, authenticated;
+GRANT SELECT ON public.group_project, public.publication, public.group_publication, public.researcher_publication,
+                public.opportunity_group, public.source_record TO anon, authenticated;
+
+-- SCRUM-98: project y opportunity, sin `embedding`
+GRANT SELECT (id, source, external_id, title, acronym, description, programme, start_date, end_date, budget_eur,
+              url, source_url, retrieved_at, created_at, updated_at)
+  ON public.project TO anon, authenticated;
+
+GRANT SELECT (id, type, title, organization, description, eligibility, level, location, deadline, status, url,
+              source, source_url, retrieved_at, created_at, updated_at)
+  ON public.opportunity TO anon, authenticated;
 
 GRANT SELECT (id, university_id, external_id, name, acronym, group_type, description, area, parent_unit,
               website, language, official_url, source_url, retrieved_at, created_at, updated_at, duplicate_of,

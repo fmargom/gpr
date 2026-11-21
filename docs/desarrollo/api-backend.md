@@ -1,4 +1,4 @@
-# API del backend: /search, /recommend, /chat y /report
+# API del backend: /search, /recommend, /chat, /report y contratos SCRUM-99
 
 Documentación interactiva: `GET /docs` (OpenAPI) en cada entorno. Errores comunes: **422** si la entrada no
 es válida y **503** si la base de datos no está disponible (`{"detail": "Base de datos no disponible"}`).
@@ -92,6 +92,47 @@ El ranking nunca lo hace el LLM (D-20). Si Gemini falla, el chat degrada en vez 
 ## POST /report
 
 Contrato completo en [informe-contrato.md](informe-contrato.md).
+
+## Contratos con datos fijos (SCRUM-99)
+
+Endpoints **stub**: devuelven datos fijos realistas para que el frontend trabaje en paralelo. La forma de la
+respuesta es el contrato; la implementación real (consultas a la BD, SCRUM-98) la sustituirá sin cambiarla.
+Modelos Pydantic en `backend/app/universities.py`, `compare.py` y `opportunities.py`; tipos TypeScript
+equivalentes en `frontend/src/types/domain.ts`.
+
+### GET /universities
+
+Lista de `University`: `code`, `name`, `short_name`, `city`, `region`, `website`, `ror_id`, `latitude`,
+`longitude`, `image_url`, `image_credit`, `logo_url`, `groups` (grupos activos).
+
+### GET /universities/{code}/stats
+
+`code` sin distinguir mayúsculas; 404 si no existe.
+
+```json
+{"code": "UPV", "name": "Universitat Politècnica de València",
+ "kpis": {"groups": 67, "lines": 1121, "researchers": 1890, "publications": 4210, "projects": 312},
+ "top_areas": [{"label": "Ingeniería", "count": 24}],
+ "sdg": [{"sdg": 9, "count": 310}],
+ "cities": [{"label": "Valencia", "count": 58}],
+ "group_types": [{"label": "institute", "count": 41}]}
+```
+
+### GET /compare?ids=
+
+2–4 ids distintos separados por comas, todos del mismo tipo: códigos de universidad (`ids=UPV,UV`) o ids
+numéricos de grupo (`ids=101,202`). Respuesta `{"kind": "university" | "group", "items": [CompareItem]}`;
+cada `CompareItem` trae `id`, `name`, `university_code`, `city`, `kpis` (en grupos, sin `groups`), `top_areas`
+y `sdg`. 422 si hay menos de 2 o más de 4, o si se mezclan tipos; 404 si alguno no existe.
+
+### GET /opportunities?group_id=&q=
+
+Ambos parámetros opcionales. `group_id` devuelve solo oportunidades ligadas a ese grupo, ordenadas por `score`
+(afinidad 0–1); `q` busca en título, organización y descripción sin distinguir mayúsculas ni acentos.
+Respuesta `{"total": n, "items": [Opportunity]}` con los campos de la tabla `opportunity`: `type`
+(`phd`, `postdoc`, `contract`, `grant`, `internship`, `scholarship`, `other`), `title`, `organization`,
+`description`, `eligibility`, `level`, `location`, `deadline` (ISO), `status` (`open`, `upcoming`, `closed`),
+`url`, `source`, `group_ids` y `score`.
 
 ## Configuración
 
