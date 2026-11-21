@@ -1,0 +1,68 @@
+# Arranque local completo (SCRUM-112): Postgres+pgvector, backend FastAPI y frontend Next.js (dev).
+#   cp .env.example .env   # y rellenar (GEMINI_API_KEY, NEXT_PUBLIC_SUPABASE_*)
+#   docker compose up --build
+# Seed sintético opcional: SEED=1 al crear el volumen la primera vez (ver README).
+name: gpr
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gpr
+      SEED: ${SEED:-0}
+    ports:
+      - "55433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Los scripts de /docker-entrypoint-initdb.d solo se ejecutan con el volumen vacío, en orden alfabético.
+      - ./db/create_schema.sql:/docker-entrypoint-initdb.d/01_create_schema.sql:ro
+      - ./db/search.sql:/docker-entrypoint-initdb.d/02_search.sql:ro
+      - ./db/rls.sql:/docker-entrypoint-initdb.d/03_rls.sql:ro
+      - ./db/seed.sql:/seed/seed.sql:ro
+      - ./db/docker-seed.sh:/docker-entrypoint-initdb.d/04_seed.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gpr"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/gpr
+      CORS_ORIGINS: http://localhost:3000
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: node:22
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev -- --hostname 0.0.0.0"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  frontend_node_modules:
