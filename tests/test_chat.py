@@ -335,6 +335,7 @@ def test_chat_report_ready_when_profile_is_sufficient(seeded_db):
     assert out["full"]["report_request"]["concepts"] == [["visión por computador"]]
     assert json.loads(full.calls[1]["messages"][-1]["content"])["ESTADO"] == {
         "fuera_de_tema": False, "falta": [], "informe_listo": True,
+        "fuera_de_catalogo": [], "dato_no_disponible": False,
     }  # fmt: skip
     assert out["asked"]["report_ready"] is True  # petición expresa del informe
 
