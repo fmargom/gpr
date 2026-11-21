@@ -37,7 +37,7 @@ def seeded_db(database_url: str) -> str:
     """BD de test limpia: esquema + funciones de búsqueda + seed sintético."""
     with psycopg.connect(database_url, autocommit=True) as conn:
         conn.execute("DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;")
-        for f in ("create_schema.sql", "search.sql", "rls.sql", "seed.sql"):
+        for f in ("create_schema.sql", "search.sql", "rls.sql", "stats.sql", "seed.sql"):
             conn.execute((ROOT / "db" / f).read_text(encoding="utf-8"))
     return database_url
 
