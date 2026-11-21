@@ -15,6 +15,9 @@ dependencies = [
     "langdetect>=1.0.9",
     "psycopg-pool>=3.2",
     "truststore>=0.10",
+    "onnxruntime>=1.20",
+    "numpy>=2.0",
+    "sentencepiece>=0.2",
 ]
 
 [dependency-groups]
@@ -29,6 +32,16 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tablas en docstrings, prompts y plantillas de texto: partir esas líneas las hace menos legibles.
+"backend/app/chat.py" = ["E501"]
+"backend/app/ranking.py" = ["E501"]
+"backend/app/report.py" = ["E501"]
+"evaluation/hallucination.py" = ["E501"]
+"pipeline/dedupe.py" = ["E501"]
+"pipeline/sdg.py" = ["E501"]
+"tests/test_ranking.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

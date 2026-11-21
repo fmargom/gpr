@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Affinity, Recommendation } from "@/lib/chat";
-import { GROUP_TYPE_LABEL } from "@/lib/labels";
+import { COMPONENT_COLOR, COMPONENT_LABEL, GROUP_TYPE_LABEL } from "@/lib/labels";
 
 const AFFINITY_STYLE: Record<Affinity, string> = {
   alta: "bg-green-50 text-green-800 border-green-200",
@@ -25,6 +25,7 @@ export function RecommendationCard({ rec: r, from }: { rec: Recommendation; from
           title="Nivel de afinidad con tu consulta"
         >
           Afinidad {r.affinity}
+          {r.components && ` · ${Math.round(100 * r.score)} %`}
         </span>
       </div>
       <h3 className="mt-2 font-semibold leading-snug text-ink">
@@ -46,6 +47,7 @@ export function RecommendationCard({ rec: r, from }: { rec: Recommendation; from
           ))}
         </ul>
       )}
+      {r.contributions && Object.keys(r.contributions).length > 0 && <ScoreBreakdown rec={r} />}
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
         <Link href={href} className="text-brand hover:underline">
           Ver detalle →
@@ -60,5 +62,40 @@ export function RecommendationCard({ rec: r, from }: { rec: Recommendation; from
         </a>
       </div>
     </article>
+  );
+}
+
+/** Desglose del score por variable del ranking (SCRUM-47): barra apilada y valores al desplegar. */
+function ScoreBreakdown({ rec: r }: { rec: Recommendation }) {
+  const parts = Object.entries(r.contributions ?? {}).filter(([, v]) => (v ?? 0) > 0) as [string, number][];
+  if (parts.length === 0) return null;
+  return (
+    <details className="mt-3 text-xs text-muted">
+      <summary className="cursor-pointer select-none">
+        <span className="sr-only">Desglose de la afinidad</span>
+        <span
+          aria-hidden
+          className="ml-1 inline-flex h-2 w-40 max-w-[60%] gap-0.5 overflow-hidden rounded-full align-middle"
+        >
+          {parts.map(([k, v]) => (
+            <span key={k} style={{ width: `${100 * v}%`, background: COMPONENT_COLOR[k] }} />
+          ))}
+          <span className="flex-1 bg-line" />
+        </span>
+        <span className="ml-2">¿Por qué esta afinidad?</span>
+      </summary>
+      <ul className="mt-2 space-y-1">
+        {parts.map(([k, v]) => (
+          <li key={k} className="flex items-center gap-2">
+            <span aria-hidden className="size-2.5 rounded-sm" style={{ background: COMPONENT_COLOR[k] }} />
+            <span className="flex-1">{COMPONENT_LABEL[k] ?? k}</span>
+            <span className="tabular-nums text-ink">
+              {Math.round(100 * (r.components?.[k as keyof typeof r.components] ?? 0))} % · aporta {Math.round(100 * v)}{" "}
+              pts
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

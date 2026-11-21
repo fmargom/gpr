@@ -16,11 +16,11 @@ import time
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from connectors.base import get_connector
+from connectors.base import get_connector, registry
 from connectors.http import USER_AGENT, PoliteClient
 
 ROOT = Path(__file__).resolve().parents[1]
-CODES = ("UPV", "UV", "UC3M", "UPM")
+CODES = tuple(registry())  # conectores descubiertos en connectors/<code>/ (SCRUM-126)
 
 
 def main(argv: list[str] | None = None) -> None:
