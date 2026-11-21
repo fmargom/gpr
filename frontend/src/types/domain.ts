@@ -129,3 +129,27 @@ export type GroupProjectItem = {
   source: string;
   role: string;
 };
+
+
+// --- /network (SCRUM-121): grafo micelio de grupos que comparten proyectos o publicaciones ---
+export type NetworkNode = {
+  id: number;
+  name: string;
+  acronym: string | null;
+  university_code: string;
+  area: string | null;
+  lines: number;
+  researchers: number;
+  publications: number;
+  projects: number;
+};
+
+export type NetworkEdge = {
+  source: number;
+  target: number;
+  shared_projects: number;
+  shared_publications: number;
+  weight: number;
+};
+
+export type NetworkResponse = { nodes: NetworkNode[]; edges: NetworkEdge[]; truncated: boolean };
