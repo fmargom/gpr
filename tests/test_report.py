@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from backend.app.report import SECTION_ORDER, validate_text
+from connectors.models import known_universities
 
 from .conftest import FakeEmbedder
 from .test_chat import FakeLLM, client_for
@@ -89,7 +90,8 @@ def test_report_charts_match_the_ranking(embedded_db):
         u = placed[a["group_id"]]
         assert u["code"] == a["university_code"] and u["city"] == a["city"] and u["latitude"] and u["longitude"]
         assert u["preferred"] is (a["city"] == "Madrid")
-    assert {u["code"] for u in charts["map"]["universities"]} == {"UPV", "UV", "UC3M"}
+    codes = {u["code"] for u in charts["map"]["universities"]}
+    assert {a["university_code"] for a in alts} <= codes <= known_universities()  # crece con cada conector nuevo
     sdg_groups = {(g["sdg"], x["group_id"], x["lines"]) for g in charts["sdg"]["goals"] for x in g["groups"]}
     assert sdg_groups == {(s["sdg"], a["group_id"], s["lines"]) for a in alts for s in a["sdgs"]}
 
