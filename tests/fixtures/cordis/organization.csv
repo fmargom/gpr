@@ -1,0 +1,6 @@
+"projectID";"projectAcronym";"organisationID";"vatNumber";"name";"shortName";"SME";"activityType";"street";"postCode";"city";"country";"nutsCode";"geolocation";"organizationURL";"contactForm";"contentUpdateDate";"rcn";"order";"role";"ecContribution";"netEcContribution";"totalCost";"endOfParticipation";"active"
+"101000001";"PLASMA";"999899572";"ESQ2818029G";"UNIVERSIDAD CARLOS III DE MADRID";"UC3M";"false";"HES";"CALLE MADRID 126";"28903";"Getafe";"ES";"ES300";"40.3,-3.7";"http://www.uc3m.es";"";"2025-01-01 10:00:00";"1";"1";"coordinator";"1500000,5";"1500000,5";"1500000,5";"false";"true"
+"101000001";"PLASMA";"999999999";"";"SOME COMPANY SL";"";"true";"PRC";"";"";"Paris";"FR";"";"";"";"";"2025-01-01 10:00:00";"2";"2";"participant";"100000";"100000";"100000";"false";"true"
+"101000002";"AGUA";"123456789";"";"Universitat Politècnica de València";"UPV";"false";"HES";"";"";"Valencia";"ES";"";"";"";"";"2025-01-01 10:00:00";"3";"2";"participant";"";"";"";"false";"true"
+"101000003";"OTHER";"999864846";"";"UNIVERSITAT POLITECNICA DE VALENCIA";"UPV";"false";"HES";"";"";"Valencia";"ES";"";"";"";"";"2025-01-01 10:00:00";"4";"3";"partner";"";"";"";"false";"true"
+"101000004";"NOPE";"999999998";"";"UNIVERSIDAD DE SALAMANCA";"";"false";"HES";"";"";"Salamanca";"ES";"";"";"";"";"2025-01-01 10:00:00";"5";"1";"coordinator";"";"";"";"false";"true"

@@ -6,7 +6,7 @@ import { ApiError, apiBaseUrl, type MatchedLine, type SearchResult, searchGroups
 import { MATCHED_FIELD_LABEL } from "./labels";
 
 export type Affinity = "alta" | "media" | "baja";
-export type ComponentKey = "semantic" | "lexical" | "skills" | "location";
+export type ComponentKey = "semantic" | "lexical" | "skills" | "location" | "activity";
 
 /** Perfil estructurado que extrae el asistente (SCRUM-52). Lo que no se ha dicho es null o lista vacía. */
 export interface Profile {

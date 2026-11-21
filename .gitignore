@@ -25,3 +25,5 @@ out/
 
 # Modelos de embeddings descargados (backend/app/embeddings.py --download)
 models/
+# Resúmenes y bloqueo del ETL (SCRUM-113)
+data/runs/
