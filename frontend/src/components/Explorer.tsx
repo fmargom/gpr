@@ -124,7 +124,7 @@ export function Explorer() {
   const activeFilters = universities.length + types.length + areas.length + sdgs.length + (onlyActive ? 1 : 0);
 
   // Filtros locales (área, ODS, vigencia) sobre lo ya recolectado: /search no los admite todavía.
-  const loaded = load.status === "ok" ? load.results : [];
+  const loaded = useMemo(() => (load.status === "ok" ? load.results : []), [load]);
   const visible = useMemo(
     () =>
       loaded.filter((r) => {
