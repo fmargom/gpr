@@ -186,6 +186,11 @@ ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS quality_flags text[] NOT NUL
 ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS sdg        smallint[] NOT NULL DEFAULT '{}';
 ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS sdg_scores real[]     NOT NULL DEFAULT '{}';
 
+-- Vigencia (SCRUM-126): pipeline.load marca active = false los grupos que ya no aparecen en la fuente
+-- de su universidad (no se borran) y actualiza last_seen_at en cada carga en la que sí aparecen.
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS active       boolean NOT NULL DEFAULT true;
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS last_seen_at timestamptz;
+
 -- -----------------------------------------------------------------------------
 -- Índices
 -- -----------------------------------------------------------------------------
