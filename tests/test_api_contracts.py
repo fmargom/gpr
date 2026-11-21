@@ -1,4 +1,4 @@
-"""Contratos de API: /universities y /compare con datos reales (SCRUM-111); /opportunities aún stub (SCRUM-99)."""
+"""Contratos de API: /universities y /compare con datos reales (SCRUM-111); /opportunities: test_opportunities."""
 
 from __future__ import annotations
 
@@ -134,13 +134,5 @@ def test_compare_errors(dbc, ids, status):
     assert dbc.get("/compare", params={"ids": ids}).status_code == status
 
 
-def test_opportunities(c):
-    all_ = c.get("/opportunities").json()
-    assert all_["total"] == len(all_["items"]) >= 3
-    assert {o["status"] for o in all_["items"]} <= {"open", "upcoming", "closed"}
-    by_group = c.get("/opportunities", params={"group_id": 101}).json()["items"]
-    assert by_group and all(101 in o["group_ids"] for o in by_group)
-    assert by_group[0]["score"] >= by_group[-1]["score"]
-    found = c.get("/opportunities", params={"q": "HIDROLOGICA"}).json()["items"]
-    assert [o["id"] for o in found] == [1]
-    assert c.get("/opportunities", params={"group_id": 999}).json()["total"] == 0
+def test_opportunities_need_db(c):
+    assert c.get("/opportunities").status_code == 503

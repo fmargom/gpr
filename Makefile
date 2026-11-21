@@ -54,6 +54,7 @@ data-opportunities:  ## Oportunidades AEI + BDNS -> data/cache/opportunities -> 
 	uv run python -m pipeline.opportunities.aei $(if $(PAGES),--pages $(PAGES))
 	uv run python -m pipeline.opportunities.bdns $(if $(DAYS),--days $(DAYS))
 	uv run python -m pipeline.opportunities.load --database-url "$(DATABASE_URL)"
+	uv run python -m pipeline.opportunities.affinity --database-url "$(DATABASE_URL)"
 
 .PHONY: data-cordis
 data-cordis:  ## Proyectos CORDIS (Horizon Europe + H2020) -> CSV del dataset -> carga idempotente (SCRUM-105)

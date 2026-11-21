@@ -99,7 +99,7 @@ Contrato fijado en SCRUM-99. `/universities`, `/universities/{code}/stats` y `/c
 (SCRUM-111) mediante las vistas `gpr_group_stats`, `gpr_university_stats` y la función `gpr_sdg_counts` de
 `db/stats.sql`; solo cuentan grupos **activos y no duplicados**. Sin BD responden 503. `top_areas`: grupos por
 `area` (universidad) o líneas por `category` (grupo); `sdg`: ODS de las líneas; `cities`: la ciudad de la
-universidad (los grupos no tienen campus propio). `/opportunities` sigue siendo un stub.
+universidad (los grupos no tienen campus propio). `/opportunities` con datos reales desde SCRUM-108.
 Modelos Pydantic en `backend/app/universities.py`, `compare.py` y `opportunities.py`; tipos TypeScript
 equivalentes en `frontend/src/types/domain.ts`.
 
@@ -128,14 +128,40 @@ numéricos de grupo (`ids=101,202`). Respuesta `{"kind": "university" | "group",
 cada `CompareItem` trae `id`, `name`, `university_code`, `city`, `kpis` (en grupos, sin `groups`), `top_areas`
 y `sdg`. 422 si hay menos de 2 o más de 4, o si se mezclan tipos; 404 si alguno no existe.
 
-### GET /opportunities?group_id=&q=
+### GET /opportunities
 
-Ambos parámetros opcionales. `group_id` devuelve solo oportunidades ligadas a ese grupo, ordenadas por `score`
-(afinidad 0–1); `q` busca en título, organización y descripción sin distinguir mayúsculas ni acentos.
-Respuesta `{"total": n, "items": [Opportunity]}` con los campos de la tabla `opportunity`: `type`
-(`phd`, `postdoc`, `contract`, `grant`, `internship`, `scholarship`, `other`), `title`, `organization`,
-`description`, `eligibility`, `level`, `location`, `deadline` (ISO), `status` (`open`, `upcoming`, `closed`),
-`url`, `source`, `group_ids` y `score`.
+Datos reales (SCRUM-108) de la tabla `opportunity`. Todos los parámetros son opcionales:
+
+| Parámetro | Efecto |
+|---|---|
+| `type` (repetible) | `phd`, `postdoc`, `contract`, `grant`, `internship`, `scholarship`, `other` |
+| `level` | igualdad sin mayúsculas ni acentos (`grado`, `master`, `doctorado`, `postdoc`…) |
+| `status` (repetible) | por defecto `open` y `upcoming` |
+| `include_expired` | `false` por defecto: nunca devuelve plazos vencidos (`deadline < hoy`) salvo que se pida |
+| `university` | código (`UPV`): ligada a un grupo de esa universidad o con su nombre en `organization` |
+| `location`, `q` | subcadena sin mayúsculas ni acentos (`q` en título, organización y descripción) |
+| `group_id` | solo las ligadas al grupo en `opportunity_group`; `score` = afinidad con el grupo |
+| `profile` | texto libre del estudiante (intereses, CV): se codifica como consulta E5 y `score` = coseno |
+| `min_score` | umbral 0–1 para `group_id`/`profile` (por defecto 0) |
+| `limit` (1–100, 20), `offset` | paginación; `total` es el recuento sin paginar |
+
+Orden: por `score` descendente si hay `group_id` o `profile`; si no, por `deadline` ascendente (sin plazo al
+final). `profile` sin modelo de embeddings cargado → 503. Sin base de datos → 503.
+
+```json
+{"total": 3, "limit": 20, "offset": 0,
+ "items": [{"id": 12, "type": "phd", "title": "Contrato predoctoral en hidrología y cambio climático",
+            "organization": "Agencia Estatal de Investigación", "description": "…", "eligibility": null,
+            "level": "doctorado", "location": "Valencia", "deadline": "2026-12-21", "status": "open",
+            "url": "https://…", "source": "aei", "group_ids": [2, 7], "score": 0.87}]}
+```
+
+`GET /groups/{group_id}/opportunities` es un atajo de `/opportunities?group_id=` (abiertas/próximas, por afinidad).
+
+**Afinidad** (`make data-opportunities`, último paso `pipeline.opportunities.affinity`): calcula
+`opportunity.embedding` (multilingual-e5-small fp32, prefijo `passage:`, texto = título + organización + nivel +
+descripción) solo para las que no lo tienen (`--force` para todas) y reescribe `opportunity_group` en una
+transacción con los `--top 5` grupos activos más cercanos con coseno ≥ `--min-score 0.80`. Idempotente.
 
 ## Configuración
 
