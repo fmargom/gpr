@@ -12,11 +12,14 @@ from backend.app.main import create_app
 from backend.app.ranking import (
     STRUCTURE_FACTOR,
     WEIGHTS,
+    WEIGHTS_BASE_VERSION,
     Components,
     Profile,
+    RankingWeights,
     affinity_of,
     apply_structure,
     combine,
+    completeness_component,
     lexical_component,
     location_component,
     rescale,
@@ -33,8 +36,29 @@ def client_for(database_url, embedder=None) -> TestClient:
 
 # --- variables y score (sin base de datos) ------------------------------------------------------
 def test_weights_are_documented_and_sum_one():
-    assert set(WEIGHTS) == {"semantic", "lexical", "skills", "location"}
+    assert set(WEIGHTS) == {"semantic", "lexical", "skills", "location", "completeness", "activity"}
     assert sum(WEIGHTS.values()) == pytest.approx(1.0)
+    assert WEIGHTS["activity"] == 0  # hueco para SCRUM-110
+
+
+def test_weights_can_be_overridden_by_environment():
+    """SCRUM-50: pesos centralizados en RankingWeights, con override por variable de entorno."""
+    assert RankingWeights.from_env({}) == RankingWeights() and RankingWeights().version == WEIGHTS_BASE_VERSION
+    custom = RankingWeights.from_env({"GPR_RANK_W_SEMANTIC": "0.6", "GPR_RANK_STRUCTURE_FACTOR": "0.9"})
+    assert custom.semantic == 0.6 and custom.lexical == 0.30 and custom.structure_factor == 0.9
+    assert custom.version.endswith("+custom")
+    for bad in ({"GPR_RANK_W_LEXICAL": "-1"}, {"GPR_RANK_W_SKILLS": "abc"}, {"GPR_RANK_STRUCTURE_FACTOR": "1.5"}):
+        with pytest.raises(ValueError):
+            RankingWeights.from_env(bad)
+
+
+def test_zero_weight_components_do_not_count():
+    w = RankingWeights(completeness=0.1).weights()
+    score, contrib = combine(Components(semantic=1, lexical=0, completeness=1, activity=1), w)
+    assert set(contrib) == {"semantic", "lexical", "completeness"}  # actividad (peso 0) no cuenta
+    assert score == pytest.approx((0.45 + 0.1) / 0.85) and sum(contrib.values()) == pytest.approx(score)
+    assert combine(Components(semantic=1, completeness=1))[1].keys() == {"semantic"}  # peso 0 por defecto
+    assert completeness_component({"description": "x", "area": " ", "n_lines": 3}) == pytest.approx(0.4)
 
 
 def test_rescale_and_lexical_component_are_bounded():
@@ -59,7 +83,7 @@ def test_combine_renormalises_weights_and_contributions_add_up():
     assert score == pytest.approx((0.45 * 1 + 0.30 * 0.5) / 0.75) and sum(contrib.values()) == pytest.approx(score)
     assert set(contrib) == {"semantic", "lexical"}  # sin perfil, skills y ubicación no cuentan
     full, contrib = combine(Components(semantic=1, lexical=1, skills=1, location=1))
-    assert full == pytest.approx(1.0) and contrib == pytest.approx(WEIGHTS)
+    assert full == pytest.approx(1.0) and contrib == pytest.approx({k: v for k, v in WEIGHTS.items() if v > 0})
     assert combine(Components()) == (0.0, {})
     assert [affinity_of(x) for x in (0.7, 0.6, 0.5, 0.39)] == ["alta", "alta", "media", "baja"]
 

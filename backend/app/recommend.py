@@ -13,6 +13,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field, field_validator
 
 from .ranking import (
+    STRUCTURE_FACTOR,
     WEIGHTS,
     WEIGHTS_VERSION,
     Affinity,
@@ -80,7 +81,13 @@ class RecommendResponse(BaseModel):
     total: int
     mode: Literal["lexical", "hybrid"]
     weights_version: str = WEIGHTS_VERSION
-    weights: dict[str, float] = WEIGHTS
+    weights: dict[str, float] = Field(
+        default=WEIGHTS,
+        description="Peso de cada variable (0 = desactivada); se renormalizan sobre las aplicables",
+    )
+    structure_factor: float = Field(
+        default=STRUCTURE_FACTOR, description="Factor que multiplica el score de institutos/departamentos/centros"
+    )
     recommendations: list[Recommendation]
 
 
