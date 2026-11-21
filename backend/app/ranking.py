@@ -13,7 +13,7 @@ Variables (todas entre 0 y 1; documentadas en docs/desarrollo/recomendador.md):
 | `location` | Encaje con la ciudad preferida y la movilidad del perfil                    | `university.city`              |
 
 | `completeness` | Completitud de la ficha (descripción, área, web, acrónimo, líneas); peso 0 por defecto | `research_group` |
-| `activity` | Publicaciones/proyectos (SCRUM-110); peso 0 y sin calcular todavía                     | —                              |
+| `activity` | Actividad reciente: publicaciones (5 años) y proyectos vigentes (SCRUM-110), en percentil | `group_publication`, `group_project` |
 
 score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ, solo sobre las variables aplicables con peso > 0: si el perfil no trae
 skills o ubicación, esas variables no cuentan y su peso se reparte entre las demás. Pesos en `RankingWeights`
@@ -31,6 +31,7 @@ import math
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass, fields
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -44,7 +45,7 @@ log = logging.getLogger("gpr.ranking")
 # Único sitio donde se definen. Valores por defecto calibrados con el benchmark (docs/desarrollo/ranking.md) y
 # sobrescribibles por entorno: GPR_RANK_W_<COMPONENTE> (p. ej. GPR_RANK_W_SEMANTIC=0.5) y
 # GPR_RANK_STRUCTURE_FACTOR. Cualquier cambio de los valores por defecto sube WEIGHTS_BASE_VERSION.
-WEIGHTS_BASE_VERSION = "w-2026.11-v3"
+WEIGHTS_BASE_VERSION = "w-2026.11-v4"
 ENV_PREFIX = "GPR_RANK_W_"
 COMPONENTS = ("semantic", "lexical", "skills", "location", "completeness", "activity")
 
@@ -53,12 +54,13 @@ COMPONENTS = ("semantic", "lexical", "skills", "location", "completeness", "acti
 class RankingWeights:
     """Pesos de cada variable (se renormalizan sobre las aplicables) y factor por tipo de entidad (SCRUM-109)."""
 
-    semantic: float = 0.45  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
-    lexical: float = 0.30
-    skills: float = 0.15
-    location: float = 0.10
+    # v4 (SCRUM-110): los cuatro pesos de v3 (0,45/0,30/0,15/0,10) × 0,95 para dejar 0,05 a `activity`.
+    semantic: float = 0.4275  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
+    lexical: float = 0.285
+    skills: float = 0.1425
+    location: float = 0.095
     completeness: float = 0.0  # completitud de la ficha; 0 hasta poder calibrarla con BD (ver ranking.md)
-    activity: float = 0.0  # publicaciones/proyectos: hueco para SCRUM-110, desactivado
+    activity: float = 0.05  # actividad reciente (SCRUM-110): peso prudente, desempata más que reordena
     # Institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej. VRAIN).
     # Su score se multiplica por este factor: 0,85 resta ~10 puntos a una estructura con 70 %.
     structure_factor: float = 0.85
@@ -228,6 +230,81 @@ def completeness_component(row: dict) -> float:
     return present / (len(keys) + 1)
 
 
+# --- Actividad investigadora (SCRUM-110) ----------------------------------------------------------------------
+ACTIVITY_YEARS = 5  # publicaciones del año en curso y los 4 anteriores
+ACTIVITY_DECAY = 0.8  # peso de una publicación por año de antigüedad (0,8^edad: la de hace 4 años vale 0,41)
+ACTIVITY_CITES_CAP = 200  # tope de citas; bonus = ln(1 + min(citas, tope)) / ln(1 + tope) ∈ [0, 1]
+ACTIVITY_PROJECT_WEIGHT = 3.0  # un proyecto vigente ≈ 3 publicaciones recientes
+ACTIVITY_CORDIS_PRECISION = 0.7  # los vínculos grupo-proyecto de CORDIS aciertan ~73 % (docs/fuentes/cordis.md)
+ACTIVITY_RECENT_PROJECT_YEARS = 2  # un proyecto terminado hace ≤ 2 años cuenta a la mitad
+ACTIVITY_SQL = """
+WITH c AS (SELECT id, university_id FROM research_group WHERE id = ANY(%(ids)s::bigint[])),
+pub AS (
+    SELECT gp.group_id,
+           sum(power(%(decay)s::float8, %(year)s - p.year)
+               * (1 + ln(1 + least(p.cited_by_count, %(cap)s)) / ln(1 + %(cap)s::float8))) AS pub_score
+    FROM group_publication gp JOIN publication p ON p.id = gp.publication_id
+    WHERE gp.group_id IN (SELECT id FROM c) AND p.year BETWEEN %(year)s - %(years)s + 1 AND %(year)s
+    GROUP BY gp.group_id
+),
+proj AS (
+    SELECT gj.group_id,
+           sum(CASE WHEN pr.source = 'cordis' THEN %(cordis)s::float8 ELSE 1 END
+               * CASE WHEN coalesce(pr.end_date, 'infinity') >= current_date THEN 1 ELSE 0.5 END) AS proj_score
+    FROM group_project gj JOIN project pr ON pr.id = gj.project_id
+    WHERE gj.group_id IN (SELECT id FROM c)
+      AND coalesce(pr.end_date, 'infinity') >= current_date - make_interval(years => %(recent)s)
+      AND coalesce(pr.start_date, current_date) <= current_date
+    GROUP BY gj.group_id
+),
+cov AS (  -- universidades con algún dato de publicaciones o proyectos (cobertura de OpenAlex/CORDIS)
+    SELECT u.university_id,
+           EXISTS (SELECT 1 FROM group_publication x JOIN research_group g ON g.id = x.group_id
+                   WHERE g.university_id = u.university_id)
+           OR EXISTS (SELECT 1 FROM group_project x JOIN research_group g ON g.id = x.group_id
+                      WHERE g.university_id = u.university_id) AS covered
+    FROM (SELECT DISTINCT university_id FROM c) u
+)
+SELECT c.id AS group_id, coalesce(pub.pub_score, 0) AS pub_score, coalesce(proj.proj_score, 0) AS proj_score,
+       cov.covered
+FROM c JOIN cov USING (university_id)
+LEFT JOIN pub ON pub.group_id = c.id LEFT JOIN proj ON proj.group_id = c.id
+"""
+
+
+def activity_raw(pub_score: float, proj_score: float) -> float:
+    """Actividad bruta: publicaciones ponderadas + proyectos (cada uno vale ACTIVITY_PROJECT_WEIGHT)."""
+    return float(pub_score or 0) + ACTIVITY_PROJECT_WEIGHT * float(proj_score or 0)
+
+
+def activity_components(rows: list[Mapping]) -> dict[int, float | None]:
+    """Normaliza la actividad a 0–1 por percentil dentro del lote de candidatos.
+
+    - Universidad sin cobertura (ningún grupo suyo tiene publicaciones ni proyectos): None, la variable no aplica
+      y su peso se reparte (no se penaliza la falta de datos de la fuente).
+    - Universidad con cobertura y grupo sin actividad: 0.
+    - Grupos con actividad > 0: percentil medio entre ellos, en (0, 1]; el más activo vale 1.
+    """
+    out: dict[int, float | None] = {}
+    positive: list[tuple[int, float]] = []
+    for r in rows:
+        if not r["covered"]:
+            out[r["group_id"]] = None
+            continue
+        raw = activity_raw(r["pub_score"], r["proj_score"])
+        if raw > 0:
+            positive.append((r["group_id"], raw))
+        else:
+            out[r["group_id"]] = 0.0
+    values = sorted(v for _, v in positive)
+    n = len(values)
+    for gid, v in positive:
+        below = sum(1 for x in values if x < v)
+        equal = sum(1 for x in values if x == v)
+        out[gid] = (below + equal) / n  # empates comparten el percentil más alto; mínimo 1/n > 0
+    return out
+
+
 def combine(components: Components, weights: Mapping[str, float] | None = None) -> tuple[float, dict[str, float]]:
     """Score total y aportación de cada variable (las aportaciones suman el score).
 
@@ -393,6 +470,20 @@ def rank(
                 for r in conn.execute(COMPLETENESS_SQL, (ids,)).fetchall():
                     completeness[r["group_id"]] = completeness_component(dict(r))
 
+            # 3c. Actividad investigadora (SCRUM-110): una sola consulta para todo el lote
+            activity: dict[int, float | None] = {}
+            if WEIGHTS["activity"] > 0 and ids:
+                params = {
+                    "ids": ids,
+                    "year": date.today().year,
+                    "years": ACTIVITY_YEARS,
+                    "decay": ACTIVITY_DECAY,
+                    "cap": ACTIVITY_CITES_CAP,
+                    "cordis": ACTIVITY_CORDIS_PRECISION,
+                    "recent": ACTIVITY_RECENT_PROJECT_YEARS,
+                }
+                activity = activity_components(conn.execute(ACTIVITY_SQL, params).fetchall())
+
             # 4. Score ponderado
             scored: list[tuple[float, Components, dict[str, float], dict]] = []
             sem_only_min = SEM_ONLY_MIN if lex_rows else SEM_ALONE_MIN
@@ -407,7 +498,7 @@ def rank(
                     skills=sum(skill_scores[gid]) / len(skills) if skills else None,
                     location=location_component(row["city"], profile),
                     completeness=completeness.get(gid) if WEIGHTS["completeness"] > 0 else None,
-                    activity=None,  # SCRUM-110: publicaciones/proyectos
+                    activity=activity.get(gid),
                 )
                 total, contrib = apply_structure(*combine(comp), structure_factor(row.get("group_type")))
                 scored.append((total, comp, contrib, row))

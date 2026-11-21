@@ -12,21 +12,21 @@ score = factor_entidad × Σ pesoᵢ · variableᵢ / Σ pesoᵢ     (solo varia
 Todas las variables valen entre 0 y 1. Si una variable no aplica (p. ej. el perfil no trae skills) o su peso es 0,
 no cuenta y su peso se reparte entre las demás. Las aportaciones (`contributions`) suman el score.
 
-## Pesos por defecto (`w-2026.11-v3`)
+## Pesos por defecto (`w-2026.11-v4`)
 
 | Variable | Peso | Variable de entorno | Notas |
 |---|---|---|---|
-| `semantic` | 0,45 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
-| `lexical` | 0,30 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
-| `skills` | 0,15 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
-| `location` | 0,10 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
+| `semantic` | 0,4275 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
+| `lexical` | 0,285 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
+| `skills` | 0,1425 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
+| `location` | 0,095 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
 | `completeness` | 0 | `GPR_RANK_W_COMPLETENESS` | Fracción de descripción, área, web, acrónimo y líneas presentes. Con peso > 0 añade una consulta por petición |
-| `activity` | 0 | `GPR_RANK_W_ACTIVITY` | Hueco para publicaciones/proyectos (SCRUM-110); aún no se calcula |
+| `activity` | 0,05 | `GPR_RANK_W_ACTIVITY` | Actividad investigadora reciente (SCRUM-110, ver abajo). Una consulta por petición |
 | factor de tipo de entidad | 0,85 | `GPR_RANK_STRUCTURE_FACTOR` | Multiplica el score de institutos, departamentos y centros (1 para grupos) |
 
 Los valores se leen al arrancar el backend (hay que reiniciarlo para cambiarlos). Un valor negativo, no numérico o un
 factor > 1 hace fallar el arranque. Si algún valor difiere del de por defecto, `weights_version` se publica como
-`w-2026.11-v3+custom`, así los resultados son trazables.
+`w-2026.11-v4+custom`, así los resultados son trazables.
 
 ## Qué expone `/recommend`
 
@@ -52,3 +52,38 @@ GPR_RANK_STRUCTURE_FACTOR=0.9 make eval-all                      # P@5/MRR + est
 
 Comparar P@5, P@10 y MRR con la línea base. Si una combinación mejora sin empeorar MRR, actualizar los valores por
 defecto en `RankingWeights`, subir `WEIGHTS_BASE_VERSION` y anotar aquí las métricas antes/después.
+
+## Actividad investigadora (`activity`, SCRUM-110)
+
+Señal de que el grupo está activo, calculada en **una sola consulta** (`ACTIVITY_SQL`) para todo el lote de candidatos:
+
+```
+pub   = Σ publicaciones de los últimos 5 años  0,8^(año_actual − año) · (1 + ln(1 + min(citas, 200)) / ln(201))
+proj  = Σ proyectos vigentes o terminados hace ≤ 2 años  precisión_fuente · (1 si vigente, 0,5 si ya terminó)
+bruto = pub + 3 · proj          precisión_fuente = 0,7 para CORDIS (vínculos ~73 % correctos), 1 para el resto
+```
+
+- **Decaimiento**: una publicación de este año vale 1 y una de hace 4 años 0,41. Las citas solo añaden un bonus de
+  hasta ×2, logarítmico y con tope (200), para que un artículo muy citado no domine.
+- **Proyectos**: un proyecto vigente equivale a 3 publicaciones recientes; los de CORDIS pesan 0,7 por su menor
+  precisión de enlace (`docs/fuentes/cordis.md`). Los proyectos aún no iniciados no cuentan.
+- **Normalización**: percentil dentro del lote de candidatos de la consulta (no global): solo compara grupos que ya
+  compiten entre sí y es robusta a la escala (unos pocos grupos con cientos de artículos no aplastan al resto). El
+  grupo más activo vale 1, los empates comparten percentil y un grupo con actividad > 0 vale al menos 1/n.
+- **Grupos sin datos**: si la universidad del grupo **no tiene ningún** grupo con publicaciones o proyectos (sin
+  cobertura OpenAlex/CORDIS), `activity` es `null`: no aplica y su peso se reparte entre las demás variables, así que
+  no se penaliza la falta de datos de la fuente. Si la universidad sí tiene cobertura y el grupo no tiene actividad,
+  vale 0 (con peso 0,05 cuesta como mucho 5 puntos).
+- Constantes en `ranking.py` (`ACTIVITY_*`).
+
+**Peso 0,05**: prudente; actúa como desempate entre grupos de afinidad temática parecida sin reordenar lo que decide
+la consulta. Los otros cuatro pesos se escalaron ×0,95 (sus proporciones no cambian). En la sesión de SCRUM-110 no
+había acceso a la BD para medirlo. Para calibrarlo con el benchmark:
+
+```bash
+GPR_RANK_W_ACTIVITY=0 make eval        # línea base (equivale a v3)
+make eval                              # 0,05 por defecto
+GPR_RANK_W_ACTIVITY=0.10 make eval
+```
+
+Si 0,10 no empeora P@5/MRR frente a 0, se puede subir; si 0,05 empeora MRR, bajarlo o dejarlo a 0.

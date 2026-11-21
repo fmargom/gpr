@@ -16,6 +16,8 @@ from backend.app.ranking import (
     Components,
     Profile,
     RankingWeights,
+    activity_components,
+    activity_raw,
     affinity_of,
     apply_structure,
     combine,
@@ -38,14 +40,14 @@ def client_for(database_url, embedder=None) -> TestClient:
 def test_weights_are_documented_and_sum_one():
     assert set(WEIGHTS) == {"semantic", "lexical", "skills", "location", "completeness", "activity"}
     assert sum(WEIGHTS.values()) == pytest.approx(1.0)
-    assert WEIGHTS["activity"] == 0  # hueco para SCRUM-110
+    assert WEIGHTS["activity"] == pytest.approx(0.05)  # SCRUM-110: peso prudente
 
 
 def test_weights_can_be_overridden_by_environment():
     """SCRUM-50: pesos centralizados en RankingWeights, con override por variable de entorno."""
     assert RankingWeights.from_env({}) == RankingWeights() and RankingWeights().version == WEIGHTS_BASE_VERSION
     custom = RankingWeights.from_env({"GPR_RANK_W_SEMANTIC": "0.6", "GPR_RANK_STRUCTURE_FACTOR": "0.9"})
-    assert custom.semantic == 0.6 and custom.lexical == 0.30 and custom.structure_factor == 0.9
+    assert custom.semantic == 0.6 and custom.lexical == 0.285 and custom.structure_factor == 0.9
     assert custom.version.endswith("+custom")
     for bad in ({"GPR_RANK_W_LEXICAL": "-1"}, {"GPR_RANK_W_SKILLS": "abc"}, {"GPR_RANK_STRUCTURE_FACTOR": "1.5"}):
         with pytest.raises(ValueError):
@@ -53,12 +55,30 @@ def test_weights_can_be_overridden_by_environment():
 
 
 def test_zero_weight_components_do_not_count():
-    w = RankingWeights(completeness=0.1).weights()
+    w = RankingWeights(semantic=0.45, lexical=0.30, completeness=0.1, activity=0).weights()
     score, contrib = combine(Components(semantic=1, lexical=0, completeness=1, activity=1), w)
     assert set(contrib) == {"semantic", "lexical", "completeness"}  # actividad (peso 0) no cuenta
     assert score == pytest.approx((0.45 + 0.1) / 0.85) and sum(contrib.values()) == pytest.approx(score)
     assert combine(Components(semantic=1, completeness=1))[1].keys() == {"semantic"}  # peso 0 por defecto
     assert completeness_component({"description": "x", "area": " ", "n_lines": 3}) == pytest.approx(0.4)
+
+
+def test_activity_percentiles_and_coverage():
+    """SCRUM-110: percentil dentro del lote; sin cobertura de la universidad la variable no aplica."""
+    rows = [
+        {"group_id": 1, "pub_score": 10.0, "proj_score": 1.0, "covered": True},
+        {"group_id": 2, "pub_score": 2.0, "proj_score": 0.0, "covered": True},
+        {"group_id": 3, "pub_score": 2.0, "proj_score": 0.0, "covered": True},
+        {"group_id": 4, "pub_score": 0.0, "proj_score": 0.0, "covered": True},
+        {"group_id": 5, "pub_score": 0.0, "proj_score": 0.0, "covered": False},
+    ]
+    act = activity_components(rows)
+    assert act[1] == 1.0 and act[2] == act[3] == pytest.approx(2 / 3) and act[4] == 0 and act[5] is None
+    assert activity_raw(1.0, 0.7) == pytest.approx(1.0 + 3 * 0.7)
+    assert activity_components([]) == {}
+    # None no penaliza: el peso de activity se reparte entre las demás
+    assert combine(Components(semantic=0.8, lexical=0.8, activity=None))[0] == pytest.approx(0.8)
+    assert combine(Components(semantic=0.8, lexical=0.8, activity=0))[0] < 0.8
 
 
 def test_rescale_and_lexical_component_are_bounded():
@@ -82,7 +102,7 @@ def test_combine_renormalises_weights_and_contributions_add_up():
     score, contrib = combine(Components(semantic=1.0, lexical=0.5))
     assert score == pytest.approx((0.45 * 1 + 0.30 * 0.5) / 0.75) and sum(contrib.values()) == pytest.approx(score)
     assert set(contrib) == {"semantic", "lexical"}  # sin perfil, skills y ubicación no cuentan
-    full, contrib = combine(Components(semantic=1, lexical=1, skills=1, location=1))
+    full, contrib = combine(Components(semantic=1, lexical=1, skills=1, location=1, activity=1))
     assert full == pytest.approx(1.0) and contrib == pytest.approx({k: v for k, v in WEIGHTS.items() if v > 0})
     assert combine(Components()) == (0.0, {})
     assert [affinity_of(x) for x in (0.7, 0.6, 0.5, 0.39)] == ["alta", "alta", "media", "baja"]
