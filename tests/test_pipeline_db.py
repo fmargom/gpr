@@ -108,7 +108,7 @@ def test_schema_v3_is_idempotent_and_public_read_only(seeded_db):
     from tests.conftest import ROOT
 
     with psycopg.connect(seeded_db, autocommit=True) as conn:
-        for f in ("create_schema.sql", "rls.sql"):  # 2ª aplicación sin errores
+        for f in ("create_schema.sql", "rls.sql", "stats.sql"):  # 2ª aplicación sin errores
             conn.execute((ROOT / "db" / f).read_text(encoding="utf-8"))
         g = conn.execute("SELECT id FROM research_group LIMIT 1").fetchone()[0]
         p = conn.execute(

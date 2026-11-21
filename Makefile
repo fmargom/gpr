@@ -10,6 +10,7 @@ db-schema:  ## Crea/actualiza el esquema y las funciones de búsqueda (idempoten
 	$(PSQL) -f $(SCHEMA)
 	$(PSQL) -f $(SEARCH_SQL)
 	$(PSQL) -f db/rls.sql
+	$(PSQL) -f db/stats.sql
 
 db-seed: db-schema  ## Carga los datos sintéticos (idempotente)
 	$(PSQL) -f db/seed.sql
