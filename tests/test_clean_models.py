@@ -62,6 +62,6 @@ def test_model_blank_to_none_and_dedup():
 
 def test_model_rejects_unknown_university_and_missing_url():
     with pytest.raises(ValidationError):
-        _group(university_code="UGR")
+        _group(university_code="XXX")
     with pytest.raises(ValidationError):
         _group(official_url="no-es-una-url")

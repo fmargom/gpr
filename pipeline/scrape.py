@@ -20,7 +20,7 @@ from connectors.base import get_connector
 from connectors.http import USER_AGENT, PoliteClient
 
 ROOT = Path(__file__).resolve().parents[1]
-CODES = ("UPV", "UV", "UC3M")
+CODES = ("UPV", "UV", "UC3M", "UGR")
 
 
 def main(argv: list[str] | None = None) -> None:

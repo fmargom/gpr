@@ -64,8 +64,14 @@ class Connector(ABC):
 
 def get_connector(code: str, client: PoliteClient) -> Connector:
     from .uc3m.extractor import UC3MConnector
+    from .ugr.extractor import UGRConnector
     from .upv.extractor import UPVConnector
     from .uv.extractor import UVConnector
 
-    registry: dict[str, type[Connector]] = {"UPV": UPVConnector, "UV": UVConnector, "UC3M": UC3MConnector}
+    registry: dict[str, type[Connector]] = {
+        "UPV": UPVConnector,
+        "UV": UVConnector,
+        "UC3M": UC3MConnector,
+        "UGR": UGRConnector,
+    }
     return registry[code.upper()](client)
