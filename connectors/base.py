@@ -11,7 +11,10 @@ Cada universidad vive en `connectors/<universidad>/` con tres piezas:
 
 from __future__ import annotations
 
+import importlib
+import importlib.util
 import logging
+import pkgutil
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -62,16 +65,36 @@ class Connector(ABC):
             yield record
 
 
-def get_connector(code: str, client: PoliteClient) -> Connector:
-    from .ua.extractor import UAConnector
-    from .uc3m.extractor import UC3MConnector
-    from .upv.extractor import UPVConnector
-    from .uv.extractor import UVConnector
+def registry() -> dict[str, type[Connector]]:
+    """Conectores disponibles por código, descubiertos automáticamente (SCRUM-126).
 
-    registry: dict[str, type[Connector]] = {
-        "UPV": UPVConnector,
-        "UV": UVConnector,
-        "UC3M": UC3MConnector,
-        "UA": UAConnector,
-    }
-    return registry[code.upper()](client)
+    Cada subpaquete `connectors/<code>/` con un `extractor.py` que defina una subclase de
+    `Connector` con atributo `code` queda registrado sin tocar este fichero.
+    """
+    import connectors
+
+    found: dict[str, type[Connector]] = {}
+    for info in pkgutil.iter_modules(connectors.__path__):
+        if not info.ispkg:
+            continue
+        name = f"connectors.{info.name}.extractor"
+        if importlib.util.find_spec(name) is None:
+            continue
+        module = importlib.import_module(name)
+        for obj in vars(module).values():
+            if (
+                isinstance(obj, type)
+                and issubclass(obj, Connector)
+                and obj is not Connector
+                and isinstance(getattr(obj, "code", None), str)
+            ):
+                found[obj.code.upper()] = obj
+    return dict(sorted(found.items()))
+
+
+def get_connector(code: str, client: PoliteClient) -> Connector:
+    connectors_by_code = registry()
+    try:
+        return connectors_by_code[code.upper()](client)
+    except KeyError:
+        raise KeyError(f"No hay conector para {code!r}; disponibles: {sorted(connectors_by_code)}") from None

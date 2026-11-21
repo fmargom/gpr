@@ -1,9 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
-import { type ChatMessage, type ChatResponse, MAX_CHARS, sendChat } from "@/lib/chat";
+import { type ChatMessage, type ChatResponse, MAX_CHARS, type Profile, sendChat } from "@/lib/chat";
 import { EXAMPLE_QUERIES } from "@/lib/labels";
+import { saveReportRequest } from "@/lib/report";
+import { CitedText } from "./CitedText";
 import { RecommendationCard } from "./RecommendationCard";
 import { ErrorState, Spinner } from "./States";
 
@@ -19,6 +22,10 @@ type Turn =
       content: string;
       recommendations: ChatResponse["recommendations"];
       searchQuery?: string;
+      sources?: ChatResponse["sources"];
+      suggestions?: string[];
+      /** Presente cuando hay información suficiente para el informe (SCRUM-82/85). */
+      reportRequest?: ChatResponse["report_request"];
     };
 
 type Status = { kind: "idle" } | { kind: "loading"; slow: boolean } | { kind: "error"; message: string };
@@ -30,6 +37,7 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
   const ctrlRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
+  const router = useRouter();
 
   async function ask(history: Turn[]) {
     ctrlRef.current?.abort();
@@ -47,6 +55,9 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
           content: res.reply,
           recommendations: res.recommendations,
           searchQuery: res.search_query,
+          sources: res.sources,
+          suggestions: res.suggestions,
+          reportRequest: res.report_ready ? res.report_request : null,
         },
       ]);
       setStatus({ kind: "idle" });
@@ -134,9 +145,25 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
             <div key={i} className="max-w-full">
               <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-surface px-4 py-2.5 text-ink">
                 <p className="whitespace-pre-wrap break-words">
-                  <RichText text={t.content} />
+                  <CitedText text={t.content} sources={t.sources} />
                 </p>
               </div>
+              {t.suggestions && t.suggestions.length > 0 && (
+                <ul aria-label="Sugerencias" className="mt-2 flex flex-wrap gap-2">
+                  {t.suggestions.map((sug) => (
+                    <li key={sug}>
+                      <button
+                        type="button"
+                        onClick={() => send(sug)}
+                        disabled={status.kind === "loading"}
+                        className="rounded-full border border-line bg-white px-3 py-1 text-sm text-ink hover:border-brand hover:text-brand disabled:opacity-50"
+                      >
+                        {sug}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
               {t.searchQuery && (
                 <details className="mt-1 text-xs text-subtle">
                   <summary className="cursor-pointer select-none">Ver la búsqueda realizada</summary>
@@ -151,6 +178,16 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
                     </li>
                   ))}
                 </ol>
+              )}
+              {t.reportRequest && i === turns.length - 1 && (
+                <ReportCta
+                  profile={t.reportRequest.profile}
+                  top={t.recommendations[0]?.group_name}
+                  onOpen={() => {
+                    saveReportRequest(t.reportRequest!);
+                    router.push("/informe");
+                  }}
+                />
               )}
             </div>
           ),
@@ -209,15 +246,41 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
   );
 }
 
-/** Muestra **negrita** de las respuestas del asistente sin interpretar HTML. */
-function RichText({ text }: { text: string }) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-      <strong key={i} className="font-semibold">
-        {part.slice(2, -2)}
-      </strong>
-    ) : (
-      part
-    ),
+/** Resumen de la recomendación y botón «Ver sugerencia completa» (SCRUM-85). */
+function ReportCta({ profile, top, onOpen }: { profile: Profile; top?: string; onOpen: () => void }) {
+  const facts = [
+    profile.interest_area && `Interés: ${profile.interest_area}`,
+    profile.education && `Formación: ${profile.education}`,
+    profile.skills.length > 0 && `Skills: ${profile.skills.join(", ")}`,
+    (profile.location || profile.preferred_cities.length > 0) &&
+      `Ubicación: ${profile.preferred_cities.join(" o ") || profile.location}${
+        profile.mobility === true ? " (con movilidad)" : profile.mobility === false ? " (sin movilidad)" : ""
+      }`,
+    profile.goal && `Objetivo: ${profile.goal}`,
+  ].filter(Boolean) as string[];
+  return (
+    <section aria-label="Sugerencia completa" className="mt-4 rounded-xl border border-brand bg-brand-soft/40 p-4">
+      <h3 className="font-semibold text-ink">Ya tengo información suficiente para tu informe</h3>
+      {top && (
+        <p className="mt-1 text-sm text-ink">
+          Mi recomendación principal es <strong className="font-semibold">{top}</strong>. En el informe verás las
+          alternativas, qué ganas con cada una, su ubicación y su impacto social.
+        </p>
+      )}
+      <ul className="mt-2 flex flex-wrap gap-1.5 text-xs text-muted">
+        {facts.map((f) => (
+          <li key={f} className="rounded-md border border-line bg-white px-2 py-0.5">
+            {f}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="mt-3 rounded-lg bg-brand px-4 py-2 font-medium text-white hover:bg-brand-strong"
+      >
+        Ver sugerencia completa →
+      </button>
+    </section>
   );
 }

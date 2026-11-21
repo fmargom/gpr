@@ -55,3 +55,9 @@ done
   curl localhost:8000/health
   ```
   La imagen no incluye `.env` (`.dockerignore`) y corre con un usuario sin privilegios.
+- **Embeddings (Sprint 2):** la imagen descarga el modelo de consultas (~125 MB) al construirse, así que la build
+  necesita salida a `huggingface.co` y tarda algo más. El contenedor usa ~240 MB de los 512 MB del plan free
+  (medido con `docker run --memory=512m`). `/health` informa en `embeddings` (`loading` durante los primeros
+  segundos, luego `ready`). Con `EMBEDDINGS_ENABLED=false` el servicio funciona solo con la parte léxica.
+- **Orden del despliegue:** el backend del Sprint 2 necesita las funciones `search_semantic_groups` y los
+  embeddings en la base de datos. Aplicar antes `make db-schema` y `make data-enrich` (ver [release.md](release.md)).

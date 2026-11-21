@@ -10,7 +10,13 @@ from backend.app.main import create_app
 
 
 def client_for(database_url: str | None) -> TestClient:
-    settings = Settings(_env_file=None, app_env="test", database_url=database_url, cors_origins="http://front.test")
+    settings = Settings(
+        _env_file=None,
+        app_env="test",
+        database_url=database_url,
+        cors_origins="http://front.test",
+        embeddings_enabled=False,
+    )
     return TestClient(create_app(settings))
 
 
@@ -19,7 +25,13 @@ def test_health_without_db():
     with client_for(None) as c:
         r = c.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "env": "test", "db": "not_configured", "llm": "not_configured"}
+    assert r.json() == {
+        "status": "ok",
+        "env": "test",
+        "db": "not_configured",
+        "llm": "not_configured",
+        "embeddings": "disabled",
+    }
 
 
 def test_cors_only_allows_frontend():

@@ -41,11 +41,12 @@ $$;
 GRANT SELECT ON public.university, public.researcher, public.group_researcher TO anon, authenticated;
 
 GRANT SELECT (id, university_id, external_id, name, acronym, group_type, description, area, parent_unit,
-              website, language, official_url, source_url, retrieved_at, created_at, updated_at)
+              website, language, official_url, source_url, retrieved_at, created_at, updated_at, duplicate_of,
+              active, last_seen_at)
   ON public.research_group TO anon, authenticated;
 
 GRANT SELECT (id, group_id, external_id, name, description, category, language, source_url, retrieved_at,
-              created_at, updated_at)
+              created_at, updated_at, quality_flags, sdg, sdg_scores)
   ON public.research_line TO anon, authenticated;
 
 -- Funciones: fuera del alcance de la Data API (se usan desde FastAPI con el rol postgres).
@@ -53,3 +54,6 @@ REVOKE EXECUTE ON FUNCTION public.search_lexical(text, text[], text[], integer, 
 REVOKE EXECUTE ON FUNCTION public.search_semantic(extensions.vector, text[], text[], integer) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.gpr_filtered_groups(text[], text[]) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.search_concepts(jsonb, text[], text[], integer, text[]) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_semantic_groups(extensions.vector, text[], text[], integer, integer, text[], real) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.gpr_semantic_scores(extensions.vector, bigint[]) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.gpr_semantic_lines(extensions.vector, bigint[], integer) FROM PUBLIC, anon, authenticated;

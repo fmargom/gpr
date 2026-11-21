@@ -22,3 +22,6 @@ out/
 .DS_Store
 .idea/
 .vscode/
+
+# Modelos de embeddings descargados (backend/app/embeddings.py --download)
+models/

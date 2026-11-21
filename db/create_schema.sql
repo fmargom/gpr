@@ -163,6 +163,35 @@ CREATE TABLE IF NOT EXISTS group_researcher (
 );
 
 -- -----------------------------------------------------------------------------
+-- Sprint 2: columnas añadidas (siempre ADD COLUMN IF NOT EXISTS: la BD es compartida por Dev y Prod, R-12)
+-- -----------------------------------------------------------------------------
+-- Coordenadas del campus principal, para el mapa del informe (SCRUM-89)
+ALTER TABLE university ADD COLUMN IF NOT EXISTS latitude  double precision;
+ALTER TABLE university ADD COLUMN IF NOT EXISTS longitude double precision;
+
+-- Embeddings (SCRUM-44): con qué modelo y sobre qué texto se calculó cada vector, para no recalcularlo
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS embedding_model    text;
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS embedding_text_md5 text;
+ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS embedding_model    text;
+ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS embedding_text_md5 text;
+
+-- Calidad (SCRUM-39): los duplicados y las líneas sin texto útil se MARCAN, no se borran
+--   research_line.quality_flags: 'empty' (sin texto útil) · 'placeholder_description' · 'repeated_description'
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS duplicate_of bigint REFERENCES research_group(id) ON DELETE SET NULL;
+ALTER TABLE researcher     ADD COLUMN IF NOT EXISTS duplicate_of bigint REFERENCES researcher(id)     ON DELETE SET NULL;
+ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS quality_flags text[] NOT NULL DEFAULT '{}';
+
+-- ODS (SCRUM-92): Objetivos de Desarrollo Sostenible de cada línea (1..17) y su similitud, en el mismo orden.
+-- Vacío = sin ODS claro (no se fuerza ninguna asignación).
+ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS sdg        smallint[] NOT NULL DEFAULT '{}';
+ALTER TABLE research_line  ADD COLUMN IF NOT EXISTS sdg_scores real[]     NOT NULL DEFAULT '{}';
+
+-- Vigencia (SCRUM-126): pipeline.load marca active = false los grupos que ya no aparecen en la fuente
+-- de su universidad (no se borran) y actualiza last_seen_at en cada carga en la que sí aparecen.
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS active       boolean NOT NULL DEFAULT true;
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS last_seen_at timestamptz;
+
+-- -----------------------------------------------------------------------------
 -- Índices
 -- -----------------------------------------------------------------------------
 -- Claves foráneas
