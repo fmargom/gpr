@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Request
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from .db import DatabaseUnavailable
 from .embeddings import to_pgvector
@@ -22,7 +22,18 @@ from .ranking import LEXICAL_SQL, SEM_HIGH, SEM_LOW, SEMANTIC_SQL, rank, rescale
 
 router = APIRouter()
 
-UniversityCode = Literal["UPV", "UV", "UC3M"]
+
+def _university_code(v: str) -> str:
+    """Código de universidad del catálogo (data/universities.csv), sin distinguir mayúsculas."""
+    from connectors.models import known_universities
+
+    code = str(v).strip().upper()
+    if code not in known_universities():
+        raise ValueError(f"universidad desconocida: {v!r}; disponibles: {sorted(known_universities())}")
+    return code
+
+
+UniversityCode = Annotated[str, AfterValidator(_university_code)]
 GroupType = Literal["group", "institute", "department", "centre", "other"]
 SearchMode = Literal["lexical", "semantic", "hybrid"]
 MatchedField = Literal[

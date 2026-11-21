@@ -82,7 +82,7 @@ def test_chat_validation_errors(body):
 
 @pytest.mark.parametrize(
     "body",
-    [{}, {"q": "a"}, {"q": "x" * 501}, {"q": "robótica", "university": ["UGR"]}, {"q": "robótica", "limit": 0}],
+    [{}, {"q": "a"}, {"q": "x" * 501}, {"q": "robótica", "university": ["UCM"]}, {"q": "robótica", "limit": 0}],
 )
 def test_recommend_validation_errors(body):
     with client_for(None) as c:
@@ -405,10 +405,10 @@ def test_follow_up_ignores_filters_the_user_did_not_say(fake_rank):
 
 
 def test_follow_up_university_outside_catalog_is_not_invented(fake_rank):
-    body, call, llm = _follow_up("solo de la UPM", fake_rank, reply="La UPM no está en el catálogo.")
-    assert body["context"]["unsupported_universities"] == ["UPM"]
+    body, call, llm = _follow_up("solo de la UCM", fake_rank, reply="La UCM no está en el catálogo.")
+    assert body["context"]["unsupported_universities"] == ["UCM"]
     assert call["concepts"] == [VISION[0]["terms"]]  # se mantiene la búsqueda anterior
-    assert json.loads(llm.calls[1]["messages"][-1]["content"])["ESTADO"]["fuera_de_catalogo"] == ["UPM"]
+    assert json.loads(llm.calls[1]["messages"][-1]["content"])["ESTADO"]["fuera_de_catalogo"] == ["UCM"]
 
 
 def test_follow_up_unavailable_data_is_flagged(fake_rank):
@@ -417,9 +417,9 @@ def test_follow_up_unavailable_data_is_flagged(fake_rank):
     assert json.loads(llm.calls[1]["messages"][-1]["content"])["ESTADO"]["dato_no_disponible"] is True
     # sin LLM la plantilla tampoco inventa el dato
     with client_for(None, llm=FakeLLM(fail=True)) as c:
-        msgs = [*HISTORY, {"role": "user", "content": "solo de la UPM"}]
+        msgs = [*HISTORY, {"role": "user", "content": "solo de la UCM"}]
         body = c.post("/chat", json={"messages": msgs}).json()
-    assert body["mode"] == "lexical" and "UPM no está en el catálogo" in body["reply"]
+    assert body["mode"] == "lexical" and "UCM no está en el catálogo" in body["reply"]
     assert "visión por computador" in fake_rank[-1]["query"]  # refinamiento corto: se apoya en el tema anterior
 
 

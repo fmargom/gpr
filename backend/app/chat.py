@@ -170,7 +170,7 @@ investigación a partir de un tema y un perfil) y ofrece las SUGERENCIAS.
 - Si ESTADO.falta no está vacío, termina con UNA sola pregunta breve para conocer el PRIMER dato de esa lista \
 (formación, skills, ubicación u objetivo). No preguntes por más de un dato.
 - Si ESTADO.fuera_de_catalogo no está vacío, di en una frase que esas universidades no están en el catálogo \
-(solo UPV, UV y UC3M) y que mantienes la búsqueda anterior.
+(las del catálogo) y que mantienes la búsqueda anterior.
 - Si ESTADO.dato_no_disponible es true, di con franqueza que ese dato no está en las fichas y no lo estimes ni \
 compares grupos por él.
 - Si ESTADO.informe_listo es true, no preguntes nada: termina invitando a pulsar «Ver sugerencia completa».
@@ -320,6 +320,9 @@ UNIVERSITY_ALIASES = {
     "UPV": ("upv", "politecnica de valencia", "politecnico de valencia"),
     "UV": ("uv", "universitat de valencia", "universidad de valencia", "estudi general"),
     "UC3M": ("uc3m", "carlos iii", "carlos 3"),
+    "UPM": ("upm", "politecnica de madrid", "politecnico de madrid"),
+    "UGR": ("ugr", "universidad de granada", "granada"),
+    "UA": ("universidad de alicante", "universitat d'alacant", "alicante"),
 }
 # Universidades españolas que NO están en el catálogo: se avisa en vez de inventar grupos.
 OTHER_UNIVERSITIES = (
@@ -333,12 +336,19 @@ def _has_word(word: str, text: str) -> bool:
 
 
 def _mentions(code: str, text: str) -> bool:
-    return any(_has_word(a, text) for a in UNIVERSITY_ALIASES[code])
+    return any(_has_word(a, text) for a in UNIVERSITY_ALIASES.get(code, (code.lower(),)))
+
+
+def _catalog() -> frozenset[str]:
+    from connectors.models import known_universities
+
+    return known_universities()
 
 
 def unsupported_universities(text: str) -> list[str]:
     """Siglas de universidades fuera del catálogo mencionadas en el texto."""
-    return [u for u in OTHER_UNIVERSITIES if _has_word(u.lower(), text)]
+    catalog = _catalog()
+    return [u for u in OTHER_UNIVERSITIES if u not in catalog and _has_word(u.lower(), text)]
 
 
 def trim_history(messages: list[dict], max_chars: int = MAX_HISTORY_CHARS) -> list[dict]:
@@ -488,7 +498,7 @@ def template_reply(
     notes = ""
     if context and context.unsupported_universities:
         notes += (
-            f"{', '.join(context.unsupported_universities)} no está en el catálogo (solo UPV, UV y UC3M), "
+            f"{', '.join(context.unsupported_universities)} no está en el catálogo (solo {', '.join(sorted(_catalog()))}), "
             "así que mantengo la búsqueda anterior. "
         )
     if context and context.unavailable_data:
