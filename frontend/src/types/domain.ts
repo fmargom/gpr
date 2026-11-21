@@ -93,3 +93,39 @@ export type ChatComparison = CompareResponse & {
   topic_affinity: Record<string, TopicAffinity>;
   conclusion: string;
 };
+// --- SCRUM-117: explorador y ficha de grupo (lecturas de Supabase) ---
+/** Datos mínimos para dibujar el espécimen de un grupo y filtrar en el explorador. */
+export type GroupSpecimenSummary = {
+  id: number;
+  area: string | null;
+  active: boolean;
+  lines: number;
+  researchers: number;
+  publications: number;
+  /** ODS más frecuente entre sus líneas (null si ninguna está clasificada). */
+  sdg: number | null;
+  /** Todos los ODS de sus líneas, sin repetir. */
+  sdgs: number[];
+};
+
+export type GroupPublicationItem = {
+  id: number;
+  title: string;
+  year: number | null;
+  venue: string | null;
+  doi: string | null;
+  url: string | null;
+  cited_by_count: number;
+};
+
+export type GroupProjectItem = {
+  id: number;
+  title: string;
+  acronym: string | null;
+  programme: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  url: string | null;
+  source: string;
+  role: string;
+};
