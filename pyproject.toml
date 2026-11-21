@@ -22,6 +22,7 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8.2", "ruff>=0.5"]
+images = ["pillow>=10.4"]
 
 [tool.uv]
 package = false
