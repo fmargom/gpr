@@ -100,3 +100,35 @@ def test_anon_role_is_read_only_and_hides_embeddings(seeded_db):
         ):
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 conn.execute(stmt)
+
+
+@pytest.mark.db
+def test_load_marks_missing_groups_inactive(seeded_db, dataset):
+    """SCRUM-126: un grupo que desaparece de la fuente queda active=false (solo en universidades del dataset)."""
+    out, _ = dataset
+    with psycopg.connect(seeded_db) as conn:
+        conn.execute(
+            """INSERT INTO university (code, name, city, source_url)
+               VALUES ('ZZTEST', 'Universidad ausente', 'Nowhere', 'https://example.org')
+               ON CONFLICT (code) DO NOTHING"""
+        )
+        for code, ext in (("UV", "GONE-126"), ("ZZTEST", "KEEP-126")):
+            conn.execute(
+                """INSERT INTO research_group (university_id, external_id, name, official_url, source_url)
+                   SELECT id, %s, 'x', 'https://example.org', 'https://example.org' FROM university WHERE code = %s
+                   ON CONFLICT (university_id, external_id) DO UPDATE SET active = true""",
+                (ext, code),
+            )
+        conn.commit()
+        report = load(conn, out)
+        rows = dict(conn.execute("SELECT external_id, active FROM research_group WHERE external_id LIKE '%-126'"))
+        loaded = conn.execute(
+            "SELECT bool_and(active), bool_and(last_seen_at IS NOT NULL) FROM research_group "
+            "WHERE external_id = 'uc3m-1418666185270'"
+        ).fetchone()
+        conn.execute("DELETE FROM university WHERE code = 'ZZTEST'")
+        conn.execute("DELETE FROM research_group WHERE external_id = 'GONE-126'")
+        conn.commit()
+    assert rows == {"GONE-126": False, "KEEP-126": True}
+    assert loaded == (True, True)
+    assert report["groups"]["inactivos_en_bd"] >= 1

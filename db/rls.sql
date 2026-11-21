@@ -41,7 +41,8 @@ $$;
 GRANT SELECT ON public.university, public.researcher, public.group_researcher TO anon, authenticated;
 
 GRANT SELECT (id, university_id, external_id, name, acronym, group_type, description, area, parent_unit,
-              website, language, official_url, source_url, retrieved_at, created_at, updated_at, duplicate_of)
+              website, language, official_url, source_url, retrieved_at, created_at, updated_at, duplicate_of,
+              active, last_seen_at)
   ON public.research_group TO anon, authenticated;
 
 GRANT SELECT (id, group_id, external_id, name, description, category, language, source_url, retrieved_at,

@@ -5,6 +5,7 @@
 - Lee `data/dataset/<fecha>/*.csv` (por defecto, el más reciente).
 - COPY a tablas temporales + INSERT ... ON CONFLICT DO UPDATE: idempotente, sin duplicados.
 - Todo en una transacción: o se carga entero o no se carga nada.
+- Los grupos que desaparecen de la fuente quedan `active = false` (SCRUM-126).
 - Informa del número de registros por entidad (procesados y total en la BD).
 """
 
@@ -46,15 +47,24 @@ UPSERTS = {
             latitude = EXCLUDED.latitude, longitude = EXCLUDED.longitude""",
     "groups": """
         INSERT INTO research_group (university_id, external_id, name, acronym, group_type, description, area,
-            parent_unit, website, language, official_url, source_url, retrieved_at)
+            parent_unit, website, language, official_url, source_url, retrieved_at, active, last_seen_at)
         SELECT u.id, s.external_id, s.name, s.acronym, s.group_type, s.description, s.area, s.parent_unit,
-            s.website, s.language, s.official_url, s.source_url, s.retrieved_at
+            s.website, s.language, s.official_url, s.source_url, s.retrieved_at, true, now()
         FROM stg_groups s JOIN university u ON u.code = s.university_code
         ON CONFLICT (university_id, external_id) DO UPDATE SET name = EXCLUDED.name,
             acronym = EXCLUDED.acronym, group_type = EXCLUDED.group_type, description = EXCLUDED.description,
             area = EXCLUDED.area, parent_unit = EXCLUDED.parent_unit, website = EXCLUDED.website,
             language = EXCLUDED.language, official_url = EXCLUDED.official_url,
-            source_url = EXCLUDED.source_url, retrieved_at = EXCLUDED.retrieved_at""",
+            source_url = EXCLUDED.source_url, retrieved_at = EXCLUDED.retrieved_at,
+            active = true, last_seen_at = now();
+        -- SCRUM-126: grupos que ya no vienen en la fuente se marcan inactivos (no se borran),
+        -- solo en las universidades presentes en este dataset.
+        UPDATE research_group g SET active = false
+        FROM university u
+        WHERE u.id = g.university_id AND g.active
+          AND u.code IN (SELECT DISTINCT university_code FROM stg_groups)
+          AND NOT EXISTS (SELECT 1 FROM stg_groups s
+                          WHERE s.university_code = u.code AND s.external_id = g.external_id)""",
     "lines": """
         INSERT INTO research_line (group_id, external_id, name, description, category, language, source_url,
             retrieved_at)
@@ -131,6 +141,9 @@ def load(conn: psycopg.Connection, dataset: Path) -> dict:
             cur.execute(UPSERTS[kind])
             cur.execute(f"SELECT count(*) FROM {TABLES[kind]}")
             report[kind] = {"en_dataset": n_input, "total_en_bd": cur.fetchone()[0]}
+            if kind == "groups":
+                cur.execute("SELECT count(*) FROM research_group WHERE NOT active")
+                report[kind]["inactivos_en_bd"] = cur.fetchone()[0]
     return report
 
 
