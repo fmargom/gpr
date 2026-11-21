@@ -26,3 +26,7 @@ Jira: proyecto **SCRUM** en fmargom.atlassian.net. Flujo Gitflow: `feature/*` �
 - Comenta en Jira el enlace al PR y pasa la tarea a **En revisión**. Al fusionarse → **Finalizada**.
 - Si aparece trabajo nuevo, créalo en Jira (épica correcta, etiquetas `ola-N` y `carril-X`) en vez de ampliar el alcance.
 - Borra el worktree: `git worktree remove ../gpr-SCRUM-XX`.
+
+## Datos y Supabase
+- Proyecto Supabase **gpr** (`ckojixuixisyacxvugzc`). Toda ingesta pasa por el contrato de `docs/desarrollo/contrato-datos.md` y se carga con `make data-refresh` / `pipeline.load`. Nunca insertes datos a mano ni desde un conector.
+- Cambios de esquema: en `db/*.sql` (idempotente) y aplicados con el MCP de Supabase (`apply_migration`) solo tras fusionar el PR.

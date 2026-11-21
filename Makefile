@@ -33,3 +33,12 @@ data-enrich:  ## Tras cargar el dataset: marca duplicados, calcula embeddings y 
 
 eval-all:  ## Evaluación final: todos los sistemas, trazabilidad y duplicados (SCRUM-78)
 	uv run python -m evaluation.final --database-url "$(DATABASE_URL)"
+
+.PHONY: data-refresh
+DATE ?= $(shell date +%F)
+data-refresh:  ## Pipeline completo a Supabase con el contrato común: scrape -> calidad -> dataset -> carga -> enriquecer
+	uv run python -m pipeline.scrape --date $(DATE)
+	uv run python -m pipeline.quality --date $(DATE)
+	uv run python -m pipeline.build_dataset --date $(DATE)
+	uv run python -m pipeline.load --date $(DATE) --database-url "$(DATABASE_URL)"
+	@$(MAKE) --no-print-directory data-enrich db-check
