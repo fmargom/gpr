@@ -28,7 +28,8 @@ score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ        (solo sobre las variables 
 
 | Versión | `semantic` | `lexical` | `skills` | `location` | Notas |
 |---|---|---|---|---|---|
-| **`w-2026.11-v1`** | 0,45 | 0,30 | 0,15 | 0,10 | Semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR en el benchmark (2026-11-15). Skills y ubicación suman el 25 %: reordenan, pero el tema manda |
+| **`w-2026.11-v2`** | 0,45 | 0,30 | 0,15 | 0,10 | Igual que v1 y, además, institutos/departamentos/centros (`group_type != 'group'`) × 0,85 (SCRUM-109, ver más abajo) |
+| `w-2026.11-v1` | 0,45 | 0,30 | 0,15 | 0,10 | Semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR en el benchmark (2026-11-15). Skills y ubicación suman el 25 %: reordenan, pero el tema manda |
 
 - Si el perfil no trae skills o ciudad preferida, esa variable **no aplica** (`null`) y su peso se reparte entre
   las demás: sin perfil, el score es 0,6 × semántica + 0,4 × léxica.
@@ -37,6 +38,17 @@ score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ        (solo sobre las variables 
 - Afinidad: alta ≥ 0,60 · media ≥ 0,40 · baja. Sin embeddings (modo degradado) es relativa al mejor resultado.
 - Los resultados se agrupan por grupo de investigación: las líneas son evidencia, no resultados.
 - Cambiar un peso obliga a subir la versión, anotarla en esta tabla y repetir `evaluation.run --system recommender`.
+
+## Estructuras generalistas (SCRUM-109)
+
+Institutos, departamentos y centros de la UPV agrupan decenas de líneas y casan con casi cualquier consulta (VRAIN
+salía en 4 de 8 top-5 del benchmark). Su score se multiplica por `STRUCTURE_FACTOR = 0,85`:
+
+- Las aportaciones se escalan por el mismo factor, así que **siguen sumando el score**; cada resultado lleva
+  `structure_factor` (1 para un grupo, 0,85 para una estructura).
+- No se excluyen: si una estructura es claramente lo más afín sigue arriba (p. ej. VRAIN en «IA + energía»).
+- `explanation` lo dice: «Es un instituto, no un grupo concreto: su afinidad se rebaja…».
+- Antes/después: [`docs/evaluacion/ranking-grupos-2026-11-21.md`](../evaluacion/ranking-grupos-2026-11-21.md).
 
 ## Ajuste por perfil (SCRUM-48)
 

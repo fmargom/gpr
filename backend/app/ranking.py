@@ -14,6 +14,9 @@ Variables (todas entre 0 y 1; documentadas en docs/desarrollo/recomendador.md):
 
 score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ, solo sobre las variables aplicables: si el perfil no trae skills o
 ubicación, esas variables no cuentan y su peso se reparte entre las demás.
+
+Las estructuras generalistas (institutos, departamentos, centros: `group_type != 'group'`) multiplican el score
+por STRUCTURE_FACTOR (SCRUM-109) para que no tapen a los grupos concretos; las aportaciones se escalan igual.
 """
 
 from __future__ import annotations
@@ -30,10 +33,14 @@ from .embeddings import to_pgvector
 log = logging.getLogger("gpr.ranking")
 
 # --- Versión de pesos (SCRUM-47). Cualquier cambio sube la versión y se anota en docs/desarrollo/recomendador.md
-WEIGHTS_VERSION = "w-2026.11-v1"
+WEIGHTS_VERSION = "w-2026.11-v2"
 # Semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR en el benchmark (docs/evaluacion/).
 WEIGHTS: dict[str, float] = {"semantic": 0.45, "lexical": 0.30, "skills": 0.15, "location": 0.10}
 COMPONENTS = tuple(WEIGHTS)
+# SCRUM-109: institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej.
+# VRAIN). Su score se multiplica por este factor: siguen apareciendo si son lo más afín, pero un grupo concreto
+# con un encaje parecido pasa delante. 0,85 resta ~10 puntos a una estructura con 70 %.
+STRUCTURE_FACTOR = 0.85
 
 # El modelo E5 da cosenos comprimidos (~0,75–0,90): se reescalan a 0–1 con estos dos puntos, medidos en el
 # corpus (mediana de un grupo cualquiera ≈ 0,78; mejor grupo de las consultas del benchmark ≈ 0,85–0,88).
@@ -162,6 +169,16 @@ def combine(components: Components) -> tuple[float, dict[str, float]]:
     return sum(contributions.values()), contributions
 
 
+def structure_factor(group_type: str | None) -> float:
+    """1 para un grupo de investigación; STRUCTURE_FACTOR para institutos, departamentos, centros u otros."""
+    return 1.0 if group_type in (None, "group") else STRUCTURE_FACTOR
+
+
+def apply_structure(total: float, contributions: dict[str, float], factor: float) -> tuple[float, dict[str, float]]:
+    """Aplica el factor al score y a cada aportación, de modo que las aportaciones sigan sumando el score."""
+    return total * factor, {k: v * factor for k, v in contributions.items()}
+
+
 def affinity_of(score: float) -> Affinity:
     score = round(score, 2)  # la etiqueta se decide con el mismo porcentaje que ve el usuario
     return "alta" if score >= AFFINITY_HIGH else "media" if score >= AFFINITY_MEDIUM else "baja"
@@ -210,6 +227,7 @@ class Ranked(BaseModel):
     score: float
     components: Components
     contributions: dict[str, float]
+    structure_factor: float = 1.0
     matched_fields: list[str]
     evidence: Evidence
 
@@ -305,7 +323,7 @@ def rank(
                     skills=sum(skill_scores[gid]) / len(skills) if skills else None,
                     location=location_component(row["city"], profile),
                 )
-                total, contrib = combine(comp)
+                total, contrib = apply_structure(*combine(comp), structure_factor(row.get("group_type")))
                 scored.append((total, comp, contrib, row))
             scored.sort(key=lambda x: (-x[0], x[3]["group_name"]))
             total_count = len(scored)
@@ -349,6 +367,7 @@ def rank(
                 score=round(total, 4),
                 components=Components(**{k: None if v is None else round(v, 4) for k, v in comp.model_dump().items()}),
                 contributions={k: round(v, 4) for k, v in contrib.items()},
+                structure_factor=structure_factor(row.get("group_type")),
                 matched_fields=row.get("matched_fields") or [],
                 evidence=Evidence(
                     interest=interest,
