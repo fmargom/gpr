@@ -197,6 +197,26 @@ final). `profile` sin modelo de embeddings cargado → 503. Sin base de datos �
 descripción) solo para las que no lo tienen (`--force` para todas) y reescribe `opportunity_group` en una
 transacción con los `--top 5` grupos activos más cercanos con coseno ≥ `--min-score 0.80`. Idempotente.
 
+### GET /network (SCRUM-121)
+
+Grafo «micelio» para el atlas `/mapa`: dos grupos activos (no duplicados) quedan unidos si comparten
+proyectos (`group_project`) o publicaciones (`group_publication`). Modelo en `backend/app/network.py`.
+
+| Parámetro | Efecto |
+|---|---|
+| `limit` (1–1000, 300) | máximo de aristas, las de más `weight` primero; `truncated: true` si había más |
+| `university` | código (`UPV`): solo aristas con un extremo en esa universidad y, además, **todos** sus grupos activos como nodos (zoom del atlas) |
+
+```json
+{"nodes": [{"id": 12, "name": "Grupo de Visión", "acronym": "GV", "university_code": "UPV", "area": "Ingeniería",
+            "lines": 4, "researchers": 18, "publications": 120, "projects": 6}],
+ "edges": [{"source": 12, "target": 40, "shared_projects": 2, "shared_publications": 5, "weight": 7}],
+ "truncated": false}
+```
+
+Aristas sin repetir (`source < target`). Sin datos de proyectos/publicaciones → `edges: []` (el frontend oculta
+la capa). Sin base de datos → 503.
+
 ## Configuración
 
 | Variable | Por defecto | |
