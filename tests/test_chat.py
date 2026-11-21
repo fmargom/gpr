@@ -433,3 +433,155 @@ def test_trim_history_keeps_first_user_message_and_recent_ones():
     out = trim_history(msgs, max_chars=5000)
     assert out[0]["content"] == "tema inicial" and out[-1]["content"] == "refinamiento 8"
     assert sum(len(m["content"]) for m in out) <= 5000 and len(out) < len(msgs)
+
+
+# --- SCRUM-122: comparar y sugerir oportunidades (sin red ni base de datos) ---------------------------------
+def _cmp_item(i, name, uni="UPV", pubs=10):
+    from backend.app.compare import CompareItem, GroupKpis
+
+    return CompareItem(
+        id=str(i), name=name, university_code=uni, city="Valencia",
+        kpis=GroupKpis(lines=3, researchers=8, publications=pubs, projects=2),
+    )  # fmt: skip
+
+
+def _opp(i, deadline="2099-01-31", score=0.8):
+    from backend.app.opportunities import Opportunity
+
+    return Opportunity(
+        id=i, type="phd", title=f"Contrato predoctoral {i}", organization="AEI", deadline=deadline, status="open",
+        url=f"https://example.org/o/{i}", source="aei", group_ids=[1], score=score,
+    )  # fmt: skip
+
+
+@pytest.fixture
+def fake_data(monkeypatch, fake_rank):
+    """Sustituye la resolución de grupos, /compare y /opportunities; registra con qué se llaman."""
+    calls = {"compare": [], "opps": [], "resolve": []}
+
+    def resolve(pool, names, text):
+        calls["resolve"].append(names)
+        return [i for i, n in enumerate(["Grupo de Visión 1", "Grupo de Visión 2"], 1) if n in names]
+
+    def compare(pool, kind, ids):
+        from backend.app.compare import CompareResponse
+        from backend.app.universities import Kpis
+
+        calls["compare"].append((kind, ids))
+        if kind == "university":
+            kpis = Kpis(groups=5, lines=1, researchers=1, publications=1, projects=1)
+            return CompareResponse(
+                kind=kind, items=[_cmp_item(c, c, uni=c).model_copy(update={"kpis": kpis}) for c in ids]
+            )
+        return CompareResponse(kind=kind, items=[_cmp_item(i, f"Grupo de Visión {i}", pubs=10 * i) for i in ids])
+
+    def opps(request, group_ids, profile_text, types):
+        calls["opps"].append((group_ids, profile_text, types))
+        return [_opp(1)], "Oportunidades abiertas relacionadas por afinidad. La afinidad es orientativa."
+
+    monkeypatch.setattr("backend.app.chat.resolve_group_ids", resolve)
+    monkeypatch.setattr("backend.app.chat.fetch_comparison", compare)
+    monkeypatch.setattr("backend.app.chat.find_opportunities", opps)
+    return calls
+
+
+PREVIOUS = {"role": "assistant", "content": "Te recomiendo **Grupo de Visión 1** [1] y **Grupo de Visión 2** [2]."}
+
+
+def _chat(llm, *msgs):
+    with client_for(None, llm=llm) as c:
+        r = c.post("/chat", json={"messages": list(msgs)})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_detects_compare_and_opportunity_intents():
+    from backend.app.chat import opportunity_request, referenced_groups, residual_topic, wants_comparison
+
+    assert wants_comparison("Compara el PRHLT con el VRAIN")
+    assert wants_comparison("UPV vs UC3M en robótica")
+    assert wants_comparison("¿Cuál es mejor para IA, el grupo A o el B?")
+    assert not wants_comparison("grupos de visión por computador")
+    assert opportunity_request("¿hay becas de doctorado?") == ("scholarship", "grant", "phd")
+    assert opportunity_request("busco un TFG") == ("internship", "scholarship")
+    assert opportunity_request("visión por computador") is None
+    cited = {1: "Grupo A", 2: "Grupo B", 3: "Grupo C"}
+    assert referenced_groups("compara el primero y el tercero", cited) == ["Grupo A", "Grupo C"]
+    assert referenced_groups("¿cuál es mejor, [2] o [3]?", cited) == ["Grupo B", "Grupo C"]
+    assert referenced_groups("compara grupo b con grupo a", cited) == ["Grupo A", "Grupo B"]
+    assert referenced_groups("compara estos", cited) == ["Grupo A", "Grupo B", "Grupo C"]
+    assert residual_topic("UPV vs UC3M en robótica") == "robotica"
+    assert residual_topic("Compara la UPV y la UV") is None
+
+
+def test_chat_compares_previous_results_without_llm(fake_data):
+    body = _chat(None, HISTORY[0], PREVIOUS, {"role": "user", "content": "compara el primero y el segundo"})
+    assert body["intent"] == "compare" and body["status"] == "ok" and body["mode"] == "lexical"
+    assert fake_data["compare"] == [("group", [1, 2])]
+    cmp = body["comparison"]
+    assert cmp["kind"] == "group" and [it["id"] for it in cmp["items"]] == ["1", "2"]
+    # tabla con los datos reales y conclusión honesta que no juzga calidad
+    assert "| Publicaciones | 10 | 20 |" in body["reply"]
+    assert "**Grupo de Visión 2** tiene más publicaciones (20 frente a 10)" in cmp["conclusion"]
+    assert "no calidad" in cmp["conclusion"]
+    assert body["opportunities"][0]["url"] == "https://example.org/o/1"
+
+
+def test_chat_compare_llm_conclusion_is_discarded_if_it_invents(fake_data):
+    llm = FakeLLM(reply="**Grupo de Visión 2** es el mejor: tiene 99 publicaciones y está en el top 3 mundial.")
+    body = _chat(llm, HISTORY[0], PREVIOUS, {"role": "user", "content": "¿cuál es mejor, [1] o [2]?"})
+    assert "99 publicaciones" not in body["reply"] and "tiene más publicaciones (20 frente a 10)" in body["reply"]
+    ok = FakeLLM(reply="**Grupo de Visión 2** publica más (20 frente a 10), aunque eso mide volumen, no calidad.")
+    body = _chat(ok, HISTORY[0], PREVIOUS, {"role": "user", "content": "¿cuál es mejor, [1] o [2]?"})
+    assert body["mode"] == "llm" and body["comparison"]["conclusion"].startswith("**Grupo de Visión 2** publica")
+
+
+def test_chat_compares_universities_by_topic(fake_data, monkeypatch):
+    recs = [_fake_rec(7, "UPV"), _fake_rec(8, "UC3M", "Madrid")]
+    monkeypatch.setattr("backend.app.chat.to_recommendations", lambda result: recs)
+    body = _chat(None, {"role": "user", "content": "UPV vs UC3M en robótica"})
+    assert fake_data["compare"][-1] == ("group", [7, 8])
+    assert body["comparison"]["topic"] == "robotica"
+    assert body["comparison"]["topic_affinity"] == {"7": "alta", "8": "alta"}
+    assert [s["group_id"] for s in body["sources"]] == [7, 8]
+    assert "más afín a **Grupo de Visión 7**" in body["comparison"]["conclusion"]
+
+
+def test_chat_compares_universities_globally(fake_data):
+    _chat(None, {"role": "user", "content": "Compara la UPV y la UV"})
+    assert fake_data["compare"][-1] == ("university", ["UPV", "UV"])
+
+
+def test_chat_compare_unresolved_asks_instead_of_inventing(fake_data):
+    body = _chat(None, {"role": "user", "content": "compara el grupo Foo con el Bar"})
+    assert body["intent"] == "compare" and body["status"] == "no_results" and body["comparison"] is None
+    assert "al menos dos grupos" in body["reply"] and fake_data["compare"] == []
+
+
+def test_chat_suggests_opportunities_after_recommending(fake_data):
+    body = _chat(None, USER)
+    assert body["intent"] == "recommend" and fake_data["opps"][-1][0] == [1]
+    assert body["opportunities"][0]["deadline"] == "2099-01-31"
+    assert "[Contrato predoctoral 1](https://example.org/o/1)" in body["reply"] and "31/01/2099" in body["reply"]
+    assert body["opportunities_note"] and "orientativa" in body["reply"]
+    # pregunta directa sin tema (el LLM la marca fuera de tema): solo oportunidades, por perfil y tipo
+    body = _chat(FakeLLM(on_topic=False), {"role": "user", "content": "¿hay becas de doctorado?"})
+    assert body["intent"] == "opportunities" and body["status"] == "ok" and body["recommendations"] == []
+    assert fake_data["opps"][-1][0] == [] and fake_data["opps"][-1][2] == ("scholarship", "grant", "phd")
+
+
+def test_find_opportunities_never_requests_expired(monkeypatch):
+    from backend.app.chat import find_opportunities
+    from backend.app.opportunities import OpportunitiesResponse
+
+    seen = []
+
+    def fake_list(request, **kw):
+        seen.append(kw)
+        return OpportunitiesResponse(total=1, limit=5, offset=0, items=[_opp(kw.get("group_id") or 9)])
+
+    monkeypatch.setattr("backend.app.chat.list_opportunities", fake_list)
+    items, note = find_opportunities(None, [1, 2], "visión artificial doctorado", ("phd",))
+    assert all(kw["include_expired"] is False and kw["status"] is None for kw in seen)
+    assert [kw.get("group_id") for kw in seen][:2] == [1, 2] and seen[-1]["profile"]
+    assert {o.id for o in items} == {1, 2, 9} and "orientativa" in note

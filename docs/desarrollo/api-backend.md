@@ -8,7 +8,7 @@ es válida y **503** si la base de datos no está disponible (`{"detail": "Base 
 | `GET /health` | Estado: `{"status", "env", "db", "llm", "embeddings"}` | — | SCRUM-57 |
 | `GET /search` | Búsqueda léxica, semántica o híbrida con filtros (explorador) | No | SCRUM-79, 45 |
 | `POST /recommend` | Recomendación con score desglosado, perfil y evidencia | No | SCRUM-59, 47–49 |
-| `POST /chat` | Asistente conversacional | Gemini (si hay clave) | SCRUM-59, 52, 53, 55, 82 |
+| `POST /chat` | Asistente conversacional | Gemini (si hay clave) | SCRUM-59, 52, 53, 55, 82, 122 |
 | `POST /report` | Informe narrativo con datos para las gráficas | Gemini (si hay clave) | SCRUM-84 |
 
 `/health`: `db` = `ok | error | not_configured`; `llm` = `configured | not_configured`;
@@ -86,6 +86,40 @@ Mientras no se cumple, el asistente termina su respuesta con **una** pregunta so
 - `no_results`: ningún grupo tiene evidencia suficiente (ver [recomendador.md](recomendador.md)). No se muestra
   ninguna tarjeta y la respuesta lo dice con franqueza.
 - En los dos casos `suggestions` trae 2–4 temas, que la interfaz muestra como botones.
+
+### Comparar y oportunidades (SCRUM-122)
+
+Campos opcionales nuevos (el frontend actual los puede ignorar):
+
+| Campo | Contenido |
+|---|---|
+| `intent` | `recommend` (por defecto), `compare` u `opportunities` |
+| `comparison` | Si `intent=compare`: lo mismo que `GET /compare` (`kind`, `items`) más `topic`, `topic_affinity` (`{id: alta\|media\|baja}`) y `conclusion` |
+| `opportunities[]` | Oportunidades abiertas o próximas (formato de `/opportunities`), nunca caducadas, máx. 5 |
+| `opportunities_note` | Cómo se han relacionado (grupos, perfil, tipo) y aviso de que la afinidad es orientativa |
+
+**Comparar.** Se detecta sin LLM ("compara…", "vs", "frente a", "¿cuál es mejor…?", "diferencias entre…"). Los
+elementos se resuelven así, en este orden:
+
+1. Grupos citados en la respuesta anterior (`**Nombre** [n]`) a los que se refiere el mensaje por nombre, `[n]`,
+   número u ordinal ("el primero y el tercero"), o todos con "estos/ambos"; también siglas de grupo escritas en el
+   mensaje ("compara PRHLT y VRAIN"). Con 2–4 grupos → comparación de grupos.
+2. Dos o más universidades del catálogo con un tema ("UPV vs UC3M en robótica") → el recomendador elige el grupo
+   más afín al tema en cada universidad y se comparan esos grupos (`topic_affinity`, y `sources` para las citas).
+   Sin tema, o si no hay grupos del tema en al menos dos → comparación global de universidades.
+3. Si no se resuelven dos elementos, se pide aclaración (`status: no_results`) sin inventar.
+
+Los datos salen de la lógica de `/compare` (`compare._group_items` / `_university_items`). La tabla y la
+conclusión se generan con plantilla: quién tiene más líneas, investigadores, publicaciones y proyectos, la afinidad
+con el tema y la advertencia de que son recuentos de los portales (volumen, no calidad). Con Gemini, el LLM puede
+redactar la conclusión, pero se descarta si contiene cifras, nombres, URLs o tablas que no estén en los datos.
+
+**Oportunidades.** Tras recomendar grupos, o si el mensaje pregunta por becas, ayudas, contratos, TFG/TFM,
+prácticas, doctorado o postdoc, se consulta `/opportunities` (misma función, filtros por defecto: solo `open` y
+`upcoming` con plazo no vencido): primero por `group_id` de los grupos recomendados y, si el usuario las pide, por
+afinidad semántica con su perfil (`min_score` 0,75; sin embeddings se omite) y, en último caso, por tipo y plazo.
+La respuesta añade una lista con título enlazado, organización y plazo, y la nota de incertidumbre. Si falla la
+consulta, el chat responde igual sin oportunidades.
 
 El ranking nunca lo hace el LLM (D-20). Si Gemini falla, el chat degrada en vez de dar error (D-21).
 
