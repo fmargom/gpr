@@ -15,7 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import chat, recommend, report, search
+from . import chat, ops, recommend, report, search
 from .config import Settings, get_settings
 from .db import DatabaseUnavailable, make_pool
 from .embeddings import Embedder, EmbeddingService
@@ -51,6 +51,7 @@ def create_app(
 
     app = FastAPI(title="GPR API", version="1.0.0", lifespan=lifespan)
     app.state.settings = settings
+    ops.install(app)
     app.state.embeddings = EmbeddingService(
         enabled=settings.embeddings_enabled, threads=settings.embedding_threads, embedder=embedder
     )
@@ -90,6 +91,7 @@ def create_app(
     app.include_router(recommend.router)
     app.include_router(chat.router)
     app.include_router(report.router)
+    app.include_router(ops.router)
     return app
 
 

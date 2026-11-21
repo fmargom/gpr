@@ -107,6 +107,23 @@ curl "localhost:8000/search?q=visión%20por%20computador&mode=hybrid"
 cd frontend && npm ci && npm run dev       # http://localhost:3000 (variables en frontend/.env.example)
 ```
 
+## Arranque local con Docker
+
+`docker-compose.yml` levanta Postgres 16 + pgvector (esquema, búsqueda y RLS de `db/` aplicados al crear el volumen), el backend (`backend/Dockerfile`) y el frontend en modo dev (Node 22).
+
+```bash
+cp .env.example .env              # GEMINI_API_KEY (opcional) y NEXT_PUBLIC_SUPABASE_* para el frontend
+SEED=1 docker compose up --build  # SEED=1: datos sintéticos de db/seed.sql (solo con el volumen vacío)
+
+curl localhost:8000/health        # vivo
+curl -i localhost:8000/ready      # 200 si BD y LLM listos; 503 con el detalle si no
+# frontend: http://localhost:3000 · Postgres: localhost:55433 (postgres/postgres, BD gpr)
+
+docker compose down -v            # parar y borrar el volumen (vuelve a ejecutar los init)
+```
+
+El backend escribe una línea JSON por petición en stdout (`request_id`, `method`, `endpoint`, `status_code`, `duration_ms`, `error_type`; nunca cuerpos ni claves). El nivel se ajusta con `LOG_LEVEL` y la cabecera `X-Request-ID` entrante se reutiliza y se devuelve en la respuesta.
+
 ## Pipeline de datos
 
 ```bash
