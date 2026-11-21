@@ -37,7 +37,7 @@ RUNS_DIR = ROOT / "data" / "runs"
 log = logging.getLogger("etl")
 
 # Fuentes bloqueadas por sus condiciones de uso / robots / WAF (docs/fuentes): nunca se ejecutan.
-BLOCKED = frozenset({"UCLM", "UPCT", "EURAXESS", "DIALNET"})
+BLOCKED = frozenset({"UCLM", "UPCT", "EURAXESS"})
 
 # Un "runner" ejecuta un comando y devuelve (código de salida, últimas líneas de salida).
 Runner = Callable[[list[str]], tuple[int, str]]

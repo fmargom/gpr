@@ -31,7 +31,7 @@ Comportamiento:
 ## Fuentes y conectores
 
 - Se ejecutan los conectores descubiertos en `connectors/` (SCRUM-126) salvo:
-  - los **bloqueados** según `docs/fuentes` (`BLOCKED` en `pipeline/etl.py`: UCLM, UPCT, EURAXESS, DIALNET);
+  - los **bloqueados** según `docs/fuentes` (`BLOCKED` en `pipeline/etl.py`: UCLM, UPCT, EURAXESS). Dialnet CRIS (UNIRIOJA, UAH, ULE, UBU) está habilitado por decisión del equipo (SCRUM-100);
   - los que declaren `enabled = False` en su clase (mecanismo previsto para Dialnet CRIS mientras no se
     resuelvan sus condiciones de uso);
   - los listados en `ETL_DISABLED_CONNECTORS` (p. ej. `UGR,UPM`) o en `--disable`.
