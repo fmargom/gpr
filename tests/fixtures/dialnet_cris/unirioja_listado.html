@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      lang="es" xml:lang="es">
+
+    <head>
+        
+        
+        <script>
+            window.PCIENCIA = window.PCIENCIA || {};
+            (function (P) {
+                var cola = [];
+                P.ready = function (fn) {
+                    if (P.ready.done) {
+                        fn();
+                    } else {
+                        cola.push(fn);
+                    }
+                };
+                P.ready.done = false;
+                function vaciar() {
+                    P.ready.done = true;
+                    var pendientes = cola;
+                    cola = [];
+                    pendientes.forEach(function (fn) {
+                        try {
+                            fn();
+                        } catch (e) {
+                            console.error(e);   // un inicializador roto no se lleva a los demás
+                        }
+                    });
+                }
+                function cargarPesadas(enlaces) {
+                    var quedan = enlaces.length;
+                    var acabado = function () {
+                        if (--quedan === 0) {
+                            vaciar();
+                        }
+                    };
+                    for (var i = 0; i < enlaces.length; i++) {
+                        var script = document.createElement('script');
+                        script.src = enlaces[i].href;
+                        script.async = false;   // insertados dinámicamente, así se ejecutan en orden
+                        script.onload = acabado;
+                        script.onerror = acabado;
+                        document.head.appendChild(script);   // el <link> se queda: lleva el id y los data-* que lee el script
+                    }
+                }
+                document.addEventListener('DOMContentLoaded', function () {
+                    var pesadas = document.querySelectorAll('link[data-lazy][href]');
+                    if (pesadas.length === 0) {
+                        vaciar();
+                        return;
+                    }
+                    // tras el primer pintado: un frame y un tick, para no robarle el hilo al pintado
+                    requestAnimationFrame(function () {
+                        setTimeout(function () {
+                            cargarPesadas(pesadas);
+                        }, 0);
+                    });
+                });
+            })(window.PCIENCIA);
+        </script>
+                
+        
+        
+            <!-- Google Tag Manager -->
+            <script>
+                (function(w,d,s,l,i){
+                w[l]=w[l]||[];
+                w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});
+                var f=d.getElementsByTagName(s)[0], j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+                j.async=true;
+                j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+                f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','GTM-KJH9PXQ9');            
+            </script>
+        
+        
+        <title>Grupos de investigación - Universidad de La Rioja</title>
+        
+        
+    
+        <meta name="description" content="Portal científico de Universidad de La Rioja: investigadores, grupos de investigación, publicaciones, proyectos y datos de investigación." />
+        <meta http-equiv="x-ua-compatible" content="ie=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        
+        <meta name="display-level" content="standard" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+        
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Icons&amp;display=block" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&amp;family=Roboto+Mono&amp;family=Slabo+27px&amp;display=swap" />
+
+        <link media="all" type="text/css" rel="stylesheet" href="/css/theme_base-5c1ea4bb13d7b2d468257acca4ad537d.css" />
+        <link media="all" type="text/css" rel="stylesheet" href="/css/theme_1-014cab380dd6aa41a39a799552be5bca.css" />
+        <link media="all" type="text/css" rel="stylesheet" href="/css/style-8525600ca0f07bb4b0571c17dfe53609.css" />
+        
+        <link media="all" type="text/css" rel="stylesheet" href="/css/filter-bar-e41b45a48dedc2c2e7af124be8c2658c.css" />
+
+        
+        <script defer src="/js/htmx.min-2e713ba95db2e33981bb607ae5183305.js"></script>
+        <script defer src="/js/jquery.min-2c872dbe60f4ba70fb85356113d8b35e.js"></script>
+        <script defer src="/js/app-b867693ed4c153436f03061c89c1a33e.js"></script>
+        <script defer src="/js/filter-bar-c078341eeef3cec288ecc365c9942be0.js"></script>
+        
+        <script defer src="/js/export-datos-b1cc337ec0910c5ba8566a3cab20c534.js"></script>
+        
+        <script defer src="/js/distribuciones-205663f06cee9f30a1f7f66e1ec287e0.js"></script>
+        <script defer src="/js/vista-datos-7a25f5f41b6c387c50037c81a7f1d862.js"></script>
+        
+        
+        <script type="text/javascript">
+            PCIENCIA.config = {
+                exportarDatos: true,
+                maxFilasExportacion: 100000,
+                exportarContacto: null
+            };
+        </script>
+    
+        
+        <script type="text/javascript">
+            PCIENCIA.lang = {
+                exportar: "Exportar",
+                exportarDatos: "Exportar datos",
+                exportarGrafico: "Exportar el gr\u00E1fico o sus datos",
+                exportarImagen: "Descargar imagen (PNG)",
+                exportarCsv: "Descargar CSV",
+                exportarExcel: "Descargar Excel",
+                exportarExportando: "Exportando\u2026",
+                exportarError: "No se ha podido preparar la descarga",
+                // el resultado no cabe en una exportación: NO se descarga nada y el botón lo
+                // dice antes de pulsar (tarea #13635). {0} son los registros de la selección,
+                // {1} el techo del portal (PreferenciasCliente.Ui#maxFilasExportacion)
+                exportarBloqueado: "Demasiadas filas",
+                exportarBloqueadoCifras: "({0}; m\u00E1x. {1})",
+                exportarBloqueadoTitulo: "No se puede exportar esta selecci\u00F3n",
+                exportarBloqueadoDetalle: "Esta vista contiene {0} registros y el l\u00EDmite de exportaci\u00F3n es de {1}.",
+                exportarBloqueadoAyuda: "\u00BFQu\u00E9 puedo hacer?",
+                exportarBloqueadoReducir: "Aplica filtros, una b\u00FAsqueda o un rango temporal m\u00E1s reducido hasta que el resultado tenga {0} registros o menos. En ese momento podr\u00E1s descargarlo.",
+                // solo si el portal mantiene un canal de contacto (PCIENCIA.config.exportarContacto)
+                exportarContactoAviso: "Si necesitas la descarga completa, {0}.",
+                exportarContacto: "contacta con los administradores del portal",
+                // la leyenda de las tartas (PCIENCIA.donuts): {0} es el nombre de la categoría
+                leyendaSolo: "Ver solo {0}",
+                leyendaTodos: "Ver todos",
+                leyendaAtajos: "Ctrl+clic a\u00F1ade o quita"
+            };
+        </script>
+
+        
+        
+        <link media="print" onload="this.media='all'" type="text/css" rel="stylesheet" href="/cookies/cookieconsent-670b37e75a82edfd7af1776c3081eac5.css"/>
+        <noscript><link media="all" type="text/css" rel="stylesheet" href="/cookies/cookieconsent-670b37e75a82edfd7af1776c3081eac5.css"/></noscript>
+        <script defer src="/cookies/cookieconsent-0a3c8bda3a0c2359787caa8bfe0cae04.js"></script>
+    
+        
+        <link rel="alternate" hreflang="es" href="https://investigacion.unirioja.es/grupos/buscar"/><link rel="alternate" hreflang="ca" href="https://investigacion.unirioja.es/grupos/buscar?lang=ca"/><link rel="alternate" hreflang="eu" href="https://investigacion.unirioja.es/grupos/buscar?lang=eu"/><link rel="alternate" hreflang="gl" href="https://investigacion.unirioja.es/grupos/buscar?lang=gl"/><link rel="alternate" hreflang="en" href="https://investigacion.unirioja.es/grupos/buscar?lang=en"/><link rel="alternate" hreflang="fr" href="https://investigacion.unirioja.es/grupos/buscar?lang=fr"/><link rel="alternate" hreflang="de" href="https://investigacion.unirioja.es/grupos/buscar?lang=de"/>
+        <link rel="alternate" hreflang="x-default" href="https://investigacion.unirioja.es/grupos/buscar"/>
+        <link rel="canonical" href="https://investigacion.unirioja.es/grupos/buscar"/>
+    
+        
+        
+    
+        
+    </head>
+    <body hx-history="false">   
+        
+            <!-- Google Tag Manager (noscript) -->
+            <noscript>
+                <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KJH9PXQ9" height="0" width="0" style="display:none;visibility:hidden">                                  
+                </iframe>
+            </noscript>
+            <!-- End Google Tag Manager (noscript) -->
+        
+        
+        <!--button type="button" data-cc="c-settings">Show cookie settings</button-->
+        <script>
+            window.addEventListener('load', function () {
+                /**
+                 * All config. options available here:
+                 * https://cookieconsent.orestbida.com/reference/configuration-reference.html
+                 */
+                CookieConsent.run({
+
+                    // root: 'body',
+                    // autoShow: true,
+                    // disablePageInteraction: true,
+                    // hideFromBots: true,
+                    // mode: 'opt-in',
+                    // revision: 0,
+
+                    cookie: {
+                        name: 'cc_cookie',
+                        // domain: location.hostname,
+                        // path: '/',
+                        // sameSite: "Lax",
+                        // expiresAfterDays: 365,
+                    },
+
+                    // https://cookieconsent.orestbida.com/reference/configuration-reference.html#guioptions
+                    guiOptions: {
+                        consentModal: {
+                            layout: 'bar',
+                            position: 'bottom',
+                            equalWeightButtons: true,
+                            flipButtons: false
+                        },
+                        preferencesModal: {
+                            layout: 'box',
+                            equalWeightButtons: true,
+                            flipButtons: false
+                        }
+                    },
+
+                    categories: {
+                        necessary: {
+                            enabled: true, // this category is enabled by default
+                            readOnly: true  // this category cannot be disabled
+                        },
+                        analytics: {
+                            autoClear: {
+                                cookies: [
+                                    {
+                                        name: /^(_ga|_gid)/
+                                    }
+                                ]
+                            }
+                        }                        
+                    },
+
+                    language: {
+                        default: 'en',
+                        translations: {
+                            en: {
+                                consentModal: {
+                                    title: "Esta p\u00E1gina web usa cookies",
+                                    description: "Este portal utiliza cookies propias y de terceros para fines anal\u00EDticos. Las relacionadas con fines anal\u00EDticos s\u00F3lo se tendr\u00E1n en cuenta si acepta las cookies.",
+                                    acceptAllBtn: "Permitir todas",
+                                    acceptNecessaryBtn: "Permitir s\u00F3lo necesarias",
+                                    showPreferencesBtn: "Gestionar cookies",
+                                    // closeIconLabel: 'Reject all and close modal',
+                                    footer: `<a href="/aviso_legal#cookies" target="_blank">Política de cookies</a>`,
+                                },
+                                preferencesModal: {
+                                    title: "Gestionar cookies",
+                                    acceptAllBtn: "Permitir todas",
+                                    acceptNecessaryBtn: "Permitir s\u00F3lo necesarias",
+                                    savePreferencesBtn: "Guardar preferencias",
+                                    closeIconLabel: "Cerrar",
+                                    serviceCounterLabel: 'Service|Services',
+                                    sections: [
+                                        {
+                                            title: "Uso de Cookies\uD83D\uDCE2",
+                                            description: "El uso de cookies garantiza las funcionalidades b\u00E1sicas del sitio web y mejora su experiencia de usuario. Puede elegir para cada categor\u00EDa si desea o no aceptar cuando lo desee. Para obtener m\u00E1s detalles sobre las cookies y otros datos confidenciales, lea la <a href=\"\/aviso_legal#cookies\" class=\"cc-link\">Pol\u00EDtica de Cookies<\/a>."
+                                        },
+                                        {
+                                            title: "T\u00E9cnicas y Funcionales (Estrictamente necesarias)",
+                                            description: "Las cookies estrictamente necesarias contribuyen a que un sitio web se pueda navegar activando funciones b\u00E1sicas, como la selecci\u00F3n de idioma, navegaci\u00F3n de p\u00E1ginas y acceso a zonas seguras del sitio web. Sin estas cookies, el sitio no podr\u00EDa funcionar correctamente.",
+
+                                            //this field will generate a toggle linked to the 'necessary' category
+                                            linkedCategory: 'necessary'
+                                        },
+                                        {
+                                            title: "Estad\u00EDsticas",
+                                            description: "Las cookies estad\u00EDsticas le ayudan al propietario del sitio web a entender la manera en la que los visitantes interact\u00FAan con el sitio, recopilando y dando a conocer informaci\u00F3n.",
+                                            linkedCategory: 'analytics',
+                                            cookieTable: {
+                                                headers: {
+                                                    name: "Nombre",
+                                                    domain: "Dominio",
+                                                    vencimiento: "Vencimiento",
+                                                    desc: "Descripci\u00F3n"
+                                                },
+                                                body: [
+                                                    {
+                                                        name: '_ga',
+                                                        domain: 'google.com',
+                                                        vencimiento: "2 a\u00F1os",
+                                                        desc: "Esta cookie es instalada por Google Analytics. La cookie se utiliza para calcular los datos de visitantes, sesiones, campa\u00F1as y realizar un seguimiento del uso del sitio web para el informe anal\u00EDtico de dicho sitio web. Las cookies almacenan informaci\u00F3n de forma an\u00F3nima y asignan un n\u00FAmero generado aleatoriamente para identificar visitantes \u00FAnicos."
+                                                    },
+                                                    {
+                                                        name: '_gat',
+                                                        domain: 'google.com',
+                                                        vencimiento: "1 minuto",
+                                                        desc: "Esta cookie es instalada por Google Analytics. La cookie se utiliza para almacenar informaci\u00F3n sobre c\u00F3mo los visitantes usan el sitio web y ayuda a crear un informe anal\u00EDtico de c\u00F3mo est\u00E1 funcionando dicho sitio web. Los datos recopilados, incluidos el n\u00FAmero de visitantes, la fuente de donde provienen y las p\u00E1ginas, aparecieron de forma an\u00F3nima."
+                                                    },
+                                                    {
+                                                        name: '_gid',
+                                                        domain: 'google.com',
+                                                        vencimiento: "24 horas",
+                                                        desc: "Google Universal Analytics instala estas cookies para reducir la velocidad de solicitud y limitar la recopilaci\u00F3n de datos en sitios de alto tr\u00E1fico."
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        {
+                                            title: "M\u00E1s informaci\u00F3n",
+                                            description: "Cualquier duda o pregunta en relaci\u00F3n a la pol\u00EDtica de cookies, por favor <a class=\"cc-link\" href=\"\/contacto\">contacta con nosotros<\/a>."
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+    
+        <header class="site-header">
+            
+    
+    
+        <section class="site-header__container">
+            <nav>
+                <span class="site-header__logos">
+                    <a class="site-header__logo site-header__logo--portal" href="/">
+                        <img fetchpriority="high" src="/img/logo-d03d3dcb0a33d409b2456b53a54a55ec.png" alt="Logo del Portal de la Investigación: Universidad de La Rioja"/>
+                    </a>
+                    <a target="_blank" class="site-header__logo site-header__logo--parent" href="https://www.unirioja.es">
+                        <img src="/img/parent-logo-efc4e2ffcf37fcb1e64b88a0238fbf56.png" alt="Logo: Universidad de La Rioja"/>
+                    </a>
+                </span>
+                <span class="site-header__push"></span>
+                
+        <span class="site-header__authentication" >
+            <span class="site-header__login">
+                
+                
+                    <button type="submit" form="login-form" class="site-header__link">Identifícate</button>
+                    <form id="login-form" action="/sso/login?redirect_uri=https://investigacion.unirioja.es/grupos/buscar" method="post" hidden></form>
+                
+
+                
+            </span>
+        </span>
+    
+            </nav>
+        </section>
+        
+
+
+        </header>
+
+        <nav class="site-navbar">
+            
+    
+    
+        <div class="site-navbar__container">
+            <div class="site-navbar__links">
+                <a class="navbar__grupos" href="/grupos">Grupos</a>
+                <a class="navbar__investigadores" href="/investigadores">Investigadores/as</a>   
+                
+                <a class="navbar__produccion" href="/resultados">Resultados</a>              
+            </div>
+        </div>
+    
+
+
+
+
+
+        </nav>
+
+        <main class="content">            
+            
+            
+
+            <div class="grupos-header">
+                <div class="container">
+                    <div class="grupos-header__content">
+                        <h1 class="title">Grupos de investigación</h1>
+                        <form id="form-buscar" onsubmit="return submitForm(this)" class="search-box">
+                            <label hidden for="termino">Buscar por</label>
+                            <input id="termino" class="search-box__input" name="termino" type="text" size="40" autocomplete="off" autofocus="true" onfocus="v=this.value;this.value='';this.value=v;" value=""/>
+                            <button class="search-box__submit" tabindex="0" type="submit"><i class="material-icons">search</i>Buscar</button>                
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+
+                <h2 class="section-title section-title--filter-bar">Grupos de investigación</h2>
+
+                
+                <div id="filter-bar" class="filter-bar" hx-swap-oob="true">
+                    
+        <div class="filter-bar__row">
+            <div class="filter-bar__filters">
+                
+                
+        <button type="button" class="fb-master" popovertarget="fb-menu-master"
+                aria-expanded="false" aria-haspopup="menu">
+            <i class="material-icons">tune</i>Filtros
+        </button>
+        <div class="fb-menu" id="fb-menu-master" popover role="menu" aria-label="Filtros">
+            <section data-panel="">
+                <div class="fb-menu__catalog" data-menu-list>
+                    
+                    
+                    
+                        
+                        
+                        
+                        <button type="button" class="fb-menu__item"
+                                data-panel-target="unidades">
+                            <i class="material-icons">domain</i>
+                            <span class="fb-menu__item-text">
+                                <span class="fb-menu__item-label">Departamentos</span>
+                                
+                                
+                            </span>
+                            <i class="material-icons fb-menu__chevron">chevron_right</i>
+                        </button>
+                    
+                        
+                        
+                        
+                        <button type="button" class="fb-menu__item"
+                                data-panel-target="clasificaciones-1">
+                            <i class="material-icons">category</i>
+                            <span class="fb-menu__item-text">
+                                <span class="fb-menu__item-label">Áreas AEI</span>
+                                
+                                
+                            </span>
+                            <i class="material-icons fb-menu__chevron">chevron_right</i>
+                        </button>
+                    
+                    
+                </div>
+                <p class="fb-menu__empty" hidden>Sin resultados</p>
+            </section>
+            
+                
+        
+        
+        <section data-panel="unidades" hidden>
+            <header class="fb-menu__header fb-menu__header--root">
+                
+                <button type="button" class="fb-menu__back"
+                        aria-label="Volver">
+                    <i class="material-icons">arrow_back</i>
+                </button>
+                <span class="fb-menu__title">Departamentos</span>
+            </header>
+            <div class="fb-menu__search">
+                <i class="material-icons">search</i>
+                <input type="text" data-menu-search
+                       placeholder="Buscar…"
+                       aria-label="Buscar…" />
+            </div>
+            <div data-menu-list>
+                
+                
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="1"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Agricultura y Alimentación</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">10</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="2"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias de la Educación</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">6</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="3"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias Humanas</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">7</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="4"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Derecho</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">7</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="5"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Economía y Empresa</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">5</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="6"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Filologías Hispánica y Clásicas</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">4</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="7"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Filologías Modernas</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">4</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="8"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ingeniería Eléctrica</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">3</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="9"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ingeniería Mecánica</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">5</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="10"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Matemáticas y Computación</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">6</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="11"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Química</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">2</span>
+    </button>
+                
+                    <button type="button" class="fb-menu__item"
+            data-param="unidades" data-value="3701"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Unidad Predepartamental de Ciencias Biomédicas y Especialidades Sanitarias</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">3</span>
+    </button>
+                
+            </div>
+            
+            
+            <p class="fb-menu__empty" hidden>Sin resultados</p>
+        </section>
+        
+    
+            
+                
+        
+        
+        <section data-panel="clasificaciones-1" hidden
+                 data-menu-wide="wide">
+            <header class="fb-menu__header fb-menu__header--root">
+                
+                <button type="button" class="fb-menu__back"
+                        aria-label="Volver">
+                    <i class="material-icons">arrow_back</i>
+                </button>
+                <span class="fb-menu__title">Áreas AEI</span>
+            </header>
+            <div class="fb-menu__search">
+                <i class="material-icons">search</i>
+                <input type="text" data-menu-search
+                       placeholder="Buscar en todos los niveles…"
+                       aria-label="Buscar en todos los niveles…" />
+            </div>
+            <div data-menu-list>
+                
+                
+                    
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="1"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias básicas</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">12</span>
+    </button>
+            <button type="button" class="fb-menu__into" data-panel-target="clasificaciones-1-0"
+                    aria-label="Ver lo que contiene Ciencias básicas">
+                <i class="material-icons">chevron_right</i>
+            </button>
+        </div>
+        
+    
+                
+                    
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="2"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias de la Vida, de la alimentación y de la Salud</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">16</span>
+    </button>
+            <button type="button" class="fb-menu__into" data-panel-target="clasificaciones-1-1"
+                    aria-label="Ver lo que contiene Ciencias de la Vida, de la alimentación y de la Salud">
+                <i class="material-icons">chevron_right</i>
+            </button>
+        </div>
+        
+    
+                
+                    
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="4"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias Sociales y Humanidades</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">26</span>
+    </button>
+            <button type="button" class="fb-menu__into" data-panel-target="clasificaciones-1-2"
+                    aria-label="Ver lo que contiene Ciencias Sociales y Humanidades">
+                <i class="material-icons">chevron_right</i>
+            </button>
+        </div>
+        
+    
+                
+                    
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="3"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ingenierías y Tecnologías</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">11</span>
+    </button>
+            <button type="button" class="fb-menu__into" data-panel-target="clasificaciones-1-3"
+                    aria-label="Ver lo que contiene Ingenierías y Tecnologías">
+                <i class="material-icons">chevron_right</i>
+            </button>
+        </div>
+        
+    
+                
+                    
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="5"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Transferencia de Tecnología</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">1</span>
+    </button>
+            <button type="button" class="fb-menu__into" data-panel-target="clasificaciones-1-4"
+                    aria-label="Ver lo que contiene Transferencia de Tecnología">
+                <i class="material-icons">chevron_right</i>
+            </button>
+        </div>
+        
+    
+                
+                
+            </div>
+            
+            <div data-menu-flat hidden></div>
+            <p class="fb-menu__empty" hidden>Sin resultados</p>
+        </section>
+        
+            
+        
+            
+            <section data-panel="clasificaciones-1-0" data-menu-wide hidden>
+                <header class="fb-menu__header">
+                    <button type="button" class="fb-menu__back" data-menu-back="clasificaciones-1"
+                            aria-label="Volver">
+                        <i class="material-icons">arrow_back</i>
+                    </button>
+                    <span class="fb-menu__title">
+                        
+                        <span>Ciencias básicas</span>
+                    </span>
+                </header>
+                <button type="button" class="fb-menu__item fb-menu__item--self"
+            data-param="clasificaciones" data-value="1"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias básicas</span>
+            <span class="fb-menu__item-hint">Todo, con lo que contiene</span>
+        </span>
+        <span class="fb-menu__item-meta">12</span>
+    </button>
+                <hr class="fb-menu__rule" />
+                
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="9"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias de la Tierra</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">1</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="7"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Física y Ciencias del Espacio</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">2</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="6"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Matemáticas</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">7</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="8"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Química</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">3</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+            </section>
+            
+                
+        
+    
+            
+        
+            
+            <section data-panel="clasificaciones-1-1" data-menu-wide hidden>
+                <header class="fb-menu__header">
+                    <button type="button" class="fb-menu__back" data-menu-back="clasificaciones-1"
+                            aria-label="Volver">
+                        <i class="material-icons">arrow_back</i>
+                    </button>
+                    <span class="fb-menu__title">
+                        
+                        <span>Ciencias de la Vida, de la alimentación y de la Salud</span>
+                    </span>
+                </header>
+                <button type="button" class="fb-menu__item fb-menu__item--self"
+            data-param="clasificaciones" data-value="2"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias de la Vida, de la alimentación y de la Salud</span>
+            <span class="fb-menu__item-hint">Todo, con lo que contiene</span>
+        </span>
+        <span class="fb-menu__item-meta">16</span>
+    </button>
+                <hr class="fb-menu__rule" />
+                
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="13"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Agricultura</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">6</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="10"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Biología Fundamental y de Sistemas</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">1</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="12"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Biología Vegetal y Animal, Ecología</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">3</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="11"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Biomedicina</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">6</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="14"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencia y Tecnología de Alimentos</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">8</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+            </section>
+            
+                
+        
+    
+            
+        
+            
+            <section data-panel="clasificaciones-1-2" data-menu-wide hidden>
+                <header class="fb-menu__header">
+                    <button type="button" class="fb-menu__back" data-menu-back="clasificaciones-1"
+                            aria-label="Volver">
+                        <i class="material-icons">arrow_back</i>
+                    </button>
+                    <span class="fb-menu__title">
+                        
+                        <span>Ciencias Sociales y Humanidades</span>
+                    </span>
+                </header>
+                <button type="button" class="fb-menu__item fb-menu__item--self"
+            data-param="clasificaciones" data-value="4"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias Sociales y Humanidades</span>
+            <span class="fb-menu__item-hint">Todo, con lo que contiene</span>
+        </span>
+        <span class="fb-menu__item-meta">26</span>
+    </button>
+                <hr class="fb-menu__rule" />
+                
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="23"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias de la Educación</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">5</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="24"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias Sociales</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">7</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="25"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Derecho</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">4</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="26"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Economía</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">5</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="27"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Filología y Filosofía</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">7</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="28"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Historia y Arte</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">6</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="22"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Psicología</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">2</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+            </section>
+            
+                
+        
+    
+            
+        
+            
+            <section data-panel="clasificaciones-1-3" data-menu-wide hidden>
+                <header class="fb-menu__header">
+                    <button type="button" class="fb-menu__back" data-menu-back="clasificaciones-1"
+                            aria-label="Volver">
+                        <i class="material-icons">arrow_back</i>
+                    </button>
+                    <span class="fb-menu__title">
+                        
+                        <span>Ingenierías y Tecnologías</span>
+                    </span>
+                </header>
+                <button type="button" class="fb-menu__item fb-menu__item--self"
+            data-param="clasificaciones" data-value="3"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ingenierías y Tecnologías</span>
+            <span class="fb-menu__item-hint">Todo, con lo que contiene</span>
+        </span>
+        <span class="fb-menu__item-meta">11</span>
+    </button>
+                <hr class="fb-menu__rule" />
+                
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="15"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencia y Tecnología de Materiales</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">1</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="16"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ciencias de la Computación y Tecnología Informática</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">5</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="17"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ingeniería Civil y Arquitectura</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">3</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="18"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ingeniería Eléctrica, Electrónica y Automática</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">3</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="19"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Ingeniería Mecánica, Naval y Aeronáutica</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">3</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="21"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Tecnología Electrónica y de las Comunicaciones</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">2</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+            </section>
+            
+                
+        
+    
+            
+        
+            
+            <section data-panel="clasificaciones-1-4" data-menu-wide hidden>
+                <header class="fb-menu__header">
+                    <button type="button" class="fb-menu__back" data-menu-back="clasificaciones-1"
+                            aria-label="Volver">
+                        <i class="material-icons">arrow_back</i>
+                    </button>
+                    <span class="fb-menu__title">
+                        
+                        <span>Transferencia de Tecnología</span>
+                    </span>
+                </header>
+                <button type="button" class="fb-menu__item fb-menu__item--self"
+            data-param="clasificaciones" data-value="5"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Transferencia de Tecnología</span>
+            <span class="fb-menu__item-hint">Todo, con lo que contiene</span>
+        </span>
+        <span class="fb-menu__item-meta">1</span>
+    </button>
+                <hr class="fb-menu__rule" />
+                
+                
+                    
+        
+        <div class="fb-menu__row">
+            <button type="button" class="fb-menu__item"
+            data-param="clasificaciones" data-value="29"
+            role="menuitemradio" aria-checked="false">
+        <i class="material-icons fb-menu__check">check</i>
+        <span class="fb-menu__item-text">
+            <span class="fb-menu__item-label">Transferencia de Tecnología</span>
+            
+        </span>
+        <span class="fb-menu__item-meta">1</span>
+    </button>
+            
+            <span class="fb-menu__into-spacer" aria-hidden="true"></span>
+        </div>
+    
+                
+            </section>
+            
+                
+        
+    
+            
+        
+    
+        
+    
+            
+            
+        </div>
+    
+                
+                
+                
+                
+                
+        
+    
+                
+                
+            </div>
+            
+        </div>
+    
+                    
+        <h2 class="filter-bar__recuento">
+            <span><strong>75</strong> resultados</span>
+            
+            
+        </h2>
+    
+                </div>
+
+                <div id="grupos" class="grupos" hx-get
+                     hx-swap="outerHTML"
+                     hx-trigger="filters-change from:body" hx-sync="this:replace">
+                    
+
+                    <div id="grupos-activos" class="grupos-buscar-resultados">
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/2886/detalle">
+                                        <img loading="lazy" src="/img/uploaded/907A192108C580732E0525988EF1AB15.jpg" alt="Foto de Analytical Chemistry at University of La Rioja" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/2886/detalle">
+                                        <span class="c-grupo-card__acronimo">ACUR</span>
+                                        <span class="c-grupo-card__nombre">Analytical Chemistry at University of La Rioja</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/12391/detalle">
+                                        <img loading="lazy" src="/img/uploaded/B9CE37992B862227190C5D88D84F72C1.jpg" alt="Foto de Análisis sociológico y cambio social" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/12391/detalle">
+                                        <span class="c-grupo-card__acronimo">ASYCAS</span>
+                                        <span class="c-grupo-card__nombre">Análisis sociológico y cambio social</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/34512/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Biomarcadores, Inteligencia Artificial y Señalización" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/34512/detalle">
+                                        <span class="c-grupo-card__acronimo">BIAS</span>
+                                        <span class="c-grupo-card__nombre">Biomarcadores, Inteligencia Artificial y Señalización</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/64/detalle">
+                                        <img loading="lazy" src="/img/uploaded/CD79A4DAAD3BE6AB19EC34D48363AAFE.jpg" alt="Foto de Consumer Behavior and Marketing Decisions" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/64/detalle">
+                                        <span class="c-grupo-card__acronimo">COBEMADE</span>
+                                        <span class="c-grupo-card__nombre">Consumer Behavior and Marketing Decisions</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/48/detalle">
+                                        <img loading="lazy" src="/img/uploaded/CDFBABD01A3048267D891A4241ACC43E.jpg" alt="Foto de Comunicación y Lingüística" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/48/detalle">
+                                        <span class="c-grupo-card__acronimo">COMLING</span>
+                                        <span class="c-grupo-card__nombre">Comunicación y Lingüística</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/232445/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Analítica cualitativa de la uva y del vino" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/232445/detalle">
+                                        <span class="c-grupo-card__acronimo">CualiUVin</span>
+                                        <span class="c-grupo-card__nombre">Analítica cualitativa de la uva y del vino</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/47/detalle">
+                                        <img loading="lazy" src="/img/uploaded/5AECDD59765269CE71DBCEDAE7310EEE.jpg" alt="Foto de Estrategias de Marketing, Distribución, Comercio y Consumo" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/47/detalle">
+                                        <span class="c-grupo-card__acronimo">DAGÓN</span>
+                                        <span class="c-grupo-card__nombre">Estrategias de Marketing, Distribución, Comercio y Consumo</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/38/detalle">
+                                        <img loading="lazy" src="/img/uploaded/960DF58CBB30D46CBCF9C81FA0939A04.jpg" alt="Foto de Design Modeling and Simulation in Science and Engineering" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/38/detalle">
+                                        <span class="c-grupo-card__acronimo">DeM&amp;S</span>
+                                        <span class="c-grupo-card__nombre">Design Modeling and Simulation in Science and Engineering</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/16/detalle">
+                                        <img loading="lazy" src="/img/uploaded/BACA4BE263D84192BC1A8BAE5139DD48.jpg" alt="Foto de Derecho Civil" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/16/detalle">
+                                        <span class="c-grupo-card__acronimo">DerCiv</span>
+                                        <span class="c-grupo-card__nombre">Derecho Civil</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/7/detalle">
+                                        <img loading="lazy" src="/img/uploaded/3C860D363B37E5FD9EA366612D08A342.jpg" alt="Foto de Desarrollo, Educación Social, Actividad Física y Ocio" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/7/detalle">
+                                        <span class="c-grupo-card__acronimo">DESAFíO</span>
+                                        <span class="c-grupo-card__nombre">Desarrollo, Educación Social, Actividad Física y Ocio</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/19/detalle">
+                                        <img loading="lazy" src="/img/uploaded/1076633DC3D7F1AC89C3370DE6B967E9.jpg" alt="Foto de Economía Financiera y Mercados Bursátiles" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/19/detalle">
+                                        <span class="c-grupo-card__acronimo"></span>
+                                        <span class="c-grupo-card__nombre">Economía Financiera y Mercados Bursátiles</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/1/detalle">
+                                        <img loading="lazy" src="/img/uploaded/B6D4E6763E223E2925157E606CBEB75A.jpg" alt="Foto de Ecofisiología Vegetal, Cambio Climático y Medioambiente" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/1/detalle">
+                                        <span class="c-grupo-card__acronimo">ECOPHYS</span>
+                                        <span class="c-grupo-card__nombre">Ecofisiología Vegetal, Cambio Climático y Medioambiente</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/18/detalle">
+                                        <img loading="lazy" src="/img/uploaded/C347CFF50336113489C455ADFA69AD32.jpg" alt="Foto de Economía de la Salud" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/18/detalle">
+                                        <span class="c-grupo-card__acronimo">Ecosalud</span>
+                                        <span class="c-grupo-card__nombre">Economía de la Salud</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/12/detalle">
+                                        <img loading="lazy" src="/img/uploaded/ACB2542A4A82F30BB7F07039AA82D162.jpg" alt="Foto de Engineering Data Mining and Numerical Simulations" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/12/detalle">
+                                        <span class="c-grupo-card__acronimo">EDMANS</span>
+                                        <span class="c-grupo-card__nombre">Engineering Data Mining and Numerical Simulations</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/43/detalle">
+                                        <img loading="lazy" src="/img/uploaded/3DEAAD22F6845F6D81BB07168229A6C2.jpg" alt="Foto de Educación y salud: observación, análisis e intervención" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/43/detalle">
+                                        <span class="c-grupo-card__acronimo">EDUSOB</span>
+                                        <span class="c-grupo-card__nombre">Educación y salud: observación, análisis e intervención</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/8/detalle">
+                                        <img loading="lazy" src="/img/uploaded/C9528A7657619716989D0EE57612D6F6.jpg" alt="Foto de Equipo de Investigación Cognitiva de la Universidad de La Rioja" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/8/detalle">
+                                        <span class="c-grupo-card__acronimo">EICUR</span>
+                                        <span class="c-grupo-card__nombre">Equipo de Investigación Cognitiva de la Universidad de La Rioja</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/28/detalle">
+                                        <img loading="lazy" src="/img/uploaded/EC7E4C7660AC03BEBF4E7F616BD07CE5.jpg" alt="Foto de Enología: Química, Tecnología Enológica y Análisis estadístico" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/28/detalle">
+                                        <span class="c-grupo-card__acronimo">EnoIUR</span>
+                                        <span class="c-grupo-card__nombre">Enología: Química, Tecnología Enológica y Análisis estadístico</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/9/detalle">
+                                        <img loading="lazy" src="/img/uploaded/96C72DC9266ABECB7C6318448B442B38.jpg" alt="Foto de Erosión, Usos del Suelo y Ordenación del Territorio" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/9/detalle">
+                                        <span class="c-grupo-card__acronimo">EUSOT</span>
+                                        <span class="c-grupo-card__nombre">Erosión, Usos del Suelo y Ordenación del Territorio</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/61/detalle">
+                                        <img loading="lazy" src="/img/uploaded/59DA5C637CFB15862436C286300F5D07.jpg" alt="Foto de Family Enterprise Development Research &amp; Applications" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/61/detalle">
+                                        <span class="c-grupo-card__acronimo">FEDRA</span>
+                                        <span class="c-grupo-card__nombre">Family Enterprise Development Research &amp; Applications</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/42/detalle">
+                                        <img loading="lazy" src="/img/uploaded/A0EFC753D49FC4ED75529FD3F9431A81.jpg" alt="Foto de Álgebra y Didáctica de la Matemática" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/42/detalle">
+                                        <span class="c-grupo-card__acronimo">GADM</span>
+                                        <span class="c-grupo-card__nombre">Álgebra y Didáctica de la Matemática</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/21/detalle">
+                                        <img loading="lazy" src="/img/uploaded/AF77476E61340F17A51611CB78DCC41C.jpg" alt="Foto de Grupo de Dinámica No Lineal y Física Matemática" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/21/detalle">
+                                        <span class="c-grupo-card__acronimo">GDNLFM</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Dinámica No Lineal y Física Matemática</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/2/detalle">
+                                        <img loading="lazy" src="/img/uploaded/40E05EC44865010DD52E6052C91BC8CB.jpg" alt="Foto de Grupo de Estudio de Interacciones Metálicas y sus Aplicaciones" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/2/detalle">
+                                        <span class="c-grupo-card__acronimo">GEIMA</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Estudio de Interacciones Metálicas y sus Aplicaciones</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/63936/detalle">
+                                        <img loading="lazy" src="/img/uploaded/CDE87C04A682113517E84A0440F6602C.jpg" alt="Foto de Estilos de vida, microbiota y salud" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/63936/detalle">
+                                        <span class="c-grupo-card__acronimo">GESMUD</span>
+                                        <span class="c-grupo-card__nombre">Estilos de vida, microbiota y salud</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/55/detalle">
+                                        <img loading="lazy" src="/img/uploaded/B40CE8FE86C0EDDFC0C481419942B3A4.jpg" alt="Foto de Gestión y Control de las Vinificaciones" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/55/detalle">
+                                        <span class="c-grupo-card__acronimo">GESVIN</span>
+                                        <span class="c-grupo-card__nombre">Gestión y Control de las Vinificaciones</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/13/detalle">
+                                        <img loading="lazy" src="/img/uploaded/CC4B2A608D903A590BBBC7167C71EC4D.jpg" alt="Foto de Grupo de Investigación de Historia de Nuestro Tiempo" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/13/detalle">
+                                        <span class="c-grupo-card__acronimo">GIHNT</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Investigación de Historia de Nuestro Tiempo</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/11/detalle">
+                                        <img loading="lazy" src="/img/uploaded/91E9C556595FC93A4E6F514BA38483F2.jpg" alt="Foto de Termodinámica Aplicada, Energía y Construcción" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/11/detalle">
+                                        <span class="c-grupo-card__acronimo">GI-TENECO / TENECO Research Group</span>
+                                        <span class="c-grupo-card__nombre">Termodinámica Aplicada, Energía y Construcción</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/4/detalle">
+                                        <img loading="lazy" src="/img/uploaded/41A185AF221D0DCF972CD4D50AF8929F.jpg" alt="Foto de Grupo de Lingüística Aplicada de la Universidad de La Rioja" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/4/detalle">
+                                        <span class="c-grupo-card__acronimo">GLAUR</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Lingüística Aplicada de la Universidad de La Rioja</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/65/detalle">
+                                        <img loading="lazy" src="/img/uploaded/441E106A3168C2113833E4C5F43C1DD3.jpg" alt="Foto de Diseño y estructura de glicopéptidos con relevancia biológica" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/65/detalle">
+                                        <span class="c-grupo-card__acronimo">Glycopep4life</span>
+                                        <span class="c-grupo-card__nombre">Diseño y estructura de glicopéptidos con relevancia biológica</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/3/detalle">
+                                        <img loading="lazy" src="/img/uploaded/660D5C7CBF4B94F19A74E0094BBE4DD5.jpg" alt="Foto de Representaciones de Identidades en Textos Literarios y Fílmicos de Habla Inglesa" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/3/detalle">
+                                        <span class="c-grupo-card__acronimo">GRID</span>
+                                        <span class="c-grupo-card__nombre">Representaciones de Identidades en Textos Literarios y Fílmicos de Habla Inglesa</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/5/detalle">
+                                        <img loading="lazy" src="/img/uploaded/C86A1E2AE5E037804442B5F9F72F006D.jpg" alt="Foto de Grupo Riojano de Investigación en Semántica, Sintaxis y Uso del Lenguaje" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/5/detalle">
+                                        <span class="c-grupo-card__acronimo">GRISSU</span>
+                                        <span class="c-grupo-card__nombre">Grupo Riojano de Investigación en Semántica, Sintaxis y Uso del Lenguaje</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/56/detalle">
+                                        <img loading="lazy" src="/img/uploaded/9A05F9B0138A82C4D46A1B872A883621.jpg" alt="Foto de Grupo de Computación Científica" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/56/detalle">
+                                        <span class="c-grupo-card__acronimo">GRUCACI</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Computación Científica</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/12395/detalle">
+                                        <img loading="lazy" src="/img/uploaded/29CD3EC3185C073F2099A58C8B3BA2C2.jpg" alt="Foto de Fotoquímica Orgánica" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/12395/detalle">
+                                        <span class="c-grupo-card__acronimo">GRUFOR</span>
+                                        <span class="c-grupo-card__nombre">Fotoquímica Orgánica</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/2882/detalle">
+                                        <img loading="lazy" src="/img/uploaded/2B8EA64387B0C576727441494BEE3D53.jpg" alt="Foto de Grupo de investigación en Cuidados y Salud" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/2882/detalle">
+                                        <span class="c-grupo-card__acronimo">GRUPAC</span>
+                                        <span class="c-grupo-card__nombre">Grupo de investigación en Cuidados y Salud</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/22/detalle">
+                                        <img loading="lazy" src="/img/uploaded/EEBC75CAB7D4DC92AC3FAB336D2F6344.jpg" alt="Foto de Grupo de Teoría de Aproximación" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/22/detalle">
+                                        <span class="c-grupo-card__acronimo">GTA</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Teoría de Aproximación</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/44/detalle">
+                                        <img loading="lazy" src="/img/uploaded/68547996690DA2B36F43B5F98184FD01.jpg" alt="Foto de Geometría, Topología e Historia de las Matemáticas" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/44/detalle">
+                                        <span class="c-grupo-card__acronimo">GTH</span>
+                                        <span class="c-grupo-card__nombre">Geometría, Topología e Historia de las Matemáticas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/8131/detalle">
+                                        <img loading="lazy" src="/img/uploaded/8997DE6C8829657A097858520C9E3C0F.jpg" alt="Foto de Historia. Iconografía, Conceptos, Símbolos" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/8131/detalle">
+                                        <span class="c-grupo-card__acronimo">HICOS</span>
+                                        <span class="c-grupo-card__nombre">Historia. Iconografía, Conceptos, Símbolos</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/46/detalle">
+                                        <img loading="lazy" src="/img/uploaded/9676C255CB84BCE6B48117FC32691339.jpg" alt="Foto de Historia Social y Cultural. Edad Media y Edad Moderna" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/46/detalle">
+                                        <span class="c-grupo-card__acronimo">HSCMM</span>
+                                        <span class="c-grupo-card__nombre">Historia Social y Cultural. Edad Media y Edad Moderna</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/33/detalle">
+                                        <img loading="lazy" src="/img/uploaded/265835E93BBACF658896822C67C5F757.jpg" alt="Foto de Ingeniería de Control" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/33/detalle">
+                                        <span class="c-grupo-card__acronimo">ICON</span>
+                                        <span class="c-grupo-card__nombre">Ingeniería de Control</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/232443/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Investigación en Diversidad Educativa y Alta capacidad en la Rioja" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/232443/detalle">
+                                        <span class="c-grupo-card__acronimo">IDEAR</span>
+                                        <span class="c-grupo-card__nombre">Investigación en Diversidad Educativa y Alta capacidad en la Rioja</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/8132/detalle">
+                                        <img loading="lazy" src="/img/uploaded/E4A6A76192D34989F57743B6096FEE54.jpg" alt="Foto de Igualdad y género" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/8132/detalle">
+                                        <span class="c-grupo-card__acronimo"></span>
+                                        <span class="c-grupo-card__nombre">Igualdad y género</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/232442/detalle">
+                                        <img loading="lazy" src="/img/uploaded/1DF686981289586FF547B5EBA6287102.jpg" alt="Foto de Innovación Social y Bienestar" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/232442/detalle">
+                                        <span class="c-grupo-card__acronimo">INSOBI</span>
+                                        <span class="c-grupo-card__nombre">Innovación Social y Bienestar</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/32/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Manejo Integrado de Plagas" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/32/detalle">
+                                        <span class="c-grupo-card__acronimo">IPM</span>
+                                        <span class="c-grupo-card__nombre">Manejo Integrado de Plagas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/37/detalle">
+                                        <img loading="lazy" src="/img/uploaded/174F77162246F138487E6729B528D9E9.jpg" alt="Foto de Laboratorio de Análisis Sensorial, Calidad de Alimentos y Agricultura Sostenible" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/37/detalle">
+                                        <span class="c-grupo-card__acronimo">LASCAL</span>
+                                        <span class="c-grupo-card__nombre">Laboratorio de Análisis Sensorial, Calidad de Alimentos y Agricultura Sostenible</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/2885/detalle">
+                                        <img loading="lazy" src="/img/uploaded/CCFC02E7CCDF73E8ECA2A1BA4DABFABE.jpg" alt="Foto de Lengua, Literatura y Patrimonio" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/2885/detalle">
+                                        <span class="c-grupo-card__acronimo">LLP</span>
+                                        <span class="c-grupo-card__nombre">Lengua, Literatura y Patrimonio</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/24/detalle">
+                                        <img loading="lazy" src="/img/uploaded/D7B6B9343B07ADA16B7A97E49F50A337.jpg" alt="Foto de Materiales Moleculares Organometálicos" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/24/detalle">
+                                        <span class="c-grupo-card__acronimo">MATMO</span>
+                                        <span class="c-grupo-card__nombre">Materiales Moleculares Organometálicos</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/50/detalle">
+                                        <img loading="lazy" src="/img/uploaded/EC1C88A91B473C9E8525EFB3E08435B8.jpg" alt="Foto de Música en España: Composición, Recepción e Interpretación" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/50/detalle">
+                                        <span class="c-grupo-card__acronimo">MECRI</span>
+                                        <span class="c-grupo-card__nombre">Música en España: Composición, Recepción e Interpretación</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/12392/detalle">
+                                        <img loading="lazy" src="/img/uploaded/FD5E8B68BCFF4584AE644E7652467D73.jpg" alt="Foto de Calidad de Uva y Vino y Dieta Mediterránea" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/12392/detalle">
+                                        <span class="c-grupo-card__acronimo">MedWINEQuality</span>
+                                        <span class="c-grupo-card__nombre">Calidad de Uva y Vino y Dieta Mediterránea</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/57/detalle">
+                                        <img loading="lazy" src="/img/uploaded/7BD2E4ECD2F489982B2547C59390D3A1.jpg" alt="Foto de Metabolismo, Genética y Biotecnología de Levaduras Enológicas" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/57/detalle">
+                                        <span class="c-grupo-card__acronimo">Microwine</span>
+                                        <span class="c-grupo-card__nombre">Metabolismo, Genética y Biotecnología de Levaduras Enológicas</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/34513/detalle">
+                                        <img loading="lazy" src="/img/uploaded/67389CB43F8C10225D01B7CC6438B543.jpg" alt="Foto de Bioinformática Estructural, Modelado y Mecanismos Biológicos" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/34513/detalle">
+                                        <span class="c-grupo-card__acronimo">Model3DBio</span>
+                                        <span class="c-grupo-card__nombre">Bioinformática Estructural, Modelado y Mecanismos Biológicos</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/15/detalle">
+                                        <img loading="lazy" src="/img/uploaded/81F70F949927576C2ABC639FAFF3D3B9.jpg" alt="Foto de Observatorio de Investigaciones Socio-Jurídicas sobre Derechos y Libertades Fundamentales" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/15/detalle">
+                                        <span class="c-grupo-card__acronimo"></span>
+                                        <span class="c-grupo-card__nombre">Observatorio de Investigaciones Socio-Jurídicas sobre Derechos y Libertades Fundamentales</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/39/detalle">
+                                        <img loading="lazy" src="/img/uploaded/EAC6CD389A5D605E070C8DCD718327CF.jpg" alt="Foto de Resistencia a los Antibióticos desde el enfoque One Health" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/39/detalle">
+                                        <span class="c-grupo-card__acronimo">OneHealth-UR</span>
+                                        <span class="c-grupo-card__nombre">Resistencia a los Antibióticos desde el enfoque One Health</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/26/detalle">
+                                        <img loading="lazy" src="/img/uploaded/F61CFE9FE6FF1DD220BCB17344B6B18E.jpg" alt="Foto de Projects, Plasma and Machine Learning" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/26/detalle">
+                                        <span class="c-grupo-card__acronimo">P2ML</span>
+                                        <span class="c-grupo-card__nombre">Projects, Plasma and Machine Learning</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/6/detalle">
+                                        <img loading="lazy" src="/img/uploaded/536244ED2656EC04178CDD10297CE932.jpg" alt="Foto de Planificación, Operación y Control de Sistemas de Energía Eléctrica" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/6/detalle">
+                                        <span class="c-grupo-card__acronimo">PLOCEL</span>
+                                        <span class="c-grupo-card__nombre">Planificación, Operación y Control de Sistemas de Energía Eléctrica</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/59/detalle">
+                                        <img loading="lazy" src="/img/uploaded/ED8301ECAA8D2413AD9B7ECC35C8BABF.jpg" alt="Foto de Poderes públicos y Derechos: nuevos escenarios" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/59/detalle">
+                                        <span class="c-grupo-card__acronimo"></span>
+                                        <span class="c-grupo-card__nombre">Poderes públicos y Derechos: nuevos escenarios</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/14/detalle">
+                                        <img loading="lazy" src="/img/uploaded/14B7E87C9845831D89495883060D8F98.jpg" alt="Foto de Grupo de Procesos Iterativos y Ecuaciones no Lineales" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/14/detalle">
+                                        <span class="c-grupo-card__acronimo">PRIENOL</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Procesos Iterativos y Ecuaciones no Lineales</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/2883/detalle">
+                                        <img loading="lazy" src="/img/uploaded/7C696E796C53CF8031628CF0A8CF5E1A.jpg" alt="Foto de Programa Riojano de Investigación en Salud Mental" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/2883/detalle">
+                                        <span class="c-grupo-card__acronimo">PRISMA</span>
+                                        <span class="c-grupo-card__nombre">Programa Riojano de Investigación en Salud Mental</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/45/detalle">
+                                        <img loading="lazy" src="/img/uploaded/31DC04519658C06BF2555401FA96346B.jpg" alt="Foto de Grupo de Informática de la Universidad de La Rioja" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/45/detalle">
+                                        <span class="c-grupo-card__acronimo">Psycotrip</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Informática de la Universidad de La Rioja</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/197671/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Química Física computacional" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/197671/detalle">
+                                        <span class="c-grupo-card__acronimo">QFComp</span>
+                                        <span class="c-grupo-card__nombre">Química Física computacional</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/12393/detalle">
+                                        <img loading="lazy" src="/img/uploaded/6AD65B8E43A393B02C52FA0477F7A096.jpg" alt="Foto de Química Biológica" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/12393/detalle">
+                                        <span class="c-grupo-card__acronimo">QuiBi</span>
+                                        <span class="c-grupo-card__nombre">Química Biológica</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/30/detalle">
+                                        <img loading="lazy" src="/img/uploaded/7B0AFDF62E8D4EB62592F27D216BB8CC.jpg" alt="Foto de Grupo de Investigación de Gramáticas Funcionales: Aplicaciones Sincrónicas y Diacrónicas a la Lengua Inglesa" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/30/detalle">
+                                        <span class="c-grupo-card__acronimo">RGFGs</span>
+                                        <span class="c-grupo-card__nombre">Grupo de Investigación de Gramáticas Funcionales: Aplicaciones Sincrónicas y Diacrónicas a la Lengua Inglesa</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/63934/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Group for Research and Innovation in Sustainable Economy" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/63934/detalle">
+                                        <span class="c-grupo-card__acronimo">RISE Group</span>
+                                        <span class="c-grupo-card__nombre">Group for Research and Innovation in Sustainable Economy</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/63935/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Retórica y Literatura" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/63935/detalle">
+                                        <span class="c-grupo-card__acronimo">RYL</span>
+                                        <span class="c-grupo-card__nombre">Retórica y Literatura</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/197672/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Sustainability and Safety for the Future" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/197672/detalle">
+                                        <span class="c-grupo-card__acronimo">SASF</span>
+                                        <span class="c-grupo-card__nombre">Sustainability and Safety for the Future</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/58/detalle">
+                                        <img loading="lazy" src="/img/uploaded/4DB6B56CFE70865FF87315A69FD0DFDC.jpg" alt="Foto de Structures Construction and Development of Industrial Processes" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/58/detalle">
+                                        <span class="c-grupo-card__acronimo">SCoDIP</span>
+                                        <span class="c-grupo-card__nombre">Structures Construction and Development of Industrial Processes</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/12394/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Simulations, Imaging and Modeling on Engineering" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/12394/detalle">
+                                        <span class="c-grupo-card__acronimo">SIMonE</span>
+                                        <span class="c-grupo-card__nombre">Simulations, Imaging and Modeling on Engineering</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/103/detalle">
+                                        <img loading="lazy" src="/img/uploaded/DB19FB1FB0CDDD0A7C162974EFEF72C7.jpg" alt="Foto de Manejo sostenible de plagas y enfermedades de la vid" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/103/detalle">
+                                        <span class="c-grupo-card__acronimo">SOS-vid</span>
+                                        <span class="c-grupo-card__nombre">Manejo sostenible de plagas y enfermedades de la vid</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/20/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Strategos" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/20/detalle">
+                                        <span class="c-grupo-card__acronimo"></span>
+                                        <span class="c-grupo-card__nombre">Strategos</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/29/detalle">
+                                        <img loading="lazy" src="/img/uploaded/3E56EB8A6CE3C6B1589519E9FE57F00D.jpg" alt="Foto de Tecnología, Ingeniería y Seguridad Alimentaria" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/29/detalle">
+                                        <span class="c-grupo-card__acronimo">TEINSA</span>
+                                        <span class="c-grupo-card__nombre">Tecnología, Ingeniería y Seguridad Alimentaria</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/36/detalle">
+                                        <img loading="lazy" src="/img/uploaded/79BCEEACD211800298188717F4A3F555.jpg" alt="Foto de TELEVITIS. Viticultura de precisión y nuevas tecnologías" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/36/detalle">
+                                        <span class="c-grupo-card__acronimo">TELEVITIS</span>
+                                        <span class="c-grupo-card__nombre">TELEVITIS. Viticultura de precisión y nuevas tecnologías</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/49/detalle">
+                                        <img loading="lazy" src="/img/uploaded/2A3E9456138D947E15B8355AE56D1A58.jpg" alt="Foto de Teatro del Siglo de Oro" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/49/detalle">
+                                        <span class="c-grupo-card__acronimo">TESORO</span>
+                                        <span class="c-grupo-card__nombre">Teatro del Siglo de Oro</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/232444/detalle">
+                                        <img loading="lazy" src="/img/grupo-f008a4e99d3411796790f841bfcf55ea.png" alt="Foto de Trabajo, Empleo, Seguridad y Salud Organizacional" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/232444/detalle">
+                                        <span class="c-grupo-card__acronimo">TESSO</span>
+                                        <span class="c-grupo-card__nombre">Trabajo, Empleo, Seguridad y Salud Organizacional</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/17/detalle">
+                                        <img loading="lazy" src="/img/uploaded/F290D00DBED59E0EE308DC502C5BEC84.jpg" alt="Foto de Cátedra UNESCO Ciudadanía Democrática y Libertad Cultural" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/17/detalle">
+                                        <span class="c-grupo-card__acronimo">UNESCOUR</span>
+                                        <span class="c-grupo-card__nombre">Cátedra UNESCO Ciudadanía Democrática y Libertad Cultural</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/35/detalle">
+                                        <img loading="lazy" src="/img/uploaded/22F264576C366AE1FF90023232A4B22E.jpg" alt="Foto de Biotecnología Enológica y Microbiana" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/35/detalle">
+                                        <span class="c-grupo-card__acronimo">UR-BIOTEC</span>
+                                        <span class="c-grupo-card__nombre">Biotecnología Enológica y Microbiana</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/25/detalle">
+                                        <img loading="lazy" src="/img/uploaded/148745461B4BF960605819214FA3CB93.jpg" alt="Foto de Genética y Genómica de la Vid" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/25/detalle">
+                                        <span class="c-grupo-card__acronimo">Vitigen</span>
+                                        <span class="c-grupo-card__nombre">Genética y Genómica de la Vid</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grupos-buscar-resultados__resultado">
+                            <div class="c-grupo-card">
+                                <div class="c-grupo-card__image">
+                                    <a href="/grupos/197670/detalle">
+                                        <img loading="lazy" src="/img/uploaded/A2C62D2A0A3F5209F49842147167B606.jpg" alt="Foto de Gestión de factores de la Producción Vitícola" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-grupo-card__content" style="display: block;">
+                                    <a href="/grupos/197670/detalle">
+                                        <span class="c-grupo-card__acronimo">VitisGestión</span>
+                                        <span class="c-grupo-card__nombre">Gestión de factores de la Producción Vitícola</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form>
+                            
+                        </form>
+                        
+        
+    
+                    </div>
+
+                    
+                    
+                </div>
+            </div>
+
+            <style>
+                .search-results {
+                    flex-direction: column;
+                }
+
+                .grupos-header__content .title {
+                    margin-bottom: 0;
+                }
+
+                .grupos-header__content .search-box {
+                    margin-top: .5em;
+                }
+
+                .grupos-buscar-resultados__head h2,h3 {
+                    font-family: "Monserrat", sans-serif;
+                    font-weight: normal;
+                    font-size: 1.5em;
+                }
+
+                .grupos-buscar-resultados__cerrados {
+                    padding: 20px 15px;
+                    width: 100%;
+                    max-width: 100%;
+                }
+            </style>
+
+            <script>
+                function scrollToElement(elementId) {
+                    document.getElementById(elementId).scrollIntoView()
+                }
+            </script>
+
+        
+        </main>
+
+        <nav class="site-navfooter">
+            
+    
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <ul>
+                        
+                        <li><a href="/contacto">Contactar</a></li>
+                        
+                        <li><a href="/aviso_legal">Aviso Legal</a></li>
+                        <li><a href="/mapa_sitio">Mapa del sitio</a></li>
+                        
+                    </ul>                                        
+                </div>
+                <div>
+        <div class="c-langselect">
+            <a href="https://investigacion.unirioja.es/grupos/buscar" tabindex="0" class="c-langselect--trigger" title="Cambiar idioma">
+                <i class="material-icons material-icons--translate">translate</i> es <i class="material-icons">arrow_drop_down</i>
+            </a>
+            
+            <div class="mdc-menu mdc-menu-surface">
+                <div class="mdc-list">
+                    <a href="https://investigacion.unirioja.es/grupos/buscar?lang=es" title="Español">
+                        <i class="material-icons material-icons--translate">translate</i> es <i class="material-icons">arrow_drop_down</i>
+                    </a>
+                    <a class="mdc-list-item" href="https://investigacion.unirioja.es/grupos/buscar?lang=ca"
+                       data-lang="ca"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Català i valencià">
+                        ca
+                    </a><a class="mdc-list-item" href="https://investigacion.unirioja.es/grupos/buscar?lang=eu"
+                       data-lang="eu"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Euskara">
+                        eu
+                    </a><a class="mdc-list-item" href="https://investigacion.unirioja.es/grupos/buscar?lang=gl"
+                       data-lang="gl"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Galego">
+                        gl
+                    </a><a class="mdc-list-item" href="https://investigacion.unirioja.es/grupos/buscar?lang=en"
+                       data-lang="en"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="English">
+                        en
+                    </a><a class="mdc-list-item" href="https://investigacion.unirioja.es/grupos/buscar?lang=fr"
+                       data-lang="fr"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Francais">
+                        fr
+                    </a><a class="mdc-list-item" href="https://investigacion.unirioja.es/grupos/buscar?lang=de"
+                       data-lang="de"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Deutsch">
+                        de
+                    </a>
+                </div>
+            </div>
+        </div>        
+    </div>
+            </div>
+        </div>
+    
+
+        </nav>
+        <footer class="site-footer">
+            
+    
+    
+        <section class="site-footer__container">
+            <div class="site-footer__inner">
+                <div class="site-footer__column">
+                    <span class="site-footer__column-title">Investigación en la UR</span>
+                    <ul class="site-footer__nav">
+                        <li><a target="_blank" href="/unidades?tipoId=1">Departamentos</a></li>
+                        <li><a target="_blank" href="http://www.unirioja.es/escuela_master_doctorado/">EMYDUR</a></li>
+                        <li><a target="_blank" href="http://www.unirioja.es/servicios/sgib/investiga/">Servicio de Gestión de la Investigación</a></li>                                
+                        <li><a target="_blank" href="https://www.unirioja.es/oficina-de-transferencia-de-conocimiento-otc/">OTC</a></li>
+                        <li><a target="_blank" href="http://www.unirioja.es/divulgacion/">Unidad de Cultura Científica</a></li>
+                        <li><a target="_blank" href="https://publicaciones.unirioja.es/">Servicio de Publicaciones</a></li>
+                        <li><a target="_blank" href="https://www.unirioja.es/servicios/sl/index.shtml">Laboratorios</a></li>                       
+                        <li><a target="_blank" href="https://biblioteca.unirioja.es/">Biblioteca</a></li>
+                        <li><a target="_blank" href="https://www.unirioja.es/servicios/si/index.shtml">Servicio Informático</a></li>
+                    </ul>
+                </div>
+                <div class="site-footer__column">
+                    <span class="site-footer__column-title">Destacados</span>
+                    <ul class="site-footer__nav">      
+                        <li><a target="_blank" href="https://eshorizonte2020.es/">HORIZONTE2020</a></li>                                
+                        <li><a target="_blank" href="http://www.ciencia.gob.es/portal/site/MICINN/menuitem.abd9b51cad64425c8674c210a14041a0/?vgnextoid=d9581f4368aef110VgnVCM1000001034e20aRCRD">Ministerio de Ciencia</a></li>
+                        <li><a target="_blank" href="http://www.idi.mineco.gob.es/portal/site/MICINN/menuitem.8d78849a34f1cd28d0c9d910026041a0/?vgnextoid=664cfb7e04195510VgnVCM1000001d04140aRCRD">Agencia Estatal de la Investigación</a></li>   
+                        <li><a target="_blank" href="https://www.fecyt.es/es/convocatorias/">FECYT. Convocatorias</a></li>
+                        <li><a target="_blank" href=" http://www.mecd.gob.es/servicios-al-ciudadano-mecd/catalogo/educacion/profesorado/profesorado-universitario/becas-ayudas.html">MECD. Becas y ayudas</a></li>
+                        <li><a target="_blank" href="http://www.larioja.org/innovacion/es">Gobierno de La Rioja</a></li>
+                        <li><a target="_blank" href="http://www.ader.es/">ADER</a></li>                                
+                        <li><a target="_blank" href="https://dialnet.unirioja.es/incubadora/organizaciones/">Mapa de la Ciencia en España</a></li>            
+                    </ul>
+                </div>
+                <div class="site-footer__column">
+                    <span class="site-footer__column-title">UR en la Red</span>
+                    <ul class="enlared-links">  
+                        <li><a target="_blank" href="https://es-es.facebook.com/unirioja/"><i class="enlared-logo-facebook"></i>Facebook</a></li>
+                        <li><a target="_blank" href="https://twitter.com/unirioja?lang=es"><i class="enlared-logo-twitter"></i> Twitter</a></li>
+                        <li><a target="_blank" href="https://www.youtube.com/channel/UC4ZA-Y1Uvt_HJY9i3fS5OgQ"><i class="enlared-logo-youtube"></i> YouTube</a></li>
+                        <li><a target="_blank" href="https://plus.google.com/+unirioja"><i class="enlared-logo-googleplus"></i> Google+</a></li>   
+                        <li><a target="_blank" href="https://scholar.google.es/citations?view_op=view_org&hl=es&org=1710887047713437181"><i class="enlared-logo-gscholar"></i> Google scholar</a></li>
+                        <li><a target="_blank" href="https://www.researchgate.net/institution/Universidad_de_La_Rioja_Spain"><i class="enlared-logo-researchgate"></i> ResearchGate</a></li>
+                        <li><a target="_blank" href="https://www.mendeley.com/groups/6804461/universidad-de-la-rioja/"><i class="enlared-logo-mendeley"></i> Mendeley</a></li>   
+                    </ul>                        
+                </div>
+            </div>
+        </section>
+    
+    
+
+            
+    
+    
+        <div class="site-actualizacion__container">
+            <div class="info-container">
+                Fecha de última actualización de datos:
+                11-11-2026
+                <i class="material-icons">info</i>
+                <div class="info-content">
+                    <p>Los documentos del portal se actualizan diariamente. Esta fecha hace referencia a la actualización de la información relacionada con la estructura del portal (personas, grupos de investigación, unidades organizativas, proyectos...).</p>
+                </div>
+            </div>
+        </div>
+    
+
+            
+    
+        <div class="site-footer__copyright">
+            <div class="logo-fundacion">
+                <a target="_blank" class="site-footer__logo" href="https://fundaciondialnet.unirioja.es/">
+                    <img src="/img/fundacion_dialnet-acd9018999bc82bfac742910383161e0.png" alt="Logo Fundacion Dialnet"/>
+                </a>
+            </div>
+            <div>© 2026 <a target="_blank" href="https://fundaciondialnet.unirioja.es/" class="externo">Fundación Dialnet</a> · Todos los derechos reservados</div>
+        </div>      
+    
+
+
+        </footer>
+
+        
+
+    
+
+    
+
+
+        
+
+    
+
+    
+    
+
+        
+    </body>
+</html>

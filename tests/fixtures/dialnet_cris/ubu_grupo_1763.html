@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      lang="es" xml:lang="es">
+
+    <head>
+        
+        
+        <script>
+            window.PCIENCIA = window.PCIENCIA || {};
+            (function (P) {
+                var cola = [];
+                P.ready = function (fn) {
+                    if (P.ready.done) {
+                        fn();
+                    } else {
+                        cola.push(fn);
+                    }
+                };
+                P.ready.done = false;
+                function vaciar() {
+                    P.ready.done = true;
+                    var pendientes = cola;
+                    cola = [];
+                    pendientes.forEach(function (fn) {
+                        try {
+                            fn();
+                        } catch (e) {
+                            console.error(e);   // un inicializador roto no se lleva a los demás
+                        }
+                    });
+                }
+                function cargarPesadas(enlaces) {
+                    var quedan = enlaces.length;
+                    var acabado = function () {
+                        if (--quedan === 0) {
+                            vaciar();
+                        }
+                    };
+                    for (var i = 0; i < enlaces.length; i++) {
+                        var script = document.createElement('script');
+                        script.src = enlaces[i].href;
+                        script.async = false;   // insertados dinámicamente, así se ejecutan en orden
+                        script.onload = acabado;
+                        script.onerror = acabado;
+                        document.head.appendChild(script);   // el <link> se queda: lleva el id y los data-* que lee el script
+                    }
+                }
+                document.addEventListener('DOMContentLoaded', function () {
+                    var pesadas = document.querySelectorAll('link[data-lazy][href]');
+                    if (pesadas.length === 0) {
+                        vaciar();
+                        return;
+                    }
+                    // tras el primer pintado: un frame y un tick, para no robarle el hilo al pintado
+                    requestAnimationFrame(function () {
+                        setTimeout(function () {
+                            cargarPesadas(pesadas);
+                        }, 0);
+                    });
+                });
+            })(window.PCIENCIA);
+        </script>
+                
+        
+        
+            <!-- Google Tag Manager -->
+            <script>
+                (function(w,d,s,l,i){
+                w[l]=w[l]||[];
+                w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});
+                var f=d.getElementsByTagName(s)[0], j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+                j.async=true;
+                j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+                f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','GTM-5P3NB3J4');            
+            </script>
+        
+        
+        <title>Análisis y simulación molecular de fluidos | Grupos de investigación - Universidad de Burgos</title>
+        
+        
+    
+        <meta name="description" content="Portal científico de Universidad de Burgos: investigadores, grupos de investigación, publicaciones, proyectos y datos de investigación." />
+        <meta http-equiv="x-ua-compatible" content="ie=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        
+        <meta name="display-level" content="standard" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+        
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Icons&amp;display=block" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&amp;family=Roboto+Mono&amp;family=Slabo+27px&amp;display=swap" />
+
+        <link media="all" type="text/css" rel="stylesheet" href="/css/theme_base-5c1ea4bb13d7b2d468257acca4ad537d.css" />
+        <link media="all" type="text/css" rel="stylesheet" href="/css/theme_9-553a0a1cee04e602e2abeffe8a34310c.css" />
+        <link media="all" type="text/css" rel="stylesheet" href="/css/style-8525600ca0f07bb4b0571c17dfe53609.css" />
+        
+        <link media="all" type="text/css" rel="stylesheet" href="/css/filter-bar-e41b45a48dedc2c2e7af124be8c2658c.css" />
+
+        
+        <script defer src="/js/htmx.min-2e713ba95db2e33981bb607ae5183305.js"></script>
+        <script defer src="/js/jquery.min-2c872dbe60f4ba70fb85356113d8b35e.js"></script>
+        <script defer src="/js/app-b867693ed4c153436f03061c89c1a33e.js"></script>
+        <script defer src="/js/filter-bar-c078341eeef3cec288ecc365c9942be0.js"></script>
+        
+        <script defer src="/js/export-datos-b1cc337ec0910c5ba8566a3cab20c534.js"></script>
+        
+        <script defer src="/js/distribuciones-205663f06cee9f30a1f7f66e1ec287e0.js"></script>
+        <script defer src="/js/vista-datos-7a25f5f41b6c387c50037c81a7f1d862.js"></script>
+        
+        
+        <script type="text/javascript">
+            PCIENCIA.config = {
+                exportarDatos: true,
+                maxFilasExportacion: 100000,
+                exportarContacto: null
+            };
+        </script>
+    
+        
+        <script type="text/javascript">
+            PCIENCIA.lang = {
+                exportar: "Exportar",
+                exportarDatos: "Exportar datos",
+                exportarGrafico: "Exportar el gr\u00E1fico o sus datos",
+                exportarImagen: "Descargar imagen (PNG)",
+                exportarCsv: "Descargar CSV",
+                exportarExcel: "Descargar Excel",
+                exportarExportando: "Exportando\u2026",
+                exportarError: "No se ha podido preparar la descarga",
+                // el resultado no cabe en una exportación: NO se descarga nada y el botón lo
+                // dice antes de pulsar (tarea #13635). {0} son los registros de la selección,
+                // {1} el techo del portal (PreferenciasCliente.Ui#maxFilasExportacion)
+                exportarBloqueado: "Demasiadas filas",
+                exportarBloqueadoCifras: "({0}; m\u00E1x. {1})",
+                exportarBloqueadoTitulo: "No se puede exportar esta selecci\u00F3n",
+                exportarBloqueadoDetalle: "Esta vista contiene {0} registros y el l\u00EDmite de exportaci\u00F3n es de {1}.",
+                exportarBloqueadoAyuda: "\u00BFQu\u00E9 puedo hacer?",
+                exportarBloqueadoReducir: "Aplica filtros, una b\u00FAsqueda o un rango temporal m\u00E1s reducido hasta que el resultado tenga {0} registros o menos. En ese momento podr\u00E1s descargarlo.",
+                // solo si el portal mantiene un canal de contacto (PCIENCIA.config.exportarContacto)
+                exportarContactoAviso: "Si necesitas la descarga completa, {0}.",
+                exportarContacto: "contacta con los administradores del portal",
+                // la leyenda de las tartas (PCIENCIA.donuts): {0} es el nombre de la categoría
+                leyendaSolo: "Ver solo {0}",
+                leyendaTodos: "Ver todos",
+                leyendaAtajos: "Ctrl+clic a\u00F1ade o quita"
+            };
+        </script>
+
+        
+        
+        <link media="print" onload="this.media='all'" type="text/css" rel="stylesheet" href="/cookies/cookieconsent-670b37e75a82edfd7af1776c3081eac5.css"/>
+        <noscript><link media="all" type="text/css" rel="stylesheet" href="/cookies/cookieconsent-670b37e75a82edfd7af1776c3081eac5.css"/></noscript>
+        <script defer src="/cookies/cookieconsent-0a3c8bda3a0c2359787caa8bfe0cae04.js"></script>
+    
+        
+        <link rel="alternate" hreflang="es" href="https://investigacion.ubu.es/grupos/1763/detalle"/><link rel="alternate" hreflang="ca" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=ca"/><link rel="alternate" hreflang="eu" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=eu"/><link rel="alternate" hreflang="gl" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=gl"/><link rel="alternate" hreflang="en" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=en"/><link rel="alternate" hreflang="fr" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=fr"/><link rel="alternate" hreflang="de" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=de"/>
+        <link rel="alternate" hreflang="x-default" href="https://investigacion.ubu.es/grupos/1763/detalle"/>
+        <link rel="canonical" href="https://investigacion.ubu.es/grupos/1763/detalle"/>
+    
+        
+        
+    
+        
+    </head>
+    <body hx-history="false">   
+        
+            <!-- Google Tag Manager (noscript) -->
+            <noscript>
+                <iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5P3NB3J4" height="0" width="0" style="display:none;visibility:hidden">                                  
+                </iframe>
+            </noscript>
+            <!-- End Google Tag Manager (noscript) -->
+        
+        
+        <!--button type="button" data-cc="c-settings">Show cookie settings</button-->
+        <script>
+            window.addEventListener('load', function () {
+                /**
+                 * All config. options available here:
+                 * https://cookieconsent.orestbida.com/reference/configuration-reference.html
+                 */
+                CookieConsent.run({
+
+                    // root: 'body',
+                    // autoShow: true,
+                    // disablePageInteraction: true,
+                    // hideFromBots: true,
+                    // mode: 'opt-in',
+                    // revision: 0,
+
+                    cookie: {
+                        name: 'cc_cookie',
+                        // domain: location.hostname,
+                        // path: '/',
+                        // sameSite: "Lax",
+                        // expiresAfterDays: 365,
+                    },
+
+                    // https://cookieconsent.orestbida.com/reference/configuration-reference.html#guioptions
+                    guiOptions: {
+                        consentModal: {
+                            layout: 'bar',
+                            position: 'bottom',
+                            equalWeightButtons: true,
+                            flipButtons: false
+                        },
+                        preferencesModal: {
+                            layout: 'box',
+                            equalWeightButtons: true,
+                            flipButtons: false
+                        }
+                    },
+
+                    categories: {
+                        necessary: {
+                            enabled: true, // this category is enabled by default
+                            readOnly: true  // this category cannot be disabled
+                        },
+                        analytics: {
+                            autoClear: {
+                                cookies: [
+                                    {
+                                        name: /^(_ga|_gid)/
+                                    }
+                                ]
+                            }
+                        }                        
+                    },
+
+                    language: {
+                        default: 'en',
+                        translations: {
+                            en: {
+                                consentModal: {
+                                    title: "Esta p\u00E1gina web usa cookies",
+                                    description: "Este portal utiliza cookies propias y de terceros para fines anal\u00EDticos. Las relacionadas con fines anal\u00EDticos s\u00F3lo se tendr\u00E1n en cuenta si acepta las cookies.",
+                                    acceptAllBtn: "Permitir todas",
+                                    acceptNecessaryBtn: "Permitir s\u00F3lo necesarias",
+                                    showPreferencesBtn: "Gestionar cookies",
+                                    // closeIconLabel: 'Reject all and close modal',
+                                    footer: `<a href="/aviso_legal#cookies" target="_blank">Política de cookies</a>`,
+                                },
+                                preferencesModal: {
+                                    title: "Gestionar cookies",
+                                    acceptAllBtn: "Permitir todas",
+                                    acceptNecessaryBtn: "Permitir s\u00F3lo necesarias",
+                                    savePreferencesBtn: "Guardar preferencias",
+                                    closeIconLabel: "Cerrar",
+                                    serviceCounterLabel: 'Service|Services',
+                                    sections: [
+                                        {
+                                            title: "Uso de Cookies\uD83D\uDCE2",
+                                            description: "El uso de cookies garantiza las funcionalidades b\u00E1sicas del sitio web y mejora su experiencia de usuario. Puede elegir para cada categor\u00EDa si desea o no aceptar cuando lo desee. Para obtener m\u00E1s detalles sobre las cookies y otros datos confidenciales, lea la <a href=\"\/aviso_legal#cookies\" class=\"cc-link\">Pol\u00EDtica de Cookies<\/a>."
+                                        },
+                                        {
+                                            title: "T\u00E9cnicas y Funcionales (Estrictamente necesarias)",
+                                            description: "Las cookies estrictamente necesarias contribuyen a que un sitio web se pueda navegar activando funciones b\u00E1sicas, como la selecci\u00F3n de idioma, navegaci\u00F3n de p\u00E1ginas y acceso a zonas seguras del sitio web. Sin estas cookies, el sitio no podr\u00EDa funcionar correctamente.",
+
+                                            //this field will generate a toggle linked to the 'necessary' category
+                                            linkedCategory: 'necessary'
+                                        },
+                                        {
+                                            title: "Estad\u00EDsticas",
+                                            description: "Las cookies estad\u00EDsticas le ayudan al propietario del sitio web a entender la manera en la que los visitantes interact\u00FAan con el sitio, recopilando y dando a conocer informaci\u00F3n.",
+                                            linkedCategory: 'analytics',
+                                            cookieTable: {
+                                                headers: {
+                                                    name: "Nombre",
+                                                    domain: "Dominio",
+                                                    vencimiento: "Vencimiento",
+                                                    desc: "Descripci\u00F3n"
+                                                },
+                                                body: [
+                                                    {
+                                                        name: '_ga',
+                                                        domain: 'google.com',
+                                                        vencimiento: "2 a\u00F1os",
+                                                        desc: "Esta cookie es instalada por Google Analytics. La cookie se utiliza para calcular los datos de visitantes, sesiones, campa\u00F1as y realizar un seguimiento del uso del sitio web para el informe anal\u00EDtico de dicho sitio web. Las cookies almacenan informaci\u00F3n de forma an\u00F3nima y asignan un n\u00FAmero generado aleatoriamente para identificar visitantes \u00FAnicos."
+                                                    },
+                                                    {
+                                                        name: '_gat',
+                                                        domain: 'google.com',
+                                                        vencimiento: "1 minuto",
+                                                        desc: "Esta cookie es instalada por Google Analytics. La cookie se utiliza para almacenar informaci\u00F3n sobre c\u00F3mo los visitantes usan el sitio web y ayuda a crear un informe anal\u00EDtico de c\u00F3mo est\u00E1 funcionando dicho sitio web. Los datos recopilados, incluidos el n\u00FAmero de visitantes, la fuente de donde provienen y las p\u00E1ginas, aparecieron de forma an\u00F3nima."
+                                                    },
+                                                    {
+                                                        name: '_gid',
+                                                        domain: 'google.com',
+                                                        vencimiento: "24 horas",
+                                                        desc: "Google Universal Analytics instala estas cookies para reducir la velocidad de solicitud y limitar la recopilaci\u00F3n de datos en sitios de alto tr\u00E1fico."
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        {
+                                            title: "M\u00E1s informaci\u00F3n",
+                                            description: "Cualquier duda o pregunta en relaci\u00F3n a la pol\u00EDtica de cookies, por favor <a class=\"cc-link\" href=\"\/contacto\">contacta con nosotros<\/a>."
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+    
+        <header class="site-header">
+            
+    
+    
+        <section class="site-header__container">
+            <nav>
+                <span class="site-header__logos">
+                    <a class="site-header__logo site-header__logo--portal" href="/">
+                        <img fetchpriority="high" src="/img/logo-1778f84e536a8ba7c83d8a25626c8f7e.png" alt="Logo del Portal de la Investigación: Universidad de Burgos"/>
+                    </a>
+                    <a target="_blank" class="site-header__logo site-header__logo--parent" href="https://www.ubu.es">
+                        <img src="/img/parent-logo-d03b9b7d12e7d84c641065becbc9b683.png" alt="Logo: Universidad de Burgos"/>
+                    </a>
+                </span>
+                <span class="site-header__push"></span>
+                
+        <span class="site-header__authentication" >
+            <span class="site-header__login">
+                
+                
+                    <button type="submit" form="login-form" class="site-header__link">Identifícate</button>
+                    <form id="login-form" action="/sso/login?redirect_uri=https://investigacion.ubu.es/grupos/1763/detalle" method="post" hidden></form>
+                
+
+                
+            </span>
+        </span>
+    
+            </nav>
+        </section>
+        
+
+
+        </header>
+
+        <nav class="site-navbar">
+            
+    
+    
+        <div class="site-navbar__container">
+            <div class="site-navbar__links">
+                <a class="navbar__grupos" href="/grupos">Grupos</a>
+                <a class="navbar__investigadores" href="/investigadores">Investigadores/as</a>   
+                <a class="navbar__proyectos" href="/financiaciones">Financiación</a>
+                <a class="navbar__produccion" href="/resultados">Resultados</a>              
+            </div>
+        </div>
+    
+
+
+
+
+
+        </nav>
+
+        <main class="content">            
+            
+            
+            
+        <div class="content-header">
+            <div class="content-header__container">
+                <div class="grupo-header__content">
+                    
+                    <div class="grupo-nombre">
+                        <h1 class="original"><span class="original">AdF</span></h1>
+                        <h2>Análisis y simulación molecular de fluidos</h2>
+                    </div>
+                    
+                </div>
+                <div class="c-tabs">
+                    
+                        
+                        <a class="c-tabs__tab c-tabs__tab--current"
+                           href="/grupos/1763/detalle">Detalle</a>
+
+                    
+                        
+                        
+
+                    
+                        
+                        
+
+                    
+                        
+                        
+
+                    
+                        
+                        <a class="c-tabs__tab"
+                           href="/grupos/1763/financiacion">Financiación</a>
+
+                    
+                        
+                        <a class="c-tabs__tab"
+                           href="/grupos/1763/publicaciones">Publicaciones</a>
+
+                    
+                        
+                        <a class="c-tabs__tab"
+                           href="/grupos/1763/colaboracion">Colaboración</a>
+
+                    
+                        
+                        <a class="c-tabs__tab"
+                           href="/grupos/1763/tesis">Tesis</a>
+
+                    
+                        
+                        
+
+                    
+                        
+                        
+
+                    
+                </div>
+
+                <!--<a th:if="${owner}"
+                   class="c-tabs__tab c-tabs__tab&#45;&#45;account"
+                   href="#" th:href="${@environment.getProperty('pciencia-account.url')}"><span th:text="#{'grupo.link.account'}">Editar</span></a>-->
+
+            </div>
+        </div>
+               
+            <div class="main-content">
+                <section class="grupo-detalles">               
+                    <div class="grupo-detalles__imagen">
+                        <img src="/img/uploaded/FF31456230A934B2F477A469B169318F.jpg" width="100%" alt="Análisis y simulación molecular de fluidos"/>
+                    </div>
+
+                    <div class="grupo-detalles__detalles">
+
+
+                        <p class="grupo-detalles__detalle"><span>Constituido el</span> <span>04 de marzo de 2011</span></p>
+
+                        
+
+                        <p class="grupo-detalles__detalle">
+                            <span>Responsable</span>:
+                            <span class="item"><a href="/investigadores/34977/detalle"><span>SANTIAGO APARICIO MARTINEZ</span></a></span>
+                        </p>
+
+                        <p class="grupo-detalles__detalle">
+                            <span>Centro académico</span>:
+                            <a href="/unidades/2686/detalle"><span>FACULTAD DE CIENCIAS</span></a>
+                        </p>
+
+                        <p class="grupo-detalles__detalle">
+                            <span>Departamento</span>:
+                            <a href="/unidades/2693/detalle"><span>QUIMICA</span></a>
+                        </p>
+
+                                        
+                        
+                        
+                        
+                        
+                        
+                        
+                    </div>
+
+                </section>
+
+                
+        
+    
+
+                <section id="grupo-detalles-descripcion">
+                    <div>
+                        
+                    </div>
+                </section>
+
+                
+        
+    
+
+                <section id="miembros" class="grupo-miembros">
+                    <h2 class="section-title section-title--filterable">
+                        <span>Investigadores/as</span>
+
+                        <div class="c-filter">
+                            <button class="c-filter__btn btn btn-secondary">Filtrar</button>
+                            <input class="c-filter__input" placeholder="Filtrar por nombre y apellidos" name="termino" type="text" style="display:none;" aria-label="Filtrar por nombre y apellidos" />
+                            <script type="text/javascript">
+                                PCIENCIA.ready(function () {
+                                    new FilterComponent("miembros/filtrar", "personas", "#miembros", ".grupo-miembros__item").init();
+                                });
+                            </script>
+                        </div>
+                    </h2>
+
+                    <div class="grupo-miembros__items">
+                        <div data-id="34977" class="grupo-miembros__item">
+                            <div class="c-persona-card">
+                                <div class="c-persona-card__foto">
+                                    <a href="/investigadores/34977/detalle">
+                                        <img loading="lazy" src="/img/uploaded/29A53D205EC3BAB0EF5FEE51A9B20273.jpg" alt="Foto de SANTIAGO"
+                                             title="Foto de SANTIAGO" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-persona-card__detalles">
+                                    <a href="/investigadores/34977/detalle">
+                                        
+                                        <div class="c-persona-card__nombre">SANTIAGO</div>
+                                        <div class="c-persona-card__apellidos">APARICIO MARTINEZ</div>
+                                    </a>
+                                    <div class="c-persona-card__rol">Responsable</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div data-id="34953" class="grupo-miembros__item">
+                            <div class="c-persona-card">
+                                <div class="c-persona-card__foto">
+                                    <a href="/investigadores/34953/detalle">
+                                        <img loading="lazy" src="/img/nophoto-11a61d72634ad47789f777a6311393e0.png" alt="Foto de RAFAEL TEODORO"
+                                             title="Foto de RAFAEL TEODORO" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-persona-card__detalles">
+                                    <a href="/investigadores/34953/detalle">
+                                        
+                                        <div class="c-persona-card__nombre">RAFAEL TEODORO</div>
+                                        <div class="c-persona-card__apellidos">ALCALDE GARCIA</div>
+                                    </a>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div data-id="35017" class="grupo-miembros__item">
+                            <div class="c-persona-card">
+                                <div class="c-persona-card__foto">
+                                    <a href="/investigadores/35017/detalle">
+                                        <img loading="lazy" src="/img/uploaded/D7C1822594AE0DEABB1B8185649541F2.jpg" alt="Foto de ALFREDO"
+                                             title="Foto de ALFREDO" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-persona-card__detalles">
+                                    <a href="/investigadores/35017/detalle">
+                                        
+                                        <div class="c-persona-card__nombre">ALFREDO</div>
+                                        <div class="c-persona-card__apellidos">BOL ARREBA</div>
+                                    </a>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div data-id="107531" class="grupo-miembros__item">
+                            <div class="c-persona-card">
+                                <div class="c-persona-card__foto">
+                                    <a href="/investigadores/107531/detalle">
+                                        <img loading="lazy" src="/img/uploaded/01ACAEAC9906012DF5B3A3D7D0BAAAEE.jpg" alt="Foto de ALBERTO"
+                                             title="Foto de ALBERTO" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-persona-card__detalles">
+                                    <a href="/investigadores/107531/detalle">
+                                        
+                                        <div class="c-persona-card__nombre">ALBERTO</div>
+                                        <div class="c-persona-card__apellidos">GUTIERREZ VEGA</div>
+                                    </a>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div data-id="36925" class="grupo-miembros__item">
+                            <div class="c-persona-card">
+                                <div class="c-persona-card__foto">
+                                    <a href="/investigadores/36925/detalle">
+                                        <img loading="lazy" src="/img/uploaded/0C64F83B1E63CBF9381A39271694E0A4.jpg" alt="Foto de PEDRO ANGEL"
+                                             title="Foto de PEDRO ANGEL" width="100%"/>
+                                    </a>
+                                </div>
+                                <div class="c-persona-card__detalles">
+                                    <a href="/investigadores/36925/detalle">
+                                        
+                                        <div class="c-persona-card__nombre">PEDRO ANGEL</div>
+                                        <div class="c-persona-card__apellidos">MARCOS VILLA</div>
+                                    </a>
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                
+        
+    
+
+                <section>
+                    <h2 class="section-title">Clasificaciones</h2>
+                    <ul class="grupo-clasificaciones">     
+                        <li>
+                            <span>Área ANEP: </span>
+                            <span>Tecnología Química</span>
+                        </li>
+                    </ul>
+                    <ul class="grupo-clasificaciones">     
+                        <li>
+                            <span>Reconocimiento del grupo: </span>
+                            <span>GRUPO RECONOCIDO UBU</span>
+                        </li>
+                    </ul>
+                    <ul class="grupo-clasificaciones">     
+                        <li>
+                            <span>Área de Aplicación: </span>
+                            <span>CIENCIAS</span>
+                        </li>
+                    </ul>
+                    <ul class="grupo-clasificaciones">     
+                        <li>
+                            <span>Carácter del grupo: </span>
+                            <span>01</span>
+                        </li>
+                    </ul>
+                    <ul class="grupo-clasificaciones">     
+                        <li>
+                            <span>Área UNESCO: </span>
+                            <span>Química física, </span><span>Termoquímica, </span><span>Equilibrio químico y de fase, </span><span>Gas natural, </span><span>Extracción líquido-líquido, </span><span>Termodinámica, </span><span>Química-Física: Química de la Fase Gaseosa, </span><span>Química industrial</span>
+                        </li>
+                    </ul>
+                </section>
+
+                
+        
+    
+
+                
+
+                <section class="c-noticias-list">
+        <h2 class="section-title">Noticias</h2>
+
+        <ul class="c-noticias-list__items">
+            
+                <li class="c-noticias-list__item">
+        <img class="c-noticias-list__image" alt="" loading="lazy"
+             src="https://www.ubu.es/sites/default/files/news/images/ICCRAM_UBU.jpg" />
+        <div class="c-noticias-list__body">
+            <span class="c-noticias-list__meta">
+                <span>09/10/2026</span>
+                
+            </span>
+            
+                <a class="c-noticias-list__title" href="https://www.ubu.es/noticias/iccram-consigue-cuatro-nuevos-proyectos-para-impulsar-la-transicion-energetica-y-la-descontaminacion-de-ecosistemas" target="_blank" rel="noopener noreferrer">ICCRAM consigue cuatro nuevos proyectos para impulsar la transición energética y la descontaminación de ecosistemas</a>
+                
+            
+            <p class="c-noticias-list__summary" title="La Universidad de Burgos (UBU), a través de su centro de investigación ICCRAM, suma nuevos avances a su actividad investigadora en 2026 con la incorporación de cuatro proyectos más, dos de ellos europeos y dos de ámbito nacional.">La Universidad de Burgos (UBU), a través de su centro de investigación ICCRAM, suma nuevos avances a su actividad investigadora en 2026 con la incorporación de cuatro proyectos más, dos de ellos…</p>
+        </div>
+    </li>
+            
+                <li class="c-noticias-list__item">
+        <img class="c-noticias-list__image" alt="" loading="lazy"
+             src="https://www.ubu.es/sites/default/files/news/images/2024-09-25_iccram_-_venecia_003.jpg" />
+        <div class="c-noticias-list__body">
+            <span class="c-noticias-list__meta">
+                <span>25/09/2024</span>
+                
+            </span>
+            
+                <a class="c-noticias-list__title" href="https://www.ubu.es/noticias/iccram-coorganiza-una-conferencia-internacional-en-venecia-sobre-nanotoxicologia" target="_blank" rel="noopener noreferrer">ICCRAM coorganiza una conferencia internacional en Venecia sobre nanotoxicología</a>
+                
+            
+            <p class="c-noticias-list__summary" title="ICCRAM coorganiza, a través del proyecto europeo DIAGONAL, la XXI Conferencia Internacional sobre Nanotoxicología, la NanoTox 2024. El congreso se celebra del 23 al 25 de septiembre en el histórico Centro Culturale Don Orione Artigianelli, situado en el corazón de Venecia, Italia. Este campo de estudio es cada vez más relevante, ya que favorece el desarrollo de herramientas y metodologías innovadoras relacionadas con los nanomateriales, con el fin de garantizar la seguridad y sostenibilidad de determinados productos a lo largo de todo su ciclo de vida. La nanotecnología se concibe como una Tecnología Facilitadora Clave (TFE), término acuñado por la Comisión Europea, convertida poco a poco en un sector fundamental que proporciona materiales óptimos a numerosos sectores industriales como la automoción, la salud, el envasado, el textil o la construcción. La NanoTox 2024 está organizada de manera conjunta por tres proyectos europeos financiados por el programa H2020: DIAGONAL, HARMLESS y SUNSHINE. Estos proyectos están destinados a afrontar los desafíos relacionados con la seguridad y sostenibilidad de los nanomateriales a través del desarrollo de herramientas innovadoras que permitan evaluar sus riesgos. Con este fin, configuran estrategias para la caracterización, clasificación y agrupación de los mismos, así como el tratamiento de datos para el análisis, la gestión de riesgos y la evaluación de la sostenibilidad ambiental, económica y social. El evento, que se convoca cada dos años, conforma un foro para la discusión y el intercambio de conocimientos entre personal de instituciones académicas y de investigación, así como de representantes de la industria, agencias gubernamentales y otras organizaciones. La participación ha sido un éxito con unos 250 inscritos procedentes de todo el mundo, entre los que se incluyen expertos procedentes de Europa, Estados Unidos y Asia. Así, el encuentro brinda una oportunidad única para fomentar la colaboración global, intercambiar experiencias y discutir los últimos avances en el campo de la nanotoxicología. Por parte de la Universidad de Burgos, asiste el responsable de la línea de Toxicología de ICCRAM y coordinador del proyecto DIAGONAL, el Dr. Carlos Rumbo, para presidir dos sesiones de ponencias: una dedicada a la transición hacia una nueva generación de ensayos de toxicidad y, otra, sobre materiales avanzados y el reto de una innovación segura. Además, el Dr. Santiago Aparicio, responsable del diseño y modelado de materiales por computación de ICCRAM y del Grupo AdF, moderará una sesión sobre la misma temática e impartirá una ponencia titulada “Nanopartículas: Implicaciones de estabilidad, propiedades electrónicas y las interacciones biológicas”. Resultado del proyecto DIAGONAL Además, el equipo de la UBU presenta tres pósteres científicos y uno de los resultados más relevantes de DIAGONAL: la DST - Decission Support Tool, la herramienta de toma de decisiones que permite a pequeñas y medianas empresas la evaluación del riesgo de exposición de sus trabajadores a determinados nanomateriales (potencialmente tóxicos). Esta herramienta es el resultado de tres años de investigación, a través de análisis de laboratorio y herramientas de computación, para entender el grado de toxicidad de este tipo de materiales. En concreto, siete casos de estudio han sido analizados en detalle, relacionados con la cosmética (bloqueadores solares), dispositivos táctiles (pantallas), catalizadores de los coches, impermeabilizadores de suelos industriales (nanotubos de carbono), productos textiles y sensorizados (como la ropa deportiva), recubrimientos metálicos, y">ICCRAM coorganiza, a través del proyecto europeo DIAGONAL, la XXI Conferencia Internacional sobre Nanotoxicología, la NanoTox 2024. El congreso se celebra del 23 al 25 de septiembre en el histórico…</p>
+        </div>
+    </li>
+            
+                <li class="c-noticias-list__item">
+        <img class="c-noticias-list__image" alt="" loading="lazy"
+             src="https://www.ubu.es/sites/default/files/news/images/investigadores_margarita_salas_ubu_0.jpg" />
+        <div class="c-noticias-list__body">
+            <span class="c-noticias-list__meta">
+                <span>06/04/2022</span>
+                
+            </span>
+            
+                <a class="c-noticias-list__title" href="https://www.ubu.es/noticias/talento-cientifico-con-retorno" target="_blank" rel="noopener noreferrer">Talento científico con retorno</a>
+                
+            
+            <p class="c-noticias-list__summary" title="Once jóvenes doctores y doctoras por la Universidad de Burgos están realizando una estancia de investigación por diversas universidades y centros de España, Europa y Estados Unidos, en el marco del Programa Margarita Salas, financiado por el Ministerio de Universidades. Este programa está destinado a quienes hayan obtenido el título de doctor durante los dos últimos años.">Once jóvenes doctores y doctoras por la Universidad de Burgos están realizando una estancia de investigación por diversas universidades y centros de España, Europa y Estados Unidos, en el marco del…</p>
+        </div>
+    </li>
+            
+        </ul>
+
+        
+    </section>
+
+                <!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+    
+    
+    
+</html> 
+
+
+                
+        
+    
+                
+                <section id="timeline-miembros-grupo" class="grupo-miembros">
+                    <style>
+                        #timeline-miembros-grupo { margin-top: 2rem; }
+                        #timeline-miembros-grupo ul { list-style: none; }
+                        #timeline-miembros-grupo ul li.timeline-miembro-actualidad::before {
+                            content: "●";
+                            display: inline-block;
+                            width: 1.2em;
+                            margin-left: -1.2em;
+                            font-family: "Roboto Mono";
+                        }
+                        #timeline-miembros-grupo ul li.timeline-miembro-pasado::before {
+                            content: "○";
+                            display: inline-block;
+                            width: 1.2em;
+                            margin-left: -1.2em;
+                            font-family: "Roboto Mono";
+                        }
+                    </style>
+
+                    <h2 class="section-title">
+                        <span>Relación histórica de miembros</span> (8)
+                        <span class="title-descripcion">Incluye todos los miembros que han formado parte del grupo, tanto actuales (●) como pasados (○).</span>
+                    </h2>
+                    <ul>
+                        <li data-id="34953" class="timeline-miembro-actualidad">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/34953/detalle">
+                                    <span class="c-persona-card__nombre">ALCALDE GARCIA, RAFAEL TEODORO</span>
+                                </a>
+                                
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2011</span>
+                                    <span class="fechaFin">Actualidad</span>
+                                    
+                                </span>
+                            </span>
+                        </li>
+                        <li data-id="34977" class="timeline-miembro-actualidad">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/34977/detalle">
+                                    <span class="c-persona-card__nombre">APARICIO MARTINEZ, SANTIAGO</span>
+                                </a>
+                                <span class="c-persona-card__rol">Responsable</span>
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2011</span>
+                                    <span class="fechaFin">Actualidad</span>
+                                    
+                                </span>
+                            </span>
+                        </li>
+                        <li data-id="107531" class="timeline-miembro-actualidad">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/107531/detalle">
+                                    <span class="c-persona-card__nombre">GUTIERREZ VEGA, ALBERTO</span>
+                                </a>
+                                
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2022</span>
+                                    <span class="fechaFin">Actualidad</span>
+                                    
+                                </span>
+                            </span>
+                        </li>
+                        <li data-id="35017" class="timeline-miembro-actualidad">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/35017/detalle">
+                                    <span class="c-persona-card__nombre">BOL ARREBA, ALFREDO</span>
+                                </a>
+                                
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2022</span>
+                                    <span class="fechaFin">Actualidad</span>
+                                    
+                                </span>
+                            </span>
+                        </li>
+                        <li data-id="36925" class="timeline-miembro-actualidad">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/36925/detalle">
+                                    <span class="c-persona-card__nombre">MARCOS VILLA, PEDRO ANGEL</span>
+                                </a>
+                                
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2026</span>
+                                    <span class="fechaFin">Actualidad</span>
+                                    
+                                </span>
+                            </span>
+                        </li>
+                        <li data-id="157488" class="timeline-miembro-pasado">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/157488/detalle">
+                                    <span class="c-persona-card__nombre">AGUILAR CUESTA, NURIA</span>
+                                </a>
+                                
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2022</span>
+                                    
+                                    <span class="fechaFin">2025</span>
+                                </span>
+                            </span>
+                        </li>
+                        <li data-id="182530" class="timeline-miembro-pasado">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/182530/detalle">
+                                    <span class="c-persona-card__nombre">ESCAMILLA ROA, ELISABETH</span>
+                                </a>
+                                
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2022</span>
+                                    
+                                    <span class="fechaFin">2024</span>
+                                </span>
+                            </span>
+                        </li>
+                        <li data-id="205976" class="timeline-miembro-pasado">
+                            <span class="c-persona-card__detalles">
+                                <a href="/investigadores/205976/detalle">
+                                    <span class="c-persona-card__nombre">ROZAS AZCONA, SARA</span>
+                                </a>
+                                
+                                                                
+                                <span class="c-persona-card__fechas">
+                                    <span class="fechaInicio">2022</span>
+                                    
+                                    <span class="fechaFin">2024</span>
+                                </span>
+                            </span>
+                        </li>
+                    </ul>
+                    
+                    
+                </section>
+
+                
+        
+    
+
+
+            </div>
+
+        
+        </main>
+
+        <nav class="site-navfooter">
+            
+    
+        <div class="container">
+            <div class="row">
+                <div class="col">
+                    <ul>
+                        
+                        <li><a href="/contacto">Contactar</a></li>
+                        
+                        <li><a href="/aviso_legal">Aviso Legal</a></li>
+                        <li><a href="/mapa_sitio">Mapa del sitio</a></li>
+                        
+                    </ul>                                        
+                </div>
+                <div>
+        <div class="c-langselect">
+            <a href="https://investigacion.ubu.es/grupos/1763/detalle" tabindex="0" class="c-langselect--trigger" title="Cambiar idioma">
+                <i class="material-icons material-icons--translate">translate</i> es <i class="material-icons">arrow_drop_down</i>
+            </a>
+            
+            <div class="mdc-menu mdc-menu-surface">
+                <div class="mdc-list">
+                    <a href="https://investigacion.ubu.es/grupos/1763/detalle?lang=es" title="Español">
+                        <i class="material-icons material-icons--translate">translate</i> es <i class="material-icons">arrow_drop_down</i>
+                    </a>
+                    <a class="mdc-list-item" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=ca"
+                       data-lang="ca"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Català i valencià">
+                        ca
+                    </a><a class="mdc-list-item" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=eu"
+                       data-lang="eu"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Euskara">
+                        eu
+                    </a><a class="mdc-list-item" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=gl"
+                       data-lang="gl"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Galego">
+                        gl
+                    </a><a class="mdc-list-item" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=en"
+                       data-lang="en"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="English">
+                        en
+                    </a><a class="mdc-list-item" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=fr"
+                       data-lang="fr"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Francais">
+                        fr
+                    </a><a class="mdc-list-item" href="https://investigacion.ubu.es/grupos/1763/detalle?lang=de"
+                       data-lang="de"
+                       onclick="document.cookie=&#39;pciencia.LOCALE=&#39;+this.dataset.lang"
+                       title="Deutsch">
+                        de
+                    </a>
+                </div>
+            </div>
+        </div>        
+    </div>
+            </div>
+        </div>
+    
+
+        </nav>
+        <footer class="site-footer">
+             
+
+    
+        <section class="site-footer__container">     
+            <div class="site-footer__direccion">
+                <div class="row campus">
+                    <div class="col-md-12">
+                        <div class="row">
+                            <div class="col-md-5 col-xs-6 mt-3 linea-vertical">
+                                <div class="toogle">
+                                    <section class="toggle">
+                                        <div class="toggle-content">
+                                            <p class="nombre"><a target="_blank" href="https://www.ubu.es/">Universidad de Burgos</a></p>
+                                            <p><a target="_blank" href="https://www.ubu.es/biblioteca">Biblioteca Universidad de Burgos</a></p>
+                                            <p>Biblioteca General. Pza. Infanta Doña Elena, s/n</p>
+                                            <p>09001(Burgos)</p>
+                                            <p>Tfno. +34 947 49 25 83 |&nbsp; <a href="mailto:bibliometria@ubu.es">bibliometria@ubu.es</a></p>
+                                            <div class="portal-cyl">
+                                                <a target="_blank" href="https://portalcienciaytecnologia.jcyl.es/" title="Portal de ciencia y tecnología de Castilla y León">
+                                                    <img src="/img/mapa-bucle.png" alt="Portal de ciencia y tecnología de Castilla y León" />
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xs-6 mt-3">
+                                <div class="toogle">
+                                    <section class="toggle">
+                                        <div class="toggle-content">
+                                            <p class="nombre">Investigación en la UBU:</p>
+                                            <ul class="list-unstyled">
+                                                <li><a target="_blank" href="https://www.ubu.es/vicerrectorado-de-investigacion-transferencia-e-innovacion">Vicerrectorado de Investigación, Transferencia e Innovación</a></li>
+                                                <li><a target="_blank" href="https://www.ubu.es/servicio-de-gestion-de-la-investigacion">Gestión de la investigación</a></li>
+                                                <li><a target="_blank" href="https://www.ubu.es/otri-transferencia">OTRI-Transferencia</a></li>
+                                                <li><a target="_blank" href="https://www.ubu.es/ubuemprende">UBUEmprende</a></li>
+                                                <li><a target="_blank" href="https://www.ubu.es/parque-cientifico-tecnologico">Parque Científico Tecnológico</a></li>
+                                                <li><a target="_blank" href="https://www.ubu.es/escuela-de-doctorado">Escuela de Doctorado</a></li>
+                                                <li><a target="_blank" href="https://www.ubu.es/divulgacion-cientifica-ucci-ubu">Unidad de Cultura Científica e Innovación (UCC+i-UBU)</a></li>
+                                                <li><a target="_blank" href="https://riubu.ubu.es/">Repositorio Institucional (RIUBU)</a></li>
+                                            </ul>
+                                            <p class="nombre" style="margin-top: 1rem;">Investigación interdisciplinar:</p>
+                                            <ul class="list-unstyled">
+                                                <li><a target="_blank" href="https://lookerstudio.google.com/s/oFVviEbXqFk">Cuadro de mando de la investigación interdisciplinar</a></li>
+                                                <li><a target="_blank" href="https://www.ubu.es/sites/default/files/portal/files/pagina_web_isr_facilities.pdf">Principales unidades interdisciplinares</a></li>
+                                            </ul>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-1">
+                                <div class="row social-logos">
+                                    <div class="col-2 col-md-12">
+                                        <a target="_blank" href="https://twitter.com/UBUEstudiantes" title="Twitter">
+                                            <img src="/img/redes/twitter.png" alt="Twitter"/>
+                                        </a>                                       
+                                    </div>
+                                    <div class="col-2 col-md-12">
+                                        <a target="_blank" href="https://www.facebook.com/Universidad.Burgos" title="Facebook">
+                                            <img src="/img/redes/facebook.png" alt="Facebook"/>
+                                        </a>
+                                    </div>
+
+                                    <div class="col-2 col-md-12">
+                                        <a target="_blank" href="https://instagram.com/universidadburgos/"  title="Instagram">                                          
+                                            <img src="/img/redes/instagram.png" alt="Instagram"/>
+                                        </a>
+                                    </div>
+                                    <div class="col-2 col-md-12">
+                                        <a target="_blank" href="https://www.youtube.com/user/tvubu"  title="Youtube">
+                                            <img src="/img/redes/youtube.png" alt="Youtube"/>
+                                        </a>
+                                    </div>    
+                                    <div class="col-2 col-md-12">
+                                        <a target="_blank" href="https://play.google.com/store/apps/details?id=com.pocketuniversity.ubu"  title="UBUApp">UBU App</a>
+                                    </div>    
+                                </div>                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="site-footer__logos">
+                <div class="row logos">
+                    <div class="col">
+                        <a target="_blank" href="https://www.ubu.es/investigacion/investigar-en-la-ubu/hrs4r-human-resources-strategy-researchers-0"  title="HR EXCELLENCE IN RESEARCH">
+                            <img src="/img/4LogoHREXCELLENCEINRESEARCH.png" alt="Log HR EXCELLENCE IN RESEARCH"/>
+                        </a>
+                    </div>
+                    <div class="col">
+                        <a target="_blank" href="https://run-eu.eu/"  title="RUN EU">
+                            <img src="/img/RUN-EU-B-logo.png" alt="Log RUN EU"/>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="site-footer__logos__mas">
+                <div class="row logos">
+                    <img src="/img/blanco/1_Logo_BUCLE_Blanco.png" alt="Logos Bucle Consorcio - Europa impulsa nuestro crecimiento - Unión Europea - Ministerio Hacienda - Junta CyL"/>
+                    <img src="/img/blanco/5_JCyL_WHITE.png" alt="Logos Bucle Consorcio - Europa impulsa nuestro crecimiento - Unión Europea - Ministerio Hacienda - Junta CyL"/>
+                </div>
+                <div class="row logos">
+                    <img src="/img/blanco/2_ES-Cofinanciado-por-la-UE_WHITE.png" alt="Logos Bucle Consorcio - Europa impulsa nuestro crecimiento - Unión Europea - Ministerio Hacienda - Junta CyL"/>
+                    <img src="/img/blanco/3_FondosEuropeos_Ministerio_Hacienda_WHITE.png" alt="Logos Bucle Consorcio - Europa impulsa nuestro crecimiento - Unión Europea - Ministerio Hacienda - Junta CyL"/>
+                    <img src="/img/blanco/4_EuropaImpulsaCrecimiento_WHITE.png" alt="Logos Bucle Consorcio - Europa impulsa nuestro crecimiento - Unión Europea - Ministerio Hacienda - Junta CyL"/>
+                    <img src="/img/blanco/6_RIS3_2127.png" alt="Logo RIS3 CyL 2021-2027"/>
+                    </div>
+                </div>
+            </div>
+        </section>
+    
+
+ 
+            
+    
+    
+        <div class="site-actualizacion__container">
+            <div class="info-container">
+                Fecha de última actualización de datos:
+                20-11-2026
+                <i class="material-icons">info</i>
+                <div class="info-content">
+                    <p>Los documentos del portal se actualizan diariamente. Esta fecha hace referencia a la actualización de la información relacionada con la estructura del portal (personas, grupos de investigación, unidades organizativas, proyectos...).</p>
+                </div>
+            </div>
+        </div>
+    
+
+            
+    
+    
+        <div class="site-footer__copyright">
+            <div>
+                <span>Proyecto CRIS desarrollado en colaboración con la <strong><a target="_blank" href="https://fundaciondialnet.unirioja.es/" class="externo">Fundación Dialnet</a> (<a target="_blank" href="https://www.unirioja.es/" class="externo">Universidad de La Rioja</a>)</strong></span>
+            </div>
+        </div>       
+        
+
+
+        </footer>
+
+        
+
+    
+
+    
+
+
+        
+
+    
+
+    
+    
+
+        
+    </body>
+</html>

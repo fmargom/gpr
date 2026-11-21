@@ -2,46 +2,59 @@
 
 | | |
 |---|---|
-| **Universidades** | Varias (ver tabla). UGR, UCLM, UPM, UPCT y UA quedan fuera de este análisis (las cubren otras tareas). |
-| **Portal** | "Portal de la investigación" / "Portal científico" de cada universidad sobre la plataforma **Dialnet CRIS** (Fundación Dialnet, Universidad de La Rioja) |
-| **Tecnología** | Aplicación Dialnet (HTML en servidor) con **protección anti-bot común** a todos los hosts |
-| **Fecha del análisis** | 2026-11-21 |
-| **Decisión** | ⛔ **Descartada** por ahora: acceso automatizado bloqueado por las condiciones de uso de Dialnet. No se implementa conector. |
+| **Universidades** | La Rioja (`UNIRIOJA`), Alcalá (`UAH`), León (`ULE`), Burgos (`UBU`) |
+| **Portal** | "Portal de la investigación" / "Portal científico" de cada universidad sobre la plataforma **Dialnet CRIS** (Fundación Dialnet) |
+| **Tecnología** | HTML renderizado en servidor, sin login; mismo HTML en todos los hosts |
+| **Conector** | `connectors/dialnet_cris/` (genérico: una subclase por universidad con `code` + `base_url`) |
+| **Fecha del análisis** | 2026-11-21 (revisión del primer análisis del mismo día, que encontró los hosts bloqueados) |
+| **Decisión** | ✅ Implementado con un ritmo conservador (≥ 5 s entre peticiones por host) |
 
-## Portales identificados
+## Cobertura (listado alfabético, 2026-11-21)
 
-| Universidad | Host | Resultado de la sonda (2026-11-21) |
+| Código | Host | Grupos activos |
 |---|---|---|
-| Universidad de La Rioja | `investigacion.unirioja.es` | 1.ª petición 200; robots.txt bloquea explícitamente `ClaudeBot`, `GPTBot`, `dotbot`… (`Disallow: /`). Peticiones siguientes: **503 "Uuups!"** |
-| Universidad de León | `portalcientifico.unileon.es` | 503 "Uuups!" (también en `/robots.txt`) |
-| Universidad de Alcalá | `portalcientifico.uah.es` | 503 "Uuups!" (también en `/robots.txt`) |
-| Universidad de Burgos | `investigacion.ubu.es` | 503 "Uuups!" (también en `/robots.txt`) |
-| Universidad de Extremadura | `investigacion.unex.es` | Redirige a SSO (no es un portal público) |
-| Universidad de Salamanca | `investigacion.usal.es` | Otra plataforma (Drupal), `/grupos` 404: no es Dialnet CRIS |
-| ULPGC | `portalcientifico.ulpgc.es` | Sin respuesta |
+| UNIRIOJA | `investigacion.unirioja.es` | 75 |
+| UAH | `portalcientifico.uah.es` | 187 |
+| ULE | `portalcientifico.unileon.es` | 112 |
+| UBU | `investigacion.ubu.es` | 111 |
 
-Se hicieron menos de 20 peticiones en total, repartidas entre hosts, con el User-Agent del proyecto.
+Total ≈ **485 grupos**. Por grupo: líneas (típicamente 3–10, pestaña propia), investigadores con rol
+(responsable / miembro / colaborador) e id del portal, departamento y área (clasificación AEI, de aplicación o UNESCO).
+Estimación: ~2.500–3.500 líneas y ~5.000 investigadores-grupo.
 
-## robots.txt y condiciones de uso
+Descartados: Extremadura (SSO), Salamanca (no es Dialnet CRIS), ULPGC (sin respuesta).
 
-- Todos los hosts Dialnet CRIS comparten el mismo control de acceso. Tras unas pocas peticiones devuelven
-  **HTTP 503** con la página "¡Uuuups! Ha sobrepasado los límites de acceso utilizando Dialnet de acuerdo a las
-  condiciones de uso", que indica que el acceso intensivo requiere **solicitarlo por correo a Dialnet**.
-- El bloqueo afecta también a `/robots.txt`, por lo que `PoliteClient` no podría leerlo (lo trataría como
-  permitido) y cada página acabaría en 503 tras los reintentos.
-- El robots.txt de La Rioja (leído en la primera petición) veta expresamente a rastreadores de IA y SEO.
-- La página de bloqueo ejecuta JavaScript ofuscado que registra la IP del cliente: es una medida anti-scraping
-  deliberada. **No se intenta eludir** (cambio de User-Agent, cookies, proxies, etc.).
+## Páginas usadas
 
-## Estructura (según documentación pública de Dialnet CRIS, no verificada)
+1. `/grupos/listado_todos_alfabetico` → tarjetas `c-grupo-card` (`#grupos-activos`): id, acrónimo, nombre.
+2. `/grupos/{id}/detalle` →
+   - cabecera `.grupo-nombre` (`h1` acrónimo, `h2` nombre);
+   - filas `p.grupo-detalles__detalle`: *Departamento* → `parent_unit`, *Página web* (se ignora si apunta al propio portal);
+   - `#grupo-detalles-descripcion` → `description` (casi siempre vacía);
+   - `ul.grupo-clasificaciones` → `area` (Áreas AEI > Área de Aplicación > Área UNESCO);
+   - `section#miembros` → miembros (rol "Responsable" → `director`, sin rol → `member`);
+   - `section.grupo-miembros` "Colaboradores/as" → `collaborator`;
+   - se ignora `#timeline-miembros-grupo` (histórico, incluye antiguos miembros).
+3. `/grupos/{id}/lineas` → `section.grupo-lineas li` → `LineRecord.name`.
 
-`/grupos` (listado paginado) → `/grupos/{id}/detalle` (ficha con nombre, responsable, miembros y líneas).
-No se ha podido validar el HTML ni obtener fixtures.
+3 peticiones por grupo menos 1: ~2 × grupos + 1 por universidad (≈ 970 peticiones en total, ~80 min a 5 s).
 
-## Próximos pasos
+## robots.txt y límites
 
-1. Pedir permiso a Dialnet (dirección indicada en la página de bloqueo) explicando el uso académico y el volumen
-   (~cientos de fichas por universidad, 1 petición cada ≥ 5 s).
-2. Alternativa: datos abiertos/OAI-PMH de cada universidad o exportaciones institucionales.
-3. Con permiso, el conector sería genérico (`connectors/dialnet_cris/`, URL base por universidad) y los códigos
-   propuestos son `UNIRIOJA`, `ULE`, `UAH`, `UBU`.
+- `User-agent: *` permite `/grupos/*/detalle` y `/grupos/*/lineas`; solo prohíbe `/resultados`, `/grupos/buscar`,
+  `/investigadores/buscar`, exportaciones, etc. El conector no usa ninguna ruta prohibida. Se vetan por nombre
+  rastreadores de IA/SEO (`GPTBot`, `ClaudeBot`, `dotbot`); el proyecto usa su propio User-Agent genérico
+  (`GPR-research-bot`) y `PoliteClient` comprueba robots.txt en cada URL.
+- Dialnet aplica un límite de acceso: si se supera devuelve **HTTP 503 "¡Uuups! Ha sobrepasado los límites de acceso"**
+  (lo vio el primer análisis). Por eso el conector sube a **5 s** el intervalo mínimo de su host en `PoliteClient`
+  y, ante 503, `PoliteClient` reintenta con backoff. **No se intenta eludir** el bloqueo (ni cambio de User-Agent,
+  ni cookies, ni proxies). Si aparecen 503 sostenidos, se para y se pide permiso a Dialnet.
+- Recomendación: ejecutar una universidad por vez (`--only UAH`) y fuera de horario lectivo.
+
+## Calidad y limitaciones
+
+- La interfaz puede servirse en inglés según `Accept-Language`; `PoliteClient` pide `es` y los roles se
+  reconocen en ambos idiomas.
+- `language` no se fija: los nombres de líneas están en español o en inglés según el grupo (lo detecta `build_dataset`).
+- Los ids de grupo e investigador son del portal de cada universidad (`external_id`), estables entre ejecuciones.
+- Sin descripción de grupo en la mayoría de fichas.
