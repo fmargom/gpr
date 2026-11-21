@@ -77,3 +77,8 @@ export type Opportunity = {
 };
 
 export type OpportunitiesResponse = { total: number; items: Opportunity[] };
+
+/** Tipo de elemento del comparador (SCRUM-120). */
+export type CompareKind = CompareResponse["kind"];
+/** Elemento elegido en el selector del comparador antes de pedir /compare. */
+export type CompareSelection = { id: string; name: string; hint?: string };
