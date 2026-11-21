@@ -646,7 +646,7 @@ export function Atlas() {
                   <ButtonLink href={`/universidades/${uni.code}`} variant="ink" size="sm" arrow>
                     Ver universidad
                   </ButtonLink>
-                  <ButtonLink href={`/comparar?ids=${uni.code}`} variant="quiet" size="sm">
+                  <ButtonLink href={`/comparar?u=${uni.code}`} variant="quiet" size="sm">
                     Comparar
                   </ButtonLink>
                 </div>
