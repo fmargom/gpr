@@ -1,4 +1,6 @@
 // Generado desde la base de datos de Supabase (proyecto ckojixuixisyacxvugzc) — NO editar a mano.
+// (Excepción SCRUM-98: tablas y columnas nuevas añadidas a mano a partir de db/create_schema.sql;
+//  regenerar cuando la migración esté aplicada.)
 // Regenerar tras cambiar db/*.sql:
 //   npx supabase gen types typescript --project-id ckojixuixisyacxvugzc --schema public > src/types/supabase.ts
 // Ojo: incluye `embedding` y `search_tsv`, pero el rol anon NO puede leerlas (db/rls.sql):
@@ -20,6 +22,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      group_project: {
+        Row: {
+          group_id: number
+          project_id: number
+          retrieved_at: string
+          role: string
+          source_url: string
+        }
+        Insert: {
+          group_id: number
+          project_id: number
+          retrieved_at?: string
+          role?: string
+          source_url: string
+        }
+        Update: {
+          group_id?: number
+          project_id?: number
+          retrieved_at?: string
+          role?: string
+          source_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_project_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "research_group"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_project_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_publication: {
+        Row: {
+          group_id: number
+          publication_id: number
+          retrieved_at: string
+          source_url: string
+        }
+        Insert: {
+          group_id: number
+          publication_id: number
+          retrieved_at?: string
+          source_url: string
+        }
+        Update: {
+          group_id?: number
+          publication_id?: number
+          retrieved_at?: string
+          source_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_publication_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "research_group"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_publication_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "publication"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       group_researcher: {
         Row: {
           group_id: number
@@ -59,9 +136,211 @@ export type Database = {
           },
         ]
       }
+      opportunity: {
+        Row: {
+          created_at: string
+          deadline: string | null
+          description: string | null
+          eligibility: string | null
+          embedding: string | null
+          id: number
+          level: string | null
+          location: string | null
+          organization: string | null
+          retrieved_at: string
+          source: string
+          source_url: string
+          status: string
+          title: string
+          type: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          eligibility?: string | null
+          embedding?: string | null
+          id?: never
+          level?: string | null
+          location?: string | null
+          organization?: string | null
+          retrieved_at?: string
+          source: string
+          source_url: string
+          status?: string
+          title: string
+          type?: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          deadline?: string | null
+          description?: string | null
+          eligibility?: string | null
+          embedding?: string | null
+          id?: never
+          level?: string | null
+          location?: string | null
+          organization?: string | null
+          retrieved_at?: string
+          source?: string
+          source_url?: string
+          status?: string
+          title?: string
+          type?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      opportunity_group: {
+        Row: {
+          group_id: number
+          opportunity_id: number
+          score: number | null
+        }
+        Insert: {
+          group_id: number
+          opportunity_id: number
+          score?: number | null
+        }
+        Update: {
+          group_id?: number
+          opportunity_id?: number
+          score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "opportunity_group_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "research_group"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "opportunity_group_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunity"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project: {
+        Row: {
+          acronym: string | null
+          budget_eur: number | null
+          created_at: string
+          description: string | null
+          embedding: string | null
+          end_date: string | null
+          external_id: string
+          id: number
+          programme: string | null
+          retrieved_at: string
+          source: string
+          source_url: string
+          start_date: string | null
+          title: string
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          acronym?: string | null
+          budget_eur?: number | null
+          created_at?: string
+          description?: string | null
+          embedding?: string | null
+          end_date?: string | null
+          external_id: string
+          id?: never
+          programme?: string | null
+          retrieved_at?: string
+          source: string
+          source_url: string
+          start_date?: string | null
+          title: string
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          acronym?: string | null
+          budget_eur?: number | null
+          created_at?: string
+          description?: string | null
+          embedding?: string | null
+          end_date?: string | null
+          external_id?: string
+          id?: never
+          programme?: string | null
+          retrieved_at?: string
+          source?: string
+          source_url?: string
+          start_date?: string | null
+          title?: string
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
+      publication: {
+        Row: {
+          abstract: string | null
+          cited_by_count: number
+          created_at: string
+          doi: string | null
+          id: number
+          openalex_id: string | null
+          pub_type: string | null
+          retrieved_at: string
+          source_url: string
+          title: string
+          updated_at: string
+          url: string | null
+          venue: string | null
+          year: number | null
+        }
+        Insert: {
+          abstract?: string | null
+          cited_by_count?: number
+          created_at?: string
+          doi?: string | null
+          id?: never
+          openalex_id?: string | null
+          pub_type?: string | null
+          retrieved_at?: string
+          source_url: string
+          title: string
+          updated_at?: string
+          url?: string | null
+          venue?: string | null
+          year?: number | null
+        }
+        Update: {
+          abstract?: string | null
+          cited_by_count?: number
+          created_at?: string
+          doi?: string | null
+          id?: never
+          openalex_id?: string | null
+          pub_type?: string | null
+          retrieved_at?: string
+          source_url?: string
+          title?: string
+          updated_at?: string
+          url?: string | null
+          venue?: string | null
+          year?: number | null
+        }
+        Relationships: []
+      }
       research_group: {
         Row: {
           acronym: string | null
+          active: boolean
           area: string | null
           created_at: string
           description: string | null
@@ -70,6 +349,7 @@ export type Database = {
           group_type: string
           id: number
           language: string | null
+          last_seen_at: string | null
           name: string
           official_url: string
           parent_unit: string | null
@@ -82,6 +362,7 @@ export type Database = {
         }
         Insert: {
           acronym?: string | null
+          active?: boolean
           area?: string | null
           created_at?: string
           description?: string | null
@@ -90,6 +371,7 @@ export type Database = {
           group_type?: string
           id?: never
           language?: string | null
+          last_seen_at?: string | null
           name: string
           official_url: string
           parent_unit?: string | null
@@ -102,6 +384,7 @@ export type Database = {
         }
         Update: {
           acronym?: string | null
+          active?: boolean
           area?: string | null
           created_at?: string
           description?: string | null
@@ -110,6 +393,7 @@ export type Database = {
           group_type?: string
           id?: never
           language?: string | null
+          last_seen_at?: string | null
           name?: string
           official_url?: string
           parent_unit?: string | null
@@ -239,12 +523,86 @@ export type Database = {
           },
         ]
       }
+      researcher_publication: {
+        Row: {
+          author_position: number | null
+          publication_id: number
+          researcher_id: number
+          retrieved_at: string
+          source_url: string
+        }
+        Insert: {
+          author_position?: number | null
+          publication_id: number
+          researcher_id: number
+          retrieved_at?: string
+          source_url: string
+        }
+        Update: {
+          author_position?: number | null
+          publication_id?: number
+          researcher_id?: number
+          retrieved_at?: string
+          source_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "researcher_publication_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "publication"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researcher_publication_researcher_id_fkey"
+            columns: ["researcher_id"]
+            isOneToOne: false
+            referencedRelation: "researcher"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      source_record: {
+        Row: {
+          entity_id: number
+          entity_type: string
+          id: number
+          raw_hash: string | null
+          retrieved_at: string
+          source_name: string
+          source_url: string
+        }
+        Insert: {
+          entity_id: number
+          entity_type: string
+          id?: never
+          raw_hash?: string | null
+          retrieved_at?: string
+          source_name: string
+          source_url: string
+        }
+        Update: {
+          entity_id?: number
+          entity_type?: string
+          id?: never
+          raw_hash?: string | null
+          retrieved_at?: string
+          source_name?: string
+          source_url?: string
+        }
+        Relationships: []
+      }
       university: {
         Row: {
           city: string
           code: string
           created_at: string
           id: number
+          image_credit: string | null
+          image_url: string | null
+          latitude: number | null
+          logo_url: string | null
+          longitude: number | null
           name: string
           region: string | null
           retrieved_at: string
@@ -259,6 +617,11 @@ export type Database = {
           code: string
           created_at?: string
           id?: never
+          image_credit?: string | null
+          image_url?: string | null
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
           name: string
           region?: string | null
           retrieved_at?: string
@@ -273,6 +636,11 @@ export type Database = {
           code?: string
           created_at?: string
           id?: never
+          image_credit?: string | null
+          image_url?: string | null
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
           name?: string
           region?: string | null
           retrieved_at?: string
