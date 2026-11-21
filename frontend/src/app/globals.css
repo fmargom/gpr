@@ -1,29 +1,196 @@
 @import "tailwindcss";
 
-/* Paleta del MVP: tinta azul oscuro + acento teal. Se usa como bg-brand, text-ink, etc. */
-@theme {
-  --color-ink: #0f172a;
-  --color-muted: #475569;
-  --color-subtle: #64748b;
-  --color-line: #e2e8f0;
-  --color-surface: #f8fafc;
-  --color-brand: #0f766e;
-  --color-brand-strong: #115e59;
-  --color-brand-soft: #ccfbf1;
-  --color-accent: #4338ca;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+/* =====================================================================
+   HERBARIO · design system de GPR (SCRUM-96). Fuente de verdad: /DESIGN.md
+   Papel hueso + tinta + UN acento clorofila + óxido para avisos.
+   Modo noche = "herbario a la luz de lámpara" (marrón-tinta cálido).
+   ===================================================================== */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  /* Superficies */
+  --paper: #f2ede3;
+  --paper-deep: #e9e2d3; /* lámina / superficie elevada */
+  --paper-edge: #ddd4c2; /* bordes de lámina, tape */
+  /* Tinta */
+  --ink: #1c1a16;
+  --ink-muted: #4f493f;
+  --ink-subtle: #6b6356;
+  --rule: #cfc5b1; /* filetes de la retícula */
+  --rule-strong: #1c1a16;
+  /* Acento único */
+  --chlorophyll: #1f6b33;
+  --chlorophyll-ink: #17522a; /* hover / pressed */
+  --chlorophyll-wash: #dfe6d2; /* fondo de tag/selección */
+  /* Avisos */
+  --oxide: #9e3d1b;
+  --oxide-wash: #f0dccf;
+  --ochre: #7d5e14;
+  /* Familias de espécimen (solo dentro de <Specimen>) */
+  --sp-chlorophyll: #2c6e3a;
+  --sp-moss: #5b6b3a;
+  --sp-ochre: #a27a22;
+  --sp-oxide: #a54a26;
+  --grain-opacity: 0.07;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1e1913;
+  --paper-deep: #29221a;
+  --paper-edge: #3a3027;
+  --ink: #ede4d3;
+  --ink-muted: #c2b59d;
+  --ink-subtle: #9d917b;
+  --rule: #43382c;
+  --rule-strong: #ede4d3;
+  --chlorophyll: #86c46f;
+  --chlorophyll-ink: #a3d68f;
+  --chlorophyll-wash: #2b3424;
+  --oxide: #e3906a;
+  --oxide-wash: #3a261c;
+  --ochre: #d4a94e;
+  --sp-chlorophyll: #86c46f;
+  --sp-moss: #aab77c;
+  --sp-ochre: #d4a94e;
+  --sp-oxide: #e3906a;
+  --grain-opacity: 0.1;
 }
 
-body {
-  background: #ffffff;
-  color: var(--color-ink);
+@theme inline {
+  /* Tokens Herbario */
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-paper-edge: var(--paper-edge);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-chlorophyll: var(--chlorophyll);
+  --color-chlorophyll-ink: var(--chlorophyll-ink);
+  --color-chlorophyll-wash: var(--chlorophyll-wash);
+  --color-oxide: var(--oxide);
+  --color-oxide-wash: var(--oxide-wash);
+  --color-ochre: var(--ochre);
+
+  /* Alias heredados del MVP (páginas aún no rediseñadas). No usar en código nuevo. */
+  --color-muted: var(--ink-muted);
+  --color-subtle: var(--ink-subtle);
+  --color-line: var(--rule);
+  --color-surface: var(--paper-deep);
+  --color-brand: var(--chlorophyll);
+  --color-brand-strong: var(--chlorophyll-ink);
+  --color-brand-soft: var(--chlorophyll-wash);
+  --color-accent: var(--chlorophyll);
+  /* "white" del MVP = papel, para que las páginas antiguas funcionen en modo lámpara. */
+  --color-white: var(--paper);
+
+  /* Tipografía (variables inyectadas por next/font en layout.tsx) */
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Escala editorial (fluida). Ver DESIGN.md §4 */
+  --text-folio: 0.6875rem; /* 11px etiquetas mono */
+  --text-folio--letter-spacing: 0.08em;
+  --text-display-sm: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --text-display-sm--line-height: 1;
+  --text-display: clamp(3rem, 1.9rem + 4.8vw, 6rem);
+  --text-display--line-height: 0.94;
+  --text-display-xl: clamp(3.5rem, 1.6rem + 8.4vw, 9.5rem);
+  --text-display-xl--line-height: 0.88;
+
+  --radius-plate: 2px;
+  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-leaf: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--paper);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Grano de papel: ruido SVG fijo, nunca intercepta el puntero. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  :root[data-theme="dark"] body::before {
+    mix-blend-mode: screen;
+  }
+
+  ::selection {
+    background: var(--chlorophyll);
+    color: var(--paper);
+  }
+
+  /* Foco de teclado diseñado: doble filete tinta + clorofila, sin glow. */
+  :focus-visible {
+    outline: 1.5px solid var(--chlorophyll);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px var(--paper);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Etiqueta tipo máquina de escribir */
+  .folio {
+    font-family: var(--font-mono);
+    font-size: var(--text-folio);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Retícula editorial visible (12 columnas) — usar con .grid-lines en secciones hero/design. */
+  .grid-lines {
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc((100% - 11 * 1.5rem) / 12),
+      color-mix(in oklab, var(--rule) 55%, transparent) calc((100% - 11 * 1.5rem) / 12),
+      color-mix(in oklab, var(--rule) 55%, transparent) calc((100% - 11 * 1.5rem) / 12 + 1px),
+      transparent calc((100% - 11 * 1.5rem) / 12 + 1px),
+      transparent calc((100% - 11 * 1.5rem) / 12 + 1.5rem)
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@keyframes germinate {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
 }
