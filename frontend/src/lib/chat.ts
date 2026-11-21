@@ -63,6 +63,31 @@ export interface ReportRequest {
   language: "es" | "ca" | "en";
 }
 
+/** Estado efectivo de la conversación tras aplicar los refinamientos (SCRUM-54): tema, filtros y perfil. */
+export interface ConversationContext {
+  topic: string | null;
+  concepts: string[][];
+  universities: string[];
+  excluded_universities: string[];
+  cities: string[];
+  /** Universidades pedidas que no están en el catálogo (se ignoran). */
+  unsupported_universities: string[];
+  /** Se pidió un dato que no está en las fichas (p. ej. número de investigadores). */
+  unavailable_data: boolean;
+  profile: Profile | null;
+}
+
+/** Chips legibles del estado efectivo (tema, universidades, ciudades y exclusiones). */
+export function contextChips(ctx: ConversationContext | null | undefined): string[] {
+  if (!ctx) return [];
+  return [
+    ctx.topic && `Tema: ${ctx.topic}`,
+    ctx.universities.length > 0 && `Solo: ${ctx.universities.join(", ")}`,
+    ctx.excluded_universities.length > 0 && `Sin: ${ctx.excluded_universities.join(", ")}`,
+    ctx.cities.length > 0 && `Ciudad: ${ctx.cities.join(" o ")}`,
+  ].filter((c): c is string => Boolean(c));
+}
+
 export interface ChatResponse {
   reply: string;
   recommendations: Recommendation[];
@@ -77,6 +102,8 @@ export interface ChatResponse {
   missing_fields?: ProfileField[];
   report_ready?: boolean;
   report_request?: ReportRequest | null;
+  /** Estado efectivo de la conversación (SCRUM-54). Ausente en respuestas antiguas. */
+  context?: ConversationContext | null;
 }
 
 export const MAX_MESSAGES = 20;

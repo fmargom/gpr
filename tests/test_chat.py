@@ -19,7 +19,7 @@ class FakeLLM:
 
     def __init__(
         self, concepts=None, universities=None, on_topic=True, fail=False, reply="Te recomiendo estos.",
-        profile=None, wants_report=False, suggestions=None, language="es", narrative=None,
+        profile=None, wants_report=False, suggestions=None, language="es", narrative=None, **extra,
     ):  # fmt: skip
         self.interpretation = {
             "concepts": concepts or [],
@@ -29,6 +29,7 @@ class FakeLLM:
             "wants_report": wants_report,
             "language": language,
             "suggestions": suggestions or [],
+            **extra,  # campos de seguimiento (SCRUM-54): cities, excluded_universities, asks_unavailable
         }
         self.fail, self.reply, self.narrative, self.calls = fail, reply, narrative, []
 
@@ -336,3 +337,98 @@ def test_chat_report_ready_when_profile_is_sufficient(seeded_db):
         "fuera_de_tema": False, "falta": [], "informe_listo": True,
     }  # fmt: skip
     assert out["asked"]["report_ready"] is True  # petición expresa del informe
+
+
+# --- SCRUM-54: follow-up y estado de la conversación (LLM simulado, sin red ni base de datos) -----------
+def _fake_rec(n=1, university="UPV", city="Valencia"):
+    from backend.app.ranking import Components, Evidence
+    from backend.app.recommend import Recommendation
+
+    return Recommendation(
+        group_id=n, group_name=f"Grupo de Visión {n}", acronym=None, group_type="group", university_code=university,
+        university_name=university, city=city, official_url=f"https://example.org/g/{n}", score=0.7, affinity="alta",
+        components=Components(lexical=0.7), contributions={"lexical": 0.7}, explanation="x", tags=[],
+        matched_fields=[], matched_lines=[], evidence=Evidence(source_url=f"https://example.org/g/{n}"),
+    )  # fmt: skip
+
+
+@pytest.fixture
+def fake_rank(monkeypatch):
+    """Sustituye al recomendador: registra los filtros con los que se llama y devuelve un grupo."""
+    calls = []
+
+    def rank(pool, embedder, **kwargs):
+        calls.append(kwargs)
+        return type("R", (), {"total": 1})()
+
+    monkeypatch.setattr("backend.app.chat.rank", rank)
+    monkeypatch.setattr("backend.app.chat.to_recommendations", lambda result: [_fake_rec()])
+    return calls
+
+
+VISION = [{"terms": ["visión por computador", "computer vision"]}]
+HISTORY = [
+    {"role": "user", "content": "Me interesa la visión por computador, sé Python"},
+    {"role": "assistant", "content": "Te recomiendo el **Grupo de Visión 1** [1]."},
+]
+
+
+def _follow_up(text, fake_rank, **interp):
+    llm = FakeLLM(**({"concepts": VISION, "profile": {"interest_area": "visión por computador"}} | interp))
+    with client_for(None, llm=llm) as c:
+        r = c.post("/chat", json={"messages": [*HISTORY, {"role": "user", "content": text}]})
+    assert r.status_code == 200
+    return r.json(), fake_rank[-1], llm
+
+
+def test_follow_up_city_keeps_topic_and_filters_by_city(fake_rank):
+    body, call, llm = _follow_up("¿y en Madrid?", fake_rank, cities=["Madrid"])
+    assert call["cities"] == ["Madrid"] and call["concepts"] == [VISION[0]["terms"]]
+    assert body["context"]["cities"] == ["Madrid"]
+    assert body["context"]["topic"] == "visión por computador"
+    # el LLM recibe el historial completo para combinar el refinamiento con la consulta previa
+    assert [m["content"] for m in llm.calls[0]["messages"]][-1] == "¿y en Madrid?"
+    assert len(llm.calls[0]["messages"]) == 3
+
+
+def test_follow_up_restrict_and_exclude_universities(fake_rank):
+    body, call, _ = _follow_up("solo de la UPV", fake_rank, universities=["UPV"])
+    assert call["universities"] == ["UPV"] and body["context"]["universities"] == ["UPV"]
+    body, call, _ = _follow_up("quita la UV", fake_rank, excluded_universities=["UV"])
+    assert call["universities"] == ["UPV", "UC3M"] and body["context"]["excluded_universities"] == ["UV"]
+
+
+def test_follow_up_ignores_filters_the_user_did_not_say(fake_rank):
+    body, call, _ = _follow_up("más centrado en visión artificial", fake_rank, universities=["UC3M"], cities=["Madrid"])
+    assert call["universities"] is None and call["cities"] is None
+    assert body["context"]["universities"] == [] and body["context"]["cities"] == []
+
+
+def test_follow_up_university_outside_catalog_is_not_invented(fake_rank):
+    body, call, llm = _follow_up("solo de la UPM", fake_rank, reply="La UPM no está en el catálogo.")
+    assert body["context"]["unsupported_universities"] == ["UPM"]
+    assert call["concepts"] == [VISION[0]["terms"]]  # se mantiene la búsqueda anterior
+    assert json.loads(llm.calls[1]["messages"][-1]["content"])["ESTADO"]["fuera_de_catalogo"] == ["UPM"]
+
+
+def test_follow_up_unavailable_data_is_flagged(fake_rank):
+    body, _, llm = _follow_up("¿cuál tiene más investigadores?", fake_rank, asks_unavailable=True)
+    assert body["context"]["unavailable_data"] is True
+    assert json.loads(llm.calls[1]["messages"][-1]["content"])["ESTADO"]["dato_no_disponible"] is True
+    # sin LLM la plantilla tampoco inventa el dato
+    with client_for(None, llm=FakeLLM(fail=True)) as c:
+        msgs = [*HISTORY, {"role": "user", "content": "solo de la UPM"}]
+        body = c.post("/chat", json={"messages": msgs}).json()
+    assert body["mode"] == "lexical" and "UPM no está en el catálogo" in body["reply"]
+    assert "visión por computador" in fake_rank[-1]["query"]  # refinamiento corto: se apoya en el tema anterior
+
+
+def test_trim_history_keeps_first_user_message_and_recent_ones():
+    from backend.app.chat import trim_history
+
+    msgs = [{"role": "user", "content": "tema inicial"}]
+    for i in range(9):
+        msgs += [{"role": "assistant", "content": "a" * 1500}, {"role": "user", "content": f"refinamiento {i}"}]
+    out = trim_history(msgs, max_chars=5000)
+    assert out[0]["content"] == "tema inicial" and out[-1]["content"] == "refinamiento 8"
+    assert sum(len(m["content"]) for m in out) <= 5000 and len(out) < len(msgs)
