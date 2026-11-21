@@ -1,4 +1,4 @@
-"""Contrato de /compare (SCRUM-99): STUB con datos fijos realistas.
+"""/compare (contrato SCRUM-99, datos reales SCRUM-111).
 
 `GET /compare?ids=UPV,UV` compara universidades (códigos) y `GET /compare?ids=12,34` compara grupos (ids
 numéricos). Entre 2 y 4 elementos, todos del mismo tipo.
@@ -8,10 +8,10 @@ from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
-from .universities import STATS, Count, Kpis, SdgCount, get_university
+from .universities import Count, Kpis, SdgCount, fetch_stats, get_pool, group_breakdowns
 
 router = APIRouter(tags=["compare"])
 
@@ -38,57 +38,67 @@ class CompareResponse(BaseModel):
     items: list[CompareItem]
 
 
-GROUPS: dict[int, CompareItem] = {
-    101: CompareItem(
-        id="101", name="Instituto Universitario de Investigación de Ingeniería del Agua y Medio Ambiente (IIAMA)",
-        university_code="UPV", city="Valencia",
-        kpis=GroupKpis(lines=18, researchers=64, publications=212, projects=23),
-        top_areas=[Count(label="Recursos hídricos", count=9), Count(label="Medio ambiente", count=6)],
-        sdg=[SdgCount(sdg=6, count=12), SdgCount(sdg=13, count=5)],
-    ),
-    202: CompareItem(
-        id="202", name="Grup d'Investigació en Bioinformàtica i Genòmica", university_code="UV", city="Valencia",
-        kpis=GroupKpis(lines=6, researchers=11, publications=48, projects=4),
-        top_areas=[Count(label="Bioinformática", count=4), Count(label="Genómica", count=2)],
-        sdg=[SdgCount(sdg=3, count=5)],
-    ),
-    303: CompareItem(
-        id="303", name="Polymer Composites Group", university_code="UC3M", city="Leganés",
-        kpis=GroupKpis(lines=5, researchers=9, publications=37, projects=6),
-        top_areas=[Count(label="Ciencia de materiales", count=5)],
-        sdg=[SdgCount(sdg=9, count=4), SdgCount(sdg=12, count=1)],
-    ),
-    404: CompareItem(
-        id="404", name="Pattern Recognition and Human Language Technology (PRHLT)", university_code="UPV",
-        city="Valencia",
-        kpis=GroupKpis(lines=12, researchers=38, publications=165, projects=17),
-        top_areas=[Count(label="Inteligencia artificial", count=8), Count(label="Lingüística computacional", count=4)],
-        sdg=[SdgCount(sdg=9, count=9), SdgCount(sdg=4, count=3)],
-    ),
-}  # fmt: skip
+def _group_items(conn, ids: list[int]) -> list[CompareItem]:
+    rows = conn.execute(
+        """
+        SELECT g.id, g.name, u.code AS university_code, u.city,
+               s.lines, s.researchers, s.publications, s.projects
+        FROM gpr_group_stats s
+        JOIN research_group g ON g.id = s.group_id
+        JOIN university u ON u.id = g.university_id
+        WHERE g.id = ANY(%s)
+        """,
+        (ids,),
+    ).fetchall()
+    by_id = {r["id"]: r for r in rows}
+    missing = [str(i) for i in ids if i not in by_id]
+    if missing:
+        raise HTTPException(status_code=404, detail=f"Grupos no encontrados: {', '.join(missing)}")
+    items = []
+    for i in ids:
+        r = by_id[i]
+        top_areas, sdg = group_breakdowns(conn, [i], by_line_category=True)
+        items.append(
+            CompareItem(
+                id=str(i),
+                name=r["name"],
+                university_code=r["university_code"],
+                city=r["city"],
+                kpis=GroupKpis(**{k: r[k] for k in ("lines", "researchers", "publications", "projects")}),
+                top_areas=top_areas,
+                sdg=sdg,
+            )
+        )
+    return items
 
 
-def _university_item(code: str) -> CompareItem:
-    uni = get_university(code)
-    st = STATS[uni.code]
-    return CompareItem(
-        id=uni.code, name=uni.name, university_code=uni.code, city=uni.city, kpis=st.kpis,
-        top_areas=st.top_areas, sdg=st.sdg,
-    )  # fmt: skip
+def _university_items(conn, codes: list[str]) -> list[CompareItem]:
+    city = {r["code"]: r["city"] for r in conn.execute("SELECT code, city FROM university")}
+    items = []
+    for code in codes:
+        st = fetch_stats(conn, code)
+        items.append(
+            CompareItem(
+                id=st.code, name=st.name, university_code=st.code, city=city[st.code], kpis=st.kpis,
+                top_areas=st.top_areas, sdg=st.sdg,
+            )
+        )  # fmt: skip
+    return items
 
 
 @router.get("/compare", response_model=CompareResponse)
-def compare(ids: str = Query(description="2-4 códigos de universidad o ids de grupo, separados por comas")):
-    """Compara 2-4 universidades o grupos (STUB)."""
-    parts = list(dict.fromkeys(p.strip() for p in ids.split(",") if p.strip()))
+def compare(
+    request: Request,
+    ids: str = Query(description="2-4 códigos de universidad o ids de grupo, separados por comas"),
+):
+    """Compara 2-4 universidades o grupos (activos)."""
+    parts = list(dict.fromkeys(p.strip().upper() for p in ids.split(",") if p.strip()))
     if not 2 <= len(parts) <= 4:
         raise HTTPException(status_code=422, detail="Indica entre 2 y 4 ids distintos")
     numeric = [p.isdigit() for p in parts]
-    if all(numeric):
-        missing = [p for p in parts if int(p) not in GROUPS]
-        if missing:
-            raise HTTPException(status_code=404, detail=f"Grupos no encontrados: {', '.join(missing)}")
-        return CompareResponse(kind="group", items=[GROUPS[int(p)] for p in parts])
-    if any(numeric):
+    if any(numeric) and not all(numeric):
         raise HTTPException(status_code=422, detail="No se pueden mezclar universidades y grupos")
-    return CompareResponse(kind="university", items=[_university_item(p) for p in parts])
+    with get_pool(request).connection() as conn:
+        if all(numeric):
+            return CompareResponse(kind="group", items=_group_items(conn, [int(p) for p in parts]))
+        return CompareResponse(kind="university", items=_university_items(conn, parts))

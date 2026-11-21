@@ -10,6 +10,7 @@ db-schema:  ## Crea/actualiza el esquema y las funciones de búsqueda (idempoten
 	$(PSQL) -f $(SCHEMA)
 	$(PSQL) -f $(SEARCH_SQL)
 	$(PSQL) -f db/rls.sql
+	$(PSQL) -f db/stats.sql
 
 db-seed: db-schema  ## Carga los datos sintéticos (idempotente)
 	$(PSQL) -f db/seed.sql
@@ -42,3 +43,8 @@ data-refresh:  ## Pipeline completo a Supabase con el contrato común: scrape ->
 	uv run python -m pipeline.build_dataset --date $(DATE)
 	uv run python -m pipeline.load --date $(DATE) --database-url "$(DATABASE_URL)"
 	@$(MAKE) --no-print-directory data-enrich db-check
+
+.PHONY: data-openalex
+data-openalex:  ## Publicaciones OpenAlex (últimos 5 años) -> CSV del dataset -> carga idempotente (SCRUM-104)
+	uv run python -m pipeline.enrich_openalex $(if $(DATE),--date $(DATE)) $(if $(UNIVERSITIES),--universities $(UNIVERSITIES)) $(if $(LIMIT),--limit $(LIMIT))
+	uv run python -m pipeline.load_publications $(if $(DATE),--date $(DATE)) --database-url "$(DATABASE_URL)"

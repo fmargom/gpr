@@ -26,4 +26,5 @@ Comando único: `DATABASE_URL=... make data-refresh` (o `DATE=2026-11-21 make da
 7. **Tipo de entidad**: `group_type` correcto (`group`, `institute`, `department`, `centre`) — lo usa el ranking (SCRUM-109).
 8. **Datos que no son grupos** (publicaciones OpenAlex, proyectos CORDIS, oportunidades) siguen el mismo patrón: modelo Pydantic -> CSV versionado -> upsert idempotente por clave natural en `pipeline.load` (o un `pipeline/load_<entidad>.py` hermano).
 10. **Vigencia**: `pipeline.load` pone `research_group.active = false` a los grupos que ya no vienen en el dataset de su universidad (solo universidades presentes en el dataset) y actualiza `last_seen_at` de los que sí. Nunca se borran.
+11. **Publicaciones OpenAlex** (SCRUM-104): `make data-openalex` = `pipeline.enrich_openalex` (escribe `publications*.csv` en la carpeta del dataset) + `pipeline.load_publications` (upsert por `openalex_id`, procedencia en `source_record`). Variables opcionales `OPENALEX_MAILTO` y `OPENALEX_API_KEY`; nunca un email en el código.
 9. Antes del PR de un conector: `pytest` con fixtures HTML de la fuente y una ejecución con `--limit 5` cargada en una BD local.

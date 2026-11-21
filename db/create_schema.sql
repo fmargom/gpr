@@ -272,6 +272,9 @@ CREATE TABLE IF NOT EXISTS publication (
     CHECK (openalex_id IS NOT NULL OR doi IS NOT NULL)
 );
 
+-- SCRUM-104: temas OpenAlex (hasta 5, separados por '; ')
+ALTER TABLE publication ADD COLUMN IF NOT EXISTS topics text;
+
 CREATE TABLE IF NOT EXISTS group_publication (
     group_id       bigint      NOT NULL REFERENCES research_group(id) ON DELETE CASCADE,
     publication_id bigint      NOT NULL REFERENCES publication(id)    ON DELETE CASCADE,

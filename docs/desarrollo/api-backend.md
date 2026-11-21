@@ -93,10 +93,13 @@ El ranking nunca lo hace el LLM (D-20). Si Gemini falla, el chat degrada en vez 
 
 Contrato completo en [informe-contrato.md](informe-contrato.md).
 
-## Contratos con datos fijos (SCRUM-99)
+## Universidades, comparador y oportunidades (SCRUM-99 / SCRUM-111)
 
-Endpoints **stub**: devuelven datos fijos realistas para que el frontend trabaje en paralelo. La forma de la
-respuesta es el contrato; la implementación real (consultas a la BD, SCRUM-98) la sustituirá sin cambiarla.
+Contrato fijado en SCRUM-99. `/universities`, `/universities/{code}/stats` y `/compare` consultan ya la BD
+(SCRUM-111) mediante las vistas `gpr_group_stats`, `gpr_university_stats` y la función `gpr_sdg_counts` de
+`db/stats.sql`; solo cuentan grupos **activos y no duplicados**. Sin BD responden 503. `top_areas`: grupos por
+`area` (universidad) o líneas por `category` (grupo); `sdg`: ODS de las líneas; `cities`: la ciudad de la
+universidad (los grupos no tienen campus propio). `/opportunities` sigue siendo un stub.
 Modelos Pydantic en `backend/app/universities.py`, `compare.py` y `opportunities.py`; tipos TypeScript
 equivalentes en `frontend/src/types/domain.ts`.
 
