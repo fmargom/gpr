@@ -48,7 +48,7 @@ def test_cors_only_allows_frontend():
         {},  # falta q
         {"q": "a"},  # demasiado corta
         {"q": "x" * 201},
-        {"q": "robótica", "university": "UGR"},  # universidad fuera del MVP
+        {"q": "robótica", "university": "UCM"},  # universidad fuera del MVP
         {"q": "robótica", "group_type": "lab"},  # tipo desconocido
         {"q": "robótica", "limit": 0},
         {"q": "robótica", "limit": 51},

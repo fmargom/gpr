@@ -26,6 +26,8 @@ type Turn =
       suggestions?: string[];
       /** Presente cuando hay información suficiente para el informe (SCRUM-82/85). */
       reportRequest?: ChatResponse["report_request"];
+      /** Estado efectivo tras los refinamientos (SCRUM-54); `contextChips` lo convierte en chips. */
+      context?: ChatResponse["context"];
     };
 
 type Status = { kind: "idle" } | { kind: "loading"; slow: boolean } | { kind: "error"; message: string };
@@ -58,6 +60,7 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
           sources: res.sources,
           suggestions: res.suggestions,
           reportRequest: res.report_ready ? res.report_request : null,
+          context: res.context ?? null,
         },
       ]);
       setStatus({ kind: "idle" });
