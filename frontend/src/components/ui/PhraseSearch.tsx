@@ -14,6 +14,7 @@ export function PhraseSearch({
   suggestions = [],
   defaultValue = "",
   onSubmit,
+  onValueChange,
   action,
   name = "q",
   className,
@@ -23,6 +24,8 @@ export function PhraseSearch({
   suggestions?: string[];
   defaultValue?: string;
   onSubmit?: (value: string) => void;
+  /** Se llama en cada cambio del texto (p. ej. para filtrar en vivo). */
+  onValueChange?: (value: string) => void;
   /** Si no hay onSubmit, el formulario hace GET a esta ruta. */
   action?: string;
   name?: string;
@@ -30,6 +33,11 @@ export function PhraseSearch({
 }) {
   const [value, setValue] = useState(defaultValue);
   const id = useId();
+
+  function update(v: string) {
+    setValue(v);
+    onValueChange?.(v);
+  }
 
   function submit(e: FormEvent) {
     if (!onSubmit) return;
@@ -50,7 +58,7 @@ export function PhraseSearch({
           id={id}
           name={name}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => update(e.target.value)}
           placeholder={placeholder}
           autoComplete="off"
           className="peer w-full min-w-0 bg-transparent pb-2 font-display text-[clamp(1.75rem,1.1rem+2.8vw,3.25rem)] leading-[1.08] font-light italic tracking-[-0.015em] text-chlorophyll placeholder:text-ink-subtle/70 focus:outline-none focus-visible:shadow-none focus-visible:outline-none [font-variation-settings:'opsz'_144]"
@@ -77,7 +85,7 @@ export function PhraseSearch({
             <button
               key={s}
               type="button"
-              onClick={() => setValue(s)}
+              onClick={() => update(s)}
               className="text-[0.9375rem] text-ink-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-chlorophyll"
             >
               {s}

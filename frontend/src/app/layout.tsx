@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Header } from "@/components/Header";
 import { WarmUp } from "@/components/WarmUp";
+import { Footer } from "@/components/Footer";
 import { Fraunces, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { THEME_INIT_SCRIPT } from "@/components/ui/theme";
 import "./globals.css";
@@ -57,12 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <main id="contenido" className="flex-1">
           {children}
         </main>
-        <footer className="border-t border-line bg-surface">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-6 text-sm text-subtle sm:flex-row sm:justify-between">
-            <p>Datos públicos de los portales de investigación de UPV, UV y UC3M.</p>
-            <p>Cada ficha enlaza a su fuente oficial.</p>
-          </div>
-        </footer>
+        <Footer />
       </body>
     </html>
   );
