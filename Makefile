@@ -48,3 +48,9 @@ data-refresh:  ## Pipeline completo a Supabase con el contrato común: scrape ->
 data-openalex:  ## Publicaciones OpenAlex (últimos 5 años) -> CSV del dataset -> carga idempotente (SCRUM-104)
 	uv run python -m pipeline.enrich_openalex $(if $(DATE),--date $(DATE)) $(if $(UNIVERSITIES),--universities $(UNIVERSITIES)) $(if $(LIMIT),--limit $(LIMIT))
 	uv run python -m pipeline.load_publications $(if $(DATE),--date $(DATE)) --database-url "$(DATABASE_URL)"
+
+.PHONY: data-opportunities
+data-opportunities:  ## Oportunidades AEI + BDNS -> data/cache/opportunities -> upsert por (source, url) (SCRUM-107)
+	uv run python -m pipeline.opportunities.aei $(if $(PAGES),--pages $(PAGES))
+	uv run python -m pipeline.opportunities.bdns $(if $(DAYS),--days $(DAYS))
+	uv run python -m pipeline.opportunities.load --database-url "$(DATABASE_URL)"
