@@ -59,3 +59,7 @@ data-opportunities:  ## Oportunidades AEI + BDNS -> data/cache/opportunities -> 
 data-cordis:  ## Proyectos CORDIS (Horizon Europe + H2020) -> CSV del dataset -> carga idempotente (SCRUM-105)
 	uv run python -m pipeline.enrich_cordis $(if $(DATE),--date $(DATE)) $(if $(UNIVERSITIES),--universities $(UNIVERSITIES))
 	uv run python -m pipeline.cordis_load $(if $(DATE),--date $(DATE)) --database-url "$(DATABASE_URL)"
+
+.PHONY: etl
+etl:  ## ETL programado (SCRUM-113): todas las etapas; ARGS="--only opportunities" o "--skip scrape" (docs/desarrollo/etl.md)
+	uv run python -m pipeline.etl $(if $(DATE),--date $(DATE)) $(ARGS)
