@@ -84,3 +84,17 @@ export const EXAMPLE_QUERIES = [
   "Economía digital",
   "Computación cuántica",
 ];
+
+/** Nombres cortos de los ODS (Agenda 2030), para filtros y etiquetas. */
+export const SDG_LABEL: Record<number, string> = {
+  1: "Fin de la pobreza", 2: "Hambre cero", 3: "Salud y bienestar", 4: "Educación de calidad",
+  5: "Igualdad de género", 6: "Agua limpia y saneamiento", 7: "Energía asequible", 8: "Trabajo decente",
+  9: "Industria e innovación", 10: "Reducción de desigualdades", 11: "Ciudades sostenibles",
+  12: "Producción responsable", 13: "Acción por el clima", 14: "Vida submarina",
+  15: "Ecosistemas terrestres", 16: "Paz y justicia", 17: "Alianzas",
+};
+
+export const OPPORTUNITY_TYPE_LABEL: Record<string, string> = {
+  phd: "Doctorado", postdoc: "Postdoc", contract: "Contrato", grant: "Ayuda",
+  internship: "Prácticas", scholarship: "Beca", other: "Otra",
+};

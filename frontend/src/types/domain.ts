@@ -1,5 +1,5 @@
 // Valores permitidos por los CHECK de db/create_schema.sql. supabase gen types los genera como `string`,
-// así que se definen aquí (y no en supabase.ts, que se regenera).
+// asÃ­ que se definen aquÃ­ (y no en supabase.ts, que se regenera).
 export type GroupType = "group" | "institute" | "department" | "centre" | "other";
 export type MemberRole = "director" | "member" | "collaborator" | "unknown";
 
@@ -87,9 +87,44 @@ export type CompareSelection = { id: string; name: string; hint?: string };
 export type ChatIntent = "recommend" | "compare" | "opportunities";
 export type TopicAffinity = "alta" | "media" | "baja";
 
-/** `comparison` de /chat: lo mismo que GET /compare más el tema, la afinidad con él y la conclusión. */
+/** `comparison` de /chat: lo mismo que GET /compare mÃ¡s el tema, la afinidad con Ã©l y la conclusiÃ³n. */
 export type ChatComparison = CompareResponse & {
   topic: string | null;
   topic_affinity: Record<string, TopicAffinity>;
   conclusion: string;
+// --- SCRUM-117: explorador y ficha de grupo (lecturas de Supabase) ---
+/** Datos mÃ­nimos para dibujar el espÃ©cimen de un grupo y filtrar en el explorador. */
+export type GroupSpecimenSummary = {
+  id: number;
+  area: string | null;
+  active: boolean;
+  lines: number;
+  researchers: number;
+  publications: number;
+  /** ODS mÃ¡s frecuente entre sus lÃ­neas (null si ninguna estÃ¡ clasificada). */
+  sdg: number | null;
+  /** Todos los ODS de sus lÃ­neas, sin repetir. */
+  sdgs: number[];
+};
+
+export type GroupPublicationItem = {
+  id: number;
+  title: string;
+  year: number | null;
+  venue: string | null;
+  doi: string | null;
+  url: string | null;
+  cited_by_count: number;
+};
+
+export type GroupProjectItem = {
+  id: number;
+  title: string;
+  acronym: string | null;
+  programme: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  url: string | null;
+  source: string;
+  role: string;
 };
