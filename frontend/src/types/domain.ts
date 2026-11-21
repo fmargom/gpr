@@ -1,5 +1,5 @@
 // Valores permitidos por los CHECK de db/create_schema.sql. supabase gen types los genera como `string`,
-// asÃ­ que se definen aquÃ­ (y no en supabase.ts, que se regenera).
+// así que se definen aquí (y no en supabase.ts, que se regenera).
 export type GroupType = "group" | "institute" | "department" | "centre" | "other";
 export type MemberRole = "director" | "member" | "collaborator" | "unknown";
 
@@ -87,13 +87,14 @@ export type CompareSelection = { id: string; name: string; hint?: string };
 export type ChatIntent = "recommend" | "compare" | "opportunities";
 export type TopicAffinity = "alta" | "media" | "baja";
 
-/** `comparison` de /chat: lo mismo que GET /compare mÃ¡s el tema, la afinidad con Ã©l y la conclusiÃ³n. */
+/** `comparison` de /chat: lo mismo que GET /compare más el tema, la afinidad con él y la conclusión. */
 export type ChatComparison = CompareResponse & {
   topic: string | null;
   topic_affinity: Record<string, TopicAffinity>;
   conclusion: string;
+};
 // --- SCRUM-117: explorador y ficha de grupo (lecturas de Supabase) ---
-/** Datos mÃ­nimos para dibujar el espÃ©cimen de un grupo y filtrar en el explorador. */
+/** Datos mínimos para dibujar el espécimen de un grupo y filtrar en el explorador. */
 export type GroupSpecimenSummary = {
   id: number;
   area: string | null;
@@ -101,9 +102,9 @@ export type GroupSpecimenSummary = {
   lines: number;
   researchers: number;
   publications: number;
-  /** ODS mÃ¡s frecuente entre sus lÃ­neas (null si ninguna estÃ¡ clasificada). */
+  /** ODS más frecuente entre sus líneas (null si ninguna está clasificada). */
   sdg: number | null;
-  /** Todos los ODS de sus lÃ­neas, sin repetir. */
+  /** Todos los ODS de sus líneas, sin repetir. */
   sdgs: number[];
 };
 
