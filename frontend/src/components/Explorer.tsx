@@ -2,8 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, type SearchResponse, searchGroups } from "@/lib/api";
-import { CITIES, GROUP_TYPE_FILTERS, GROUP_TYPE_LABEL, UNIVERSITIES } from "@/lib/labels";
+import { ApiError, type SearchMode, type SearchResponse, searchGroups } from "@/lib/api";
+import { CITIES, GROUP_TYPE_FILTERS, GROUP_TYPE_LABEL, SEARCH_MODES, UNIVERSITIES } from "@/lib/labels";
 import { ResultCard } from "./ResultCard";
 import { SearchBox } from "./SearchBox";
 import { EmptyState, ErrorState, ResultSkeleton } from "./States";
@@ -27,6 +27,8 @@ export function Explorer() {
   const universities = params.getAll("university");
   const cities = params.getAll("city");
   const types = params.getAll("type");
+  const modeParam = params.get("mode");
+  const mode: SearchMode = SEARCH_MODES.some((m) => m.value === modeParam) ? (modeParam as SearchMode) : "hybrid";
   const page = Math.max(1, Number(params.get("page")) || 1);
   const key = params.toString();
 
@@ -42,7 +44,15 @@ export function Explorer() {
     setState({ status: "loading", slow: false });
     const slowTimer = setTimeout(() => setState((s) => (s.status === "loading" ? { ...s, slow: true } : s)), SLOW_MS);
     searchGroups(
-      { q, university: universities, city: cities, groupType: types, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      {
+        q,
+        university: universities,
+        city: cities,
+        groupType: types,
+        mode,
+        limit: PAGE_SIZE,
+        offset: (page - 1) * PAGE_SIZE,
+      },
       ctrl.signal,
     )
       .then((data) => setState({ status: "ok", data }))
@@ -105,6 +115,36 @@ export function Explorer() {
               </button>
             )}
           </div>
+          <fieldset>
+            <legend className="text-sm font-medium text-ink">Tipo de búsqueda</legend>
+            <div className="mt-2 flex flex-wrap gap-1.5 lg:flex-col">
+              {SEARCH_MODES.map((m) => (
+                <label
+                  key={m.value}
+                  title={m.hint}
+                  className={`cursor-pointer rounded-md border px-2.5 py-1.5 text-sm ${
+                    mode === m.value ? "border-brand bg-brand-soft text-brand-strong" : "border-line text-muted"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="mode"
+                    value={m.value}
+                    checked={mode === m.value}
+                    onChange={() =>
+                      updateParams((p) => {
+                        if (m.value === "hybrid") p.delete("mode");
+                        else p.set("mode", m.value);
+                        p.delete("page");
+                      })
+                    }
+                    className="sr-only"
+                  />
+                  {m.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <FilterGroup
             legend="Universidad"
             options={UNIVERSITIES.map((u) => ({ value: u.code, label: u.code, title: u.name }))}
@@ -203,7 +243,8 @@ function Results({
           {data.total} {data.total === 1 ? "resultado" : "resultados"} para «{data.query}»
         </h1>
         <p className="text-sm text-subtle">
-          Ordenados por relevancia · {first}–{last}
+          Ordenados por relevancia ({SEARCH_MODES.find((m) => m.value === data.mode)?.label.toLowerCase()}) · {first}–
+          {last}
         </p>
       </div>
       <ol className="space-y-3">

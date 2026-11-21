@@ -1,22 +1,43 @@
-# API del backend: /search, /recommend y /chat (SCRUM-59, SCRUM-79)
+# API del backend: /search, /recommend, /chat, /report y contratos SCRUM-99
 
 Documentación interactiva: `GET /docs` (OpenAPI) en cada entorno. Errores comunes: **422** si la entrada no
 es válida y **503** si la base de datos no está disponible (`{"detail": "Base de datos no disponible"}`).
 
-| Endpoint | Para qué | LLM |
-|---|---|---|
-| `GET /health` | Estado: `{"status", "env", "db": "ok|error|not_configured", "llm": "configured|not_configured"}` | — |
-| `GET /search` | Búsqueda léxica con filtros (explorador) | No |
-| `POST /recommend` | Recomendación con evidencia a partir de un texto | No |
-| `POST /chat` | Asistente conversacional | Gemini (si hay clave) |
+| Endpoint | Para qué | LLM | Ticket |
+|---|---|---|---|
+| `GET /health` | Estado: `{"status", "env", "db", "llm", "embeddings"}` | — | SCRUM-57 |
+| `GET /search` | Búsqueda léxica, semántica o híbrida con filtros (explorador) | No | SCRUM-79, 45 |
+| `POST /recommend` | Recomendación con score desglosado, perfil y evidencia | No | SCRUM-59, 47–49 |
+| `POST /chat` | Asistente conversacional | Gemini (si hay clave) | SCRUM-59, 52, 53, 55, 82 |
+| `POST /report` | Informe narrativo con datos para las gráficas | Gemini (si hay clave) | SCRUM-84 |
+
+`/health`: `db` = `ok | error | not_configured`; `llm` = `configured | not_configured`;
+`embeddings` = `ready | loading | disabled | error`.
+
+## GET /search
+
+`q` (2–200 caracteres), filtros `university`, `city`, `group_type`, `limit` (1–50), `offset` y **`mode`**:
+
+| `mode` | Qué hace |
+|---|---|
+| `lexical` (por defecto) | Palabras de la consulta en nombre, descripción, área y líneas (`search_lexical`) |
+| `semantic` | Similitud coseno entre el embedding de la consulta y los de líneas y grupos (`search_semantic_groups`); devuelve los grupos con similitud ≥ 0,80 y el `score` reescalado a 0–1 |
+| `hybrid` | El recomendador sin perfil: 60 % semántica + 40 % léxica. Es el modo por defecto del explorador |
+
+La respuesta incluye el `mode` realmente usado: sin modelo de embeddings, `semantic` e `hybrid` degradan a
+`lexical`. `matched_fields` puede incluir `semantic` (coincide por significado) y cada línea de `matched_lines`
+lleva `match: "lexical" | "semantic"`. Tiempo de respuesta en local con el modelo cargado: 10–20 ms.
 
 ## POST /recommend
 
 ```json
-{"q": "visión por computador", "university": ["UPV"], "city": ["Valencia"], "group_type": ["group"], "limit": 5}
+{"q": "ciencia de datos aplicada a la aviación", "university": null, "city": null, "group_type": null,
+ "limit": 5, "skills": ["Python"], "preferred_city": ["Valencia"], "mobility": false}
 ```
 
-`q` de 2 a 500 caracteres; `limit` de 1 a 20 (5 por defecto). Respuesta: `{query, total, mode: "lexical", recommendations: [...]}`.
+`q` de 2 a 500 caracteres; `limit` de 1 a 20. `skills`, `preferred_city` y `mobility` son el perfil: ajustan el
+orden, no filtran. Respuesta: `{query, total, mode: "hybrid" | "lexical", weights_version, weights, recommendations}`.
+Variables, pesos y evidencia: [recomendador.md](recomendador.md).
 
 ## POST /chat
 
@@ -24,59 +45,115 @@ es válida y **503** si la base de datos no está disponible (`{"detail": "Base 
 {"messages": [{"role": "user", "content": "Busco grupos de ciencia de datos aplicada a la aviación"}]}
 ```
 
-- 1 a 20 mensajes, cada uno de 1 a 2000 caracteres, `role` `user` o `assistant`; el último debe ser del usuario.
-- Respuesta: `{reply, recommendations: [...], mode: "llm" | "lexical", search_query}`.
-  - `mode: "llm"`: Gemini interpretó la consulta y redactó la respuesta.
-  - `mode: "lexical"`: sin LLM (no hay clave o Gemini falló); búsqueda con el texto literal y respuesta de plantilla.
-  - `search_query`: lo que se pasó al recomendador, p. ej. `(ciencia de datos | data science | …) + (aviación | aviation | …)`.
+1 a 20 mensajes de 1 a 2000 caracteres, `role` `user` o `assistant`; el último debe ser del usuario.
+
+| Campo de la respuesta | Contenido |
+|---|---|
+| `reply` | Texto del asistente. Cita cada grupo como `**Nombre** [n]` |
+| `recommendations[]` | Hasta 5 recomendaciones (mismo formato que `/recommend`) |
+| `sources[]` | `{n, group_id, group_name, university_code, url}`: fuente oficial de cada cita `[n]` (SCRUM-53) |
+| `mode` | `llm`: Gemini interpretó y redactó. `lexical`: sin LLM (texto literal y plantilla) |
+| `status` | `ok`, `no_results` o `off_topic` (SCRUM-55) |
+| `suggestions[]` | Temas para reformular cuando no hay resultados o la consulta no es del dominio |
+| `search_query` | Lo que se pasó al recomendador (trazabilidad) |
+| `profile` | Perfil estructurado extraído de la conversación (SCRUM-52); `null` sin LLM |
+| `missing_fields[]` | Datos del perfil que faltan: `interest`, `education`, `skills`, `location`, `goal` |
+| `report_ready`, `report_request` | Si hay información suficiente para el informe, el cuerpo listo para `POST /report` (SCRUM-82) |
 
 ### Flujo
 
-1. **Interpretar** (Gemini, salida JSON): de 1 a 3 *conceptos* que el grupo debe cubrir a la vez (técnica + dominio),
-   cada uno con sinónimos y traducciones al castellano, valenciano e inglés; filtro de universidad si el usuario lo pide;
-   `on_topic: false` para saludos (no se busca).
-2. **Recomendar** (SQL, sin LLM): `search_concepts` (`db/search.sql`) ordena por conceptos cubiertos, después por
-   co-ocurrencia (una misma línea o el texto del grupo cubre todos) y después por intensidad (`ts_rank`).
-3. **Redactar** (Gemini, texto): recibe la conversación y la lista de resultados; solo puede citar esos grupos y no
-   escribe URLs (las tarjetas ya enlazan la ficha oficial).
+1. **Interpretar** (Gemini, JSON validado con Pydantic): conceptos de búsqueda con sinónimos y traducciones,
+   filtro de universidad si el usuario lo pide, `on_topic`, idioma y **perfil**: `interest_area`, `education`,
+   `skills`, `location`, `preferred_cities`, `mobility`, `goal`. Lo que el usuario no ha dicho es `null` o `[]`;
+   además, `ground_profile` descarta cualquier valor que no comparta palabras con sus mensajes.
+2. **Recomendar** (sin LLM): `ranking.rank` con conceptos, semántica y perfil.
+3. **Redactar** (Gemini, texto): recibe los resultados, el estado y las sugerencias. Solo puede citar esos grupos,
+   con `[n]`, y no escribe URLs. `validate_reply` descarta la respuesta si contiene una URL, una cita que no existe
+   o un nombre en negrita que no es un grupo recuperado; entonces se responde con la plantilla.
+
+### Información suficiente para el informe (SCRUM-82)
+
+`report_ready` es `true` cuando hay resultados, se conoce el interés y se cumple una de estas condiciones:
+
+- se conocen al menos **2 de estos 4 datos**: formación, skills, ubicación o movilidad, objetivo;
+- el usuario pide expresamente el informe.
+
+Mientras no se cumple, el asistente termina su respuesta con **una** pregunta sobre el primer dato que falta.
+
+### Sin resultados y fuera de dominio (SCRUM-55)
+
+- `off_topic`: el LLM detecta que no se piden grupos (saludos, recetas…). No se busca.
+- `no_results`: ningún grupo tiene evidencia suficiente (ver [recomendador.md](recomendador.md)). No se muestra
+  ninguna tarjeta y la respuesta lo dice con franqueza.
+- En los dos casos `suggestions` trae 2–4 temas, que la interfaz muestra como botones.
 
 El ranking nunca lo hace el LLM (D-20). Si Gemini falla, el chat degrada en vez de dar error (D-21).
 
-## Recomendación (común a /recommend y /chat)
+## POST /report
+
+Contrato completo en [informe-contrato.md](informe-contrato.md).
+
+## Contratos con datos fijos (SCRUM-99)
+
+Endpoints **stub**: devuelven datos fijos realistas para que el frontend trabaje en paralelo. La forma de la
+respuesta es el contrato; la implementación real (consultas a la BD, SCRUM-98) la sustituirá sin cambiarla.
+Modelos Pydantic en `backend/app/universities.py`, `compare.py` y `opportunities.py`; tipos TypeScript
+equivalentes en `frontend/src/types/domain.ts`.
+
+### GET /universities
+
+Lista de `University`: `code`, `name`, `short_name`, `city`, `region`, `website`, `ror_id`, `latitude`,
+`longitude`, `image_url`, `image_credit`, `logo_url`, `groups` (grupos activos).
+
+### GET /universities/{code}/stats
+
+`code` sin distinguir mayúsculas; 404 si no existe.
 
 ```json
-{
-  "group_id": 123, "group_name": "…", "acronym": null, "group_type": "group",
-  "university_code": "UC3M", "university_name": "…", "city": "Madrid",
-  "official_url": "https://…", "score": 2.61,
-  "affinity": "alta", "explanation": "Trabaja en «Air Traffic Control (ATC)».",
-  "tags": ["Air Traffic Control (ATC)"],
-  "matched_fields": ["line.name"],
-  "matched_lines": [{"line_id": 456, "name": "Air Traffic Control (ATC)", "score": 0.1}]
-}
+{"code": "UPV", "name": "Universitat Politècnica de València",
+ "kpis": {"groups": 67, "lines": 1121, "researchers": 1890, "publications": 4210, "projects": 312},
+ "top_areas": [{"label": "Ingeniería", "count": 24}],
+ "sdg": [{"sdg": 9, "count": 310}],
+ "cities": [{"label": "Valencia", "count": 58}],
+ "group_types": [{"label": "institute", "count": 41}]}
 ```
 
-- `affinity`: relativa al mejor resultado (≥ 66 % alta, ≥ 33 % media, si no baja).
-- `explanation` y `tags` salen de la evidencia (líneas y campos que coinciden), no del LLM.
-- `group_id` es el id de la BD que usa `/grupos/[id]` en el frontend.
+### GET /compare?ids=
+
+2–4 ids distintos separados por comas, todos del mismo tipo: códigos de universidad (`ids=UPV,UV`) o ids
+numéricos de grupo (`ids=101,202`). Respuesta `{"kind": "university" | "group", "items": [CompareItem]}`;
+cada `CompareItem` trae `id`, `name`, `university_code`, `city`, `kpis` (en grupos, sin `groups`), `top_areas`
+y `sdg`. 422 si hay menos de 2 o más de 4, o si se mezclan tipos; 404 si alguno no existe.
+
+### GET /opportunities?group_id=&q=
+
+Ambos parámetros opcionales. `group_id` devuelve solo oportunidades ligadas a ese grupo, ordenadas por `score`
+(afinidad 0–1); `q` busca en título, organización y descripción sin distinguir mayúsculas ni acentos.
+Respuesta `{"total": n, "items": [Opportunity]}` con los campos de la tabla `opportunity`: `type`
+(`phd`, `postdoc`, `contract`, `grant`, `internship`, `scholarship`, `other`), `title`, `organization`,
+`description`, `eligibility`, `level`, `location`, `deadline` (ISO), `status` (`open`, `upcoming`, `closed`),
+`url`, `source`, `group_ids` y `score`.
 
 ## Configuración
 
 | Variable | Por defecto | |
 |---|---|---|
-| `GEMINI_API_KEY` | — | Google AI Studio. Sin ella, `/chat` funciona en modo `lexical` |
+| `GEMINI_API_KEY` | — | Google AI Studio. Sin ella, `/chat` y `/report` funcionan con plantillas |
 | `GEMINI_MODEL` | `gemini-3.5-flash` | |
 | `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Se usa si el principal da 429/5xx o timeout |
 | `LLM_TIMEOUT_S` | `20` | Por llamada |
+| `EMBEDDINGS_ENABLED` | `true` | `false`: búsqueda y recomendador solo léxicos |
+| `EMBEDDING_THREADS` | `1` | Hilos de ONNX Runtime |
+| `GPR_MODEL_DIR` | `models/` | Carpeta del modelo de embeddings (en la imagen Docker: `/app/models`) |
 
 La clave va en `.env` (local) y como secreto en Render (`sync: false`); nunca en el repositorio ni en el frontend.
 
 ## Evaluación
 
 ```bash
-uv run python -m evaluation.run --system lexical     # /search
-uv run python -m evaluation.run --system concepts    # recuperación del asistente (necesita GEMINI_API_KEY)
+uv run python -m evaluation.run --system lexical|semantic|hybrid|concepts|recommender
+uv run python -m evaluation.final --check-urls     # todos los sistemas + trazabilidad + duplicados
+uv run python -m evaluation.hallucination          # test de alucinaciones (usa Gemini)
 ```
 
-Resultados del 2026-11-08 (relevancia ≥ 1): léxica P@5 0,375 · MRR 0,766; asistente P@5 ≈ 0,50–0,53 · MRR ≈ 0,88–0,94
-(la interpretación del LLM varía ligeramente entre ejecuciones; temperatura 0 en la interpretación).
+Resultados en [docs/evaluacion/](../evaluacion/): recomendador P@5 0,575 · P@10 0,388 · MRR 0,938 (relevancia ≥ 1).

@@ -1,0 +1,397 @@
+"""Motor de recomendación (SCRUM-11): variables (SCRUM-46), ranking con score desglosado (SCRUM-47),
+ajuste por perfil (SCRUM-48) y evidencia de cada recomendación (SCRUM-49).
+
+El orden lo decide siempre este módulo, de forma determinista; el LLM no ordena ni añade grupos (D-06, D-20).
+
+Variables (todas entre 0 y 1; documentadas en docs/desarrollo/recomendador.md):
+
+| Variable   | Qué mide                                                                    | Fuente                         |
+|------------|-----------------------------------------------------------------------------|--------------------------------|
+| `semantic` | Similitud semántica entre el interés y las líneas/el grupo (coseno)         | embeddings en pgvector         |
+| `lexical`  | Coincidencia de los términos de la consulta en las líneas y en el grupo     | `search_concepts`/`search_lexical` |
+| `skills`   | Cuántas skills del perfil aparecen en las líneas del grupo (texto o sentido) | líneas + embeddings            |
+| `location` | Encaje con la ciudad preferida y la movilidad del perfil                    | `university.city`              |
+
+score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ, solo sobre las variables aplicables: si el perfil no trae skills o
+ubicación, esas variables no cuentan y su peso se reparte entre las demás.
+
+Las estructuras generalistas (institutos, departamentos, centros: `group_type != 'group'`) multiplican el score
+por STRUCTURE_FACTOR (SCRUM-109) para que no tapen a los grupos concretos; las aportaciones se escalan igual.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+from .db import DatabaseUnavailable
+from .embeddings import to_pgvector
+
+log = logging.getLogger("gpr.ranking")
+
+# --- Versión de pesos (SCRUM-47). Cualquier cambio sube la versión y se anota en docs/desarrollo/recomendador.md
+WEIGHTS_VERSION = "w-2026.11-v2"
+# Semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR en el benchmark (docs/evaluacion/).
+WEIGHTS: dict[str, float] = {"semantic": 0.45, "lexical": 0.30, "skills": 0.15, "location": 0.10}
+COMPONENTS = tuple(WEIGHTS)
+# SCRUM-109: institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej.
+# VRAIN). Su score se multiplica por este factor: siguen apareciendo si son lo más afín, pero un grupo concreto
+# con un encaje parecido pasa delante. 0,85 resta ~10 puntos a una estructura con 70 %.
+STRUCTURE_FACTOR = 0.85
+
+# El modelo E5 da cosenos comprimidos (~0,75–0,90): se reescalan a 0–1 con estos dos puntos, medidos en el
+# corpus (mediana de un grupo cualquiera ≈ 0,78; mejor grupo de las consultas del benchmark ≈ 0,85–0,88).
+SEM_LOW, SEM_HIGH = 0.78, 0.88
+SKILL_SEM_LOW, SKILL_SEM_HIGH = 0.80, 0.88
+LEXICAL_HALF = 1.0  # score léxico de texto literal que equivale a 0,5 (saturación s / (s + 1))
+SEM_CANDIDATES = 30
+LEX_CANDIDATES = 50
+MAX_SKILLS = 6
+# Un grupo sin coincidencia de texto entra solo por similitud si supera SEM_ONLY_MIN. Si NINGÚN grupo coincide
+# por texto, se exige una similitud claramente alta (SEM_ALONE_MIN): así una consulta ajena al catálogo no
+# devuelve los "vecinos más cercanos" como si fueran recomendaciones (SCRUM-55).
+SEM_ONLY_MIN = 0.82
+SEM_ALONE_MIN = 0.85
+AFFINITY_HIGH, AFFINITY_MEDIUM = 0.60, 0.40
+
+CITIES = ("Valencia", "Madrid")
+City = Literal["Valencia", "Madrid"]
+Affinity = Literal["alta", "media", "baja"]
+
+
+class Profile(BaseModel):
+    """Perfil estructurado del usuario (SCRUM-52). Lo que el usuario no ha dicho es `null` o lista vacía."""
+
+    interest_area: str | None = Field(default=None, max_length=300, description="Tema o área de interés")
+    education: str | None = Field(default=None, max_length=200, description="Formación o titulación")
+    skills: list[str] = Field(default_factory=list, description="Competencias o técnicas que domina")
+    location: str | None = Field(default=None, max_length=120, description="Dónde vive o dónde prefiere investigar")
+    preferred_cities: list[City] = Field(default_factory=list, description="Ciudades del catálogo que prefiere")
+    mobility: bool | None = Field(default=None, description="¿Está dispuesto a cambiar de ciudad?")
+    goal: str | None = Field(default=None, max_length=200, description="Objetivo: doctorado, TFM, colaboración…")
+
+    @field_validator("interest_area", "education", "location", "goal", mode="before")
+    @classmethod
+    def _blank_is_null(cls, v):
+        if v is None:
+            return None
+        v = " ".join(str(v).split())
+        return v if v and v.lower() not in {"null", "none", "n/a", "desconocido", "unknown", "-"} else None
+
+    @field_validator("skills", mode="before")
+    @classmethod
+    def _clean_skills(cls, v):
+        out: list[str] = []
+        for s in v or []:
+            s = " ".join(str(s).split())[:60]
+            if s and s.lower() not in {x.lower() for x in out}:
+                out.append(s)
+        return out[:12]
+
+    @field_validator("preferred_cities", mode="before")
+    @classmethod
+    def _known_cities(cls, v):
+        return [c for c in dict.fromkeys(v or []) if c in CITIES]
+
+
+class Components(BaseModel):
+    semantic: float | None = None
+    lexical: float | None = None
+    skills: float | None = None
+    location: float | None = None
+
+
+class LineEvidence(BaseModel):
+    line_id: int
+    name: str
+    score: float
+    match: Literal["lexical", "semantic"] = "lexical"
+
+
+class SkillEvidence(BaseModel):
+    skill: str
+    matched: bool
+    score: float
+    line: str | None = Field(default=None, description="Línea del grupo donde aparece o que más se le parece")
+
+
+class LocationEvidence(BaseModel):
+    city: str
+    preferred: bool
+    mobility: bool | None
+
+
+class Evidence(BaseModel):
+    """Por qué se recomienda el grupo: qué líneas coinciden, con qué intereses o skills, y la fuente oficial."""
+
+    interest: str | None = None
+    lines: list[LineEvidence] = []
+    skills: list[SkillEvidence] = []
+    location: LocationEvidence | None = None
+    source_url: str
+
+
+def rescale(value: float | None, low: float, high: float) -> float:
+    if value is None:
+        return 0.0
+    return max(0.0, min(1.0, (value - low) / (high - low)))
+
+
+def lexical_component(score: float, n_concepts: int | None) -> float:
+    """Normaliza el score léxico a 0–1. Con conceptos (search_concepts) el máximo teórico es k + 0,99."""
+    if score <= 0:
+        return 0.0
+    if n_concepts:
+        return min(1.0, score / (n_concepts + 0.99))
+    return score / (score + LEXICAL_HALF)
+
+
+def location_component(city: str, profile: Profile | None) -> float | None:
+    """1 si el grupo está en una ciudad preferida. Si no: 0,5 con movilidad, 0,25 si no se sabe y 0 sin ella.
+    None (no aplica) si el perfil no dice dónde quiere investigar."""
+    if profile is None or not profile.preferred_cities:
+        return None
+    if city in profile.preferred_cities:
+        return 1.0
+    return 0.5 if profile.mobility is True else 0.0 if profile.mobility is False else 0.25
+
+
+def combine(components: Components) -> tuple[float, dict[str, float]]:
+    """Score total y aportación de cada variable (las aportaciones suman el score)."""
+    values = {k: getattr(components, k) for k in COMPONENTS}
+    total_weight = sum(WEIGHTS[k] for k, v in values.items() if v is not None)
+    if total_weight == 0:
+        return 0.0, {}
+    contributions = {k: WEIGHTS[k] * v / total_weight for k, v in values.items() if v is not None}
+    return sum(contributions.values()), contributions
+
+
+def structure_factor(group_type: str | None) -> float:
+    """1 para un grupo de investigación; STRUCTURE_FACTOR para institutos, departamentos, centros u otros."""
+    return 1.0 if group_type in (None, "group") else STRUCTURE_FACTOR
+
+
+def apply_structure(total: float, contributions: dict[str, float], factor: float) -> tuple[float, dict[str, float]]:
+    """Aplica el factor al score y a cada aportación, de modo que las aportaciones sigan sumando el score."""
+    return total * factor, {k: v * factor for k, v in contributions.items()}
+
+
+def affinity_of(score: float) -> Affinity:
+    score = round(score, 2)  # la etiqueta se decide con el mismo porcentaje que ve el usuario
+    return "alta" if score >= AFFINITY_HIGH else "media" if score >= AFFINITY_MEDIUM else "baja"
+
+
+LEXICAL_SQL = """
+SELECT group_id, group_name, acronym, group_type, university_code, university_name, city, official_url,
+       score, matched_fields, matched_lines, total_count
+FROM search_lexical(%(q)s, %(universities)s, %(cities)s, %(limit)s, %(offset)s, %(group_types)s)
+"""
+CONCEPTS_SQL = """
+SELECT group_id, group_name, acronym, group_type, university_code, university_name, city, official_url,
+       score, matched_fields, matched_lines, total_count
+FROM search_concepts(%(concepts)s::jsonb, %(universities)s, %(cities)s, %(limit)s, %(group_types)s)
+"""
+SEMANTIC_SQL = """
+SELECT group_id, group_name, acronym, group_type, university_code, university_name, city, official_url,
+       score, matched_lines, total_count
+FROM search_semantic_groups(%(vec)s::extensions.vector, %(universities)s::text[], %(cities)s::text[],
+                            %(limit)s::int, %(offset)s::int, %(group_types)s::text[], %(min_score)s::real)
+"""
+SCORES_SQL = "SELECT group_id, score FROM gpr_semantic_scores(%s::extensions.vector, %s::bigint[])"
+LINES_SQL = (
+    "SELECT group_id, line_id, name, score FROM gpr_semantic_lines(%s::extensions.vector, %s::bigint[], %s::int)"
+)
+SKILL_TEXT_SQL = """
+SELECT DISTINCT ON (l.group_id, s.ord) l.group_id, s.ord::int AS ord, l.name
+FROM unnest(%(skills)s::text[]) WITH ORDINALITY AS s(term, ord)
+JOIN research_line l ON l.search_tsv @@ gpr_term_tsquery(s.term)
+WHERE l.group_id = ANY(%(ids)s::bigint[]) AND gpr_term_tsquery(s.term) IS NOT NULL
+ORDER BY l.group_id, s.ord, ts_rank(l.search_tsv, gpr_term_tsquery(s.term)) DESC
+"""
+
+
+class Ranked(BaseModel):
+    """Resultado del recomendador para un grupo (sin textos de presentación)."""
+
+    group_id: int
+    group_name: str
+    acronym: str | None
+    group_type: str
+    university_code: str
+    university_name: str
+    city: str
+    official_url: str
+    score: float
+    components: Components
+    contributions: dict[str, float]
+    structure_factor: float = 1.0
+    matched_fields: list[str]
+    evidence: Evidence
+
+
+class RankResult(BaseModel):
+    results: list[Ranked]
+    total: int
+    mode: Literal["lexical", "semantic", "hybrid"]
+    weights_version: str = WEIGHTS_VERSION
+
+
+def rank(
+    pool,
+    embedder,
+    *,
+    query: str,
+    concepts: list[list[str]] | None = None,
+    profile: Profile | None = None,
+    universities: list[str] | None = None,
+    cities: list[str] | None = None,
+    group_types: list[str] | None = None,
+    limit: int = 5,
+    offset: int = 0,
+) -> RankResult:
+    """Candidatos (léxicos ∪ semánticos) -> variables -> score ponderado -> evidencia de los `limit` primeros.
+
+    `embedder=None` (modelo no disponible) degrada a un ranking solo léxico.
+    """
+    if pool is None:
+        raise DatabaseUnavailable("DATABASE_URL no configurada")
+    filters = {"universities": universities, "cities": cities, "group_types": group_types}
+    interest = (profile.interest_area if profile and profile.interest_area else query).strip()
+    skills = (profile.skills if profile else [])[:MAX_SKILLS]
+    try:
+        with pool.connection() as conn:
+            # 1. Candidatos léxicos: por conceptos (LLM) o, si no hay o no encuentran nada, por texto literal
+            lex_rows: list[dict] = []
+            n_concepts: int | None = None
+            if concepts:
+                params = {"concepts": json.dumps(concepts, ensure_ascii=False), "limit": LEX_CANDIDATES}
+                lex_rows = conn.execute(CONCEPTS_SQL, params | filters).fetchall()
+                n_concepts = len(concepts) if lex_rows else None
+            if not lex_rows:
+                params = {"q": query, "limit": LEX_CANDIDATES, "offset": 0}
+                lex_rows = conn.execute(LEXICAL_SQL, params | filters).fetchall()
+            candidates: dict[int, dict] = {r["group_id"]: dict(r) for r in lex_rows}
+            lex_score = {r["group_id"]: lexical_component(r["score"], n_concepts) for r in lex_rows}
+
+            # 2. Candidatos semánticos y similitud de todos los candidatos
+            sem_raw: dict[int, float] = {}
+            sem_lines: dict[int, list[dict]] = {}
+            vectors = None
+            if embedder is not None:
+                vectors = embedder.encode([interest, *skills], kind="query")
+                qvec = to_pgvector(vectors[0])
+                params = {"vec": qvec, "limit": SEM_CANDIDATES, "offset": 0, "min_score": SEM_LOW}
+                for r in conn.execute(SEMANTIC_SQL, params | filters).fetchall():
+                    sem_raw[r["group_id"]] = r["score"]
+                    sem_lines[r["group_id"]] = r["matched_lines"] or []
+                    if r["group_id"] not in candidates:
+                        candidates[r["group_id"]] = dict(r) | {"matched_fields": [], "matched_lines": []}
+                missing = [g for g in candidates if g not in sem_raw]
+                if missing:
+                    for r in conn.execute(SCORES_SQL, (qvec, missing)).fetchall():
+                        sem_raw[r["group_id"]] = r["score"]
+            ids = list(candidates)
+
+            # 3. Skills del perfil: aparece el término en una línea (1,0) o se parece por significado
+            skill_scores: dict[int, list[float]] = {g: [0.0] * len(skills) for g in ids}
+            skill_line: dict[tuple[int, int], str] = {}
+            if skills and ids:
+                for r in conn.execute(SKILL_TEXT_SQL, {"skills": skills, "ids": ids}).fetchall():
+                    skill_scores[r["group_id"]][r["ord"] - 1] = 1.0
+                    skill_line[(r["group_id"], r["ord"] - 1)] = r["name"]
+                if vectors is not None:
+                    for k in range(len(skills)):
+                        for r in conn.execute(SCORES_SQL, (to_pgvector(vectors[k + 1]), ids)).fetchall():
+                            s = rescale(r["score"], SKILL_SEM_LOW, SKILL_SEM_HIGH)
+                            if s > skill_scores[r["group_id"]][k]:
+                                skill_scores[r["group_id"]][k] = s
+
+            # 4. Score ponderado
+            scored: list[tuple[float, Components, dict[str, float], dict]] = []
+            sem_only_min = SEM_ONLY_MIN if lex_rows else SEM_ALONE_MIN
+            for gid, row in candidates.items():
+                lex = lex_score.get(gid, 0.0)
+                raw = sem_raw.get(gid)
+                if lex == 0 and (raw or 0) < sem_only_min:
+                    continue  # ni texto ni similitud suficiente: no hay evidencia (SCRUM-55)
+                comp = Components(
+                    semantic=rescale(raw, SEM_LOW, SEM_HIGH) if embedder is not None else None,
+                    lexical=lex,
+                    skills=sum(skill_scores[gid]) / len(skills) if skills else None,
+                    location=location_component(row["city"], profile),
+                )
+                total, contrib = apply_structure(*combine(comp), structure_factor(row.get("group_type")))
+                scored.append((total, comp, contrib, row))
+            scored.sort(key=lambda x: (-x[0], x[3]["group_name"]))
+            total_count = len(scored)
+            page = scored[offset : offset + limit]
+
+            # 5. Evidencia de los resultados que se devuelven
+            page_ids = [row["group_id"] for *_, row in page]
+            if vectors is not None and page_ids:
+                need = [g for g in page_ids if g not in sem_lines]
+                if need:
+                    for r in conn.execute(LINES_SQL, (to_pgvector(vectors[0]), need, 3)).fetchall():
+                        sem_lines.setdefault(r["group_id"], []).append(
+                            {"line_id": r["line_id"], "name": r["name"], "score": r["score"]}
+                        )
+                for k in range(len(skills)):
+                    need = [g for g in page_ids if (g, k) not in skill_line and skill_scores[g][k] > 0]
+                    if need:
+                        for r in conn.execute(LINES_SQL, (to_pgvector(vectors[k + 1]), need, 1)).fetchall():
+                            skill_line[(r["group_id"], k)] = r["name"]
+    except DatabaseUnavailable:
+        raise
+    except Exception as exc:  # psycopg / pool timeout
+        raise DatabaseUnavailable(str(exc)) from exc
+
+    results = []
+    for total, comp, contrib, row in page:
+        gid = row["group_id"]
+        lines = [LineEvidence(**ml, match="lexical") for ml in (row.get("matched_lines") or [])[:3]]
+        seen = {ln.line_id for ln in lines}
+        for ml in sem_lines.get(gid, []):
+            if len(lines) >= 3:
+                break
+            if ml["line_id"] not in seen:
+                lines.append(LineEvidence(**ml, match="semantic"))
+        results.append(
+            Ranked(
+                **{k: row[k] for k in ("group_id", "group_name", "acronym", "group_type", "university_code")},
+                university_name=row["university_name"],
+                city=row["city"],
+                official_url=row["official_url"],
+                score=round(total, 4),
+                components=Components(**{k: None if v is None else round(v, 4) for k, v in comp.model_dump().items()}),
+                contributions={k: round(v, 4) for k, v in contrib.items()},
+                structure_factor=structure_factor(row.get("group_type")),
+                matched_fields=row.get("matched_fields") or [],
+                evidence=Evidence(
+                    interest=interest,
+                    lines=lines,
+                    skills=[
+                        SkillEvidence(
+                            skill=s,
+                            matched=skill_scores[gid][k] >= 0.5,
+                            score=round(skill_scores[gid][k], 4),
+                            line=skill_line.get((gid, k)) if skill_scores[gid][k] >= 0.5 else None,
+                        )
+                        for k, s in enumerate(skills)
+                    ],
+                    location=(
+                        LocationEvidence(
+                            city=row["city"],
+                            preferred=row["city"] in profile.preferred_cities,
+                            mobility=profile.mobility,
+                        )
+                        if profile and profile.preferred_cities
+                        else None
+                    ),
+                    source_url=row["official_url"],
+                ),
+            )
+        )
+    return RankResult(results=results, total=total_count, mode="lexical" if embedder is None else "hybrid")

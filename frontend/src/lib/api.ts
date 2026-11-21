@@ -1,16 +1,26 @@
 /**
- * Cliente tipado del backend FastAPI (búsqueda). URL por entorno: NEXT_PUBLIC_API_URL.
+ * Cliente tipado del backend FastAPI (búsqueda léxica, semántica e híbrida). URL por entorno: NEXT_PUBLIC_API_URL.
  * Los tipos reflejan backend/app/search.py (SearchResponse).
  */
 import type { GroupType } from "@/types/domain";
 import type { UniversityCode } from "./labels";
 
-export type MatchedField = "group.name" | "group.description" | "group.area" | "line.name" | "line.description";
+export type MatchedField =
+  | "group.name"
+  | "group.description"
+  | "group.area"
+  | "line.name"
+  | "line.description"
+  | "semantic";
+
+/** Modo de búsqueda de GET /search (SCRUM-45). El backend degrada a "lexical" si no hay embeddings. */
+export type SearchMode = "lexical" | "semantic" | "hybrid";
 
 export interface MatchedLine {
   line_id: number;
   name: string;
   score: number;
+  match?: "lexical" | "semantic";
 }
 
 export interface SearchResult {
@@ -29,7 +39,7 @@ export interface SearchResult {
 
 export interface SearchResponse {
   query: string;
-  mode: "lexical";
+  mode: SearchMode;
   total: number;
   limit: number;
   offset: number;
@@ -41,6 +51,7 @@ export interface SearchParams {
   university?: string[];
   city?: string[];
   groupType?: string[];
+  mode?: SearchMode;
   limit?: number;
   offset?: number;
 }
@@ -93,6 +104,7 @@ export function buildSearchQuery(p: SearchParams): URLSearchParams {
   p.university?.forEach((u) => qs.append("university", u));
   p.city?.forEach((c) => qs.append("city", c));
   p.groupType?.forEach((t) => qs.append("group_type", t));
+  if (p.mode) qs.set("mode", p.mode);
   if (p.limit) qs.set("limit", String(p.limit));
   if (p.offset) qs.set("offset", String(p.offset));
   return qs;

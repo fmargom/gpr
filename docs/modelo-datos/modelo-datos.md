@@ -164,3 +164,52 @@ Un grupo **sin investigadores** (caso UPV) es válido: la relación es opcional 
 
 - **Léxica:** columna generada `search_tsv` con pesos (A = nombre o acrónimo, B = descripción, C = área o categoría), configuración `simple` (contenido multilingüe) y `unaccent`, más índice GIN.
 - **Semántica:** `embedding vector(384)` en grupos y líneas, con índice HNSW de coseno. La dimensión 384 corresponde a un modelo multilingüe pequeño (p.ej. `paraphrase-multilingual-MiniLM-L12-v2` o `multilingual-e5-small`). **Es provisional** (D-12): si se elige otro modelo, hay que cambiar `vector(384)` y recrear los índices.
+
+## Columnas añadidas en el Sprint 2
+
+Todas con `ADD COLUMN IF NOT EXISTS` en `db/create_schema.sql` (cambios aditivos: la BD es compartida, R-12).
+
+| Tabla | Columna | Tipo | Para qué | Ticket |
+|---|---|---|---|---|
+| `university` | `latitude`, `longitude` | `double precision` | Campus principal, para el mapa del informe | SCRUM-89 |
+| `research_group`, `research_line` | `embedding_model`, `embedding_text_md5` | `text` | Con qué modelo y sobre qué texto se calculó el embedding; evita recalcularlo | SCRUM-44 |
+| `research_group` | `duplicate_of` | `bigint` FK | Grupo que se conserva si este es un duplicado | SCRUM-39 |
+| `researcher` | `duplicate_of` | `bigint` FK | Investigador que se conserva | SCRUM-39 |
+| `research_line` | `quality_flags` | `text[]` | `empty`, `placeholder_description`, `repeated_description` | SCRUM-39 |
+| `research_line` | `sdg`, `sdg_scores` | `smallint[]`, `real[]` | ODS de la línea (1–17) y su puntuación, en el mismo orden; vacío = sin ODS claro | SCRUM-92 |
+
+`embedding vector(384)` se rellena con `pipeline.embed` (modelo `multilingual-e5-small`, D-22). Las columnas nuevas
+de `research_line` y `research_group.duplicate_of` son legibles por la Data API; `embedding` sigue oculta.
+
+Funciones nuevas en `db/search.sql`: `search_semantic_groups`, `gpr_semantic_scores` y `gpr_semantic_lines`
+(SCRUM-45). `search_lexical` y `search_concepts` no cambian.
+
+## Sprint 3: vigencia, proyectos, publicaciones y oportunidades (SCRUM-126, SCRUM-98)
+
+Todo aditivo en `db/create_schema.sql` (`CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`). RLS de solo
+lectura pública en todas las tablas nuevas (`db/rls.sql`); `embedding` de `project` y `opportunity` queda oculto.
+
+```mermaid
+erDiagram
+    RESEARCH_GROUP ||--o{ GROUP_PROJECT : ""
+    PROJECT ||--o{ GROUP_PROJECT : ""
+    RESEARCH_GROUP ||--o{ GROUP_PUBLICATION : ""
+    PUBLICATION ||--o{ GROUP_PUBLICATION : ""
+    RESEARCHER ||--o{ RESEARCHER_PUBLICATION : ""
+    PUBLICATION ||--o{ RESEARCHER_PUBLICATION : ""
+    OPPORTUNITY ||--o{ OPPORTUNITY_GROUP : ""
+    RESEARCH_GROUP ||--o{ OPPORTUNITY_GROUP : ""
+```
+
+| Tabla / columna | Clave natural | Notas |
+|---|---|---|
+| `university.image_url`, `image_credit`, `logo_url` | — | Solo imágenes con licencia libre; `image_credit` obligatorio si hay imagen. `latitude`/`longitude` ya existían (SCRUM-89) |
+| `research_group.active`, `last_seen_at` | — | `pipeline.load` marca `active = false` los grupos que ya no vienen en la fuente de su universidad (SCRUM-126) |
+| `project` | (`source`, `external_id`) | CORDIS, AEI… `programme`, fechas, `budget_eur`, `embedding vector(384)` |
+| `group_project` | (`group_id`, `project_id`) | `role`: `coordinator` \| `participant` \| `unknown` |
+| `publication` | `openalex_id` o `doi` (únicos; al menos uno) | OpenAlex: `year`, `venue`, `pub_type`, `cited_by_count` |
+| `group_publication` | (`group_id`, `publication_id`) | |
+| `researcher_publication` | (`researcher_id`, `publication_id`) | `author_position` (1 = primer autor) |
+| `opportunity` | (`source`, `url`) | `type`: `phd` \| `postdoc` \| `contract` \| `grant` \| `internship` \| `scholarship` \| `other`; `status`: `open` \| `upcoming` \| `closed`; `deadline`, `level`, `eligibility`, `embedding vector(384)` |
+| `opportunity_group` | (`opportunity_id`, `group_id`) | `score` de afinidad (0..1) |
+| `source_record` | (`entity_type`, `entity_id`, `source_name`, `source_url`) | Trazabilidad multi-fuente: `retrieved_at` y `raw_hash` (sha256 del registro crudo) |

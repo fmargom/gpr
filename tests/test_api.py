@@ -10,7 +10,13 @@ from backend.app.main import create_app
 
 
 def client_for(database_url: str | None) -> TestClient:
-    settings = Settings(_env_file=None, app_env="test", database_url=database_url, cors_origins="http://front.test")
+    settings = Settings(
+        _env_file=None,
+        app_env="test",
+        database_url=database_url,
+        cors_origins="http://front.test",
+        embeddings_enabled=False,
+    )
     return TestClient(create_app(settings))
 
 
@@ -19,7 +25,13 @@ def test_health_without_db():
     with client_for(None) as c:
         r = c.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "env": "test", "db": "not_configured", "llm": "not_configured"}
+    assert r.json() == {
+        "status": "ok",
+        "env": "test",
+        "db": "not_configured",
+        "llm": "not_configured",
+        "embeddings": "disabled",
+    }
 
 
 def test_cors_only_allows_frontend():
@@ -127,3 +139,39 @@ def test_search_filters_by_group_type(seeded_db):
     assert {r["group_type"] for r in inst["results"]} == {"institute"}
     assert {r["group_type"] for r in grp["results"]} == {"group"}
     assert both["total"] == all_["total"] == inst["total"] + grp["total"]
+
+
+# --- SCRUM-112: /ready y X-Request-ID -----------------------------------------------------------
+def test_ready_with_db_down_is_503():
+    settings = Settings(
+        _env_file=None,
+        app_env="test",
+        database_url="postgresql://nobody:x@127.0.0.1:1/none?connect_timeout=1",
+        gemini_api_key="fake-key",
+        embeddings_enabled=False,
+    )
+    with TestClient(create_app(settings, llm=object())) as c:
+        r = c.get("/ready")
+    assert r.status_code == 503
+    body = r.json()
+    assert body["status"] == "not_ready"
+    assert body["checks"]["db"].startswith("error")
+    assert body["checks"]["llm"] == "configured"
+    assert "fake-key" not in r.text
+
+
+def test_ready_without_db_or_llm_is_503():
+    with client_for(None) as c:
+        r = c.get("/ready")
+    assert r.status_code == 503
+    assert r.json()["checks"] == {"db": "not_configured", "llm": "not_configured"}
+
+
+def test_request_id_is_propagated_or_generated():
+    with client_for(None) as c:
+        echoed = c.get("/health", headers={"X-Request-ID": "abc-123"})
+        generated = c.get("/health")
+        invalid = c.get("/health", headers={"X-Request-ID": "bad id with spaces"})
+    assert echoed.headers["X-Request-ID"] == "abc-123"
+    assert len(generated.headers["X-Request-ID"]) == 32
+    assert invalid.headers["X-Request-ID"] != "bad id with spaces"

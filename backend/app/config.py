@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash"
     gemini_fallback_model: str | None = "gemini-3.5-flash-lite"  # si el principal está saturado (429/503)
     llm_timeout_s: float = 20.0
+    # Embeddings (SCRUM-43/45): modelo local con ONNX Runtime. Si no está descargado o se desactiva,
+    # la búsqueda y el recomendador funcionan solo con la parte léxica.
+    embeddings_enabled: bool = True
+    embedding_threads: int = 1
 
     @field_validator("cors_origins", mode="before")
     @classmethod

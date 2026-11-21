@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <title>grupoM. Redes y Middleware</title>
+	<meta charset="utf-8">
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="Generator" content="Vualà 7. Universidad de Alicante." />
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="grupoM. Redes y Middleware">
+	<meta name="keywords" content="">
+	<meta name="author" content=". Universidad de Alicante">
+<!--
+	<link href='http://fonts.googleapis.com/css?family=Lato:400,300,300italic,400italic,700,700italic,900' rel='stylesheet' type='text/css'>
+	<link href='http://fonts.googleapis.com/css?family=Roboto:400,300,300italic,700,700italic,900italic,900,500,400italic,500italic,100italic,100' rel='stylesheet' type='text/css'>
+	<link href='http://fonts.googleapis.com/css?family=Roboto+Condensed:400,300,300italic,400italic,700,700italic' rel='stylesheet' type='text/css'>
+-->
+  
+
+  <link href="https://web.ua.es/es/comun/documentos/gestadm/plantilla5/css/bootstrap-min.css" rel="stylesheet" type="text/css" />
+  <link href="https://web.ua.es/es/comun/documentos/gestadm/plantilla5/css/bootstrap-theme-min.css" rel="stylesheet" type="text/css" />
+  <link href="https://web.ua.es/es/comun/documentos/gestadm/plantilla7/css/layout.css" rel="stylesheet" type="text/css" />
+  <link href="https://web.ua.es/es/comun/documentos/gestadm/plantilla5/css/jquery-mmenu-all.css" rel="stylesheet" type="text/css" />
+  <link href="https://web.ua.es/es/comun/documentos/gestadm/plantilla5/css/jquery-mmenu-positioning.css" rel="stylesheet" type="text/css" />
+  <link href="https://web.ua.es/es/comun/documentos/gestadm/plantilla5/css/jquery-mmenu-pagedim.css" rel="stylesheet" type="text/css" />
+  <link href="https://web.ua.es/es/comun/documentos/gestadm/plantilla7/css/estilos.css" rel="stylesheet" type="text/css" />
+    
+        
+    <link href="/curriculum-breve/Content/bootstrap-theme.min.css" rel="stylesheet" />
+    
+    <link href="/curriculum-breve/Content/grupos.css?version=3" rel="stylesheet" />
+    <link href="/curriculum-breve/Content/font-awesome-4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+    
+    
+    <script src="/curriculum-breve/Scripts/jquery-1.11.1.min.js"></script>
+    <script src="/curriculum-breve/Scripts/bootstrap.min.js"></script>
+    <script src="/curriculum-breve/Scripts/grupos.js?version=4"></script>
+    
+
+    
+    <link href="/curriculum-breve/Content/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+
+    
+
+</head>
+<body>
+<a href="#cuerpo" class="saltar-apartados">Ir a cuerpo</a>
+
+
+<!-- MÓVIL -->
+<div id="wrapperMenuInicio">
+<nav id="menuMovil" class="menuMovilTercerNivel">
+	<ul>
+
+<!-- Menú móvil Vualà -->
+	<li class="menuMovilBlanco">
+        
+    </li>
+<li class="menuMovilBlanco">
+
+</li>
+
+<!-- Fin Menú móvil Vualà -->
+
+		
+		        
+	</ul>
+</nav>
+</div>
+
+<div id="wrapperZonaBuscadorCabecera" class="Fixed">
+		<div id="contenedorMenuMovil" class="container container-fluid">
+			
+			<img alt="Logo UA" id="logoUAMovil" src="https://web.ua.es/secciones-ua/images/movil/logo-ua2x.jpg" width="170" height="29">
+			
+
+            </div>
+            
+    </div>
+
+    
+<!-- Fin Móvil -->
+
+<!-- CABECERA -->
+<div class="uaheader" id="header">
+<!-- FRANJA 1 -->
+	<div id="header1">
+				<div class="container container-fluid">
+				  <div class="row">
+				  		
+				  		<div class="col-md-7 col-xs-9" id="header1Derecha">
+                        <div id="parteHeaderIdiomas">
+														    <span class="activo">ESPAÑOL</span>
+																					    · <a href="/curriculum-breve/grp/ca/grupom-xarxes-i-middleware/431">VALENCIÀ</a>
+																				     										· <a href="/curriculum-breve/grp/en/grupom-networks-and-middleware/431">ENGLISH</a>
+						     													  		</div>
+					  		<div id="desplegableIdiomas">
+								<label for="idioma" class="sr-only sr-only-focusable">IDIOMA</label>
+					  			<select name="idioma" id="idioma">
+					  				<option value="">IDIOMA</option>
+					  				<option value="/curriculum-breve/grp/es/grupom-redes-y-middleware/431">ESPAÑOL</option>
+					  				<option value="/curriculum-breve/grp/ca/grupom-xarxes-i-middleware/431">VALENCIÀ</option>
+					  				<option value="/curriculum-breve/grp/en/grupom-networks-and-middleware/431">ENGLISH</option>
+					  			</select>
+					  		</div>
+
+				  		</div>
+				  	</div>
+				</div>
+	</div>
+
+
+
+
+<!-- FRANJA 2 -->
+	<div id="header2">
+                <a href="#header3" class="saltar-apartados">Ir a cabecera3</a>
+				<div class="container container-fluid">
+				  <div class="row">
+				  		<div class="col-md-6  col-xs-4">
+                            <a href="https://www.ua.es/es/index.html"><img alt="Logo UA" id="logoUA" src="https://web.ua.es/secciones-ua/images/layout/logo-ua.jpg" width="275"></a>
+				  		</div>
+				  		<div class="col-md-6  col-xs-8">
+				  			<ul id="iconosHeader2">
+				  				<li>
+                                    
+                                      <!--<a id="iconoinnooua" target="_blank" href="http://innoua.ua.es/">Oferta tecnológica</a>-->
+				  				</li>
+				  			</ul>
+				  		</div>
+				  </div>
+				 </div>
+	</div>
+
+<!-- FRANJA 3 -->
+<div id="headerNivel3" class="pestanya02 foto">
+	<div id="containerGeneralNivel3" class="container container-fluid">		
+	   <div id="contenedor1Nivel3" class="row">
+			<span class="pestanyaSeccion">Grupos de investigaci&#243;n</span>
+	   </div>
+	   <div id="contenedor2Nivel3" class="row">
+			<span class="subtituloSeccionNivel3">&nbsp;</span>
+			<span class="tituloSeccionNivel3">grupoM. Redes y Middleware</span>			
+		</div>
+	</div>
+</div> <!-- fin headerNivel3 -->
+
+<!-- opciones de 2º nivel: desplegables -->
+	
+						<div id="subHeaderNivel3_1" class="subheaderNivel3" style="z-index: 1;">
+
+						</div>
+
+</div> <!-- UA HEADER -->
+
+<!-- móvil: pestaña color, imagen cabecera y título -->
+    <div id="headerNivel3" class="headerNivel3Movil pestanya02">
+        <div id="containerGeneralNivel3" class="container container-fluid">
+            <div id="contenedor1Nivel3" class="row">
+                <span class="pestanyaSeccion">Grupos de investigaci&#243;n</span>
+            </div>
+            <div id="contenedor2Nivel3" class="row imagen">                
+                <span class="subtituloSeccionNivel3">&nbsp;</span>
+                <span id="jsTxtSitio" class="tituloSeccionNivel3">grupoM. Redes y Middleware</span>
+                <div class="clearer"></div>
+            </div>
+        </div>
+    </div>
+    
+    
+
+    
+    
+    <div class="carousel slide" id="carousel-example-generic" data-ride="carousel">
+        <ol class="carousel-indicators">
+            <li data-target="#carousel-example-generic" data-slide-to="0" class=""></li>
+            <li data-target="#carousel-example-generic" data-slide-to="1" class=""></li>
+            <li data-target="#carousel-example-generic" data-slide-to="2" class="active"></li>
+            <li data-target="#carousel-example-generic" data-slide-to="3" class=""></li>
+            <li data-target="#carousel-example-generic" data-slide-to="4" class=""></li>
+            <li data-target="#carousel-example-generic" data-slide-to="5" class=""></li>
+            <li data-target="#carousel-example-generic" data-slide-to="6" class=""></li>
+            <li data-target="#carousel-example-generic" data-slide-to="7" class=""></li>
+            <li data-target="#carousel-example-generic" data-slide-to="8" class=""></li>
+        </ol>
+        <div class="carousel-inner" role="listbox">
+            <div class="item active">
+                <img alt="First slide [900x500]" src="/curriculum-breve/Content/Banners/investiga1.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Second slide [900x500]" src="/curriculum-breve/Content/Banners/investiga2.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Third slide [900x500]" src="/curriculum-breve/Content/Banners/investiga3.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Third slide [900x500]" src="/curriculum-breve/Content/Banners/investiga4.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Third slide [900x500]" src="/curriculum-breve/Content/Banners/investiga5.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Third slide [900x500]" src="/curriculum-breve/Content/Banners/investiga6.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Third slide [900x500]" src="/curriculum-breve/Content/Banners/investiga7.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Third slide [900x500]" src="/curriculum-breve/Content/Banners/investiga8.jpg" data-holder-rendered="true">
+            </div>
+            <div class="item">
+                <img alt="Third slide [900x500]" src="/curriculum-breve/Content/Banners/investiga9.jpg" data-holder-rendered="true">
+            </div>
+        </div>
+        <a href="#carousel-example-generic" class="left carousel-control" role="button" data-slide="prev"><span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span><span class="sr-only">Previous</span> </a><a href="#carousel-example-generic" class="right carousel-control" role="button" data-slide="next"><span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span><span class="sr-only">Next</span> </a>
+
+</div>
+    
+
+
+    <!-- CONTENIDO -->
+
+		<div id="contenido" class="container container-fluid"><br />
+					<!--<h1 class="textoTituloPagina">grupoM. Redes y Middleware</h1>-->
+                                        
+
+
+
+<div class="row">
+
+    
+    <div class="col-md-3 marcoIz">
+            <div class="row">
+                <div class="col-xs-12" style="text-align:center;">
+                    <img id="fotoGrupo" class="foto img-rounded" src="/curriculum-breve/GrpConfiguracion/getImg?cg=431" height="100" alt="@*@(persona.Nombre)*@" />
+
+                </div>
+            </div>
+        <h2 class="subSeccionSubrayada2">
+            Datos generales
+            <span class="detalleSubrayado2">
+            </span>
+        </h2>
+        <div class="row">
+            <div class="col-md-4">
+                <strong>
+                    &#193;rea de conocimiento:
+                </strong>
+            </div>
+            <div class="col-md-8">
+Ingenier&#237;a y Arquitectura<br />             </div>
+            
+        </div>
+        <div class="row" style="margin-top:4px;">
+            <div class="col-md-4">
+                <strong>
+                    Responsable:
+                </strong>
+            </div>
+            <div class="col-md-8">
+                    <a href="https://cvnet.cpd.ua.es/curriculum-breve/es/macia-perez-francisco/3892" target="_blank"
+                       title="Curr&#237;culum breve de  MACI&#193; P&#201;REZ , FRANCISCO ">
+                        MACI&#193; P&#201;REZ , FRANCISCO 
+                    </a>
+
+            </div>
+        </div>
+        <div class="row" style="margin-top:4px;">
+            <div class="col-md-4">
+                <strong>
+                    Web:
+                </strong>
+            </div>
+            <div class="col-md-8">
+                <a href="http://www.dtic.ua.es/grupoM" target="_blank">
+                    http://www.dtic.ua.es/grupoM
+                </a>
+            </div>
+        </div>
+        <div class="row" style="margin-top:4px;">
+            <div class="col-md-4">
+                <strong>
+                    E-mail:
+                </strong>
+            </div>
+            <div class="col-md-8">
+                <a href="mailto:info.grupom@dtic.ua.es">info.grupom@dtic.ua.es</a>
+            </div>
+
+        </div>
+        <div class="row" style="margin-top:4px;">
+            <div class="col-md-4">
+                <strong>
+                    Tel&#233;fono:
+                </strong>
+            </div>
+            <div class="col-md-8">
+                    <span>+34 965903400 x 1205</span>
+            </div>
+        </div>
+
+        <h2 class="subSeccionSubrayada2">
+            Memorias
+            <span class="detalleSubrayado2">
+            </span>
+        </h2>
+        <div class="form-group ac">
+            <!-- <img alt="" src="https://web.ua.es/es/grupos-inv/imagenes/gestadm/pdf-icon.png" style="width: 22px;" title="" />
+            <a href="https://cv1.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2018/9317338.pdf" style="vertical-align: middle;"
+            target="_blank">
+                Memoria 2018
+            </a>
+            -->
+            Memoria anual
+            <br />
+            <select class="form-control input-sm" id="sel1" name="sel1"><option value="">Selecciona un a&#241;o...</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2025/431.pdf">2025</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2024/431.pdf">2024</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2023/431.pdf">2023</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2022/431.pdf">2022</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2021/431.pdf">2021</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2020/431.pdf">2020</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2019/431.pdf">2019</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2018/431.pdf">2018</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2017/431.pdf">2017</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2016/431.pdf">2016</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2015/431.pdf">2015</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2014/431.pdf">2014</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2013/431.pdf">2013</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2012/431.pdf">2012</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2011/431.pdf">2011</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2010/431.pdf">2010</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2009/431.pdf">2009</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2008/431.pdf">2008</option>
+<option value="http://aplicacionesua.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/2007/431.pdf">2007</option>
+</select>
+        </div>
+    </div>
+
+
+
+    <!-- parte derecha-->
+    <div class="col-md-9 marcoDe">
+
+        <!-- Nav tabs -->
+        <ul class="nav nav-tabs tituloTabGr" id="myGrTabs">
+            <li class="active">
+                <a href="#lineas" id="tab1" aria-controls="lineas" aria-expanded="true" role="tab" data-toggle="tab">
+                    L&#237;neas investigaci&#243;n
+                </a>
+            </li>
+            <li>
+                <a href="#oferta" id="tab2" aria-controls="oferta" role="tab" data-toggle="tab">
+                    Oferta investigadora
+                </a>
+            </li>
+            <li>
+                <a href="#produccion" id="tab3" aria-controls="produccion" role="tab" data-toggle="tab">
+                    Producci&#243;n cient&#237;fica
+                </a>
+            </li>
+            <li>
+                <a href="#proyectos" id="tab4" aria-controls="proyectos" role="tab" data-toggle="tab">
+                    Proyectos
+                </a>
+            </li>
+            <li>
+                <a href="#personal" id="tab5" aria-controls="personal" role="tab" data-toggle="tab">
+                    Personal investigador
+                </a>
+            </li>
+        </ul>
+
+        <!-- Tab panes -->
+        <div class="tab-content" id="myTabContentGr">
+
+            <!-- Líneas de investigación-->
+            <div class="tab-pane fade in active contenidoTab" id="lineas" role="tabpanel" aria-labelledby="lineas">
+                
+
+                 
+
+
+<div>
+
+    <ul class="vinyeta_7_2">
+            <li>
+                        <strong> Inform&#225;tica Industrial y Rob&#243;tica </strong><br />
+                        <span style="white-space:pre-line"> </span>
+
+            </li>
+    </ul>
+    <p>
+            &nbsp;
+    </p>
+
+</div>
+
+            </div>
+
+            <div class="tab-pane fade contenidoTab" id="oferta" role="tabpanel" aria-labelledby="oferta">
+                
+
+
+
+<div>
+    <ul class="vinyeta_7_1">
+
+        <li>
+            <a href="#capacidades">
+                Servicios que ofrecen
+            </a>
+        </li>
+        <li>
+            <a href="#resultados">
+               Resultados
+            </a>
+        </li>
+        <li>
+            <a href="#infraestructura">
+                Infraestructura relevante disponible
+            </a>
+        </li>
+    </ul>
+    <p>
+        &nbsp;
+    </p>
+    <h2 class="subSeccionSubrayada3" id="capacidades">
+        Servicios que ofrecen
+        <span class="detalleSubrayado3">
+        </span>
+    </h2>
+    <p style="white-space:pre-line">
+      <p>* Soluciones para la gesti&oacute;n de las Tecnolog&iacute;as de la Informaci&oacute;n (TI), especialmente en los aspectos de autogesti&oacute;n, alta disponibilidad y seguridad en sistemas distribuidos. * Soluciones para la aplicaci&oacute;n a los elementos de producci&oacute;n (como la maquinaria industrial) de las modelos, t&eacute;cnicas y herramientas de gesti&oacute;n y autogesti&oacute;n empleadas para gestionar las TI. Todo ello, bajo modelos que permitan su alineamiento con el modelo de negocio de la organizaci&oacute;n. * Soluciones para el desarrollo de grandes aplicaciones de red en entornos distribuidos basadas en modelos y arquitecturas SOA, tecnolog&iacute;as como Web Services y herramientas y marcos de desarrollo como J2EE o .NET Framework. * Desarrollo de sistemas embebidos para el control y la gesti&oacute;n de equipos de red, desde Servidores de red, pasando por PCs y dispositivos m&oacute;viles, hasta los equipos industriales o los dispositivos del hogar.</p>
+    </p>
+    <p>
+        &nbsp;
+    </p>
+    <p style="text-align: right;">
+        <a class="topIcon" href="#top">
+            <span class="glyphicon glyphicon-menu-up">
+            </span>
+            &nbsp;
+        </a>
+    </p>
+
+    <h2 class="subSeccionSubrayada3" id="resultados">
+        Resultados
+        <span class="detalleSubrayado3">
+        </span>
+    </h2>
+
+    <p style="white-space:pre-line">GAIA: Sistema para la gestión de alta disponibilidad capaz de gestionar, configurar, recuperar o reinstalar cualquier equipo de red, de forma proactiva, automática, con independencia de su arquitectura, sistema operativo o de su ubicación.
+
+
+
+
+WoLI: Dispositivo de red que proporciona un servicio para el encendido remoto de equipos desde Internet. Este dispositivo es de muy reducidas dimensiones y proporciona el servicio sin necesidad de mantenimiento con tan sólo conectarlo a nuestra red de computadores tanto en el hogar como en los negocios.
+
+
+</p>
+    <p>
+        &nbsp;
+    </p>
+    <p style="text-align: right;">
+        <a class="topIcon" href="#top">
+            <span class="glyphicon glyphicon-menu-up">
+            </span>
+            &nbsp;
+        </a>
+    </p>
+
+    <h2 class="subSeccionSubrayada3" id="infraestructura">
+        Infraestructura relevante disponible
+        <span class="detalleSubrayado3">
+        </span>
+    </h2>
+    
+        <p> Sin datos. </p>
+    <p style="text-align: right;">
+        <a class="topIcon" href="#top">
+            <span class="glyphicon glyphicon-menu-up">
+            </span>
+            &nbsp;
+        </a>
+    </p>
+
+</div>
+
+
+            </div>
+
+            <div class="tab-pane fade contenidoTab" id="proyectos" role="tabpanel" aria-labelledby="proyectos">
+                
+
+
+ <!--Buscador-->
+
+<div class="row tituloBuscar">
+    <div class="col-sm-12">
+        <h2 class="subSeccionSubrayada3">
+            Proyectos
+            <span class="mas">
+                <a class="extender" href="#" id="muestraBuscadorP" onclick="return false;" style="float: right;">
+                    <span class="glyphicon glyphicon-plus-sign">
+                    </span>
+                    Ver buscador
+                </a>
+            </span>
+            <span class="detalleSubrayado3">
+            </span>
+        </h2>
+    </div>
+</div>
+
+<div class="container-fluid" id="miniBuscadorP">
+    <div class="panel panel-default" style="margin-top: 10px;">
+        <div class="panel-body">
+            <form action="#" class="horizontal-form">
+                <div class="row col-md-12" style="margin-bottom:18px;">
+                    <div class="col-md-3"><label>Tipo de proyecto</label></div>
+                    <div class="col-md-3 ">
+                        <div class="form-check form-check-inline">
+                            <label class="form-check-label">
+                                <input checked="checked" class="form-check-input" id="cbPrPublicos" type="checkbox" value="option1" />
+                               P&#250;blicos
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check form-check-inline">
+                            <label class="form-check-label">
+                                <input checked="checked" class="form-check-input" id="cbPrCompetitivos" type="checkbox" value="option2" />
+                                Competitivos
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-check form-check-inline">
+                            <label class="form-check-label">
+                                <input checked="checked" class="form-check-input" id="cbPrEuropeos" type="checkbox" value="option3" />
+                                Europeos
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="margin-top: 10px;">
+                    <div class="form-group col-md-6">
+                        <label class="col-form-label col-md-3" for="inputText2" style="text-align: right;">
+                            Desde
+                        </label>
+                        <div class="col-md-8 date input-group" id="datetimepicker1">
+                            <input class="form-control input-sm" id="dateDesde2" placeholder="dd/mm/yyyy" style="width: 100%;" type="text" />
+                            <span class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label class="col-form-label col-md-3" for="inputText3" style="text-align: right;">
+                            Hasta
+                        </label>
+                        <div class="col-md-8 date input-group" id="datetimepicker2">
+                            <input class="form-control input-sm" id="dateHasta2" placeholder="dd/mm/yyyy" style="width: 100%;" type="text" />
+                            <span class="input-group-addon">
+                                <span class="glyphicon glyphicon-calendar"></span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12" style="margin-top: 10px;">
+                        <div class="input-group">
+                            <input id="inputProyectos" class="form-control" placeholder="Buscar..." type="text" />
+                            <span class="input-group-btn">
+                                <button class="btn btn-primary" type="button" id="buscarProyectos">
+                                    <span class="glyphicon glyphicon-search">
+                                    </span>
+                                </button>
+                            </span>
+                        </div>
+                        <!-- /input-group -->
+                    </div>
+                    <!-- /.col-sm-12 -->
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!--fin buscador-->
+
+<script type="text/javascript" charset="utf-8">
+    
+
+</script>
+
+                <div id="listaProyectos">
+                    
+
+<div id="cargandoProyectos">
+    
+    
+    <!-- Participacion en proyectos -->
+
+        <div id="proyectos" class="cajaTitulos"><strong>PARTICIPACI&#211;N EN PROYECTOS DE INVESTIGACI&#211;N (DESTACADOS)</strong>     </div>
+        <!--Primero públicos (por orden Europeos, Nacionales y Autonómicos). Si no llega a 5, sacar los de Universidad y Contratos -->
+        <div id="ulProyectos">
+            <ul id="listadoProyectos" class="listado">
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Advanced tools for Behavioural Change in energy consumption for Higher Education Stakeholders</span><br />
+                        <strong>Referencia:</strong> 2024-1-IT02-KA220-HED-000248190
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>EUROPEAN COMMISSION<br />
+                        <strong>Fecha de inicio: </strong>01/10/2024<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>31/03/2027 <br />
+                        
+
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">CONCESIÓN DIRECTA GVA Valencia Region Digital Innovation Hub</span><br />
+                        <strong>Referencia:</strong> GVA INNDIH
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>GENERALITAT VALENCIANA<br />
+                        <strong>Fecha de inicio: </strong>01/01/2025<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>31/12/2025 <br />
+                        
+
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Valencia Region Digital Innovation Hub</span><br />
+                        <strong>Referencia:</strong> 101083002
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>EUROPEAN COMMISSION<br />
+                        <strong>Fecha de inicio: </strong>01/01/2023<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>31/12/2025 <br />
+                        
+
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Mantenimiento preventivo de infraestructuras digitales mediante la aplicación de Inteligencia Artificial para el diagnóstico y predicción de anomalías</span><br />
+                        <strong>Referencia:</strong> PID2023-152566OB-I00
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+No <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES<br />
+                        <strong>Fecha de inicio: </strong>01/09/2024<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>31/12/2027 <br />
+                        
+
+                            <div id="imagenLogo">
+
+                                <a href="https://www.aei.gob.es/convocatorias/buscador-convocatorias/proyectos-generacion-conocimiento-2023" target="_blank">
+                                    <img src="/curriculum-breve/configuracion/File?id=2024/00896/001&p=5350.166" style="max-width:100%">
+                                </a>
+                            </div>
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Estancia en Universidad de Minho, Portugal</span><br />
+                        <strong>Referencia:</strong> PRX24/00366
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+No <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES<br />
+                        <strong>Fecha de inicio: </strong>01/09/2026<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>31/12/2026 <br />
+                        
+
+                            <div id="imagenLogo">
+
+                                <a href="https://www.ciencia.gob.es/Convocatorias/2024/EPD2024.html" target="_blank">
+                                    <img src="/curriculum-breve/configuracion/File?id=2026/00018/001&p=5350.166" style="max-width:100%">
+                                </a>
+                            </div>
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Predicción de la forma del cuerpo humano mediante técnicas de visión artificial y deep learning</span><br />
+                        <strong>Referencia:</strong> VALGRAIPRE-2022-001
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+No <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>ESCOLA POSTGRAU I XARXA DE CENTRES D INVESTIGACIO EN INTELIGENCIA ARTIFICIAL FUNDACIO CV<br />
+                        <strong>Fecha de inicio: </strong>01/01/2023<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>31/12/2024 <br />
+                        
+
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Elderly Wellness Artificial Intelligence</span><br />
+                        <strong>Referencia:</strong> ICAR23-06
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+No <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>FUNDACION ICAR<br />
+                        <strong>Fecha de inicio: </strong>01/01/2023<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>31/12/2023 <br />
+                        
+
+                            <div id="imagenLogo">
+
+                                <a href="https://icarfundacion.com/noticias/publicaciones/programa-ayudas-icar-2023-envejecimiento-financiacion-proyectos/" target="_blank">
+                                    <img src="/curriculum-breve/configuracion/File?id=2023/00910/001&p=5350.166" style="max-width:100%">
+                                </a>
+                            </div>
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Plataforma para publicación y consumo de datos abiertos para cuidad inteligente.</span><br />
+                        <strong>Referencia:</strong> TIN2016-78103-C2-2-R
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+No <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>MINISTERIO DE ECONOMIA Y EMPRESA<br />
+                        <strong>Fecha de inicio: </strong>30/12/2016<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>29/12/2020 <br />
+                        
+
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Sistema automático de corte  de patrones y control de calidad en tiempo real,  mediante visión artificial en fabricación textil.</span><br />
+                        <strong>Referencia:</strong> 1FD97-0614
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+No <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>MINISTERIO DE EDUCACION<br />
+                        <strong>Fecha de inicio: </strong>01/03/1999<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>28/02/2001 <br />
+                        
+
+                    </li>
+                    <li>
+                        <strong>Denominaci&#243;n del proyecto: </strong><span class="tit">Phoenix Computing. Modelos de gestión semántica de las TIC</span><br />
+                        <strong>Referencia:</strong> TIN2006-04081
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Competitivo: </strong>
+S&#237; <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>Europeo: </strong>
+No <br />                            </div>
+                            <div class="col-md-4">
+                                <strong>P&#250;blico: </strong>
+S&#237; <br />                            </div>
+                        </div>
+
+                            <strong>Entidad/es financiadora/s: </strong>MINISTERIO DE EDUCACION<br />
+                        <strong>Fecha de inicio: </strong>01/10/2006<br />
+                        <strong>Fecha de finalizaci&#243;n: </strong>30/10/2009 <br />
+                        
+
+                    </li>
+            </ul>
+        </div>
+</div>
+
+
+<script>
+
+    $(document).ready(function(){
+
+        var pageSizeP = parseInt(10);
+        var pagActualP = parseInt(1);
+        var pagTotalesP = parseInt(1);
+        var idioma = 'es';
+        var pagAnteriorP=1;
+
+        var totalProyectos = parseInt(10);
+
+        if(totalProyectos>0){
+
+        var startPageP = parseInt(pagActualP - 2); // - 5;
+        var endPageP = parseInt(pagActualP + 2);   //4;
+
+        // $('.page-item').not('.active').on("click", function () {
+        //$('.page-item').not('.disabled').on("click",function () {
+
+        $(document).off("click",'#paginarProyectos > .pagination > .page-item:not(.disabled):not(.active)').on("click",'#paginarProyectos > .pagination > .page-item:not(.disabled):not(.active)',function () {
+
+            if(totalProyectos>0){
+
+            //$('.page-item:not(.disabled):not(.active)').unbind("click");
+            //console.log("proyectos "+ endPageP);
+            //console.log("idioma "+ idioma);
+
+            if($(this).attr("id")=="firstP"){
+                pagActualP = 1;
+            }else if($(this).attr("id")=="previousP"){
+
+                //console.log("pag ante "+pagAnteriorP );
+                pagActualP = parseInt(pagAnteriorP)-1;
+                if(pagActualP<1){
+                    pagActualP=1;
+                }
+               // pagActual = $(['"data-num='+pagAnterior+'"']).prev().children().attr('data-num');
+
+            }else if($(this).attr("id")=="nextP"){
+
+                pagActualP = parseInt(pagAnteriorP)+1;
+
+                if(pagActualP>pagTotalesP){
+                    pagActualP=parseInt(pagTotalesP);
+                }
+               // pagActual = $(['data-num=pagAnterior']).next().children().attr('data-num');
+
+            }else if($(this).attr("id")=="lastP"){
+                pagActualP = pagTotalesP;
+
+            }else{
+                pagActualP = $(this).children().attr('data-num');
+            }
+
+            //console.log("pag actual "+pagActualP);
+
+                //var pru = new Array();
+           // var prueba=null;
+           // if (totalProyectos > 0) {
+           //     prueba = False?null:Html.Raw(jsonP);
+  //          }
+            //var prueba = [{"NombreEntidadPublica":"EUROPEAN COMMISSION","NombreProyecto":"Advanced tools for Behavioural Change in energy consumption for Higher Education Stakeholders","Tipo":"Proyectos Internacionales","FechaFin":"\/Date(1806444000000)\/","FechaIni":"\/Date(1727733600000)\/","Importe":"54015","FlgCompetitivo":true,"FlgEuropeo":true,"FlgPublico":true,"Codigo":"2024/00972/001","Mostrar":true,"DescripcionWeb":"Advanced tools for Behavioural Change in energy consumption for Higher Education Stakeholders  -  EUROPEAN COMMISSION -   01/10/2024 - 31/03/2027 - Proyectos Internacionales","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"2024-1-IT02-KA220-HED-000248190","TieneLogo":false},{"NombreEntidadPublica":"GENERALITAT VALENCIANA","NombreProyecto":"CONCESIÓN DIRECTA GVA Valencia Region Digital Innovation Hub","Tipo":"Proyectos Internacionales","FechaFin":"\/Date(1767135600000)\/","FechaIni":"\/Date(1735686000000)\/","Importe":"69900","FlgCompetitivo":true,"FlgEuropeo":true,"FlgPublico":true,"Codigo":"2023/00148/017","Mostrar":true,"DescripcionWeb":"CONCESIÓN DIRECTA GVA Valencia Region Digital Innovation Hub  -  GENERALITAT VALENCIANA -   01/01/2025 - 31/12/2025 - Proyectos Internacionales","TipoParticipa":"","WebConvocatoria":"C(2021) 7911","RefConvocatoria":"GVA INNDIH","TieneLogo":false},{"NombreEntidadPublica":"EUROPEAN COMMISSION","NombreProyecto":"Valencia Region Digital Innovation Hub","Tipo":"Proyectos Internacionales","FechaFin":"\/Date(1767135600000)\/","FechaIni":"\/Date(1672527600000)\/","Importe":"69879,03","FlgCompetitivo":true,"FlgEuropeo":true,"FlgPublico":true,"Codigo":"2023/00148/003","Mostrar":true,"DescripcionWeb":"Valencia Region Digital Innovation Hub  -  EUROPEAN COMMISSION -   01/01/2023 - 31/12/2025 - Proyectos Internacionales","TipoParticipa":"","WebConvocatoria":"C(2021) 7911","RefConvocatoria":"101083002","TieneLogo":false},{"NombreEntidadPublica":"MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES","NombreProyecto":"Mantenimiento preventivo de infraestructuras digitales mediante la aplicación de Inteligencia Artificial para el diagnóstico y predicción de anomalías","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1830207600000)\/","FechaIni":"\/Date(1725141600000)\/","Importe":"111875","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2024/00896/001","Mostrar":true,"DescripcionWeb":"Mantenimiento preventivo de infraestructuras digitales mediante la aplicación de Inteligencia Artificial para el diagnóstico y predicción de anomalías  -  MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES -   01/09/2024 - 31/12/2027 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://www.aei.gob.es/convocatorias/buscador-convocatorias/proyectos-generacion-conocimiento-2023","RefConvocatoria":"PID2023-152566OB-I00","TieneLogo":true},{"NombreEntidadPublica":"MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES","NombreProyecto":"Estancia en Universidad de Minho, Portugal","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1798671600000)\/","FechaIni":"\/Date(1788213600000)\/","Importe":"11328","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2026/00018/001","Mostrar":true,"DescripcionWeb":"Estancia en Universidad de Minho, Portugal  -  MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES -   01/09/2026 - 31/12/2026 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://www.ciencia.gob.es/Convocatorias/2024/EPD2024.html","RefConvocatoria":"PRX24/00366","TieneLogo":true},{"NombreEntidadPublica":"ESCOLA POSTGRAU I XARXA DE CENTRES D INVESTIGACIO EN INTELIGENCIA ARTIFICIAL FUNDACIO CV","NombreProyecto":"Predicción de la forma del cuerpo humano mediante técnicas de visión artificial y deep learning","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1735599600000)\/","FechaIni":"\/Date(1672527600000)\/","Importe":"48000","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2023/00044/001","Mostrar":true,"DescripcionWeb":"Predicción de la forma del cuerpo humano mediante técnicas de visión artificial y deep learning  -  ESCOLA POSTGRAU I XARXA DE CENTRES D INVESTIGACIO EN INTELIGENCIA ARTIFICIAL FUNDACIO CV -   01/01/2023 - 31/12/2023 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://valgrai.eu/#grants","RefConvocatoria":"VALGRAIPRE-2022-001","TieneLogo":false},{"NombreEntidadPublica":"FUNDACION ICAR","NombreProyecto":"Elderly Wellness Artificial Intelligence","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1703977200000)\/","FechaIni":"\/Date(1672527600000)\/","Importe":"34500","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2023/00910/001","Mostrar":true,"DescripcionWeb":"Elderly Wellness Artificial Intelligence  -  FUNDACION ICAR -   01/01/2023 - 31/12/2023 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://icarfundacion.com/noticias/publicaciones/programa-ayudas-icar-2023-envejecimiento-financiacion-proyectos/","RefConvocatoria":"ICAR23-06","TieneLogo":true},{"NombreEntidadPublica":"MINISTERIO DE ECONOMIA Y EMPRESA","NombreProyecto":"Plataforma para publicación y consumo de datos abiertos para cuidad inteligente.","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1609196400000)\/","FechaIni":"\/Date(1483052400000)\/","Importe":"71874","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2016/00509/001","Mostrar":true,"DescripcionWeb":"Plataforma para publicación y consumo de datos abiertos para cuidad inteligente.  -  MINISTERIO DE ECONOMIA Y EMPRESA -   30/12/2016 - 29/12/2019 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"TIN2016-78103-C2-2-R","TieneLogo":false},{"NombreEntidadPublica":"MINISTERIO DE EDUCACION","NombreProyecto":"Sistema automático de corte  de patrones y control de calidad en tiempo real,  mediante visión artificial en fabricación textil.","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(983314800000)\/","FechaIni":"\/Date(920242800000)\/","Importe":"154929","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"1999/00083/001","Mostrar":true,"DescripcionWeb":"Sistema automático de corte  de patrones y control de calidad en tiempo real,  mediante visión artificial en fabricación textil.  -  MINISTERIO DE EDUCACION -   01/03/1999 - 28/02/2001 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"1FD97-0614","TieneLogo":false},{"NombreEntidadPublica":"MINISTERIO DE EDUCACION","NombreProyecto":"Phoenix Computing. Modelos de gestión semántica de las TIC","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1256857200000)\/","FechaIni":"\/Date(1159653600000)\/","Importe":"79092,86","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2006/00197/001","Mostrar":true,"DescripcionWeb":"Phoenix Computing. Modelos de gestión semántica de las TIC  -  MINISTERIO DE EDUCACION -   01/10/2006 - 30/10/2009 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"TIN2006-04081","TieneLogo":false}];
+            var prueba = [{"NombreEntidadPublica":"EUROPEAN COMMISSION","NombreProyecto":"Advanced tools for Behavioural Change in energy consumption for Higher Education Stakeholders","Tipo":"Proyectos Internacionales","FechaFin":"\/Date(1806444000000)\/","FechaIni":"\/Date(1727733600000)\/","Importe":"54015","FlgCompetitivo":true,"FlgEuropeo":true,"FlgPublico":true,"Codigo":"2024/00972/001","Mostrar":true,"DescripcionWeb":"Advanced tools for Behavioural Change in energy consumption for Higher Education Stakeholders  -  EUROPEAN COMMISSION -   01/10/2024 - 31/03/2027 - Proyectos Internacionales","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"2024-1-IT02-KA220-HED-000248190","TieneLogo":false},{"NombreEntidadPublica":"GENERALITAT VALENCIANA","NombreProyecto":"CONCESIÓN DIRECTA GVA Valencia Region Digital Innovation Hub","Tipo":"Proyectos Internacionales","FechaFin":"\/Date(1767135600000)\/","FechaIni":"\/Date(1735686000000)\/","Importe":"69900","FlgCompetitivo":true,"FlgEuropeo":true,"FlgPublico":true,"Codigo":"2023/00148/017","Mostrar":true,"DescripcionWeb":"CONCESIÓN DIRECTA GVA Valencia Region Digital Innovation Hub  -  GENERALITAT VALENCIANA -   01/01/2025 - 31/12/2025 - Proyectos Internacionales","TipoParticipa":"","WebConvocatoria":"C(2021) 7911","RefConvocatoria":"GVA INNDIH","TieneLogo":false},{"NombreEntidadPublica":"EUROPEAN COMMISSION","NombreProyecto":"Valencia Region Digital Innovation Hub","Tipo":"Proyectos Internacionales","FechaFin":"\/Date(1767135600000)\/","FechaIni":"\/Date(1672527600000)\/","Importe":"69879,03","FlgCompetitivo":true,"FlgEuropeo":true,"FlgPublico":true,"Codigo":"2023/00148/003","Mostrar":true,"DescripcionWeb":"Valencia Region Digital Innovation Hub  -  EUROPEAN COMMISSION -   01/01/2023 - 31/12/2025 - Proyectos Internacionales","TipoParticipa":"","WebConvocatoria":"C(2021) 7911","RefConvocatoria":"101083002","TieneLogo":false},{"NombreEntidadPublica":"MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES","NombreProyecto":"Mantenimiento preventivo de infraestructuras digitales mediante la aplicación de Inteligencia Artificial para el diagnóstico y predicción de anomalías","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1830207600000)\/","FechaIni":"\/Date(1725141600000)\/","Importe":"111875","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2024/00896/001","Mostrar":true,"DescripcionWeb":"Mantenimiento preventivo de infraestructuras digitales mediante la aplicación de Inteligencia Artificial para el diagnóstico y predicción de anomalías  -  MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES -   01/09/2024 - 31/12/2027 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://www.aei.gob.es/convocatorias/buscador-convocatorias/proyectos-generacion-conocimiento-2023","RefConvocatoria":"PID2023-152566OB-I00","TieneLogo":true},{"NombreEntidadPublica":"MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES","NombreProyecto":"Estancia en Universidad de Minho, Portugal","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1798671600000)\/","FechaIni":"\/Date(1788213600000)\/","Importe":"11328","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2026/00018/001","Mostrar":true,"DescripcionWeb":"Estancia en Universidad de Minho, Portugal  -  MINISTERIO DE CIENCIA, INNOVACION Y UNIVERSIDADES -   01/09/2026 - 31/12/2026 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://www.ciencia.gob.es/Convocatorias/2024/EPD2024.html","RefConvocatoria":"PRX24/00366","TieneLogo":true},{"NombreEntidadPublica":"ESCOLA POSTGRAU I XARXA DE CENTRES D INVESTIGACIO EN INTELIGENCIA ARTIFICIAL FUNDACIO CV","NombreProyecto":"Predicción de la forma del cuerpo humano mediante técnicas de visión artificial y deep learning","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1735599600000)\/","FechaIni":"\/Date(1672527600000)\/","Importe":"48000","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2023/00044/001","Mostrar":true,"DescripcionWeb":"Predicción de la forma del cuerpo humano mediante técnicas de visión artificial y deep learning  -  ESCOLA POSTGRAU I XARXA DE CENTRES D INVESTIGACIO EN INTELIGENCIA ARTIFICIAL FUNDACIO CV -   01/01/2023 - 31/12/2023 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://valgrai.eu/#grants","RefConvocatoria":"VALGRAIPRE-2022-001","TieneLogo":false},{"NombreEntidadPublica":"FUNDACION ICAR","NombreProyecto":"Elderly Wellness Artificial Intelligence","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1703977200000)\/","FechaIni":"\/Date(1672527600000)\/","Importe":"34500","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2023/00910/001","Mostrar":true,"DescripcionWeb":"Elderly Wellness Artificial Intelligence  -  FUNDACION ICAR -   01/01/2023 - 31/12/2023 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"https://icarfundacion.com/noticias/publicaciones/programa-ayudas-icar-2023-envejecimiento-financiacion-proyectos/","RefConvocatoria":"ICAR23-06","TieneLogo":true},{"NombreEntidadPublica":"MINISTERIO DE ECONOMIA Y EMPRESA","NombreProyecto":"Plataforma para publicación y consumo de datos abiertos para cuidad inteligente.","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1609196400000)\/","FechaIni":"\/Date(1483052400000)\/","Importe":"71874","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2016/00509/001","Mostrar":true,"DescripcionWeb":"Plataforma para publicación y consumo de datos abiertos para cuidad inteligente.  -  MINISTERIO DE ECONOMIA Y EMPRESA -   30/12/2016 - 29/12/2019 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"TIN2016-78103-C2-2-R","TieneLogo":false},{"NombreEntidadPublica":"MINISTERIO DE EDUCACION","NombreProyecto":"Sistema automático de corte  de patrones y control de calidad en tiempo real,  mediante visión artificial en fabricación textil.","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(983314800000)\/","FechaIni":"\/Date(920242800000)\/","Importe":"154929","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"1999/00083/001","Mostrar":true,"DescripcionWeb":"Sistema automático de corte  de patrones y control de calidad en tiempo real,  mediante visión artificial en fabricación textil.  -  MINISTERIO DE EDUCACION -   01/03/1999 - 28/02/2001 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"1FD97-0614","TieneLogo":false},{"NombreEntidadPublica":"MINISTERIO DE EDUCACION","NombreProyecto":"Phoenix Computing. Modelos de gestión semántica de las TIC","Tipo":"Subvenciones Competitivas PPIB","FechaFin":"\/Date(1256857200000)\/","FechaIni":"\/Date(1159653600000)\/","Importe":"79092,86","FlgCompetitivo":true,"FlgEuropeo":false,"FlgPublico":true,"Codigo":"2006/00197/001","Mostrar":true,"DescripcionWeb":"Phoenix Computing. Modelos de gestión semántica de las TIC  -  MINISTERIO DE EDUCACION -   01/10/2006 - 30/10/2009 - Subvenciones Competitivas PPIB","TipoParticipa":"","WebConvocatoria":"#","RefConvocatoria":"TIN2006-04081","TieneLogo":false}];
+
+            var desdeP = pageSizeP * (pagActualP - 1);
+            var hastaP = pageSizeP * (pagActualP - 1) + pageSizeP;
+            var trozoP = prueba.slice(desdeP,hastaP);
+
+
+         //   console.log("\ndesde "+desdeP +" hasta "+ hastaP);
+            $('#listadoProyectos').html("");
+
+            for(var i=0;i<trozoP.length;i++){
+                //console.log(trozoP[i]["NombreProyecto"]);
+                var html="<li> <strong>Denominaci&#243;n del proyecto: </strong><span class='tit'>"+trozoP[i]['NombreProyecto']+"</span><br/>";
+                html+="<strong>Competitivo: </strong>";
+                html+=(trozoP[i]["FlgCompetitivo"]) ? "S&#237;":"No";
+                html+="<br/><strong>Europeo: </strong>";
+                html+=(trozoP[i]["FlgEuropeo"]) ? "S&#237;":"No";
+                html+="<br/><strong>P&#250;blico: </strong>";
+                html+=(trozoP[i]["FlgPublico"]) ? "S&#237;":"No";
+
+                if(trozoP[i]["NombreEntidadPublica"]!=null && trozoP[i]["NombreEntidadPublica"]!=""){
+                    html+="<br/><strong>Entidad/es financiadora/s: </strong>";
+                    html+=trozoP[i]["NombreEntidadPublica"];
+                }
+
+                html+="<br/><strong>Fecha de inicio: </strong>"+moment(trozoP[i]["FechaIni"]).format("DD/MM/YYYY")+"<br />";
+                html+="<strong>Fecha de finalizaci&#243;n: </strong>"+moment(trozoP[i]["FechaFin"]).format("DD/MM/YYYY")+"<br /></li>";
+
+                $('#listadoProyectos').append(html);
+
+                //   '<strong>Competitivo: </strong>'+(trozoP[i]["FlgCompetitivo"]) ? "S":"N"+'<br/>'+
+                //     '</li>');
+            }
+           // var txt="";
+            if(hastaP > totalProyectos){hastaP=totalProyectos}
+           // txt+="Mostrando del "+ (desde+1) +" al "+hasta+" de "+ totalProyectos;
+
+            if(idioma=="ca"){
+                if(desdeP==0 || desdeP==10){  //desde 1 u 11
+                    $('#n1P').text("Mostrant de l'");
+                }else{
+                    $('#n1P').text("Mostrant del ");
+                }
+            }
+            else if(i){
+            }
+
+            $('#ninicioP').text(desdeP+1);
+            $('#nfinP').text(hastaP);
+
+            //$('#infoResult').text(string.Format(Mostrando del {0} al {1},(desde + 1),totalProyectos));
+            // infoResult
+
+            startPageP = parseInt(pagActualP) - 2; // - 5;
+            endPageP = parseInt(pagActualP) + 2;
+           // console.log("Start page " +startPageP);
+         //   console.log("End page "   +endPageP);
+            /*--botones--*/
+            if (startPageP <= 0)
+            {
+                endPageP = endPageP - (startPageP -1);
+                startPageP = 1;
+             //   console.log("Entra en primer if " +startPageP);
+            }
+            if (endPageP > pagTotalesP)
+            {
+                endPageP = pagTotalesP;
+            //    console.log("Entra en 2 if " +endPageP);
+
+                if (endPageP>=5){
+                    startPageP = endPageP - 4;
+                }
+                else if(endPageP==pagTotalesP && endPageP<5){
+                    startPageP=1; //prueba
+                }
+                //if (endPage > 10)
+                //if (endPage > 5)
+                //{
+                //    startPage = endPage - 5;//9;
+                //    console.log("Entra en 3 if " +startPage);
+                //}
+            }
+
+          /*  console.log("Pagina actual " +pagActualP);
+            console.log("Start page " +startPageP);
+            console.log("End page "   +endPageP);
+            console.log("Pag. totales "   +pagTotalesP);
+            console.log("Pag. Anterior "   +pagAnteriorP);*/
+
+
+            if (pagActualP > 1) {
+                $('#firstP').removeClass("disabled");
+                $('#previousP').removeClass("disabled");
+            }else{
+                $('#firstP').addClass("disabled");
+                $('#previousP').addClass("disabled");
+            }
+
+            if (pagActualP < pagTotalesP) {
+                $('#nextP').removeClass("disabled");
+                $('#lastP').removeClass("disabled");
+            }else{
+                $('#nextP').addClass("disabled");
+                $('#lastP').addClass("disabled");
+            }
+
+            var botones="";
+            //prueba botones
+            if (endPageP > 1)
+            {
+                var cont=1;
+                for(var pag = startPageP; pag <= endPageP; pag++){
+                    //botones+='<li id="pp'+pag+'" class="page-item"><a data-num="'+pag+'" id="'+pag+'" href="#" onclick="return(false)">'+pag+'</a></li>';
+                    //$()
+                   // console.log("cambia numeracion "+$('#pp'+cont).children().attr('data-num'));
+                  // console.log($('.page-item').children().data('data-num',pag));
+                    $('#pp'+cont).children().attr('data-num',pag);
+                    $('#pp'+cont).children().text(pag);
+                  //  console.log("después "+$('#pp'+cont).children().attr('data-num'));
+
+                    cont++;
+                }
+
+            }
+
+           // $('.pagination').html(botones);
+
+            //fin prueba
+
+            $("#paginarProyectos > .pagination li").removeClass("active");
+            // $("#pp" + pagActual).addClass('active');
+            $('#paginarProyectos > .pagination > li a[data-num='+pagActualP+']').parent().addClass('active');
+            //console.log("data value actual " + $('#paginarProyectos > .pagination > li a[data-num='+pagActualP+']').parent().attr("id"));
+
+            pagAnteriorP = pagActualP;
+
+
+            if ($('#inputProyectos').val().trim()!="") {
+                $("#listadoProyectos .tit").highlight($('#inputProyectos').val());
+            }
+
+            }
+        });
+
+        }
+
+    });
+</script>
+                </div>
+            </div>
+
+            <!--Personal investigador-->
+            <div class="tab-pane fade contenidoTab" id="personal" role="tabpanel" aria-labelledby="personal">
+                
+            </div>
+
+            <!--Producció investigadora-->
+            <div class="tab-pane fade contenidoTab" id="produccion" role="tabpanel" aria-labelledby="produccion">
+                
+    <div class="row tituloBuscar">
+        <div class="col-sm-12">
+            <h2 class="subSeccionSubrayada3">
+                Publicaciones
+                <span class="mas">
+                    <a class="extender" href="#" id="muestraBuscadorPeque" onclick="return false;" style="float: right;">
+                        <span class="glyphicon glyphicon-plus-sign">
+                        </span>
+                        Ver buscador
+                    </a>
+                </span>
+                <span class="detalleSubrayado3">
+                </span>
+            </h2>
+        </div>
+        <!-- <div class="col-sm-1">
+        <a class="extender" href="#" id="muestraBuscador" onclick="return false;">
+        <span class="glyphicon glyphicon-plus-sign">
+        </span>
+        &nbsp;
+        </a>
+        </div>-->
+    </div>
+    <div class="container-fluid" id="miniBuscador">
+        <div class="panel panel-default" style="margin-top: 10px;">
+            <div class="panel-body">
+                <form action="#" class="horizontal-form">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="input-group">
+                                <input id="fPalabras" class="form-control" placeholder="Buscar..." type="text" />
+                                <span class="input-group-btn">
+                                    <button class="btn btn-primary" type="button" id="buscarArticulosSimple">
+                                        <span class="glyphicon glyphicon-search">
+                                        </span>
+                                    </button>
+                                </span>
+                            </div>
+                            <!-- /input-group -->
+                        </div>
+                        <!-- /.col-sm-12 -->
+                    </div>
+                    <div class="row" style="margin-top: 10px;">
+                        <div class="col-sm-12">
+                            <button class="btn btn-primary input-sm extender" id="muestraBuscador" onclick="return(false)">
+                                <span class="glyphicon glyphicon-plus-sign">
+                                </span>
+                                Mostrar buscador avanzado
+
+                            </button>
+                        </div>
+                    </div>
+                    <div class="extendido" id="buscador" style="margin-top: 20px;">
+                        <div class="row">
+
+                            <div class="col-sm-3">
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input checked="checked" class="form-check-input" id="cbLibros" type="checkbox" value="option3" />
+                                        Libros
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input checked="checked" class="form-check-input" id="cbCapitulos" type="checkbox" value="option3" />
+                                        Cap&#237;tulos de libro
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3 ">
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input checked="checked" class="form-check-input" id="cbArticulos" type="checkbox" value="option1" />
+                                        Art&#237;culos
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-check form-check-inline">
+                                    <label class="form-check-label">
+                                        <input checked="checked" class="form-check-input" id="cbCongresos" type="checkbox" value="option2" />
+                                        Congresos
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <!--<div class="row col-sm-12">
+                        <label class="col-form-label col-sm-3" for="inputText1">
+                        T&eacute;rminos a buscar
+                        </label>
+                        <div class="col-sm-9">
+                        <input class="form-control input-sm" id="inputText1" placeholder="T&eacute;rminos a buscar" style="width: 100%;" type="text"
+                        />
+                        </div>
+                        </div> -->
+                        <div class="row" style="margin-top: 10px;">
+                            <label class="col-form-label col-md-2" for="inputText2">
+                                Desde el a&#241;o
+                            </label>
+                            <div class="col-md-4 date">
+                                <input class="form-control input-sm" id="dateDesde" placeholder="yyyy" type="text" maxlength="4"/>
+                                
+                            </div>
+                            <label class="col-form-label col-md-2" for="inputText3">
+                                Hasta el a&#241;o
+                            </label>
+                            <div class="col-md-4 date">
+                                <input class="form-control input-sm" id="dateHasta" placeholder="yyyy" type="text" maxlength="4" />
+                                
+                            </div>
+                        </div>
+                        
+                        <div id="todosLosMiembros"></div>
+                        
+                        <!--botón-->
+                        <div class="row" style="margin-top: 10px;">
+                            <div class="col-sm-2 col-sm-offset-10">
+                                <button class="btn btn-primary input-sm extender" id="buscarArticulosAvzdo" onclick="return(false)">
+                                    <span class="glyphicon glyphicon-search-sign">
+                                    </span>
+                                    Buscar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!--fin buscador-->
+
+
+<script type="text/javascript" charset="utf-8">
+    var aviso = "Debes seleccionar al menos un investigador.";
+    var avisoFecha = "El campo debe tener 4 caracteres";
+
+</script>
+                <!--Buscador-->
+
+                <div id="revistas">
+
+
+
+<div class="cajaTitulos"><strong>PUBLICACIONES EN REVISTAS (DESTACADAS)</strong> </div>
+
+    <div id="ulRevistas">
+        <ul id="listadoRevistas" class="listado">
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>From Planning to Control: An Intelligent System for the Optimisation of Drinking Water Resources </span><br />
+                <strong>Autores:  </strong><span>Calatayud-Asensi, C. ; Bern&#225; Mart&#237;nez, J.V.; Arnau-Mu&#241;oz, L. ; Saavedra-Pastor, David</span><br />
+                <strong>Revistas:  </strong><span>Water Resources Management </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span> 40 </span><br />
+                <strong> P&#225;ginas:  </strong><span> 1 - 30 </span><br />
+                <strong> Fecha:  </strong><span> 2026 </span><br />
+                <strong> ISSN:  </strong><span> 0920-4741 </span>
+                    <br /><strong> DOI:  </strong><a href="https:/doi.org/10.1007/s11269-025-04453-7" target="_blank"> https:/doi.org/10.1007/s11269-025-04453-7 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>An auto-tuning goal-oriented dynamic feature selection for non-stationary message stream classification using a multi-agent approach </span><br />
+                <strong>Autores:  </strong><span>Hojas Mazo, Wenny; Moreno Espino, Mailyn; Maci&#225; P&#233;rez, F.; Bern&#225; Mart&#237;nez, J.V.; Ya&#241;ez Marquez, Cornelio</span><br />
+                <strong>Revistas:  </strong><span>IEEE access </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span> 13 </span><br />
+                <strong> P&#225;ginas:  </strong><span> 7483 - 7501 </span><br />
+                <strong> Fecha:  </strong><span> 2025 </span><br />
+                <strong> ISSN:  </strong><span> 2169-3536 </span>
+                    <br /><strong> DOI:  </strong><a href="http://dx.doi.org/10.1109/ACCESS.2025.3527314" target="_blank"> http://dx.doi.org/10.1109/ACCESS.2025.3527314 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>Design of A Distributed and Highly Scalable FOG Architecture for Heterogeneous IOT Infrastructures </span><br />
+                <strong>Autores:  </strong><span>Arnau-Mu&#241;oz, L. ; Bern&#225; Mart&#237;nez, J.V.; Calatayud-Asensi, C. ; Saavedra-Pastor, David</span><br />
+                <strong>Revistas:  </strong><span>International Journal of Software Engineering and Knowledge Engineering </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span> 35 </span><br />
+                <strong> P&#225;ginas:  </strong><span> 195 - 215 </span><br />
+                <strong> Fecha:  </strong><span> 2025 </span><br />
+                <strong> ISSN:  </strong><span> 0218-1940 </span>
+                    <br /><strong> DOI:  </strong><a href="https://doi.org/10.1142/S0218194025430016" target="_blank"> https://doi.org/10.1142/S0218194025430016 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>Fort2BCK: Fortifying Signatures in Healthcare Environments Through Blockchain </span><br />
+                <strong>Autores:  </strong><span>Pascual Caceres, Cinthia Paola; Bern&#225; Mart&#237;nez, J.V.; ALMARAL MARTINEZ, MARIA ESTHER; Arnau-Mu&#241;oz, L. </span><br />
+                <strong>Revistas:  </strong><span>JOURNAL OF WEB ENGINEERING </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span> 24 </span><br />
+                <strong> P&#225;ginas:  </strong><span> 383 - 408 </span><br />
+                <strong> Fecha:  </strong><span> 2025 </span><br />
+                <strong> ISSN:  </strong><span> 1540-9589 </span>
+                    <br /><strong> DOI:  </strong><a href="https://doi.org/10.13052/jwe1540-9589.2433" target="_blank"> https://doi.org/10.13052/jwe1540-9589.2433 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>Predictive optimisation of energy consumption in drinking water systems using parallel algorithms </span><br />
+                <strong>Autores:  </strong><span>Calatayud-Asensi, C. ; Bern&#225; Mart&#237;nez, J.V.; Arnau-Mu&#241;oz, L. ; Maci&#225; P&#233;rez, F.</span><br />
+                <strong>Revistas:  </strong><span>IEEE access </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span> 13 </span><br />
+                <strong> P&#225;ginas:  </strong><span> 1 - 15 </span><br />
+                <strong> Fecha:  </strong><span> 2025 </span><br />
+                <strong> ISSN:  </strong><span> 2169-3536 </span>
+                    <br /><strong> DOI:  </strong><a href="http://dx.doi.org/10.1109/ACCESS.2025.3606573" target="_blank"> http://dx.doi.org/10.1109/ACCESS.2025.3606573 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>Anomaly Detection System for Data Quality Assurance in IoT infrastructures based on Machine Learning </span><br />
+                <strong>Autores:  </strong><span>Arnau-Mu&#241;oz, L. ; Bern&#225; Mart&#237;nez, J.V.; Maci&#225; P&#233;rez, F.; Lorenzo, I</span><br />
+                <strong>Revistas:  </strong><span>Internet of Things </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span> 25 </span><br />
+                <strong> P&#225;ginas:  </strong><span> 1 - 13 </span><br />
+                <strong> Fecha:  </strong><span> 2024 </span><br />
+                <strong> ISSN:  </strong><span> 2543-1536 </span>
+                    <br /><strong> DOI:  </strong><a href="http://dx.doi.org/10.1016/j.iot.2024.101095" target="_blank"> http://dx.doi.org/10.1016/j.iot.2024.101095 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>Modelling and control of drinking water supply infrastructures through multi-agent systems for sustainability </span><br />
+                <strong>Autores:  </strong><span>CALATAYUD ASENSI, CARLOS; Bern&#225; Mart&#237;nez, J.V.; Arnau-Mu&#241;oz, L. ; Maci&#225; P&#233;rez, F.</span><br />
+                <strong>Revistas:  </strong><span>International Journal of Software Engineering and Knowledge Engineering </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span>   </span><br />
+                <strong> P&#225;ginas:  </strong><span> 1 - 16 </span><br />
+                <strong> Fecha:  </strong><span> 2024 </span><br />
+                <strong> ISSN:  </strong><span> 0218-1940 </span>
+                    <br /><strong> DOI:  </strong><a href="https://doi.org/10.1142/S0218194024500025" target="_blank"> https://doi.org/10.1142/S0218194024500025 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>Accompaniment Services for the Elderly. A Comparison of Decision making Support Architectures in Distributed IT </span><br />
+                <strong>Autores:  </strong><span>Maci&#225; P&#233;rez, F.; Lorenzo, I; Bern&#225; Mart&#237;nez, J.V.; Maci&#225; Fiteni, Alex</span><br />
+                <strong>Revistas:  </strong><span>COMPUTER </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span>   </span><br />
+                <strong> P&#225;ginas:  </strong><span> 1 - 10 </span><br />
+                <strong> Fecha:  </strong><span> 2023 </span><br />
+                <strong> ISSN:  </strong><span> 0018-9162 </span>
+                    <br /><strong> DOI:  </strong><a href="http://dx.doi.org/10.1109/MC.2023.3270922" target="_blank"> http://dx.doi.org/10.1109/MC.2023.3270922 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>An AI-based Ventilation KPI using embedded IoT devices </span><br />
+                <strong>Autores:  </strong><span>Maci&#225; P&#233;rez, F.; Lorenzo, I; Bern&#225; Mart&#237;nez, J.V.</span><br />
+                <strong>Revistas:  </strong><span>IEEE Embedded Systems Letters </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span>   </span><br />
+                <strong> P&#225;ginas:  </strong><span> 1 - 4 </span><br />
+                <strong> Fecha:  </strong><span> 2023 </span><br />
+                <strong> ISSN:  </strong><span> 1943-0663 </span>
+                    <br /><strong> DOI:  </strong><a href="https://doi.org/10.1109/LES.2023.3238284" target="_blank"> https://doi.org/10.1109/LES.2023.3238284 </a>
+                            </li>
+            <li>
+                <strong>T&#237;tulo:  </strong><span class='tit'>Distributed Architecture for an Elderly Accompaniment Service based on IoT Devices, AI, and Cloud Services </span><br />
+                <strong>Autores:  </strong><span>Maci&#225; P&#233;rez, F.; Lorenzo, I; Bern&#225; Mart&#237;nez, J.V.; Maci&#224; Fiteni, &#192;lex</span><br />
+                <strong>Revistas:  </strong><span>IEEE Multimedia </span><br />
+                <!--<strong > Editorial:  </strong ><span >  </span ><br/> -->
+                <strong> Volumen:  </strong><span>   </span><br />
+                <strong> P&#225;ginas:  </strong><span> 1 - 9 </span><br />
+                <strong> Fecha:  </strong><span> 2023 </span><br />
+                <strong> ISSN:  </strong><span> 1070-986X </span>
+                    <br /><strong> DOI:  </strong><a href="http://dx.doi.org/10.1109/MMUL.2022.3206398" target="_blank"> http://dx.doi.org/10.1109/MMUL.2022.3206398 </a>
+                                    <br /><strong> RUA:  </strong><a href="http://hdl.handle.net/10045/127186" target="_blank"> http://hdl.handle.net/10045/127186 </a>
+            </li>
+        </ul>
+    </div>
+
+
+        <script>
+
+            $(document).ready(function(){
+                var pageSizeR = parseInt(10);
+                var pagActualR = parseInt(1);
+                var pagTotalesR = parseInt(1);
+                var idioma = 'es';
+                var pagAnteriorR=1;
+
+                var totalRevistas = parseInt(10);
+
+
+                var startPageR = parseInt(pagActualR - 2); // - 5;
+                var endPageR = parseInt(pagActualR + 2);   //4;
+
+                // $('.page-item').not('.active').on("click", function () {
+                //$('.page-item').not('.disabled').on("click",function () {
+                $(document).off('click','#paginarRevistas > .pagination > .page-item:not(.disabled):not(.active)').on("click",'#paginarRevistas > .pagination > .page-item:not(.disabled):not(.active)',function () {
+
+                    if($(this).attr("id")=="firstR"){
+                        pagActualR = 1;
+                    }else if($(this).attr("id")=="previousR"){
+                        pagActualR = parseInt(pagAnteriorR)-1;
+                        if(pagActualR<1){
+                            pagActualR=1;
+                        }
+                        // pagActual = $(['"data-num='+pagAnterior+'"']).prev().children().attr('data-num');
+
+                    }else if($(this).attr("id")=="nextR"){
+
+                        pagActualR = parseInt(pagAnteriorR)+1;
+
+                        if(pagActualR>pagTotalesR){
+                            pagActualR=parseInt(pagTotalesR);
+                        }
+                        // pagActual = $(['data-num=pagAnterior']).next().children().attr('data-num');
+
+                    }else if($(this).attr("id")=="lastR"){
+                        pagActualR = pagTotalesR;
+
+                    }else{
+                        pagActualR = $(this).children().attr('data-num');
+                    }
+
+                    var pruebaR = [{"Autores":"Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Saavedra-Pastor, David","Doi":"https:/doi.org/10.1007/s11269-025-04453-7","Fecha":"2026","IsbnIssn":"0920-4741","LugarPublica":"","NombreEditorial":"","NombreRevista":"Water Resources Management","PagFin":"30","PagIni":"1","Rua":"","Titulo":"From Planning to Control: An Intelligent System for the Optimisation of Drinking Water Resources","Volumen":"40","Mostrar":true,"Codigo":"588490","DescripcionWeb":"From Planning to Control: An Intelligent System for the Optimisation of Drinking Water Resources","NombreInvestigador":null},{"Autores":"Hojas Mazo, Wenny; Moreno Espino, Mailyn; Maciá Pérez, F.; Berná Martínez, J.V.; Yañez Marquez, Cornelio","Doi":"http://dx.doi.org/10.1109/ACCESS.2025.3527314","Fecha":"2025","IsbnIssn":"2169-3536","LugarPublica":"","NombreEditorial":"","NombreRevista":"IEEE access","PagFin":"7501","PagIni":"7483","Rua":"","Titulo":"An auto-tuning goal-oriented dynamic feature selection for non-stationary message stream classification using a multi-agent approach","Volumen":"13","Mostrar":true,"Codigo":"577464","DescripcionWeb":"An auto-tuning goal-oriented dynamic feature selection for non-stationary message stream classification using a multi-agent approach","NombreInvestigador":null},{"Autores":"Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud-Asensi, C. ; Saavedra-Pastor, David","Doi":"https://doi.org/10.1142/S0218194025430016","Fecha":"2025","IsbnIssn":"0218-1940","LugarPublica":"","NombreEditorial":"","NombreRevista":"International Journal of Software Engineering and Knowledge Engineering","PagFin":"215","PagIni":"195","Rua":"","Titulo":"Design of A Distributed and Highly Scalable FOG Architecture for Heterogeneous IOT Infrastructures","Volumen":"35","Mostrar":true,"Codigo":"568165","DescripcionWeb":"Design of A Distributed and Highly Scalable FOG Architecture for Heterogeneous IOT Infrastructures","NombreInvestigador":null},{"Autores":"Pascual Caceres, Cinthia Paola; Berná Martínez, J.V.; ALMARAL MARTINEZ, MARIA ESTHER; Arnau-Muñoz, L. ","Doi":"https://doi.org/10.13052/jwe1540-9589.2433","Fecha":"2025","IsbnIssn":"1540-9589","LugarPublica":"","NombreEditorial":"","NombreRevista":"JOURNAL OF WEB ENGINEERING","PagFin":"408","PagIni":"383","Rua":"","Titulo":"Fort2BCK: Fortifying Signatures in Healthcare Environments Through Blockchain","Volumen":"24","Mostrar":true,"Codigo":"585510","DescripcionWeb":"Fort2BCK: Fortifying Signatures in Healthcare Environments Through Blockchain","NombreInvestigador":null},{"Autores":"Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Maciá Pérez, F.","Doi":"http://dx.doi.org/10.1109/ACCESS.2025.3606573","Fecha":"2025","IsbnIssn":"2169-3536","LugarPublica":"","NombreEditorial":"","NombreRevista":"IEEE access","PagFin":"15","PagIni":"1","Rua":"","Titulo":"Predictive optimisation of energy consumption in drinking water systems using parallel algorithms","Volumen":"13","Mostrar":true,"Codigo":"587217","DescripcionWeb":"Predictive optimisation of energy consumption in drinking water systems using parallel algorithms","NombreInvestigador":null},{"Autores":"Arnau-Muñoz, L. ; Berná Martínez, J.V.; Maciá Pérez, F.; Lorenzo, I","Doi":"http://dx.doi.org/10.1016/j.iot.2024.101095","Fecha":"2024","IsbnIssn":"2543-1536","LugarPublica":"","NombreEditorial":"","NombreRevista":"Internet of Things","PagFin":"13","PagIni":"1","Rua":"","Titulo":"Anomaly Detection System for Data Quality Assurance in IoT infrastructures based on Machine Learning","Volumen":"25","Mostrar":true,"Codigo":"529571","DescripcionWeb":"Anomaly Detection System for Data Quality Assurance in IoT infrastructures based on Machine Learning","NombreInvestigador":null},{"Autores":"CALATAYUD ASENSI, CARLOS; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Maciá Pérez, F.","Doi":"https://doi.org/10.1142/S0218194024500025","Fecha":"2024","IsbnIssn":"0218-1940","LugarPublica":"","NombreEditorial":"","NombreRevista":"International Journal of Software Engineering and Knowledge Engineering","PagFin":"16","PagIni":"1","Rua":"","Titulo":"Modelling and control of drinking water supply infrastructures through multi-agent systems for sustainability","Volumen":" ","Mostrar":true,"Codigo":"529393","DescripcionWeb":"Modelling and control of drinking water supply infrastructures through multi-agent systems for sustainability","NombreInvestigador":null},{"Autores":"Maciá Pérez, F.; Lorenzo, I; Berná Martínez, J.V.; Maciá Fiteni, Alex","Doi":"http://dx.doi.org/10.1109/MC.2023.3270922","Fecha":"2023","IsbnIssn":"0018-9162","LugarPublica":"","NombreEditorial":"","NombreRevista":"COMPUTER","PagFin":"10","PagIni":"1","Rua":"","Titulo":"Accompaniment Services for the Elderly. A Comparison of Decision making Support Architectures in Distributed IT","Volumen":" ","Mostrar":true,"Codigo":"529001","DescripcionWeb":"Accompaniment Services for the Elderly. A Comparison of Decision making Support Architectures in Distributed IT","NombreInvestigador":null},{"Autores":"Maciá Pérez, F.; Lorenzo, I; Berná Martínez, J.V.","Doi":"https://doi.org/10.1109/LES.2023.3238284","Fecha":"2023","IsbnIssn":"1943-0663","LugarPublica":"","NombreEditorial":"","NombreRevista":"IEEE Embedded Systems Letters","PagFin":"4","PagIni":"1","Rua":"","Titulo":"An AI-based Ventilation KPI using embedded IoT devices","Volumen":" ","Mostrar":true,"Codigo":"514724","DescripcionWeb":"An AI-based Ventilation KPI using embedded IoT devices","NombreInvestigador":null},{"Autores":"Maciá Pérez, F.; Lorenzo, I; Berná Martínez, J.V.; Macià Fiteni, Àlex","Doi":"http://dx.doi.org/10.1109/MMUL.2022.3206398","Fecha":"2023","IsbnIssn":"1070-986X","LugarPublica":"","NombreEditorial":"","NombreRevista":"IEEE Multimedia","PagFin":"9","PagIni":"1","Rua":"http://hdl.handle.net/10045/127186","Titulo":"Distributed Architecture for an Elderly Accompaniment Service based on IoT Devices, AI, and Cloud Services","Volumen":" ","Mostrar":true,"Codigo":"515539","DescripcionWeb":"Distributed Architecture for an Elderly Accompaniment Service based on IoT Devices, AI, and Cloud Services","NombreInvestigador":null}];
+                    var desdeR = pageSizeR * (pagActualR - 1);
+                    var hastaR = pageSizeR * (pagActualR - 1) + pageSizeR;
+                    var trozoR = pruebaR.slice(desdeR,hastaR);
+
+
+                   // console.log("\ndesde "+desdeR +" hasta "+ hastaR);
+                    $('#listadoRevistas').html("");
+
+                    for(var i=0;i<trozoR.length;i++){
+                        //console.log(trozoR[i]["NombreProyecto"]);
+                        var html="<li>  <strong>T&#237;tulo:  </strong><span class='tit'>"+trozoR[i]['Titulo']+"</span><br/>";
+                        html+=" <strong>Autores:  </strong><span>"+trozoR[i]['Autores']+"</span><br />";
+                        html+=" <strong>Revistas:  </strong><span>"+trozoR[i]['NombreRevista']+"</span><br />";
+                        if(trozoR[i]['NombreEditorial']!=null && trozoR[i]['NombreEditorial']!="")
+                        {
+                            html+=" <strong>Editorial:  </strong><span>"+trozoR[i]['NombreEditorial']+"</span><br />";
+                        }
+                        html+=" <strong>Volumen:  </strong><span>"+trozoR[i]['Volumen']+"</span><br />";
+                        html+=" <strong>P&#225;ginas:  </strong><span>"+trozoR[i]['PagIni']+" - "+trozoR[i]['PagFin']+"</span><br />";
+                        html+=" <strong>Fecha:  </strong><span>"+trozoR[i]['Fecha']+"</span><br />";
+                        html+=" <strong>ISSN:  </strong><span>"+trozoR[i]['IsbnIssn']+"</span><br />";
+
+                        if(trozoR[i]['Doi']!=null && trozoR[i]['Doi']!=""){
+                            html+="<br/><strong>DOI: </strong>";
+                            html+="<a href='"+trozoR[i]["Doi"]+"' target='_blank'> "+trozoR[i]["Doi"]+" </a>";
+                        }
+
+                        if(trozoR[i]['Rua']!=null && trozoR[i]['Rua']!=""){
+                            html+="<br/><strong>RUA: </strong>";
+                            html+="<a href='"+trozoR[i]["Rua"]+"' target='_blank'> "+trozoR[i]["Rua"]+" </a>";
+                        }
+
+                        html+="</li>";
+
+                        $('#listadoRevistas').append(html);
+
+                    }
+
+                    // var txt="";
+                    if(hastaR > totalRevistas){hastaR=totalRevistas;}
+                    // txt+="Mostrando del "+ (desde+1) +" al "+hasta+" de "+ totalProyectos;
+
+                    if(idioma=="ca"){
+                        if(desdeR==0 || desdeR==10){  //desde 1 u 11
+                            $('#n1R').text("Mostrant de l'");
+                        }else{
+                            $('#n1R').text("Mostrant del ");
+                        }
+                    }
+
+                    $('#ninicioR').text(desdeR+1);
+                    $('#nfinR').text(hastaR);
+
+
+                    startPageR = parseInt(pagActualR) - 2; // - 5;
+                    endPageR = parseInt(pagActualR) + 2;
+                   // console.log("Start page " +startPageR);
+                   // console.log("End page "   +endPageR);
+                    /*--botones--*/
+                    if (startPageR <= 0)
+                    {
+                        endPageR = endPageR - (startPageR -1);
+                        startPageR = 1;
+                 //       console.log("Entra en primer if " +startPageR);
+                    }
+                    if (endPageR > pagTotalesR)
+                    {
+                        endPageR = pagTotalesR;
+                    //    console.log("Entra en 2 if " +endPageR);
+
+                        if (endPageR>=5){
+                            startPageR = endPageR - 4;
+                        }
+                        else if(endPageR==pagTotalesR && endPageR<5){
+                            startPageR=1; //prueba
+                        }
+
+                    }
+
+                    //console.log("Pagina actual " +pagActualR);
+                    //console.log("Start page " +startPageR);
+                    //console.log("End page "   +endPageR);
+                    //console.log("Pag. totales "   +pagTotalesR);
+                    //console.log("Pag. Anterior "   +pagAnteriorR);
+
+
+                    if (pagActualR > 1) {
+                        $('#firstR').removeClass("disabled");
+                        $('#previousR').removeClass("disabled");
+                    }else{
+                        $('#firstR').addClass("disabled");
+                        $('#previousR').addClass("disabled");
+                    }
+
+                    if (pagActualR < pagTotalesR) {
+                        $('#nextR').removeClass("disabled");
+                        $('#lastR').removeClass("disabled");
+                    }else{
+                        $('#nextR').addClass("disabled");
+                        $('#lastR').addClass("disabled");
+                    }
+
+                    var botones="";
+                    //prueba botones
+                    if (endPageR > 1)
+                    {
+                        var cont=1;
+                        for(var pag = startPageR; pag <= endPageR; pag++){
+                            $('#pr'+cont).children().attr('data-num',pag);
+                            $('#pr'+cont).children().text(pag);
+                            //console.log("después "+$('#pr'+cont).children().attr('data-num'));
+                            cont++;
+                        }
+
+                    }
+
+                    // $('.pagination').html(botones);
+
+                    //fin prueba
+
+                    $("#paginarRevistas > .pagination li").removeClass("active");
+                    // $("#pp" + pagActual).addClass('active');
+                    $('#paginarRevistas > .pagination > li a[data-num='+pagActualR+']').parent().addClass('active');
+                    //console.log("data value actual " + $('#paginarProyectos > .pagination > li a[data-num='+pagActualR+']').parent().attr("id"));
+
+                    pagAnteriorR = pagActualR;
+
+                    if ($('#fPalabras').val().trim()!="") {
+                        $("#listadoRevistas .tit").highlight($('#fPalabras').val());
+                    }
+                });
+
+
+            });
+        </script>
+                </div>
+                <div id="libros">
+
+
+<div id="libros" class="cajaTitulos"><strong>LIBROS PUBLICADOS (DESTACADOS)</strong>     </div>
+
+    <div id="ulLibros">
+        <ul id="listadoLibros" class="listado">
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">How to prioritize strategic IT Projects for your university </span><br />
+                    <strong>Autores:  </strong><span>, Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel </span><br />
+
+                    <strong>Editorial:  </strong><span>Servei de Publicacions Universitat d'Alacant </span><br />
+                    <strong>Fecha:  </strong><span>2022 </span><br />
+                    <strong>ISBN:  </strong><span>978-84-1302-154-6</span>
+                                            <br /><strong>RUA:  </strong><a href="http://hdl.handle.net/10045/121591" target="_blank">http://hdl.handle.net/10045/121591 </a>
+                </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Si të jepni përparësi në projektet strategjike TI në universitetin tuaj </span><br />
+                    <strong>Autores:  </strong><span>, Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel </span><br />
+
+                    <strong>Editorial:  </strong><span>Servei de Publicacions Universitat d'Alacant </span><br />
+                    <strong>Fecha:  </strong><span>2021 </span><br />
+                    <strong>ISBN:  </strong><span>978-84-1302-113-3</span>
+                                            <br /><strong>RUA:  </strong><a href="http://hdl.handle.net/10045/114184" target="_blank">http://hdl.handle.net/10045/114184 </a>
+                </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Cómo priorizar los proyectos TI estratégicos para tu universidad </span><br />
+                    <strong>Autores:  </strong><span>, Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel </span><br />
+
+                    <strong>Editorial:  </strong><span>Servei de Publicacions Universitat d'Alacant </span><br />
+                    <strong>Fecha:  </strong><span>2018 </span><br />
+                    <strong>ISBN:  </strong><span>978-84-1302-021-1</span>
+                                            <br /><strong>RUA:  </strong><a href="http://hdl.handle.net/10045/86867" target="_blank">http://hdl.handle.net/10045/86867 </a>
+                </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Smart University. Hacia una universidad más abierta. </span><br />
+                    <strong>Autores:  </strong><span>Maciá Pérez, F.; Berná Martínez, J.V.; , Sanchez-Bernabeu, J.M.; Lorenzo, I; Fuster-Guillo, A. </span><br />
+
+                    <strong>Editorial:  </strong><span>Marcombo </span><br />
+                    <strong>Fecha:  </strong><span>2016 </span><br />
+                    <strong>ISBN:  </strong><span>978-84-267-2328-4</span>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Energy Management </span><br />
+                    <strong>Autores:  </strong><span>Maciá Pérez, F. </span><br />
+
+                    <strong>Editorial:  </strong><span>IN-TECH Education and Publishing </span><br />
+                    <strong>Fecha:  </strong><span>2010 </span><br />
+                    <strong>ISBN:  </strong><span>978-953-307-065-0</span>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Desarrollo de Grandes Aplicaciones de Red. III Jornadas, JDARE 2006. Alicante, España, mayo 22-23, 2006. Actas </span><br />
+                    <strong>Autores:  </strong><span>Maciá Pérez, F. </span><br />
+
+                    <strong>Editorial:  </strong><span>Editorial Club Universitario </span><br />
+                    <strong>Fecha:  </strong><span>2006 </span><br />
+                    <strong>ISBN:  </strong><span>84-8454-526-1</span>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Modelos de Administración de Redes Heterogéneas de Computadores. Sistema de Regeneración de Nodos de Red. </span><br />
+                    <strong>Autores:  </strong><span>Maciá Pérez, F. </span><br />
+
+                    <strong>Editorial:  </strong><span>Universitat d'Alacant </span><br />
+                    <strong>Fecha:  </strong><span>2001 </span><br />
+                    <strong>ISBN:  </strong><span>84-699-6475-5</span>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Intranets de gestión de Red. </span><br />
+                    <strong>Autores:  </strong><span>Maciá Pérez, F.; Gil-Martinez-Abarca, J; Monllor Pérez, J.C. </span><br />
+
+                    <strong>Editorial:  </strong><span>Universitat d'Alacant </span><br />
+                    <strong>Fecha:  </strong><span>2000 </span><br />
+                    <strong>ISBN:  </strong><span>84-7908-563-0</span>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">El Korn Shell. Manual de referencia y programación </span><br />
+                    <strong>Autores:  </strong><span>Maciá Pérez, F.; Soriano-Paya, A. </span><br />
+
+                    <strong>Editorial:  </strong><span>Servicio de Publicaciones de la Universidad de Alicante </span><br />
+                    <strong>Fecha:  </strong><span>1999 </span><br />
+                    <strong>ISBN:  </strong><span>84-7908-501-0</span>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class="tit">Ecosistema de datos abiertos de la Universidad de Alicante </span><br />
+                    <strong>Autores:  </strong><span>Jose-Norberto Mazón; , Mazón-López, J.N.; Fuster-Guillo, A.; Maciá Pérez, F.; , Maciá-Perez, P.; Garrigos, I.; , Garrigos-Fernández I.; Zubcoff, Jose; Vaquer-Gregori, Llorenç; , Aparicio-García, J.M. </span><br />
+
+                    <strong>Editorial:  </strong><span>UNIVERSIDAD DE ALICANTE </span><br />
+                    <strong>Fecha:  </strong><span>2016 </span><br />
+                    <strong>ISBN:  </strong><span>978-84-16724-04-8</span>
+                        <br /><strong>DOI:  </strong><a href="10.14198/2016.ECOSISTEMA-DATOS-ABIERTOS-UA" target="_blank">10.14198/2016.ECOSISTEMA-DATOS-ABIERTOS-UA </a>
+                                    </li>
+        </ul>
+</div>
+
+
+<script>
+
+    $(document).ready(function(){
+        var pageSizeL = parseInt(10);
+        var pagActualL = parseInt(1);
+        var pagTotalesL = parseInt(1);
+        var idioma = 'es';
+        var pagAnteriorL=1;
+
+        var totalLibros = parseInt(10);
+
+
+        var startPageL = parseInt(pagActualL - 2); // - 5;
+        var endPageL = parseInt(pagActualL + 2);   //4;
+
+        // $('.page-item').not('.active').on("click", function () {
+        //$('.page-item').not('.disabled').on("click",function () {
+        $(document).off('click','#paginarLibros > .pagination > .page-item:not(.disabled):not(.active)').on("click",'#paginarLibros > .pagination > .page-item:not(.disabled):not(.active)',function () {
+
+            if($(this).attr("id")=="firstL"){
+                pagActualL = 1;
+            }else if($(this).attr("id")=="previousL"){
+                pagActualL = parseInt(pagAnteriorL)-1;
+                if(pagActualL<1){
+                    pagActualL=1;
+                }
+                // pagActual = $(['"data-num='+pagAnterior+'"']).prev().children().attr('data-num');
+
+            }else if($(this).attr("id")=="nextL"){
+
+                pagActualL = parseInt(pagAnteriorL)+1;
+
+                if(pagActualL>pagTotalesL){
+                    pagActualL=parseInt(pagTotalesL);
+                }
+                // pagActual = $(['data-num=pagAnterior']).next().children().attr('data-num');
+
+            }else if($(this).attr("id")=="lastL"){
+                pagActualL = pagTotalesL;
+
+            }else{
+                pagActualL = $(this).children().attr('data-num');
+            }
+
+            var pruebaL = [{"Autores":", Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel","Doi":"","Fecha":"2022","IsbnIssn":"978-84-1302-154-6","LugarPublica":"","NombreInvestigador":", Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel","NombreEditorial":"Servei de Publicacions Universitat d\u0027Alacant","Rua":"http://hdl.handle.net/10045/121591","Titulo":"How to prioritize strategic IT Projects for your university","Mostrar":true,"Codigo":"509736","DescripcionWeb":"How to prioritize strategic IT Projects for your university - , Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel (Servei de Publicacions Universitat d\u0027Alacant)  - 2022"},{"Autores":", Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel","Doi":"","Fecha":"2021","IsbnIssn":"978-84-1302-113-3","LugarPublica":"","NombreInvestigador":", Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel","NombreEditorial":"Servei de Publicacions Universitat d\u0027Alacant","Rua":"http://hdl.handle.net/10045/114184","Titulo":"Si të jepni përparësi në projektet strategjike TI në universitetin tuaj","Mostrar":true,"Codigo":"509735","DescripcionWeb":"Si të jepni përparësi në projektet strategjike TI në universitetin tuaj - , Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel (Servei de Publicacions Universitat d\u0027Alacant)  - 2021"},{"Autores":", Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel","Doi":"","Fecha":"2018","IsbnIssn":"978-84-1302-021-1","LugarPublica":"","NombreInvestigador":", Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel","NombreEditorial":"Servei de Publicacions Universitat d\u0027Alacant","Rua":"http://hdl.handle.net/10045/86867","Titulo":"Cómo priorizar los proyectos TI estratégicos para tu universidad","Mostrar":true,"Codigo":"509734","DescripcionWeb":"Cómo priorizar los proyectos TI estratégicos para tu universidad - , Antonio Fernández; Llorens-Largo, F.; Juiz García, Carlos; Maciá Pérez, F.; Aparicio García, Juan Manuel (Servei de Publicacions Universitat d\u0027Alacant)  - 2018"},{"Autores":"Maciá Pérez, F.; Berná Martínez, J.V.; , Sanchez-Bernabeu, J.M.; Lorenzo, I; Fuster-Guillo, A.","Doi":"","Fecha":"2016","IsbnIssn":"978-84-267-2328-4","LugarPublica":"España (ESPAÑA)","NombreInvestigador":"Maciá Pérez, F.; Berná Martínez, J.V.; , Sanchez-Bernabeu, J.M.; Lorenzo, I; Fuster-Guillo, A.","NombreEditorial":"Marcombo","Rua":"","Titulo":"Smart University. Hacia una universidad más abierta.","Mostrar":true,"Codigo":"68684","DescripcionWeb":"Smart University. Hacia una universidad más abierta. - Maciá Pérez, F.; Berná Martínez, J.V.; , Sanchez-Bernabeu, J.M.; Lorenzo, I; Fuster-Guillo, A. (Marcombo)  - 2016"},{"Autores":"Maciá Pérez, F.","Doi":"","Fecha":"2010","IsbnIssn":"978-953-307-065-0","LugarPublica":"","NombreInvestigador":"Maciá Pérez, F.","NombreEditorial":"IN-TECH Education and Publishing","Rua":"","Titulo":"Energy Management","Mostrar":true,"Codigo":"70032","DescripcionWeb":"Energy Management - Maciá Pérez, F. (IN-TECH Education and Publishing)  - 2010"},{"Autores":"Maciá Pérez, F.","Doi":"","Fecha":"2006","IsbnIssn":"84-8454-526-1","LugarPublica":"Alicante/ Alacant (ALICANTE/ALACANT)","NombreInvestigador":"Maciá Pérez, F.","NombreEditorial":"Editorial Club Universitario","Rua":"","Titulo":"Desarrollo de Grandes Aplicaciones de Red. III Jornadas, JDARE 2006. Alicante, España, mayo 22-23, 2006. Actas","Mostrar":true,"Codigo":"67631","DescripcionWeb":"Desarrollo de Grandes Aplicaciones de Red. III Jornadas, JDARE 2006. Alicante, España, mayo 22-23, 2006. Actas - Maciá Pérez, F. (Editorial Club Universitario)  - 2006"},{"Autores":"Maciá Pérez, F.","Doi":"","Fecha":"2001","IsbnIssn":"84-699-6475-5","LugarPublica":"Alicante/ Alacant (ALICANTE/ALACANT)","NombreInvestigador":"Maciá Pérez, F.","NombreEditorial":"Universitat d\u0027Alacant","Rua":"","Titulo":"Modelos de Administración de Redes Heterogéneas de Computadores. Sistema de Regeneración de Nodos de Red.","Mostrar":true,"Codigo":"66051","DescripcionWeb":"Modelos de Administración de Redes Heterogéneas de Computadores. Sistema de Regeneración de Nodos de Red. - Maciá Pérez, F. (Universitat d\u0027Alacant)  - 2001"},{"Autores":"Maciá Pérez, F.; Gil-Martinez-Abarca, J; Monllor Pérez, J.C.","Doi":"","Fecha":"2000","IsbnIssn":"84-7908-563-0","LugarPublica":"Alicante/ Alacant (ALICANTE/ALACANT)","NombreInvestigador":"Maciá Pérez, F.; Gil-Martinez-Abarca, J; Monllor Pérez, J.C.","NombreEditorial":"Universitat d\u0027Alacant","Rua":"","Titulo":"Intranets de gestión de Red.","Mostrar":true,"Codigo":"65797","DescripcionWeb":"Intranets de gestión de Red. - Maciá Pérez, F.; Gil-Martinez-Abarca, J; Monllor Pérez, J.C. (Universitat d\u0027Alacant)  - 2000"},{"Autores":"Maciá Pérez, F.; Soriano-Paya, A.","Doi":"","Fecha":"1999","IsbnIssn":"84-7908-501-0","LugarPublica":"Alicante/ Alacant (ALICANTE/ALACANT)","NombreInvestigador":"Maciá Pérez, F.; Soriano-Paya, A.","NombreEditorial":"Servicio de Publicaciones de la Universidad de Alicante","Rua":"","Titulo":"El Korn Shell. Manual de referencia y programación","Mostrar":true,"Codigo":"65925","DescripcionWeb":"El Korn Shell. Manual de referencia y programación - Maciá Pérez, F.; Soriano-Paya, A. (Servicio de Publicaciones de la Universidad de Alicante)  - 1999"},{"Autores":"Jose-Norberto Mazón; , Mazón-López, J.N.; Fuster-Guillo, A.; Maciá Pérez, F.; , Maciá-Perez, P.; Garrigos, I.; , Garrigos-Fernández I.; Zubcoff, Jose; Vaquer-Gregori, Llorenç; , Aparicio-García, J.M.","Doi":"10.14198/2016.ECOSISTEMA-DATOS-ABIERTOS-UA","Fecha":"2016","IsbnIssn":"978-84-16724-04-8","LugarPublica":"San Vicente del Raspeig (ALICANTE/ALACANT)","NombreInvestigador":"Jose-Norberto Mazón; , Mazón-López, J.N.; Fuster-Guillo, A.; Maciá Pérez, F.; , Maciá-Perez, P.; Garrigos, I.; , Garrigos-Fernández I.; Zubcoff, Jose; Vaquer-Gregori, Llorenç; , Aparicio-García, J.M.","NombreEditorial":"UNIVERSIDAD DE ALICANTE","Rua":"","Titulo":"Ecosistema de datos abiertos de la Universidad de Alicante","Mostrar":true,"Codigo":"69470","DescripcionWeb":"Ecosistema de datos abiertos de la Universidad de Alicante - Jose-Norberto Mazón; , Mazón-López, J.N.; Fuster-Guillo, A.; Maciá Pérez, F.; , Maciá-Perez, P.; Garrigos, I.; , Garrigos-Fernández I.; Zubcoff, Jose; Vaquer-Gregori, Llorenç; , Aparicio-García, J.M. (UNIVERSIDAD DE ALICANTE)  - 2016"}];
+            var desdeL = pageSizeL * (pagActualL - 1);
+            var hastaL = pageSizeL * (pagActualL - 1) + pageSizeL;
+            var trozoL = pruebaL.slice(desdeL,hastaL);
+
+
+           // console.log("\ndesde "+desdeL +" hasta "+ hastaL);
+            $('#listadoLibros').html("");
+
+            for(var i=0;i<trozoL.length;i++){
+                //console.log(trozoL[i]["NombreProyecto"]);
+                var html="<li>  <strong>T&#237;tulo:  </strong><span class='tit'>"+trozoL[i]['Titulo']+"</span><br/>";
+                html+=" <strong>Autores:  </strong><span>"+trozoL[i]['Autores']+"</span><br />";
+                html+=" <strong>Editorial:  </strong><span>"+trozoL[i]['NombreEditorial']+"</span><br />";
+                html+=" <strong>Fecha:  </strong><span>"+trozoL[i]['Fecha']+"</span><br />";
+                html+=" <strong>ISBN:  </strong><span>"+trozoL[i]['IsbnIssn']+"</span><br />";
+
+
+                if(trozoL[i]['Doi']!=null && trozoL[i]['Doi']!=""){
+                    html+="<br/><strong>DOI: </strong>";
+                    html+="<a href='"+trozoL[i]["Doi"]+"' target='_blank'> "+trozoL[i]["Doi"]+" </a>";
+                }
+
+                if(trozoL[i]['Rua']!=null && trozoL[i]['Rua']!=""){
+                    html+="<br/><strong>RUA: </strong>";
+                    html+="<a href='"+trozoL[i]["Rua"]+"' target='_blank'> "+trozoL[i]["Rua"]+" </a>";
+                }
+
+                html+="</li>";
+
+                $('#listadoLibros').append(html);
+            }
+
+            // var txt="";
+            if(hastaL > totalLibros){hastaL=totalLibros;}
+
+            if(idioma=="ca"){
+                if(desdeL==0 || desdeL==10){  //desde 1 u 11
+                    $('#n1L').text("Mostrant de l'");
+                }else{
+                    $('#n1L').text("Mostrant del ");
+                }
+            }
+
+            $('#ninicioL').text(desdeL+1);
+            $('#nfinL').text(hastaL);
+
+
+            startPageL = parseInt(pagActualL) - 2; // - 5;
+            endPageL = parseInt(pagActualL) + 2;
+         //   console.log("Start page " +startPageL);
+           // console.log("End page "   +endPageL);
+            /*--botones--*/
+            if (startPageL <= 0)
+            {
+                endPageL = endPageL - (startPageL -1);
+                startPageL = 1;
+          //      console.log("Entra en primer if " +startPageL);
+            }
+            if (endPageL > pagTotalesL)
+            {
+                endPageL = pagTotalesL;
+        //        console.log("Entra en 2 if " +endPageL);
+
+                if (endPageL>=5){
+                    startPageL = endPageL - 4;
+                }
+                else if(endPageL==pagTotalesL && endPageL<5){
+                    startPageL=1; //prueba
+                }
+            }
+
+            //console.log("Pagina actual " +pagActualL);
+            //console.log("Start page " +startPageL);
+            //console.log("End page "   +endPageL);
+            //console.log("Pag. totales "   +pagTotalesL);
+            //console.log("Pag. Anterior "   +pagAnteriorL);
+
+
+            if (pagActualL > 1) {
+                $('#firstL').removeClass("disabled");
+                $('#previousL').removeClass("disabled");
+            }else{
+                $('#firstL').addClass("disabled");
+                $('#previousL').addClass("disabled");
+            }
+
+            if (pagActualL < pagTotalesL) {
+                $('#nextL').removeClass("disabled");
+                $('#lastL').removeClass("disabled");
+            }else{
+                $('#nextL').addClass("disabled");
+                $('#lastL').addClass("disabled");
+            }
+
+            var botones="";
+            //prueba botones
+            if (endPageL > 1)
+            {
+                var cont=1;
+                for(var pag = startPageL; pag <= endPageL; pag++){
+                    $('#pl'+cont).children().attr('data-num',pag);
+                    $('#pl'+cont).children().text(pag);
+                    //console.log("después "+$('#pl'+cont).children().attr('data-num'));
+                    cont++;
+                }
+
+            }
+
+            // $('.pagination').html(botones);
+
+            //fin prueba
+
+            $("#paginarLibros > .pagination li").removeClass("active");
+            // $("#pp" + pagActual).addClass('active');
+            $('#paginarLibros > .pagination > li a[data-num='+pagActualL+']').parent().addClass('active');
+          //  console.log("data value actual " + $('#paginarProyectos > .pagination > li a[data-num='+pagActualL+']').parent().attr("id"));
+
+            pagAnteriorL = pagActualL;
+
+            if ($('#fPalabras').val().trim()!="") {
+                $("#listadoLibros .tit").highlight($('#fPalabras').val());
+            }
+        });
+
+    });
+</script>                </div>
+                <div id="capitulosL">
+
+
+<div class="cajaTitulos"><strong>CAP&#205;TULOS DE LIBRO PUBLICADOS (DESTACADOS)</strong>     </div>
+    <div id="ulCapitulos">
+        <ul id="listadoCapitulos" class="listado">
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Few-Shot Learning for Prediction of Electricity Consumption Patterns</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Garcia-Siguenza, J. ; Vicent, Jose F.; Llorens-Largo, F.; Berná Martínez, J.V. </span><br />
+                    <strong>Editorial: </strong><span>Springer, Cham </span><br />
+                    <strong>P&#225;ginas: </strong><span> 705 - 715 </span><br />
+                    <strong>Fecha: </strong><span>2023</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>Pattern Recognition and Image Analysis. 11th Iberian Conference, IbPRIA 2023 Alicante, Spain, June 27-30, 2023 Proceedings <br />
+                    
+                        <br /><strong>DOI: </strong><a href="https://doi.org/10.1007/978-3-031-36616-1" target="_blank">https://doi.org/10.1007/978-3-031-36616-1 </a>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Understanding the importance of animation in human-computer interfaces and its relation to user experience</span>  <br />
+                    
+                    <strong>Autores: </strong><span>ALMARAL MARTINEZ, MARIA ESTHER; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I; Pascual Caceres, Cinthia Paola </span><br />
+                    <strong>Editorial: </strong><span>ACM </span><br />
+                    <strong>P&#225;ginas: </strong><span> 164 - 171 </span><br />
+                    <strong>Fecha: </strong><span>2023</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>IVSP 2023: 2023 5th International Conference on Image, Video and Signal Processing <br />
+                    
+                        <br /><strong>DOI: </strong><a href="https://doi.org/10.1145/3591156.3591180" target="_blank">https://doi.org/10.1145/3591156.3591180 </a>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Evaluación entre iguales para una evaluación más justa en entornos de aprendizaje basado en proyectos</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Berná Martínez, J.V. </span><br />
+                    <strong>Editorial: </strong><span>Editorial Thomson Reuters-Aranzadi </span><br />
+                    <strong>P&#225;ginas: </strong><span>   -   </span><br />
+                    <strong>Fecha: </strong><span>2022</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>Más allá de la didáctica tradicional <br />
+                    
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Experiencia docente con la herramienta 'VR-Triage¿ de realidad virtual inmersiva.</span>  <br />
+                    
+                    <strong>Autores: </strong><span>García Aracil N.; Ruiz-Fernández, D.; Berná Martínez, J.V.; Jose Alcaide L.; Morales-López, B.; Castejón de la Encina ME, Muñoz Mendoza CL </span><br />
+                    <strong>Editorial: </strong><span> </span><br />
+                    <strong>P&#225;ginas: </strong><span> 97 - 107 </span><br />
+                    <strong>Fecha: </strong><span>2022</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>Redes de Investigación e Innovación en Docencia Universitaria. Volumen 2022 <br />
+                    
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Blockchain Validity Register for Healthcare Environments</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Pascual Cáceres, Cithia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I </span><br />
+                    <strong>Editorial: </strong><span>Springer Nature Switzerland </span><br />
+                    <strong>P&#225;ginas: </strong><span> 64 - 73 </span><br />
+                    <strong>Fecha: </strong><span>2021</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>Blockchain and Applications 3rd International Congress <br />
+                    
+                        <br /><strong>DOI: </strong><a href="10.1007/978-3-030-86162-9" target="_blank">10.1007/978-3-030-86162-9 </a>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Data Validation Through Decentralised Blockchain-Based Registries</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I </span><br />
+                    <strong>Editorial: </strong><span>Springer Nature Switzerland </span><br />
+                    <strong>P&#225;ginas: </strong><span>   -   </span><br />
+                    <strong>Fecha: </strong><span>2021</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>Proceedings of the Future Technologies Conference (FTC) 2021 <br />
+                    
+                        <br /><strong>DOI: </strong><a href="10.1007/978-3-030-89880-9" target="_blank">10.1007/978-3-030-89880-9 </a>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Evaluación Continua en Aprendizaje Basado en Proyectos</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Berná Martínez, J.V.; Maciá Pérez, F.; Lorenzo, I </span><br />
+                    <strong>Editorial: </strong><span>UNIVERSIDAD DE ALICANTE </span><br />
+                    <strong>P&#225;ginas: </strong><span> 173 - 174 </span><br />
+                    <strong>Fecha: </strong><span>2021</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>REDES-INNOVAESTIC 2021. Libro de Actas <br />
+                    
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>Evaluación en metodologías de Aprendizaje Basado en Proyectos mediante SCRUM y proceso unificado de desarrollo</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Berná Martínez, J.V. </span><br />
+                    <strong>Editorial: </strong><span>Adaya Press </span><br />
+                    <strong>P&#225;ginas: </strong><span> 91 - 102 </span><br />
+                    <strong>Fecha: </strong><span>2021</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>Teaching and learning in the 21st century: towards a convergence between technology and pedagogy <br />
+                    
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>GENERATING SECURE MEDICAL ENVIRONMENTS BASED ON BLOCKCHAIN TECHNOLOGY. CREATION OF THE IMMUTABLE, PUBLIC AND SHARED DIGITAL SIGNATURE FOR SENSITIVE HEALTH DATA</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I </span><br />
+                    <strong>Editorial: </strong><span> </span><br />
+                    <strong>P&#225;ginas: </strong><span> 355 - 355 </span><br />
+                    <strong>Fecha: </strong><span>2021</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>4TH INTERNATIONAL HEALTH SCIENCES AND INNOVATION CONGRESS. PROCEEDINGS BOOK <br />
+                    
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>VALIDITY REGISTER IMPLEMENTED BY BLOCKCHAIN TECHNOLOGY FOR GOVERNMENT ORGANISATIONS</span>  <br />
+                    
+                    <strong>Autores: </strong><span>Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I </span><br />
+                    <strong>Editorial: </strong><span>LIBERTY PUBLISHER OF BOOKS </span><br />
+                    <strong>P&#225;ginas: </strong><span> 119 - 119 </span><br />
+                    <strong>Fecha: </strong><span>2021</span><br />
+                    <strong>ISBN: </strong><span></span><br />
+                    <strong>T&#237;tulo del libro: </strong>12th. INTERNATIONAL CONFERENCE ON MATHEMATICS, ENGINEERING, NATURAL AND MEDICAL SCIENCES <br />
+                    
+                                    </li>
+        </ul>
+        </div>
+
+
+
+        <script>
+
+            $(document).ready(function(){
+                var pageSizeCL = parseInt(10);
+                var pagActualCL = parseInt(1);
+                var pagTotalesCL = parseInt(1);
+                var idioma = 'es';
+                var pagAnteriorCL=1;
+
+                var totalCapitulos = parseInt(10);
+
+                var startPageCL = parseInt(pagActualCL - 2); // - 5;
+                var endPageCL = parseInt(pagActualCL + 2);   //4;
+
+                $(document).off('click','#paginarCapitulos > .pagination > .page-item:not(.disabled):not(.active)').on("click",'#paginarCapitulos > .pagination > .page-item:not(.disabled):not(.active)',function () {
+                   // console.log('\n empieza');
+                    if($(this).attr("id")=="firstCL"){
+                        pagActualCL = 1;
+                    }else if($(this).attr("id")=="previousCL"){
+                        pagActualCL = parseInt(pagAnteriorCL)-1;
+                        if(pagActualCL<1){
+                            pagActualCL=1;
+                        }
+                        // pagActual = $(['"data-num='+pagAnterior+'"']).prev().children().attr('data-num');
+
+                    }else if($(this).attr("id")=="nextCL"){
+
+                        pagActualCL = parseInt(pagAnteriorCL)+1;
+                       // console.log('next '+ pagActualCL);
+                        if(pagActualCL>pagTotalesCL){
+                            pagActualCL=parseInt(pagTotalesCL);
+                          //  console.log('entro if '+ pagActualCL);
+                        }
+                        // pagActual = $(['data-num=pagAnterior']).next().children().attr('data-num');
+
+                    }else if($(this).attr("id")=="lastCL"){
+                        pagActualCL = pagTotalesCL;
+
+                    }else{
+                        pagActualCL = $(this).children().attr('data-num');
+                    }
+
+                    var pruebaCL = [{"Autores":"Garcia-Siguenza, J. ; Vicent, Jose F.; Llorens-Largo, F.; Berná Martínez, J.V.","Doi":"https://doi.org/10.1007/978-3-031-36616-1","Fecha":"2023","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"Springer, Cham","PagFin":"715","PagIni":"705","Rua":"","Titulo":"Few-Shot Learning for Prediction of Electricity Consumption Patterns","NombreLibro":"Pattern Recognition and Image Analysis. 11th Iberian Conference, IbPRIA 2023 Alicante, Spain, June 27-30, 2023 Proceedings","Codigo":"0-520780","Mostrar":true,"DescripcionWeb":"Pattern Recognition and Image Analysis. 11th Iberian Conference, IbPRIA 2023 Alicante, Spain, June 27-30, 2023 Proceedings  Cap. Few-Shot Learning for Prediction of Electricity Consumption Patterns -  Pgs:705 - 715 - Garcia-Siguenza, J. ; Vicent, Jose F.; Llorens-Largo, F.; Berná Martínez, J.V. (Springer, Cham) - 2023"},{"Autores":"ALMARAL MARTINEZ, MARIA ESTHER; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I; Pascual Caceres, Cinthia Paola","Doi":"https://doi.org/10.1145/3591156.3591180","Fecha":"2023","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"ACM","PagFin":"171","PagIni":"164","Rua":"","Titulo":"Understanding the importance of animation in human-computer interfaces and its relation to user experience","NombreLibro":"IVSP 2023: 2023 5th International Conference on Image, Video and Signal Processing","Codigo":"0-522073","Mostrar":true,"DescripcionWeb":"IVSP 2023: 2023 5th International Conference on Image, Video and Signal Processing  Cap. Understanding the importance of animation in human-computer interfaces and its relation to user experience -  Pgs:164 - 171 - ALMARAL MARTINEZ, MARIA ESTHER; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I; Pascual Caceres, Cinthia Paola (ACM) - 2023"},{"Autores":"Berná Martínez, J.V.","Doi":"","Fecha":"2022","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"Editorial Thomson Reuters-Aranzadi","PagFin":" ","PagIni":" ","Rua":"","Titulo":"Evaluación entre iguales para una evaluación más justa en entornos de aprendizaje basado en proyectos","NombreLibro":"Más allá de la didáctica tradicional","Codigo":"0-367508","Mostrar":true,"DescripcionWeb":"Más allá de la didáctica tradicional  Cap. Evaluación entre iguales para una evaluación más justa en entornos de aprendizaje basado en proyectos -  Pgs:  -   - Berná Martínez, J.V. (Editorial Thomson Reuters-Aranzadi) - 2022"},{"Autores":"García Aracil N.; Ruiz-Fernández, D.; Berná Martínez, J.V.; Jose Alcaide L.; Morales-López, B.; Castejón de la Encina ME, Muñoz Mendoza CL","Doi":"","Fecha":"2022","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"","PagFin":"107","PagIni":"97","Rua":"","Titulo":"Experiencia docente con la herramienta \u0027VR-Triage¿ de realidad virtual inmersiva.","NombreLibro":"Redes de Investigación e Innovación en Docencia Universitaria. Volumen 2022","Codigo":"0-510134","Mostrar":true,"DescripcionWeb":"Redes de Investigación e Innovación en Docencia Universitaria. Volumen 2022  Cap. Experiencia docente con la herramienta \u0027VR-Triage¿ de realidad virtual inmersiva. -  Pgs:97 - 107 - García Aracil N.; Ruiz-Fernández, D.; Berná Martínez, J.V.; Jose Alcaide L.; Morales-López, B.; Castejón de la Encina ME, Muñoz Mendoza CL () - 2022"},{"Autores":"Pascual Cáceres, Cithia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I","Doi":"10.1007/978-3-030-86162-9","Fecha":"2021","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"Springer Nature Switzerland","PagFin":"73","PagIni":"64","Rua":"","Titulo":"Blockchain Validity Register for Healthcare Environments","NombreLibro":"Blockchain and Applications 3rd International Congress","Codigo":"0-367503","Mostrar":true,"DescripcionWeb":"Blockchain and Applications 3rd International Congress  Cap. Blockchain Validity Register for Healthcare Environments -  Pgs:64 - 73 - Pascual Cáceres, Cithia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I (Springer Nature Switzerland) - 2021"},{"Autores":"Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I","Doi":"10.1007/978-3-030-89880-9","Fecha":"2021","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"Springer Nature Switzerland","PagFin":" ","PagIni":" ","Rua":"","Titulo":"Data Validation Through Decentralised Blockchain-Based Registries","NombreLibro":"Proceedings of the Future Technologies Conference (FTC) 2021","Codigo":"0-367506","Mostrar":true,"DescripcionWeb":"Proceedings of the Future Technologies Conference (FTC) 2021  Cap. Data Validation Through Decentralised Blockchain-Based Registries -  Pgs:  -   - Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I (Springer Nature Switzerland) - 2021"},{"Autores":"Berná Martínez, J.V.; Maciá Pérez, F.; Lorenzo, I","Doi":"","Fecha":"2021","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"UNIVERSIDAD DE ALICANTE","PagFin":"174","PagIni":"173","Rua":"","Titulo":"Evaluación Continua en Aprendizaje Basado en Proyectos","NombreLibro":"REDES-INNOVAESTIC 2021. Libro de Actas","Codigo":"0-181177","Mostrar":true,"DescripcionWeb":"REDES-INNOVAESTIC 2021. Libro de Actas  Cap. Evaluación Continua en Aprendizaje Basado en Proyectos -  Pgs:173 - 174 - Berná Martínez, J.V.; Maciá Pérez, F.; Lorenzo, I (UNIVERSIDAD DE ALICANTE) - 2021"},{"Autores":"Berná Martínez, J.V.","Doi":"","Fecha":"2021","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"Adaya Press","PagFin":"102","PagIni":"91","Rua":"","Titulo":"Evaluación en metodologías de Aprendizaje Basado en Proyectos mediante SCRUM y proceso unificado de desarrollo","NombreLibro":"Teaching and learning in the 21st century: towards a convergence between technology and pedagogy","Codigo":"0-180678","Mostrar":true,"DescripcionWeb":"Teaching and learning in the 21st century: towards a convergence between technology and pedagogy  Cap. Evaluación en metodologías de Aprendizaje Basado en Proyectos mediante SCRUM y proceso unificado de desarrollo -  Pgs:91 - 102 - Berná Martínez, J.V. (Adaya Press) - 2021"},{"Autores":"Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I","Doi":"","Fecha":"2021","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"","PagFin":"355","PagIni":"355","Rua":"","Titulo":"GENERATING SECURE MEDICAL ENVIRONMENTS BASED ON BLOCKCHAIN TECHNOLOGY. CREATION OF THE IMMUTABLE, PUBLIC AND SHARED DIGITAL SIGNATURE FOR SENSITIVE HEALTH DATA","NombreLibro":"4TH INTERNATIONAL HEALTH SCIENCES AND INNOVATION CONGRESS. PROCEEDINGS BOOK","Codigo":"0-367507","Mostrar":true,"DescripcionWeb":"4TH INTERNATIONAL HEALTH SCIENCES AND INNOVATION CONGRESS. PROCEEDINGS BOOK  Cap. GENERATING SECURE MEDICAL ENVIRONMENTS BASED ON BLOCKCHAIN TECHNOLOGY. CREATION OF THE IMMUTABLE, PUBLIC AND SHARED DIGITAL SIGNATURE FOR SENSITIVE HEALTH DATA -  Pgs:355 - 355 - Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I () - 2021"},{"Autores":"Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I","Doi":"","Fecha":"2021","IsbnIssn":"","LugarPublica":"","EnCalidadDeEs":"Autor/a o coautor/a","EnCalidadDeVa":"Autor/a o coautor/a","NombreEditorial":"LIBERTY PUBLISHER OF BOOKS","PagFin":"119","PagIni":"119","Rua":"","Titulo":"VALIDITY REGISTER IMPLEMENTED BY BLOCKCHAIN TECHNOLOGY FOR GOVERNMENT ORGANISATIONS","NombreLibro":"12th. INTERNATIONAL CONFERENCE ON MATHEMATICS, ENGINEERING, NATURAL AND MEDICAL SCIENCES","Codigo":"0-367505","Mostrar":true,"DescripcionWeb":"12th. INTERNATIONAL CONFERENCE ON MATHEMATICS, ENGINEERING, NATURAL AND MEDICAL SCIENCES  Cap. VALIDITY REGISTER IMPLEMENTED BY BLOCKCHAIN TECHNOLOGY FOR GOVERNMENT ORGANISATIONS -  Pgs:119 - 119 - Pascual Cáceres, Cinthia Paola; BERNA MARTINEZ, JOSE VICENTE; Maciá Pérez, F.; Lorenzo, I (LIBERTY PUBLISHER OF BOOKS) - 2021"}];
+                    var desdeCL = pageSizeCL * (pagActualCL - 1);
+                    var hastaCL = pageSizeCL * (pagActualCL - 1) + pageSizeCL;
+                    var trozoCL = pruebaCL.slice(desdeCL,hastaCL);
+
+
+                   // console.log("desde "+desdeCL +" hasta "+ hastaCL);
+                    $('#listadoCapitulos').html("");
+
+                    for(var i=0;i<trozoCL.length;i++){
+                       
+                        var html="<li>  <strong>T&#237;tulo del cap&#237;tulo: </strong><span class='tit'>"+trozoCL[i]['Titulo']+"</span><br/>";
+                        html+=" <strong>T&#237;tulo del libro: </strong><span>"+trozoCL[i]['NombreLibro']+"</span><br />";
+                        html+=" <strong>Autores:  </strong><span>"+trozoCL[i]['Autores']+"</span><br />";
+                        html+=" <strong>Editorial:  </strong><span>"+trozoCL[i]['NombreEditorial']+"</span><br />";
+                        html+=" <strong>P&#225;ginas:  </strong><span>"+trozoCL[i]['PagIni']+" - "+trozoCL[i]['PagFin']+"</span><br />";
+                        html+=" <strong>Fecha:  </strong><span>"+trozoCL[i]['Fecha']+"</span><br />";
+                        html+=" <strong>ISBN:  </strong><span>"+trozoCL[i]['IsbnIssn']+"</span><br />";
+
+                        if(trozoCL[i]['Doi']!=null && trozoCL[i]['Doi']!=""){
+                            html+="<br/><strong>DOI: </strong>";
+                            html+="<a href='"+trozoCL[i]["Doi"]+"' target='_blank'> "+trozoCL[i]["Doi"]+" </a>";
+                        }
+
+                        if(trozoCL[i]['Rua']!=null && trozoCL[i]['Rua']!=""){
+                            html+="<br/><strong>RUA: </strong>";
+                            html+="<a href='"+trozoCL[i]["Rua"]+"' target='_blank'> "+trozoCL[i]["Rua"]+" </a>";
+                        }
+
+                        html+="</li>";
+
+                        $('#listadoCapitulos').append(html);
+                    }
+
+                    // var txt="";
+                    if(hastaCL > totalCapitulos){hastaCL=totalCapitulos;}
+
+                    if(idioma=="ca"){
+                        if(desdeCL==0 || desdeCL==10){  //desde 1 u 11
+                            $('#n1CL').text("Mostrant de l'");
+                        }else{
+                            $('#n1CL').text("Mostrant del ");
+                        }
+                    }
+
+                    $('#ninicioCL').text(desdeCL+1);
+                    $('#nfinCL').text(hastaCL);
+
+
+                    startPageCL = parseInt(pagActualCL) - 2; // - 5;
+                    endPageCL = parseInt(pagActualCL) + 2;
+                    //console.log("Start page " +startPageCL);
+                   // console.log("End page "   +endPageCL);
+                    /*--botones--*/
+                    if (startPageCL <= 0)
+                    {
+                        endPageCL = endPageCL - (startPageCL -1);
+                        startPageCL = 1;
+                //        console.log("Entra en primer if " +startPageCL);
+                    }
+                    if (endPageCL > pagTotalesCL)
+                    {
+                        endPageCL = pagTotalesCL;
+                       // console.log("Entra en 2 if " +endPageCL);
+
+                        if (endPageCL>=5){
+                            startPageCL = endPageCL - 4;
+                        }
+                        else if(endPageCL==pagTotalesCL && endPageCL<5){
+                            startPageCL=1; //prueba
+                        }
+                    }
+
+                   /* console.log("Pagina actual " +pagActualCL);
+                    console.log("Start page " +startPageCL);
+                    console.log("End page "   +endPageCL);
+                    console.log("Pag. totales "   +pagTotalesCL);
+                    console.log("Pag. Anterior "   +pagAnteriorCL);*/
+
+
+                    if (pagActualCL > 1) {
+                        $('#firstCL').removeClass("disabled");
+                        $('#previousCL').removeClass("disabled");
+                    }else{
+                        $('#firstCL').addClass("disabled");
+                        $('#previousCL').addClass("disabled");
+                    }
+
+                    if (pagActualCL < pagTotalesCL) {
+                        $('#nextCL').removeClass("disabled");
+                        $('#lastCL').removeClass("disabled");
+                    }else{
+                        $('#nextCL').addClass("disabled");
+                        $('#lastCL').addClass("disabled");
+                    }
+
+                    var botones="";
+                    //prueba botones
+                    if (endPageCL > 1)
+                    {
+                        var cont=1;
+                        for(var pag = startPageCL; pag <= endPageCL; pag++){
+                            $('#pcl'+cont).children().attr('data-num',pag);
+                            $('#pcl'+cont).children().text(pag);
+                            //console.log("después "+$('#pcl'+cont).children().attr('data-num'));
+                            cont++;
+                        }
+
+                    }
+
+                    // $('.pagination').html(botones);
+
+                    //fin prueba
+
+                    $("#paginarCapitulos > .pagination li").removeClass("active");
+                    // $("#pp" + pagActual).addClass('active');
+                    $('#paginarCapitulos > .pagination > li a[data-num='+pagActualCL+']').parent().addClass('active');
+                   // console.log("data value actual " + $('#paginarCapitulos > .pagination > li a[data-num='+pagActualCL+']').parent().attr("id"));
+
+                    pagAnteriorCL = pagActualCL;
+
+                    if ($('#fPalabras').val().trim()!="") {
+                        $("#listadoCapitulos .tit").highlight($('#fPalabras').val());
+                    }
+
+                });
+
+
+
+            });
+        </script>
+                </div>
+
+                <div id="congresos">
+
+
+
+<div class="cajaTitulos"><strong>COMUNICACIONES A CONGRESOS (DESTACADAS)</strong>     </div>
+    <div id="ulCongresos">
+        <ul id="listadoCongresos" class="listado">
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Hacia una Economía Verde en el Sector Hídrico: Reducción del Derroche Energético y Optimización de Infraestructuras Mediante IA</span><br />
+                    <strong>Autores:  </strong>Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Saavedra-Pastor, David<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>XLIX Congreso Internacional de Ciencia Regional<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Pamplona (NAVARRA)
+ <span>(ESPA&#209;A)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>15/10/2025
+                                            <br /><strong>DOI:  </strong><a href="http://hdl.handle.net/10045/160263" target="_blank">http://hdl.handle.net/10045/160263</a>
+                </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Diseño del flujo de trabajo embebido en IoT para la garantía de calidad del dato</span><br />
+                    <strong>Autores:  </strong>Arnau-Muñoz, L. ; Saavedra-Pastor, David; Berná Martínez, J.V.<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>CISTI'2025 - 20th Iberian Conference on Information Systems and Technologies<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Lisboa
+ <span>(PORTUGAL)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>16/06/2025
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Extensión de Isolation Forest para caracterización de anomalías: aplicación en redes de agua potable</span><br />
+                    <strong>Autores:  </strong>Saavedra-Pastor, David; Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud Asensi, Carlos<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>CISTI'2025 - 20th Iberian Conference on Information Systems and Technologies<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Lisboa
+ <span>(PORTUGAL)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>16/06/2025
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Proyectos Interdisciplinares TFG/TFM: Fusión de Tecnología y Ciencias de la Salud para la Innovación</span><br />
+                    <strong>Autores:  </strong>Berná Martínez, J.V.; García Aracil N.; Galindo Esquerdo, Maria; Arnau-Muñoz, L. ; Saavedra-Pastor, David<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>4th International Congress: Education and KnowledgeActas<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Alicante/ Alacant (ALICANTE/ALACANT)
+ <span>(ESPA&#209;A)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>11/06/2025
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Implementation of artificial intelligence in educational content moderation</span><br />
+                    <strong>Autores:  </strong>Saavedra-Pastor, David; Arnau-Muñoz, L. ; Berná Martínez, J.V.<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>2nd International Conference on Evolutionary Artificial Intelligence (ICEAI 2024)<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Subang Jaya
+ <span>(MALASIA)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>26/11/2024
+                        <br /><strong>RUA:  </strong><a href="https://doi.org/10.1007/978-981-96-5210-5" target="_blank">https://doi.org/10.1007/978-981-96-5210-5</a>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Implementation of artificial intelligence in educational content moderation</span><br />
+                    <strong>Autores:  </strong>Saavedra Pastor, David; Arnau-Muñoz, L. ; Berna Martínez, Jose Vicente<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>2nd International Conference on Evolutionary Artificial Intelligence (ICEAI 2024)<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Subang Jaya
+ <span>(MALASIA)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>26/11/2024
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>REST FULL API for intent recognition based on RASA</span><br />
+                    <strong>Autores:  </strong>Garófalo Jerez, Vicente Samuel; Hojas Mazo, Wenny; Moreno Espino, Mailyn; Maciá Pérez, F.; Berná Martínez, J.V.<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>MICAI - 23rd Mexican International Conference on Artificial Intelligence<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Tonantzintla
+ <span>(MEXICO)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>21/10/2024
+                        <br /><strong>RUA:  </strong><a href="https://doi.org/10.1007/978-3-031-75543-9" target="_blank">https://doi.org/10.1007/978-3-031-75543-9</a>
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Dynamic FOG Computing for the efficient management of IoT infrastructures</span><br />
+                    <strong>Autores:  </strong>Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud-Asensi, C. ; Lorenzo, I<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>DCAI 2024 - 21st International Conference on Distributed Computing and Artificial Intelligence<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Salamanca (SALAMANCA)
+ <span>(ESPA&#209;A)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>26/06/2024
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>System for the efficient management of drinking water infrastructures using artificial intelligence-based optimisation algorithms</span><br />
+                    <strong>Autores:  </strong>Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Lorenzo, I<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>DCAI 2024 - 21st International Conference on Distributed Computing and Artificial Intelligence<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Salamanca (SALAMANCA)
+ <span>(ESPA&#209;A)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>26/06/2024
+                                    </li>
+                <li>
+                    <strong>T&#237;tulo:  </strong><span class='tit'>Flexible and scalable FOG architecture for heterogeneous IoT infrastructures on universities</span><br />
+                    <strong>Autores:  </strong>Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud-Asensi, C. ; Maciá Pérez, F.<br />
+                    <strong>Tipo de participaci&#243;n:  </strong>
+Ponencia<br />                     <strong>Nombre del congreso:  </strong>CISTI'2024 - 19th Iberian Conference on Information Systems and Technologies<br />
+                    <strong>Tipo evento:  </strong>Internacional<br />
+                    <strong>Ciudad de celebraci&#243;n:  </strong>Salamanca (SALAMANCA)
+ <span>(ESPA&#209;A)</span> <br />
+                    <strong>Fecha de celebraci&#243;n:  </strong>25/06/2024
+                                    </li>
+        </ul>
+        </div>
+
+
+<script>
+
+    $(document).ready(function(){
+        var pageSizeC = parseInt(10);
+        var pagActualC = parseInt(1);
+        var pagTotalesC = parseInt(1);
+        var idioma = 'es';
+        var pagAnteriorC=1;
+
+        var totalCongresos = parseInt(10);
+
+
+        var startPageC = parseInt(pagActualC - 2); // - 5;
+        var endPageC = parseInt(pagActualC + 2);   //4;
+
+        // $('.page-item').not('.active').on("click", function () {
+        //$('.page-item').not('.disabled').on("click",function () {
+        $(document).off('click','#paginarCongresos > .pagination > .page-item:not(.disabled):not(.active)').on("click",'#paginarCongresos > .pagination > .page-item:not(.disabled):not(.active)',function () {
+
+            if($(this).attr("id")=="firstC"){
+                pagActualC = 1;
+            }else if($(this).attr("id")=="previousC"){
+                pagActualC = parseInt(pagAnteriorC)-1;
+                if(pagActualC<1){
+                    pagActualC=1;
+                }
+                // pagActual = $(['"data-num='+pagAnterior+'"']).prev().children().attr('data-num');
+
+            }else if($(this).attr("id")=="nextC"){
+
+                pagActualC = parseInt(pagAnteriorC)+1;
+
+                if(pagActualC>pagTotalesC){
+                    pagActualC=parseInt(pagTotalesC);
+                }
+                // pagActual = $(['data-num=pagAnterior']).next().children().attr('data-num');
+
+            }else if($(this).attr("id")=="lastC"){
+                pagActualC = pagTotalesC;
+
+            }else{
+                pagActualC = $(this).children().attr('data-num');
+            }
+
+            var pruebaC = [{"Autor":"Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Saavedra-Pastor, David","CiudadRealizacion":"Pamplona (NAVARRA)","CodPais":"","Doi":"","Fecha":"\/Date(1760479200000)\/","NombreCongreso":"XLIX Congreso Internacional de Ciencia Regional","NombreTipoCongreso":"Internacional","Rua":"http://hdl.handle.net/10045/160263","Titulo":"Hacia una Economía Verde en el Sector Hídrico: Reducción del Derroche Energético y Optimización de Infraestructuras Mediante IA","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"ESPAÑA","Firmantes":"Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Saavedra-Pastor, David","Codigo":"589344","Mostrar":true,"DescripcionWeb":"Hacia una Economía Verde en el Sector Hídrico: Reducción del Derroche Energético y Optimización de Infraestructuras Mediante IA - Pamplona (NAVARRA)(Pamplona (NAVARRA))  - 15/10/2025"},{"Autor":"Arnau-Muñoz, L. ; Saavedra-Pastor, David; Berná Martínez, J.V.","CiudadRealizacion":"Lisboa","CodPais":"","Doi":"","Fecha":"\/Date(1750024800000)\/","NombreCongreso":"CISTI\u00272025 - 20th Iberian Conference on Information Systems and Technologies","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"Diseño del flujo de trabajo embebido en IoT para la garantía de calidad del dato","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"PORTUGAL","Firmantes":"Arnau-Muñoz, L. ; Saavedra-Pastor, David; Berná Martínez, J.V.","Codigo":"584124","Mostrar":true,"DescripcionWeb":"Diseño del flujo de trabajo embebido en IoT para la garantía de calidad del dato - Lisboa(Lisboa)  - 16/06/2025"},{"Autor":"Saavedra-Pastor, David; Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud Asensi, Carlos","CiudadRealizacion":"Lisboa","CodPais":"","Doi":"","Fecha":"\/Date(1750024800000)\/","NombreCongreso":"CISTI\u00272025 - 20th Iberian Conference on Information Systems and Technologies","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"Extensión de Isolation Forest para caracterización de anomalías: aplicación en redes de agua potable","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"PORTUGAL","Firmantes":"Saavedra-Pastor, David; Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud Asensi, Carlos","Codigo":"584103","Mostrar":true,"DescripcionWeb":"Extensión de Isolation Forest para caracterización de anomalías: aplicación en redes de agua potable - Lisboa(Lisboa)  - 16/06/2025"},{"Autor":"Berná Martínez, J.V.; García Aracil N.; Galindo Esquerdo, Maria; Arnau-Muñoz, L. ; Saavedra-Pastor, David","CiudadRealizacion":"Alicante/ Alacant (ALICANTE/ALACANT)","CodPais":"","Doi":"","Fecha":"\/Date(1749592800000)\/","NombreCongreso":"4th International Congress: Education and KnowledgeActas","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"Proyectos Interdisciplinares TFG/TFM: Fusión de Tecnología y Ciencias de la Salud para la Innovación","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"ESPAÑA","Firmantes":"Berná Martínez, J.V.; García Aracil N.; Galindo Esquerdo, Maria; Arnau-Muñoz, L. ; Saavedra-Pastor, David","Codigo":"585363","Mostrar":true,"DescripcionWeb":"Proyectos Interdisciplinares TFG/TFM: Fusión de Tecnología y Ciencias de la Salud para la Innovación - Alicante/ Alacant (ALICANTE/ALACANT)(Alicante/ Alacant (ALICANTE/ALACANT))  - 11/06/2025"},{"Autor":"Saavedra-Pastor, David; Arnau-Muñoz, L. ; Berná Martínez, J.V.","CiudadRealizacion":"Subang Jaya","CodPais":"","Doi":"https://doi.org/10.1007/978-981-96-5210-5","Fecha":"\/Date(1732575600000)\/","NombreCongreso":"2nd International Conference on Evolutionary Artificial Intelligence (ICEAI 2024)","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"Implementation of artificial intelligence in educational content moderation","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"MALASIA","Firmantes":"Saavedra-Pastor, David; Arnau-Muñoz, L. ; Berná Martínez, J.V.","Codigo":"541280","Mostrar":true,"DescripcionWeb":"Implementation of artificial intelligence in educational content moderation - Subang Jaya(Subang Jaya)  - 26/11/2024"},{"Autor":"Saavedra Pastor, David; Arnau-Muñoz, L. ; Berna Martínez, Jose Vicente","CiudadRealizacion":"Subang Jaya","CodPais":"","Doi":"","Fecha":"\/Date(1732575600000)\/","NombreCongreso":"2nd International Conference on Evolutionary Artificial Intelligence (ICEAI 2024)","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"Implementation of artificial intelligence in educational content moderation","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"MALASIA","Firmantes":"Saavedra Pastor, David; Arnau-Muñoz, L. ; Berna Martínez, Jose Vicente","Codigo":"578095","Mostrar":true,"DescripcionWeb":"Implementation of artificial intelligence in educational content moderation - Subang Jaya(Subang Jaya)  - 26/11/2024"},{"Autor":"Garófalo Jerez, Vicente Samuel; Hojas Mazo, Wenny; Moreno Espino, Mailyn; Maciá Pérez, F.; Berná Martínez, J.V.","CiudadRealizacion":"Tonantzintla","CodPais":"","Doi":"https://doi.org/10.1007/978-3-031-75543-9","Fecha":"\/Date(1729461600000)\/","NombreCongreso":"MICAI - 23rd Mexican International Conference on Artificial Intelligence","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"REST FULL API for intent recognition based on RASA","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"MEXICO","Firmantes":"Garófalo Jerez, Vicente Samuel; Hojas Mazo, Wenny; Moreno Espino, Mailyn; Maciá Pérez, F.; Berná Martínez, J.V.","Codigo":"538476","Mostrar":true,"DescripcionWeb":"REST FULL API for intent recognition based on RASA - Tonantzintla(Tonantzintla)  - 21/10/2024"},{"Autor":"Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud-Asensi, C. ; Lorenzo, I","CiudadRealizacion":"Salamanca (SALAMANCA)","CodPais":"","Doi":"","Fecha":"\/Date(1719352800000)\/","NombreCongreso":"DCAI 2024 - 21st International Conference on Distributed Computing and Artificial Intelligence","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"Dynamic FOG Computing for the efficient management of IoT infrastructures","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"ESPAÑA","Firmantes":"Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud-Asensi, C. ; Lorenzo, I","Codigo":"538472","Mostrar":true,"DescripcionWeb":"Dynamic FOG Computing for the efficient management of IoT infrastructures - Salamanca (SALAMANCA)(Salamanca (SALAMANCA))  - 26/06/2024"},{"Autor":"Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Lorenzo, I","CiudadRealizacion":"Salamanca (SALAMANCA)","CodPais":"","Doi":"","Fecha":"\/Date(1719352800000)\/","NombreCongreso":"DCAI 2024 - 21st International Conference on Distributed Computing and Artificial Intelligence","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"System for the efficient management of drinking water infrastructures using artificial intelligence-based optimisation algorithms","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"ESPAÑA","Firmantes":"Calatayud-Asensi, C. ; Berná Martínez, J.V.; Arnau-Muñoz, L. ; Lorenzo, I","Codigo":"538473","Mostrar":true,"DescripcionWeb":"System for the efficient management of drinking water infrastructures using artificial intelligence-based optimisation algorithms - Salamanca (SALAMANCA)(Salamanca (SALAMANCA))  - 26/06/2024"},{"Autor":"Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud-Asensi, C. ; Maciá Pérez, F.","CiudadRealizacion":"Salamanca (SALAMANCA)","CodPais":"","Doi":"","Fecha":"\/Date(1719266400000)\/","NombreCongreso":"CISTI\u00272024 - 19th Iberian Conference on Information Systems and Technologies","NombreTipoCongreso":"Internacional","Rua":"","Titulo":"Flexible and scalable FOG architecture for heterogeneous IoT infrastructures on universities","DescTipoParticipacion_es":"Ponencia","DescTipoParticipacion_va":"Ponencia","DescTipoParticipacion_en":"Ponencia","Pais":"ESPAÑA","Firmantes":"Arnau-Muñoz, L. ; Berná Martínez, J.V.; Calatayud-Asensi, C. ; Maciá Pérez, F.","Codigo":"533388","Mostrar":true,"DescripcionWeb":"Flexible and scalable FOG architecture for heterogeneous IoT infrastructures on universities - Salamanca (SALAMANCA)(Salamanca (SALAMANCA))  - 25/06/2024"}];
+            var desdeC = pageSizeC * (pagActualC - 1);
+            var hastaC = pageSizeC * (pagActualC - 1) + pageSizeC;
+            var trozoC = pruebaC.slice(desdeC,hastaC);
+
+
+           // console.log("\ndesde "+desdeC +" hasta "+ hastaC);
+            $('#listadoCongresos').html("");
+
+            for(var i=0;i<trozoC.length;i++){
+                //console.log(trozoC[i]["NombreProyecto"]);
+                var html="<li>  <strong>T&#237;tulo:  </strong><span class='tit'>"+trozoC[i]['Titulo']+"</span><br/>";
+                html+=" <strong>Autores:  </strong><span>"+trozoC[i]['Firmantes']+"</span><br />";
+                html+=" <strong>Tipo de participaci&#243;n:  </strong><span>";
+
+                switch(idioma) {
+                    case "ca": html+=trozoC[i]['DescTipoParticipacion_va']+"<br />"; break;
+                    case "en": html+=trozoC[i]['DescTipoParticipacion_en']+"<br />"; break;
+                    default:   html+=trozoC[i]['DescTipoParticipacion_es']+"<br />"; break;
+                }
+
+                html+=" <strong>Nombre del congreso:  </strong><span>"+trozoC[i]['NombreCongreso']+"</span><br />";
+
+                html+=" <strong>Tipo evento:  </strong><span>"+trozoC[i]['NombreTipoCongreso']+"</span><br />";
+                html+=" <strong>Ciudad de celebraci&#243;n:  </strong><span>"+trozoC[i]['CiudadRealizacion']+"</span>";
+
+                if(trozoC[i]['Pais']!=null && trozoC[i]['Pais']!=""){
+                    html+="<span>("+trozoC[i]["Pais"]+")</span><br />";
+                }
+
+                html+="<strong>Fecha de celebraci&#243;n: </strong>"+moment(trozoC[i]['Fecha']).format("DD/MM/YYYY");
+
+                if(trozoC[i]['Doi']!=null && trozoC[i]['Doi']!=""){
+                    html+="<br/><strong>DOI: </strong>";
+                    html+="<a href='"+trozoC[i]["Doi"]+"' target='_blank'> "+trozoC[i]["Doi"]+" </a>";
+                }
+
+                if(trozoC[i]['Rua']!=null && trozoC[i]['Rua']!=""){
+                    html+="<br/><strong>RUA: </strong>";
+                    html+="<a href='"+trozoC[i]["Rua"]+"' target='_blank'> "+trozoC[i]["Rua"]+" </a>";
+                }
+
+                html+="</li>";
+
+                $('#listadoCongresos').append(html);
+
+            }
+
+            // var txt="";
+            if(hastaC > totalCongresos){hastaC=totalCongresos;}
+
+            if(idioma=="ca"){
+                if(desdeC==0 || desdeC==10){  //desde 1 u 11
+                    $('#n1C').text("Mostrant de l'");
+                }else{
+                    $('#n1C').text("Mostrant del ");
+                }
+            }
+            else if(i){
+            }
+
+            $('#ninicioC').text(desdeC+1);
+            $('#nfinC').text(hastaC);
+
+
+            startPageC = parseInt(pagActualC) - 2; // - 5;
+            endPageC = parseInt(pagActualC) + 2;
+         //   console.log("Start page " +startPageC);
+        //    console.log("End page "   +endPageC);
+            /*--botones--*/
+            if (startPageC <= 0)
+            {
+                endPageC = endPageC - (startPageC -1);
+                startPageC = 1;
+            //    console.log("Entra en primer if " +startPageC);
+            }
+            if (endPageC > pagTotalesC)
+            {
+                endPageC = pagTotalesC;
+                // console.log("Entra en 2 if " +endPageC);
+
+                if (endPageC>=5){
+                    startPageC = endPageC - 4;
+                }
+                else if(endPageC==pagTotalesC && endPageC<5){
+                    startPageC=1; //prueba
+                }
+
+            }
+
+            //console.log("Pagina actual " +pagActualC);
+            //console.log("Start page " +startPageC);
+            //console.log("End page "   +endPageC);
+            //console.log("Pag. totales "   +pagTotalesC);
+            //console.log("Pag. Anterior "   +pagAnteriorC);
+
+
+            if (pagActualC > 1) {
+                $('#firstC').removeClass("disabled");
+                $('#previousC').removeClass("disabled");
+            }else{
+                $('#firstC').addClass("disabled");
+                $('#previousC').addClass("disabled");
+            }
+
+            if (pagActualC < pagTotalesC) {
+                $('#nextC').removeClass("disabled");
+                $('#lastC').removeClass("disabled");
+            }else{
+                $('#nextC').addClass("disabled");
+                $('#lastC').addClass("disabled");
+            }
+
+            var botones="";
+            //prueba botones
+            if (endPageC > 1)
+            {
+                var cont=1;
+                for(var pag = startPageC; pag <= endPageC; pag++){
+                    $('#pc'+cont).children().attr('data-num',pag);
+                    $('#pc'+cont).children().text(pag);
+                  //  console.log("después "+$('#pc'+cont).children().attr('data-num'));
+                    cont++;
+                }
+
+            }
+
+            // $('.pagination').html(botones);
+
+            //fin prueba
+
+            $("#paginarCongresos > .pagination li").removeClass("active");
+            // $("#pp" + pagActual).addClass('active');
+            $('#paginarCongresos > .pagination > li a[data-num='+pagActualC+']').parent().addClass('active');
+          //  console.log("data value actual " + $('#paginarCongresos > .pagination > li a[data-num='+pagActualC+']').parent().attr("id"));
+
+            pagAnteriorC = pagActualC;
+
+            if ($('#fPalabras').val().trim()!="") {
+                $("#listadoCongresos .tit").highlight($('#fPalabras').val());
+            }
+
+        });
+
+    });
+</script>
+
+                </div>
+
+            </div>
+
+
+        </div>
+        <p>  </p>
+    </div>
+
+</div>
+
+
+
+
+					</div>
+
+<!-- FIN CONTENIDO -->
+
+    <footer>
+        <div class="uafooter hidden-print">
+            <div id="footer1">
+                <div class="container container-fluid">
+                    <div class="row">
+                        <div class="col-md-3 col-xs-3" id="footer1Columna1">
+                            <a href="https://www.google.es/maps/place/Calle+Alicante,+3,+03690+San+Vicente,+Alicante/&#64;38.3863237,-0.5097744,16z/data=!4m2!3m1!1s0xd6236b9015db203:0x9b106243d96854f5" target="_blank">
+                                Carretera San Vicente del Raspeig s/n<br />
+                                03690<br>
+                                San Vicente del Raspeig - Alicante<br>
+                                Tel. 96 590 3400 - Fax 96 590 3464
+                            </a>
+                        </div>
+                        <div class="col-md-3 col-xs-3" id="footer1Columna2">
+                            <p>
+                                Para más información:<br>
+                                <a href="mailto:informacio&#64;ua.es">informacio&#64;ua.es</a>
+                            </p>
+                            <p><img src="https://web.ua.es/secciones-ua/images/layout/iconoFooter3.png"> <a href="https://sp.ua.es/es/botones/urgencias.html">Seguridad y emergencias:</a> 112 </p>
+                        </div>
+                        <div class="col-md-3 col-xs-3" id="footer1Columna4">
+                            <div id="fb-root"></div>
+                            <div id="fb-root"></div>
+
+                            <div class="fb-like" data-href="https://www.facebook.com/campusUA/" data-layout="button_count"></div><br><br>
+                            <a href="https://twitter.com/UA_Universidad" class="twitter-follow-button" data-show-count="false" data-lang="es">Seguir a  UA_Universidad</a>
+
+                        </div>
+                        <div class="col-md-3 col-xs-3" id="footer1Columna3">
+                            <ul>
+                                <li id="iconoInicioPie"><a href="https://www.ua.es/es/index.html">Inicio</a></li>
+                                <!--            <li id="iconoMapaPie"><a href="https://web.ua.es/es/plantilla7/sitemap.html">Mapa del sitio</a></li>-->
+                                <li id="iconoContactarPie"><a href="https://web.ua.es/es/sobre-la-ua_sugerencias.html">Contactar</a></li>
+                                <!--            <li id="iconoEstadisticasPie"><a href="https://web.ua.es/es/plantilla7/pruebas-plantilla-7-all_stats.html">Estadísticas</a></li>-->
+                                <!--            <li id="iconoPDFPie"><a href="https://web.ua.es/es/plantilla7/pruebas-plantilla-7_pdf.pdf">Versión PDF</a></li>-->
+                                <!--            <li id="iconoMovilPie"><a href="https://web.ua.es/es/plantilla7/pruebas-plantilla-7.html">Versión móvil</a></li>-->
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 col-xs-12" id="parteFooterCondiciones">
+                            <a href="https://web.ua.es/es/comite-web/condiciones-de-uso.html">Condiciones de uso</a> |
+                            <a href="https://si.ua.es/es/servicios/seguridad/certificado-de-seguridad-ua.html">Certificado UA</a> |
+                            <a href="https://web.ua.es/es/comite-web/accesibilidad.html">Accesibilidad</a> |
+                            <a href="https://web.ua.es/es/comite-web/aviso-legal.html">Info Legal</a> |
+                            <a href="https://web.ua.es/es/comite-web/copyright.html">© Universidad de Alicante 1996-2019</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+<script src="https://web.ua.es/es/comun/documentos/gestadm/plantilla5/js/jquery-mmenu-min-all.js" type="text/javascript"></script>
+
+    
+    
+
+    <script type="text/javascript" src="/curriculum-breve/Scripts/moment-with-locales.min.js"></script>
+    <script type="text/javascript" src="/curriculum-breve/Scripts/bootstrap-datetimepicker.min.js"></script>
+    
+
+
+    <script type="text/javascript">
+
+        var CodigoGr = '431';
+        var lengua = 'es';
+
+
+        $(document).ready(function () {
+
+            $('body').on('click', '#aDesmarcarTot', function () {
+                $('#todosLosMiembros').find(':checkbox').each(function () {
+                    jQuery(this).prop('checked', false);
+                });
+
+            });
+
+            $('body').on('click', '#aMarcarTot', function () {
+                $('#todosLosMiembros').find(':checkbox').each(function () {
+                    jQuery(this).prop('checked', true);
+                });
+            });
+
+
+            $('#datetimepicker1 , #datetimepicker2').datetimepicker({
+                locale: 'es',
+                format: 'DD/MM/YYYY'
+            });
+
+
+            $('#sel1').change(function () {
+                var url;
+
+                if ($(this).val() != "") {
+                    //url = "https://cv1.cpd.ua.es/OtrosArchivos/Curriculum/docsMemoria/es/grupo/" + $(this).val() + "/9317338.pdf"; // get selected value
+                    window.open($(this).val(), '_blank');
+                    //window.location = url; // redirect
+                }
+
+                return false;
+
+            });
+
+
+            $('#muestraBuscadorP').click(function () {
+
+                var html1 = "<span class='glyphicon glyphicon-plus-sign'></span> Ver buscador";
+                var html2 = "<span class='glyphicon glyphicon-minus-sign'></span> Ocultar buscador";
+
+                if ($("#miniBuscadorP").is(":visible")) {
+
+                    $("#muestraBuscadorP").html(html1);
+
+                } else {
+                    $("#muestraBuscadorP").html(html2);
+                }
+
+                $('#miniBuscadorP').toggle(1000);
+            });
+
+
+            /*--PRODUCCION CIENTIFICA--*/
+            //buscador mini
+            $('#muestraBuscadorPeque').click(function () {
+
+                var html1 = "<span class='glyphicon glyphicon-plus-sign'></span> Ver buscador";
+                var html2 = "<span class='glyphicon glyphicon-minus-sign'></span> Ocultar buscador";
+
+                if ($("#miniBuscador").is(":visible")) {
+
+                    $("#muestraBuscadorPeque").html(html1);
+
+                } else {
+                    $("#muestraBuscadorPeque").html(html2);
+                }
+
+                $('#miniBuscador').toggle(1000);
+            });
+
+
+            //buscador avanzado
+            $('#muestraBuscador').click(function () {
+
+
+                var html1 = "<span class='glyphicon glyphicon-plus-sign'></span> Mostrar buscador avanzado";
+                var html2 = "<span class='glyphicon glyphicon-minus-sign'></span> Ocultar buscador avanzado";
+
+                if ($("#buscador").is(":visible")) {
+
+                    $("#muestraBuscador").html(html1);
+
+                    /*   $("#muestraBuscador span").last().empty();
+                       $("#muestraBuscador span").append("Ocultar buscador avanzado");
+                       $("#muestraBuscador span").removeClass("glyphicon-plus-sign");
+                       $("#muestraBuscador span").addClass("glyphicon-minus-sign");*/
+
+                } else {
+                    $("#muestraBuscador").html(html2);
+                    /*  $("#muestraBuscador span").last().empty();
+                      $("#muestraBuscador span").append("Mostrar buscador avanzado");
+                      $("#muestraBuscador span").removeClass("glyphicon-minus-sign");
+                      $("#muestraBuscador span").addClass("glyphicon-plus-sign");*/
+                }
+
+                $('#buscador').toggle(1000);
+
+            });
+
+        });
+
+    </script>
+
+
+
+
+
+</body>
+</html>
