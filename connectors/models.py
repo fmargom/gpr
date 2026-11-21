@@ -49,7 +49,7 @@ class ResearcherRecord(_Base):
 
 
 class GroupRecord(_Base):
-    university_code: Literal["UPV", "UV", "UC3M"]
+    university_code: Literal["UPV", "UV", "UC3M", "UPM"]
     external_id: str = Field(min_length=1)
     name: str = Field(min_length=1)
     acronym: str | None = None
