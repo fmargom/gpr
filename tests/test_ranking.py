@@ -202,7 +202,16 @@ def test_profile_changes_the_order_coherently(embedded_db):
         valencia = c.post("/recommend", json=q | {"preferred_city": ["Valencia"], "mobility": False}).json()
         skilled = c.post("/recommend", json=q | {"skills": ["neuroimagen"]}).json()["recommendations"]
     assert {r["group_id"] for r in base} == {r["group_id"] for r in madrid["recommendations"]}  # reordena, no filtra
-    assert madrid["recommendations"][0]["city"] == "Madrid" and valencia["recommendations"][0]["city"] == "Valencia"
+    assert madrid["recommendations"][0]["city"] == "Madrid"
+
+    def first(recs, city):
+        return next(i for i, r in enumerate(recs) if r["city"] == city)
+
+    # Con el factor de estructuras (SCRUM-109) el 1.º de Valencia puede ser un grupo de otra ciudad, pero la
+    # preferencia nunca empeora la posición del mejor resultado de Valencia y le da location == 1.
+    v_recs = valencia["recommendations"]
+    assert first(v_recs, "Valencia") <= first(base, "Valencia")
+    assert v_recs[first(v_recs, "Valencia")]["components"]["location"] == 1
     top = madrid["recommendations"][0]
     assert top["components"]["location"] == 1 and top["evidence"]["location"] == {
         "city": "Madrid", "preferred": True, "mobility": False,
