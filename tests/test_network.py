@@ -25,16 +25,24 @@ def dbc(seeded_db):
         yield client
 
 
-def _gid(conn, external_id: str) -> int:
-    return conn.execute("SELECT id FROM research_group WHERE external_id = %s", (external_id,)).fetchone()[0]
-
-
 @pytest.mark.db
 def test_network_aggregates_shared_projects_and_publications(dbc, seeded_db):
+    # Datos propios: otros tests desactivan grupos del seed.
     with psycopg.connect(seeded_db, autocommit=True) as conn:
-        a, b = sorted([_gid(conn, "SEED-UV-01"), _gid(conn, "SEED-UV-02")])
+        uni = conn.execute(
+            "INSERT INTO university (code, name, city, source_url) VALUES ('NETU', 'Univ. Micelio', 'Soria', 'x') "
+            "RETURNING id"
+        ).fetchone()[0]
+        a, b, c = (
+            conn.execute(
+                "INSERT INTO research_group (university_id, external_id, name, official_url, source_url) "
+                "VALUES (%s, %s, %s, 'x', 'x') RETURNING id",
+                (uni, f"NET-{n}", f"Grupo {n}"),
+            ).fetchone()[0]
+            for n in (1, 2, 3)
+        )
         proj = conn.execute(
-            "INSERT INTO project (source, external_id, title, source_url) VALUES ('test', 'NET-1', 'Red micelio', 'x') "
+            "INSERT INTO project (source, external_id, title, source_url) VALUES ('test', 'NET-1', 'Red', 'x') "
             "RETURNING id"
         ).fetchone()[0]
         pub = conn.execute(
@@ -46,22 +54,17 @@ def test_network_aggregates_shared_projects_and_publications(dbc, seeded_db):
                 "INSERT INTO group_publication (group_id, publication_id, source_url) VALUES (%s, %s, 'x')", (g, pub)
             )
         try:
-            body = dbc.get("/network").json()
-            edge = next(e for e in body["edges"] if (e["source"], e["target"]) == (a, b))
-            assert edge["shared_projects"] >= 1 and edge["shared_publications"] >= 1
-            assert edge["weight"] == edge["shared_projects"] + edge["shared_publications"]
-            ids = {n["id"] for n in body["nodes"]}
-            assert {a, b} <= ids
-            assert all(n["university_code"] == "UV" for n in body["nodes"] if n["id"] in (a, b))
+            body = dbc.get("/network", params={"university": "netu"}).json()
+            assert body["edges"] == [
+                {"source": a, "target": b, "shared_projects": 1, "shared_publications": 1, "weight": 2}
+            ]
+            # Con `university` vienen todos sus grupos, también los que no tienen aristas.
+            assert {n["id"] for n in body["nodes"]} == {a, b, c}
+            assert {n["university_code"] for n in body["nodes"]} == {"NETU"}
 
-            scoped = dbc.get("/network", params={"university": "uv", "limit": 1}).json()
-            assert len(scoped["edges"]) <= 1
-            with_all = {n["id"] for n in scoped["nodes"]}
-            total = conn.execute(
-                """SELECT count(*) FROM research_group g JOIN university u ON u.id = g.university_id
-                   WHERE u.code = 'UV' AND g.active AND g.duplicate_of IS NULL"""
-            ).fetchone()[0]
-            assert len(with_all) >= total
+            conn.execute("UPDATE research_group SET active = false WHERE id = %s", (b,))
+            assert dbc.get("/network", params={"university": "NETU"}).json()["edges"] == []
         finally:
             conn.execute("DELETE FROM project WHERE id = %s", (proj,))
             conn.execute("DELETE FROM publication WHERE id = %s", (pub,))
+            conn.execute("DELETE FROM university WHERE id = %s", (uni,))
