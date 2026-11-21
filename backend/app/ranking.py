@@ -12,8 +12,12 @@ Variables (todas entre 0 y 1; documentadas en docs/desarrollo/recomendador.md):
 | `skills`   | Cuántas skills del perfil aparecen en las líneas del grupo (texto o sentido) | líneas + embeddings            |
 | `location` | Encaje con la ciudad preferida y la movilidad del perfil                    | `university.city`              |
 
-score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ, solo sobre las variables aplicables: si el perfil no trae skills o
-ubicación, esas variables no cuentan y su peso se reparte entre las demás.
+| `completeness` | Completitud de la ficha (descripción, área, web, acrónimo, líneas); peso 0 por defecto | `research_group` |
+| `activity` | Publicaciones/proyectos (SCRUM-110); peso 0 y sin calcular todavía                     | —                              |
+
+score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ, solo sobre las variables aplicables con peso > 0: si el perfil no trae
+skills o ubicación, esas variables no cuentan y su peso se reparte entre las demás. Pesos en `RankingWeights`
+(configurables por entorno; ver docs/desarrollo/ranking.md).
 
 Las estructuras generalistas (institutos, departamentos, centros: `group_type != 'group'`) multiplican el score
 por STRUCTURE_FACTOR (SCRUM-109) para que no tapen a los grupos concretos; las aportaciones se escalan igual.
@@ -23,6 +27,10 @@ from __future__ import annotations
 
 import json
 import logging
+import math
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass, fields
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -32,15 +40,67 @@ from .embeddings import to_pgvector
 
 log = logging.getLogger("gpr.ranking")
 
-# --- Versión de pesos (SCRUM-47). Cualquier cambio sube la versión y se anota en docs/desarrollo/recomendador.md
-WEIGHTS_VERSION = "w-2026.11-v2"
-# Semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR en el benchmark (docs/evaluacion/).
-WEIGHTS: dict[str, float] = {"semantic": 0.45, "lexical": 0.30, "skills": 0.15, "location": 0.10}
-COMPONENTS = tuple(WEIGHTS)
-# SCRUM-109: institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej.
-# VRAIN). Su score se multiplica por este factor: siguen apareciendo si son lo más afín, pero un grupo concreto
-# con un encaje parecido pasa delante. 0,85 resta ~10 puntos a una estructura con 70 %.
-STRUCTURE_FACTOR = 0.85
+# --- Pesos del ranking (SCRUM-47, centralizados y configurables en SCRUM-50) ---------------------------------
+# Único sitio donde se definen. Valores por defecto calibrados con el benchmark (docs/desarrollo/ranking.md) y
+# sobrescribibles por entorno: GPR_RANK_W_<COMPONENTE> (p. ej. GPR_RANK_W_SEMANTIC=0.5) y
+# GPR_RANK_STRUCTURE_FACTOR. Cualquier cambio de los valores por defecto sube WEIGHTS_BASE_VERSION.
+WEIGHTS_BASE_VERSION = "w-2026.11-v3"
+ENV_PREFIX = "GPR_RANK_W_"
+COMPONENTS = ("semantic", "lexical", "skills", "location", "completeness", "activity")
+
+
+@dataclass(frozen=True)
+class RankingWeights:
+    """Pesos de cada variable (se renormalizan sobre las aplicables) y factor por tipo de entidad (SCRUM-109)."""
+
+    semantic: float = 0.45  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
+    lexical: float = 0.30
+    skills: float = 0.15
+    location: float = 0.10
+    completeness: float = 0.0  # completitud de la ficha; 0 hasta poder calibrarla con BD (ver ranking.md)
+    activity: float = 0.0  # publicaciones/proyectos: hueco para SCRUM-110, desactivado
+    # Institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej. VRAIN).
+    # Su score se multiplica por este factor: 0,85 resta ~10 puntos a una estructura con 70 %.
+    structure_factor: float = 0.85
+
+    def __post_init__(self) -> None:
+        for f in fields(self):
+            v = getattr(self, f.name)
+            if not math.isfinite(v) or v < 0:
+                raise ValueError(f"peso {f.name} inválido: {v}")
+        if self.structure_factor > 1:
+            raise ValueError("structure_factor debe estar entre 0 y 1")
+        if sum(self.weights().values()) == 0:
+            raise ValueError("al menos un peso debe ser > 0")
+
+    def weights(self) -> dict[str, float]:
+        """Peso de cada variable (incluidas las de peso 0, que no puntúan)."""
+        return {k: getattr(self, k) for k in COMPONENTS}
+
+    @classmethod
+    def from_env(cls, env: Mapping[str, str] | None = None) -> RankingWeights:
+        env = os.environ if env is None else env
+        overrides: dict[str, float] = {}
+        for k in (*COMPONENTS, "structure_factor"):
+            name = "GPR_RANK_STRUCTURE_FACTOR" if k == "structure_factor" else ENV_PREFIX + k.upper()
+            raw = env.get(name)
+            if raw is not None and raw.strip():
+                try:
+                    overrides[k] = float(raw)
+                except ValueError as exc:
+                    raise ValueError(f"{name} no es un número: {raw!r}") from exc
+        return cls(**overrides)
+
+    @property
+    def version(self) -> str:
+        """Versión base; con '+custom' si algún valor viene sobrescrito por entorno (trazabilidad)."""
+        return WEIGHTS_BASE_VERSION if self == RankingWeights() else WEIGHTS_BASE_VERSION + "+custom"
+
+
+RANKING = RankingWeights.from_env()
+WEIGHTS_VERSION = RANKING.version
+WEIGHTS: dict[str, float] = RANKING.weights()
+STRUCTURE_FACTOR = RANKING.structure_factor
 
 # El modelo E5 da cosenos comprimidos (~0,75–0,90): se reescalan a 0–1 con estos dos puntos, medidos en el
 # corpus (mediana de un grupo cualquiera ≈ 0,78; mejor grupo de las consultas del benchmark ≈ 0,85–0,88).
@@ -102,6 +162,8 @@ class Components(BaseModel):
     lexical: float | None = None
     skills: float | None = None
     location: float | None = None
+    completeness: float | None = None
+    activity: float | None = None
 
 
 class LineEvidence(BaseModel):
@@ -159,13 +221,24 @@ def location_component(city: str, profile: Profile | None) -> float | None:
     return 0.5 if profile.mobility is True else 0.0 if profile.mobility is False else 0.25
 
 
-def combine(components: Components) -> tuple[float, dict[str, float]]:
-    """Score total y aportación de cada variable (las aportaciones suman el score)."""
+def completeness_component(row: dict) -> float:
+    """Fracción de campos informativos presentes en la ficha: descripción, área, web propia, acrónimo y líneas."""
+    keys = ("description", "area", "website", "acronym")
+    present = sum(1 for k in keys if (row.get(k) or "").strip()) + (1 if row.get("n_lines") else 0)
+    return present / (len(keys) + 1)
+
+
+def combine(components: Components, weights: Mapping[str, float] | None = None) -> tuple[float, dict[str, float]]:
+    """Score total y aportación de cada variable (las aportaciones suman el score).
+
+    Solo cuentan las variables aplicables (no None) con peso > 0; su peso se renormaliza."""
+    weights = WEIGHTS if weights is None else weights
     values = {k: getattr(components, k) for k in COMPONENTS}
-    total_weight = sum(WEIGHTS[k] for k, v in values.items() if v is not None)
+    active = {k: v for k, v in values.items() if v is not None and weights.get(k, 0) > 0}
+    total_weight = sum(weights[k] for k in active)
     if total_weight == 0:
         return 0.0, {}
-    contributions = {k: WEIGHTS[k] * v / total_weight for k, v in values.items() if v is not None}
+    contributions = {k: weights[k] * v / total_weight for k, v in active.items()}
     return sum(contributions.values()), contributions
 
 
@@ -199,6 +272,11 @@ SELECT group_id, group_name, acronym, group_type, university_code, university_na
        score, matched_lines, total_count
 FROM search_semantic_groups(%(vec)s::extensions.vector, %(universities)s::text[], %(cities)s::text[],
                             %(limit)s::int, %(offset)s::int, %(group_types)s::text[], %(min_score)s::real)
+"""
+COMPLETENESS_SQL = """
+SELECT g.id AS group_id, g.description, g.area, g.website, g.acronym,
+       (SELECT count(*) FROM research_line l WHERE l.group_id = g.id) AS n_lines
+FROM research_group g WHERE g.id = ANY(%s::bigint[])
 """
 SCORES_SQL = "SELECT group_id, score FROM gpr_semantic_scores(%s::extensions.vector, %s::bigint[])"
 LINES_SQL = (
@@ -309,6 +387,12 @@ def rank(
                             if s > skill_scores[r["group_id"]][k]:
                                 skill_scores[r["group_id"]][k] = s
 
+            # 3b. Completitud de la ficha: solo si su peso está activo (evita la consulta extra)
+            completeness: dict[int, float] = {}
+            if WEIGHTS["completeness"] > 0 and ids:
+                for r in conn.execute(COMPLETENESS_SQL, (ids,)).fetchall():
+                    completeness[r["group_id"]] = completeness_component(dict(r))
+
             # 4. Score ponderado
             scored: list[tuple[float, Components, dict[str, float], dict]] = []
             sem_only_min = SEM_ONLY_MIN if lex_rows else SEM_ALONE_MIN
@@ -322,6 +406,8 @@ def rank(
                     lexical=lex,
                     skills=sum(skill_scores[gid]) / len(skills) if skills else None,
                     location=location_component(row["city"], profile),
+                    completeness=completeness.get(gid) if WEIGHTS["completeness"] > 0 else None,
+                    activity=None,  # SCRUM-110: publicaciones/proyectos
                 )
                 total, contrib = apply_structure(*combine(comp), structure_factor(row.get("group_type")))
                 scored.append((total, comp, contrib, row))

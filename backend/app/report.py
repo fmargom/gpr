@@ -69,6 +69,8 @@ COMPONENT_LABEL = {
     "lexical": "Coincidencia en líneas",
     "skills": "Skills del perfil",
     "location": "Ubicación",
+    "completeness": "Completitud de la ficha",
+    "activity": "Actividad (publicaciones y proyectos)",
 }
 CRITERIA = {
     "topic": ("Afinidad temática", "Similitud semántica y coincidencia de términos con las líneas del grupo"),
@@ -531,7 +533,7 @@ def write_narrative(llm: GeminiClient | None, profile: Profile, alts: list[Alter
 
 # --- Construcción del informe ----------------------------------------------------------------------
 def build_charts(alts: list[Alternative], universities: list[dict], profile: Profile) -> Charts:
-    used = [k for k in WEIGHTS if any(getattr(a.components, k) is not None for a in alts)]
+    used = [k for k in WEIGHTS if WEIGHTS[k] > 0 and any(getattr(a.components, k) is not None for a in alts)]
     total_w = sum(WEIGHTS[k] for k in used) or 1.0
     criteria = [k for k in CRITERIA if any(a.criteria.get(k) is not None for a in alts)]
     by_sdg: dict[int, list[SdgGroup]] = {}
