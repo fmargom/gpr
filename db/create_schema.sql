@@ -214,6 +214,134 @@ CREATE INDEX IF NOT EXISTS research_line_embedding_idx
     ON research_line  USING hnsw (embedding vector_cosine_ops);
 
 -- -----------------------------------------------------------------------------
+-- Sprint 3 (SCRUM-98): proyectos, publicaciones, oportunidades y trazabilidad de fuentes.
+-- Solo aditivo (CREATE TABLE / ADD COLUMN IF NOT EXISTS): la BD es compartida (R-12).
+-- -----------------------------------------------------------------------------
+-- Imagen y logo de la universidad (solo con licencia libre; el crédito es obligatorio si hay imagen)
+ALTER TABLE university ADD COLUMN IF NOT EXISTS image_url    text;
+ALTER TABLE university ADD COLUMN IF NOT EXISTS image_credit text;
+ALTER TABLE university ADD COLUMN IF NOT EXISTS logo_url     text;
+
+-- Proyectos de investigación (CORDIS, AEI, ...). Clave natural: (source, external_id).
+CREATE TABLE IF NOT EXISTS project (
+    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    source        text        NOT NULL,                   -- 'cordis', 'aei', ...
+    external_id   text        NOT NULL,                   -- id en la fuente
+    title         text        NOT NULL,
+    acronym       text,
+    description   text,
+    programme     text,                                   -- p.ej. 'HORIZON-EU', 'Plan Estatal'
+    start_date    date,
+    end_date      date,
+    budget_eur    numeric(14, 2),
+    url           text,
+    source_url    text        NOT NULL,
+    retrieved_at  timestamptz NOT NULL DEFAULT now(),
+    embedding     vector(384),
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    updated_at    timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (source, external_id)
+);
+
+CREATE TABLE IF NOT EXISTS group_project (
+    group_id      bigint      NOT NULL REFERENCES research_group(id) ON DELETE CASCADE,
+    project_id    bigint      NOT NULL REFERENCES project(id)        ON DELETE CASCADE,
+    role          text        NOT NULL DEFAULT 'participant'
+                  CHECK (role IN ('coordinator','participant','unknown')),
+    source_url    text        NOT NULL,
+    retrieved_at  timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (group_id, project_id)
+);
+
+-- Publicaciones (OpenAlex). Clave natural: openalex_id (o doi).
+CREATE TABLE IF NOT EXISTS publication (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    openalex_id    text        UNIQUE,                    -- 'W2741809807'
+    doi            text        UNIQUE,                    -- en minúsculas, sin 'https://doi.org/'
+    title          text        NOT NULL,
+    abstract       text,
+    year           smallint,
+    venue          text,
+    pub_type       text,                                  -- 'article', 'book-chapter', ...
+    cited_by_count integer     NOT NULL DEFAULT 0,
+    url            text,
+    source_url     text        NOT NULL,
+    retrieved_at   timestamptz NOT NULL DEFAULT now(),
+    created_at     timestamptz NOT NULL DEFAULT now(),
+    updated_at     timestamptz NOT NULL DEFAULT now(),
+    CHECK (openalex_id IS NOT NULL OR doi IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS group_publication (
+    group_id       bigint      NOT NULL REFERENCES research_group(id) ON DELETE CASCADE,
+    publication_id bigint      NOT NULL REFERENCES publication(id)    ON DELETE CASCADE,
+    source_url     text        NOT NULL,
+    retrieved_at   timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (group_id, publication_id)
+);
+
+CREATE TABLE IF NOT EXISTS researcher_publication (
+    researcher_id   bigint      NOT NULL REFERENCES researcher(id)  ON DELETE CASCADE,
+    publication_id  bigint      NOT NULL REFERENCES publication(id) ON DELETE CASCADE,
+    author_position smallint,                             -- 1 = primer autor
+    source_url      text        NOT NULL,
+    retrieved_at    timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (researcher_id, publication_id)
+);
+
+-- Oportunidades (EURAXESS, AEI/BDNS, ...). Clave natural: (source, url).
+CREATE TABLE IF NOT EXISTS opportunity (
+    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    type          text        NOT NULL DEFAULT 'other'
+                  CHECK (type IN ('phd','postdoc','contract','grant','internship','scholarship','other')),
+    title         text        NOT NULL,
+    organization  text,
+    description   text,
+    eligibility   text,
+    level         text,                                   -- 'grado', 'master', 'doctorado', 'postdoc', ...
+    location      text,
+    deadline      date,
+    status        text        NOT NULL DEFAULT 'open'
+                  CHECK (status IN ('open','upcoming','closed')),
+    url           text        NOT NULL,
+    source        text        NOT NULL,                   -- 'euraxess', 'bdns', ...
+    source_url    text        NOT NULL,
+    retrieved_at  timestamptz NOT NULL DEFAULT now(),
+    embedding     vector(384),
+    created_at    timestamptz NOT NULL DEFAULT now(),
+    updated_at    timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (source, url)
+);
+
+CREATE TABLE IF NOT EXISTS opportunity_group (
+    opportunity_id bigint NOT NULL REFERENCES opportunity(id)    ON DELETE CASCADE,
+    group_id       bigint NOT NULL REFERENCES research_group(id) ON DELETE CASCADE,
+    score          real,                                  -- afinidad calculada (0..1)
+    PRIMARY KEY (opportunity_id, group_id)
+);
+
+-- Trazabilidad: de qué fuente(s) viene cada fila y con qué contenido (hash del registro crudo).
+CREATE TABLE IF NOT EXISTS source_record (
+    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    entity_type   text        NOT NULL,                   -- 'research_group', 'project', 'publication', ...
+    entity_id     bigint      NOT NULL,
+    source_name   text        NOT NULL,                   -- 'upv-explora', 'openalex', 'cordis', ...
+    source_url    text        NOT NULL,
+    retrieved_at  timestamptz NOT NULL DEFAULT now(),
+    raw_hash      text,                                   -- sha256 del registro crudo
+    UNIQUE (entity_type, entity_id, source_name, source_url)
+);
+
+CREATE INDEX IF NOT EXISTS group_project_project_idx         ON group_project (project_id);
+CREATE INDEX IF NOT EXISTS group_publication_publication_idx ON group_publication (publication_id);
+CREATE INDEX IF NOT EXISTS researcher_publication_pub_idx    ON researcher_publication (publication_id);
+CREATE INDEX IF NOT EXISTS opportunity_group_group_idx       ON opportunity_group (group_id);
+CREATE INDEX IF NOT EXISTS opportunity_status_deadline_idx   ON opportunity (status, deadline);
+CREATE INDEX IF NOT EXISTS publication_year_idx              ON publication (year);
+CREATE INDEX IF NOT EXISTS project_embedding_idx     ON project     USING hnsw (embedding vector_cosine_ops);
+CREATE INDEX IF NOT EXISTS opportunity_embedding_idx ON opportunity USING hnsw (embedding vector_cosine_ops);
+
+-- -----------------------------------------------------------------------------
 -- updated_at automático
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.set_updated_at() RETURNS trigger
@@ -230,7 +358,8 @@ DO $$
 DECLARE
     t text;
 BEGIN
-    FOREACH t IN ARRAY ARRAY['university','research_group','research_line','researcher'] LOOP
+    FOREACH t IN ARRAY ARRAY['university','research_group','research_line','researcher',
+                            'project','publication','opportunity'] LOOP
         EXECUTE format('DROP TRIGGER IF EXISTS %1$s_set_updated_at ON %1$I', t);
         EXECUTE format('CREATE TRIGGER %1$s_set_updated_at BEFORE UPDATE ON %1$I
                         FOR EACH ROW EXECUTE FUNCTION public.set_updated_at()', t);

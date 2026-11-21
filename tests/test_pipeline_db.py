@@ -103,6 +103,59 @@ def test_anon_role_is_read_only_and_hides_embeddings(seeded_db):
 
 
 @pytest.mark.db
+def test_schema_v3_is_idempotent_and_public_read_only(seeded_db):
+    """SCRUM-98: tablas nuevas; el esquema y la RLS se pueden reaplicar; anon lee pero no ve embeddings."""
+    from tests.conftest import ROOT
+
+    with psycopg.connect(seeded_db, autocommit=True) as conn:
+        for f in ("create_schema.sql", "rls.sql"):  # 2ª aplicación sin errores
+            conn.execute((ROOT / "db" / f).read_text(encoding="utf-8"))
+        g = conn.execute("SELECT id FROM research_group LIMIT 1").fetchone()[0]
+        p = conn.execute(
+            """INSERT INTO project (source, external_id, title, source_url) VALUES ('test', 'P1', 'Proyecto', 'x')
+               ON CONFLICT (source, external_id) DO UPDATE SET title = EXCLUDED.title RETURNING id"""
+        ).fetchone()[0]
+        conn.execute("INSERT INTO group_project VALUES (%s, %s, 'coordinator', 'x') ON CONFLICT DO NOTHING", (g, p))
+        o = conn.execute(
+            """INSERT INTO opportunity (type, title, status, url, source, source_url)
+               VALUES ('phd', 'Contrato FPI', 'open', 'https://example.org/o', 'test', 'x')
+               ON CONFLICT (source, url) DO UPDATE SET title = EXCLUDED.title RETURNING id"""
+        ).fetchone()[0]
+        conn.execute("INSERT INTO opportunity_group VALUES (%s, %s, 0.8) ON CONFLICT DO NOTHING", (o, g))
+        conn.execute(
+            """INSERT INTO source_record (entity_type, entity_id, source_name, source_url, raw_hash)
+               VALUES ('project', %s, 'test', 'x', 'h') ON CONFLICT DO NOTHING""",
+            (p,),
+        )
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(
+                "INSERT INTO opportunity (status, title, url, source, source_url) VALUES ('x','t','u','s','x')"
+            )
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("INSERT INTO publication (title, source_url) VALUES ('sin id', 'x')")
+
+        conn.execute("SET ROLE anon")
+        assert conn.execute("SELECT count(*) FROM group_project").fetchone()[0] >= 1
+        assert conn.execute("SELECT title, status FROM opportunity WHERE id = %s", (o,)).fetchone() == (
+            "Contrato FPI",
+            "open",
+        )
+        conn.execute("SELECT image_url, image_credit, logo_url, latitude FROM university LIMIT 1")
+        conn.execute("SELECT count(*) FROM source_record")
+        for stmt in (
+            "SELECT embedding FROM opportunity LIMIT 1",
+            "SELECT embedding FROM project LIMIT 1",
+            "INSERT INTO source_record (entity_type, entity_id, source_name, source_url) VALUES ('a', 1, 'b', 'c')",
+        ):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(stmt)
+        conn.execute("RESET ROLE")
+        conn.execute("DELETE FROM project WHERE source = 'test'")
+        conn.execute("DELETE FROM opportunity WHERE source = 'test'")
+        conn.execute("DELETE FROM source_record WHERE source_name = 'test'")
+
+
+@pytest.mark.db
 def test_load_marks_missing_groups_inactive(seeded_db, dataset):
     """SCRUM-126: un grupo que desaparece de la fuente queda active=false (solo en universidades del dataset)."""
     out, _ = dataset

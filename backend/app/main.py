@@ -15,7 +15,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import chat, ops, recommend, report, search
+from . import chat, compare, opportunities, ops, recommend, report, search, universities
 from .config import Settings, get_settings
 from .db import DatabaseUnavailable, make_pool
 from .embeddings import Embedder, EmbeddingService
@@ -92,6 +92,9 @@ def create_app(
     app.include_router(chat.router)
     app.include_router(report.router)
     app.include_router(ops.router)
+    app.include_router(universities.router)
+    app.include_router(compare.router)
+    app.include_router(opportunities.router)
     return app
 
 

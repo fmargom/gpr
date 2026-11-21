@@ -183,3 +183,33 @@ de `research_line` y `research_group.duplicate_of` son legibles por la Data API;
 
 Funciones nuevas en `db/search.sql`: `search_semantic_groups`, `gpr_semantic_scores` y `gpr_semantic_lines`
 (SCRUM-45). `search_lexical` y `search_concepts` no cambian.
+
+## Sprint 3: vigencia, proyectos, publicaciones y oportunidades (SCRUM-126, SCRUM-98)
+
+Todo aditivo en `db/create_schema.sql` (`CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`). RLS de solo
+lectura pública en todas las tablas nuevas (`db/rls.sql`); `embedding` de `project` y `opportunity` queda oculto.
+
+```mermaid
+erDiagram
+    RESEARCH_GROUP ||--o{ GROUP_PROJECT : ""
+    PROJECT ||--o{ GROUP_PROJECT : ""
+    RESEARCH_GROUP ||--o{ GROUP_PUBLICATION : ""
+    PUBLICATION ||--o{ GROUP_PUBLICATION : ""
+    RESEARCHER ||--o{ RESEARCHER_PUBLICATION : ""
+    PUBLICATION ||--o{ RESEARCHER_PUBLICATION : ""
+    OPPORTUNITY ||--o{ OPPORTUNITY_GROUP : ""
+    RESEARCH_GROUP ||--o{ OPPORTUNITY_GROUP : ""
+```
+
+| Tabla / columna | Clave natural | Notas |
+|---|---|---|
+| `university.image_url`, `image_credit`, `logo_url` | — | Solo imágenes con licencia libre; `image_credit` obligatorio si hay imagen. `latitude`/`longitude` ya existían (SCRUM-89) |
+| `research_group.active`, `last_seen_at` | — | `pipeline.load` marca `active = false` los grupos que ya no vienen en la fuente de su universidad (SCRUM-126) |
+| `project` | (`source`, `external_id`) | CORDIS, AEI… `programme`, fechas, `budget_eur`, `embedding vector(384)` |
+| `group_project` | (`group_id`, `project_id`) | `role`: `coordinator` \| `participant` \| `unknown` |
+| `publication` | `openalex_id` o `doi` (únicos; al menos uno) | OpenAlex: `year`, `venue`, `pub_type`, `cited_by_count` |
+| `group_publication` | (`group_id`, `publication_id`) | |
+| `researcher_publication` | (`researcher_id`, `publication_id`) | `author_position` (1 = primer autor) |
+| `opportunity` | (`source`, `url`) | `type`: `phd` \| `postdoc` \| `contract` \| `grant` \| `internship` \| `scholarship` \| `other`; `status`: `open` \| `upcoming` \| `closed`; `deadline`, `level`, `eligibility`, `embedding vector(384)` |
+| `opportunity_group` | (`opportunity_id`, `group_id`) | `score` de afinidad (0..1) |
+| `source_record` | (`entity_type`, `entity_id`, `source_name`, `source_url`) | Trazabilidad multi-fuente: `retrieved_at` y `raw_hash` (sha256 del registro crudo) |
