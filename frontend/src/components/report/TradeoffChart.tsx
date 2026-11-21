@@ -1,14 +1,12 @@
 "use client";
 
+import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
-import { COMPARE_COLOR } from "@/lib/labels";
 import type { TradeoffChartData } from "@/lib/report";
 
-const SIZE = 380;
+const SIZE = 400;
 const C = SIZE / 2;
-const R = 105;
-const SELECTED = COMPARE_COLOR.selected;
-const REFERENCE = COMPARE_COLOR.reference;
+const R = 120;
 
 function point(i: number, n: number, v: number): [number, number] {
   const a = (2 * Math.PI * i) / n - Math.PI / 2;
@@ -16,42 +14,58 @@ function point(i: number, n: number, v: number): [number, number] {
 }
 
 /**
- * Trade-off entre alternativas (SCRUM-88): gráfico de araña con los criterios del informe. Se compara la
- * alternativa elegida con la recomendación principal (dos series como máximo, para que se lea), y la tabla de
- * debajo muestra todas las alternativas a la vez. Ninguna gana en todos los criterios.
+ * Lámina «Fig. 3» (SCRUM-88, restilizada en SCRUM-118): araña de criterios. El espécimen que se mira va en
+ * clorofila (el único acento) y la recomendación principal, como referencia, en tinta discontinua. Retícula fina,
+ * cifras en mono y el contorno se dibuja al entrar. La tabla de debajo compara todas las alternativas.
  */
 export function TradeoffChart({ data }: { data: TradeoffChartData }) {
+  const reduce = useReducedMotion();
   const [selected, setSelected] = useState(data.series.length > 1 ? data.series[1].n : (data.series[0]?.n ?? 0));
-  if (data.series.length === 0 || data.criteria.length < 3) return <TradeoffTable data={data} selected={selected} />;
+  if (data.series.length === 0) return null;
+  if (data.criteria.length < 3) return <TradeoffTable data={data} selected={selected} open />;
   const n = data.criteria.length;
   const reference = data.series[0];
   const current = data.series.find((s) => s.n === selected) ?? reference;
   const shape = (s: (typeof data.series)[number]) =>
     data.criteria.map((c, i) => point(i, n, s.values[c.key] ?? 0).join(",")).join(" ");
+  const draw = reduce
+    ? {}
+    : {
+        initial: { pathLength: 0, fillOpacity: 0 },
+        whileInView: { pathLength: 1, fillOpacity: 0.14 },
+        viewport: { once: true },
+        transition: { pathLength: { duration: 1.1, ease: [0.65, 0, 0.35, 1] as const }, fillOpacity: { delay: 0.9, duration: 0.5 } },
+      };
 
   return (
-    <figure className="rounded-xl border border-line bg-white p-4">
-      <figcaption className="font-medium text-ink">Qué ganas y qué cedes con cada alternativa</figcaption>
-      <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Alternativa que se compara">
+    <figure className="report-figure border-t border-ink pt-3">
+      <figcaption>
+        <span className="folio text-ink-subtle">Fig. 3 · Comparación</span>
+        <span className="mt-1 block font-display text-xl italic [font-variation-settings:'opsz'_36]">
+          Qué ganas y qué cedes con cada espécimen
+        </span>
+      </figcaption>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 print:hidden" role="group" aria-label="Espécimen que se compara">
         {data.series.map((s) => (
           <button
             key={s.group_id}
             type="button"
             aria-pressed={s.n === current.n}
             onClick={() => setSelected(s.n)}
-            className={`max-w-full truncate rounded-full border px-3 py-1 text-sm ${
-              s.n === current.n ? "border-ink bg-ink text-white" : "border-line text-muted hover:border-ink"
+            className={`max-w-full truncate border-b pb-0.5 text-left text-sm transition-colors duration-200 ${
+              s.n === current.n ? "border-chlorophyll text-ink" : "border-transparent text-ink-muted hover:text-ink"
             }`}
           >
-            {s.n}. {s.label}
+            <span className="tabular mr-1.5 font-mono text-xs text-ink-subtle">{String(s.n).padStart(2, "0")}</span>
+            {s.label}
           </button>
         ))}
       </div>
 
-      <div className="mt-3 grid items-center gap-4 md:grid-cols-[minmax(0,24rem)_1fr]">
+      <div className="mt-6 grid items-center gap-8 md:grid-cols-[minmax(0,26rem)_1fr]">
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          className="mx-auto w-full max-w-sm"
+          className="mx-auto block h-auto w-full max-w-sm overflow-visible"
           role="img"
           aria-label={`Gráfico de araña: ${current.label}${
             current.n !== reference.n ? ` frente a ${reference.label}` : ""
@@ -62,103 +76,95 @@ export function TradeoffChart({ data }: { data: TradeoffChartData }) {
               key={r}
               points={data.criteria.map((_, i) => point(i, n, r).join(",")).join(" ")}
               fill="none"
-              stroke="#e2e8f0"
-              strokeWidth={1}
+              stroke={r === 1 ? "var(--ink)" : "var(--rule)"}
+              strokeWidth={r === 1 ? 0.9 : 0.75}
+              strokeDasharray={r === 1 ? undefined : "2 3"}
             />
           ))}
           {data.criteria.map((c, i) => {
             const [x, y] = point(i, n, 1);
-            const [lx, ly] = point(i, n, 1.16);
+            const [lx, ly] = point(i, n, 1.15);
             return (
               <g key={c.key}>
-                <line x1={C} y1={C} x2={x} y2={y} stroke="#e2e8f0" strokeWidth={1} />
+                <line x1={C} y1={C} x2={x} y2={y} stroke="var(--rule)" strokeWidth={0.75} />
                 <text
                   x={lx}
                   y={ly}
                   textAnchor={Math.abs(lx - C) < 8 ? "middle" : lx > C ? "start" : "end"}
                   dominantBaseline="middle"
-                  fontSize={10}
-                  fill="#475569"
+                  fontSize={11}
+                  className="folio fill-ink-muted"
                 >
-                  <title>{c.description}</title>
                   {c.label}
                 </text>
               </g>
             );
           })}
           {current.n !== reference.n && (
-            <polygon
-              points={shape(reference)}
-              fill="none"
-              stroke={REFERENCE}
-              strokeWidth={2}
-              strokeDasharray="5 4"
-              strokeLinejoin="round"
-            />
+            <polygon points={shape(reference)} fill="none" stroke="var(--ink)" strokeWidth={1} strokeDasharray="4 3" strokeLinejoin="round" />
           )}
-          <polygon
+          <motion.polygon
+            key={current.n}
             points={shape(current)}
-            fill={SELECTED}
-            fillOpacity={0.15}
-            stroke={SELECTED}
-            strokeWidth={2}
+            fill="var(--chlorophyll)"
+            fillOpacity={0.14}
+            stroke="var(--chlorophyll)"
+            strokeWidth={1.6}
             strokeLinejoin="round"
+            {...draw}
           />
           {data.criteria.map((c, i) => {
             const v = current.values[c.key];
             if (v == null) return null;
             const [x, y] = point(i, n, v);
-            return (
-              <circle key={c.key} cx={x} cy={y} r={4} fill={SELECTED} stroke="#fff" strokeWidth={2}>
-                <title>{`${c.label}: ${current.display[c.key]}`}</title>
-              </circle>
-            );
+            return <circle key={c.key} cx={x} cy={y} r={2.6} fill="var(--paper)" stroke="var(--chlorophyll)" strokeWidth={1.4} />;
           })}
         </svg>
-        <div className="text-sm">
-          <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Leyenda">
-            <li className="flex items-center gap-1.5">
-              <span aria-hidden className="h-0.5 w-5" style={{ background: SELECTED }} />
-              {current.n}. {current.label}
+        <div>
+          <ul className="flex flex-col gap-1.5 text-sm text-ink-muted" aria-label="Leyenda">
+            <li className="flex items-center gap-2">
+              <span aria-hidden className="w-6 border-t-2 border-chlorophyll" />
+              {current.label}
             </li>
             {current.n !== reference.n && (
-              <li className="flex items-center gap-1.5">
-                <span aria-hidden className="w-5 border-t-2 border-dashed" style={{ borderColor: REFERENCE }} />
-                {reference.n}. {reference.label} (recomendación principal)
+              <li className="flex items-center gap-2">
+                <span aria-hidden className="w-6 border-t border-dashed border-ink" />
+                {reference.label} <span className="folio text-ink-subtle">referencia</span>
               </li>
             )}
           </ul>
-          <dl className="mt-3 space-y-1">
+          <dl className="mt-5">
             {data.criteria.map((c) => (
-              <div key={c.key} className="flex justify-between gap-3 border-t border-line pt-1" title={c.description}>
-                <dt className="text-muted">{c.label}</dt>
-                <dd className="text-right text-ink">{current.display[c.key]}</dd>
+              <div key={c.key} className="flex items-baseline justify-between gap-3 border-t border-rule py-2" title={c.description}>
+                <dt className="text-sm text-ink-muted">{c.label}</dt>
+                <dd className="tabular text-right font-mono text-sm text-ink">{current.display[c.key]}</dd>
               </div>
             ))}
           </dl>
         </div>
       </div>
       <TradeoffTable data={data} selected={current.n} />
-      <p className="mt-2 text-xs text-subtle">
-        Cada eje va de 0 (centro) a 1 (borde). Los criterios se calculan con los datos publicados por cada universidad;
-        «sin datos» significa que la fuente no lo publica.
+      <p className="mt-3 max-w-[68ch] text-sm text-ink-subtle">
+        Cada eje va de 0 (centro) a 1 (borde) y se calcula con los datos que publica cada universidad; «sin datos»
+        significa que la fuente no lo publica. Ningún espécimen gana en todo.
       </p>
     </figure>
   );
 }
 
-function TradeoffTable({ data, selected }: { data: TradeoffChartData; selected: number }) {
-  if (data.series.length === 0) return null;
+function TradeoffTable({ data, selected, open }: { data: TradeoffChartData; selected: number; open?: boolean }) {
   return (
-    <details className="mt-3 text-sm">
-      <summary className="cursor-pointer select-none text-brand">Comparar todas las alternativas en una tabla</summary>
-      <div className="mt-2 overflow-x-auto">
+    <details className="report-details mt-6 text-sm" open={open}>
+      <summary className="folio cursor-pointer select-none text-ink-muted hover:text-ink">
+        Tabla comparativa de todos los especímenes
+      </summary>
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left">
-          <thead className="text-xs text-subtle">
-            <tr>
-              <th className="py-1 pr-2 font-medium">Alternativa</th>
+          <thead>
+            <tr className="border-b border-ink">
+              <th scope="col" className="folio py-2 pr-2 font-normal text-ink-subtle">Espécimen</th>
               {data.criteria.map((c) => (
-                <th key={c.key} className="px-2 py-1 font-medium" title={c.description}>
+                <th key={c.key} scope="col" className="folio px-2 py-2 font-normal text-ink-subtle" title={c.description}>
                   {c.label}
                 </th>
               ))}
@@ -166,16 +172,18 @@ function TradeoffTable({ data, selected }: { data: TradeoffChartData; selected: 
           </thead>
           <tbody>
             {data.series.map((s) => (
-              <tr key={s.group_id} className={`border-t border-line ${s.n === selected ? "bg-surface" : ""}`}>
-                <td className="py-1.5 pr-2 text-ink">
-                  {s.n}. {s.label}
-                </td>
+              <tr key={s.group_id} className={`border-b border-rule ${s.n === selected ? "bg-paper-deep" : ""}`}>
+                <th scope="row" className="py-2 pr-2 font-normal text-ink">
+                  <span className="tabular mr-2 font-mono text-ink-subtle">{String(s.n).padStart(2, "0")}</span>
+                  {s.label}
+                </th>
                 {data.criteria.map((c) => {
                   const v = s.values[c.key];
-                  const best = v != null && v === Math.max(...data.series.map((x) => x.values[c.key] ?? -1)) && v > 0;
+                  const best = v != null && v > 0 && v === Math.max(...data.series.map((x) => x.values[c.key] ?? -1));
                   return (
-                    <td key={c.key} className={`px-2 py-1.5 ${best ? "font-semibold text-ink" : "text-muted"}`}>
+                    <td key={c.key} className={`tabular px-2 py-2 font-mono ${best ? "text-chlorophyll" : "text-ink-muted"}`}>
                       {v == null ? "sin datos" : s.display[c.key]}
+                      {best && <span className="sr-only"> (el mejor)</span>}
                     </td>
                   );
                 })}

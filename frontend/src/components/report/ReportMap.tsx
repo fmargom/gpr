@@ -7,9 +7,10 @@ import type { MapChartData } from "@/lib/report";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
- * Mapa de las universidades de las alternativas recomendadas (SCRUM-89), con Leaflet y teselas de
- * OpenStreetMap. Cada marcador lleva el número de grupos recomendados de esa universidad; al pulsarlo se
- * listan. Las universidades sin alternativas aparecen atenuadas. Debajo hay una lista equivalente en texto.
+ * Lámina «Fig. 2» (SCRUM-89, restilizada en SCRUM-118): dónde están los especímenes. Leaflet con teselas de
+ * OpenStreetMap en escala de grises y marcadores a tinta (cuadrados, mono). Las universidades sin alternativas
+ * se ven en contorno. Debajo, la misma información como lista de localidades (lo que se imprime).
+ * El mapa global del proyecto es SCRUM-121.
  */
 export function ReportMap({ data }: { data: MapChartData }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -23,6 +24,7 @@ export function ReportMap({ data }: { data: MapChartData }) {
       map = L.map(ref.current, { scrollWheelZoom: false, attributionControl: true });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 17,
+        className: "report-map-tiles",
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(map);
       const bounds: [number, number][] = [];
@@ -31,27 +33,25 @@ export function ReportMap({ data }: { data: MapChartData }) {
         if (has) bounds.push([u.latitude, u.longitude]);
         const icon = L.divIcon({
           className: "",
-          iconSize: [34, 34],
-          iconAnchor: [17, 17],
-          html: `<span style="display:grid;place-items:center;width:34px;height:34px;border-radius:9999px;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.4);font:600 13px system-ui;color:#fff;background:${
-            has ? "#0f766e" : "#94a3b8"
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          html: `<span style="display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--ink);font:500 12px var(--font-mono),monospace;${
+            has ? "background:var(--ink);color:var(--paper)" : "background:var(--paper);color:var(--ink-subtle)"
           }">${has ? u.groups.length : "·"}</span>`,
         });
         const list = has
-          ? `<ol style="margin:6px 0 0;padding-left:0;list-style:none">${u.groups
+          ? `<ol style="margin:6px 0 0;padding:0;list-style:none">${u.groups
               .map(
                 (g) =>
-                  `<li style="margin-top:2px">${g.n}. <a href="/grupos/${g.group_id}?volver=%2Finforme">${esc(
+                  `<li style="margin-top:3px"><span style="font-family:var(--font-mono)">${String(g.n).padStart(2, "0")}</span> <a href="/grupos/${g.group_id}?volver=%2Finforme">${esc(
                     g.group_name,
-                  )}</a> · ${Math.round(100 * g.score)} %</li>`,
+                  )}</a> <span style="font-family:var(--font-mono)">${Math.round(100 * g.score)} %</span></li>`,
               )
               .join("")}</ol>`
-          : `<p style="margin:6px 0 0;color:#64748b">Sin alternativas recomendadas</p>`;
+          : `<p style="margin:6px 0 0">Sin especímenes recomendados</p>`;
         L.marker([u.latitude, u.longitude], { icon, title: `${u.name}: ${u.groups.length} alternativas`, alt: u.name })
           .addTo(map)
-          .bindPopup(
-            `<strong>${esc(u.name)}</strong><br>${esc(u.city)}${u.preferred ? " · tu ciudad preferida" : ""}${list}`,
-          );
+          .bindPopup(`<strong>${esc(u.name)}</strong><br>${esc(u.city)}${u.preferred ? " · tu ciudad preferida" : ""}${list}`);
       }
       const all = data.universities.map((u) => [u.latitude, u.longitude] as [number, number]);
       map.fitBounds(L.latLngBounds(bounds.length > 0 ? bounds : all), { padding: [40, 40], maxZoom: 13 });
@@ -63,27 +63,42 @@ export function ReportMap({ data }: { data: MapChartData }) {
   }, [data]);
 
   return (
-    <figure className="rounded-xl border border-line bg-white p-4">
-      <figcaption className="font-medium text-ink">Dónde están las alternativas</figcaption>
-      <div ref={ref} className="z-0 mt-3 h-72 w-full overflow-hidden rounded-lg bg-surface" aria-hidden />
-      <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+    <figure className="report-figure border-t border-ink pt-3">
+      <figcaption>
+        <span className="folio text-ink-subtle">Fig. 2 · Localidades</span>
+        <span className="mt-1 block font-display text-xl italic [font-variation-settings:'opsz'_36]">
+          Dónde se recolectaron los especímenes
+        </span>
+      </figcaption>
+      <div
+        ref={ref}
+        className="report-map z-0 mt-4 h-80 w-full overflow-hidden border border-ink bg-paper-deep print:hidden"
+        aria-hidden
+      />
+      <ol className="mt-5 grid gap-x-6 sm:grid-cols-3">
         {data.universities.map((u) => (
-          <li key={u.code} className="rounded-lg border border-line p-2">
-            <p className="font-medium text-ink">
-              {u.code} · {u.city}
-              {u.preferred && (
-                <span className="ml-1.5 rounded-full bg-brand-soft px-1.5 py-0.5 text-xs text-brand-strong">
-                  tu preferencia
-                </span>
-              )}
+          <li key={u.code} className="border-t border-rule py-3">
+            <p className="flex flex-wrap items-baseline gap-x-2">
+              <span className="tabular font-mono text-sm text-ink">{u.code}</span>
+              <span className="text-ink-muted">{u.city}</span>
+              {u.preferred && <span className="folio text-chlorophyll">tu preferencia</span>}
             </p>
-            <p className="text-muted">
-              {u.groups.length === 0 ? "Sin alternativas" : u.groups.map((g) => `${g.n}. ${g.group_name}`).join(" · ")}
+            <p className="mt-1 text-sm text-ink-muted">
+              {u.groups.length === 0 ? (
+                <span className="text-ink-subtle">Sin especímenes</span>
+              ) : (
+                u.groups.map((g) => (
+                  <span key={g.group_id} className="block">
+                    <span className="tabular font-mono text-xs text-ink-subtle">{String(g.n).padStart(2, "0")}</span>{" "}
+                    {g.group_name}
+                  </span>
+                ))
+              )}
             </p>
           </li>
         ))}
-      </ul>
-      <p className="mt-2 text-xs text-subtle">
+      </ol>
+      <p className="mt-2 max-w-[68ch] text-sm text-ink-subtle">
         El marcador sitúa el campus principal de cada universidad (UC3M: Getafe), no la sede de cada grupo.
       </p>
     </figure>
