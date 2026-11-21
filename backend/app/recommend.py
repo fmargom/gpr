@@ -43,6 +43,9 @@ class Recommendation(BaseModel):
     affinity: Affinity = Field(description="alta ≥ 0,60 · media ≥ 0,40 · baja (sin embeddings: relativa al mejor)")
     components: Components = Field(description="Valor de cada variable del ranking (null = no aplica al perfil)")
     contributions: dict[str, float] = Field(description="Aportación de cada variable al score (suman el score)")
+    structure_factor: float = Field(
+        default=1.0, description="Factor aplicado al score: < 1 en institutos, departamentos y centros (SCRUM-109)"
+    )
     explanation: str = Field(description="Por qué encaja, a partir de la evidencia (no la redacta el LLM)")
     tags: list[str]
     matched_fields: list[MatchedField]
@@ -85,6 +88,14 @@ def _join(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " y " + items[-1]
 
 
+STRUCTURE_LABELS = {
+    "institute": "un instituto",
+    "department": "un departamento",
+    "centre": "un centro",
+    "other": "una estructura amplia",
+}
+
+
 def explain(r: Ranked) -> str:
     """Frase(s) a partir de la evidencia estructurada: líneas, skills y ubicación."""
     ev, parts = r.evidence, []
@@ -105,6 +116,9 @@ def explain(r: Ranked) -> str:
             parts.append(f"Está en {ev.location.city}, fuera de tu ciudad preferida.")
         else:
             parts.append(f"Está en {ev.location.city}: implicaría desplazarte.")
+    if r.structure_factor < 1:
+        kind = STRUCTURE_LABELS.get(r.group_type, "una estructura amplia")
+        parts.append(f"Es {kind}, no un grupo concreto: su afinidad se rebaja para dar prioridad a los grupos.")
     return " ".join(parts)
 
 

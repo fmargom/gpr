@@ -10,14 +10,17 @@ from backend.app.config import Settings
 from backend.app.embeddings import EmbeddingService, to_pgvector
 from backend.app.main import create_app
 from backend.app.ranking import (
+    STRUCTURE_FACTOR,
     WEIGHTS,
     Components,
     Profile,
     affinity_of,
+    apply_structure,
     combine,
     lexical_component,
     location_component,
     rescale,
+    structure_factor,
 )
 
 from .conftest import FakeEmbedder
@@ -59,6 +62,37 @@ def test_combine_renormalises_weights_and_contributions_add_up():
     assert full == pytest.approx(1.0) and contrib == pytest.approx(WEIGHTS)
     assert combine(Components()) == (0.0, {})
     assert [affinity_of(x) for x in (0.7, 0.6, 0.5, 0.39)] == ["alta", "alta", "media", "baja"]
+
+
+def test_structures_are_penalised_and_breakdown_still_adds_up():
+    """SCRUM-109: institutos, departamentos y centros no deben tapar a los grupos con un encaje parecido."""
+    assert structure_factor("group") == 1 and structure_factor(None) == 1
+    assert all(structure_factor(t) == STRUCTURE_FACTOR < 1 for t in ("institute", "department", "centre", "other"))
+    comp = Components(semantic=0.8, lexical=0.6)
+    group = apply_structure(*combine(comp), structure_factor("group"))
+    inst = apply_structure(*combine(Components(semantic=0.85, lexical=0.65)), structure_factor("institute"))
+    assert group[0] > inst[0]  # el grupo pasa delante del instituto algo más afín
+    assert sum(inst[1].values()) == pytest.approx(inst[0]) and set(inst[1]) == {"semantic", "lexical"}
+    # una estructura claramente más afín sigue por delante
+    assert apply_structure(*combine(Components(semantic=1, lexical=1)), STRUCTURE_FACTOR)[0] > group[0]
+
+
+def test_explanation_flags_structures():
+    from backend.app.ranking import Evidence, Ranked
+    from backend.app.recommend import explain
+
+    def ranked(group_type: str) -> Ranked:
+        score, contrib = apply_structure(*combine(Components(semantic=1, lexical=1)), structure_factor(group_type))
+        return Ranked(
+            group_id=1, group_name="X", acronym=None, group_type=group_type, university_code="UPV",
+            university_name="UPV", city="Valencia", official_url="https://x", score=score,
+            components=Components(semantic=1, lexical=1), contributions=contrib,
+            structure_factor=structure_factor(group_type), matched_fields=[],
+            evidence=Evidence(source_url="https://x"),
+        )  # fmt: skip
+
+    assert "instituto" in explain(ranked("institute")) and "grupo concreto" in explain(ranked("institute"))
+    assert "grupo concreto" not in explain(ranked("group"))
 
 
 def test_embedding_service_states_and_vector_literal():
