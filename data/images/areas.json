@@ -1,0 +1,134 @@
+[
+  {
+    "slug": "ia-computacion",
+    "label": "Inteligencia artificial y computación",
+    "src": "/img/areas/ia-computacion.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/BalticServers_data_center.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/BalticServers_data_center.jpg/1280px-BalticServers_data_center.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "BalticServers.com",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg"
+  },
+  {
+    "slug": "energia",
+    "label": "Energía",
+    "src": "/img/areas/energia.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/Monnaran_Solar_Power_Plant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Monnaran_Solar_Power_Plant.jpg/1280px-Monnaran_Solar_Power_Plant.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Chongkian",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Monnaran_Solar_Power_Plant.jpg"
+  },
+  {
+    "slug": "salud-biomedicina",
+    "label": "Salud y biomedicina",
+    "src": "/img/areas/salud-biomedicina.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Precision_pipetting_in_biology_research.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Precision_pipetting_in_biology_research.jpg/1280px-Precision_pipetting_in_biology_research.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Aidar Turlanov",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Precision_pipetting_in_biology_research.jpg"
+  },
+  {
+    "slug": "aeroespacial",
+    "label": "Aeroespacial",
+    "src": "/img/areas/aeroespacial.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Ariane_5_with_James_Webb_Space_Telescope_Prelaunch._%28NHQ202112230013%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Ariane_5_with_James_Webb_Space_Telescope_Prelaunch._%28NHQ202112230013%29.jpg/1280px-Ariane_5_with_James_Webb_Space_Telescope_Prelaunch._%28NHQ202112230013%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Bill Ingalls",
+    "license": "Public domain",
+    "license_url": "",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Ariane_5_with_James_Webb_Space_Telescope_Prelaunch._(NHQ202112230013).jpg"
+  },
+  {
+    "slug": "agroalimentacion",
+    "label": "Agroalimentación",
+    "src": "/img/areas/agroalimentacion.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/The_combine_Claas_Lexion_584_in_the_wheat_harvest.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/The_combine_Claas_Lexion_584_in_the_wheat_harvest.jpg/1280px-The_combine_Claas_Lexion_584_in_the_wheat_harvest.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Michael Gäbler",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:The_combine_Claas_Lexion_584_in_the_wheat_harvest.jpg"
+  },
+  {
+    "slug": "medio-ambiente-clima",
+    "label": "Medio ambiente y clima",
+    "src": "/img/areas/medio-ambiente-clima.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Albufera_de_Val%C3%A8ncia_%28Pa%C3%ADs_Valenci%C3%A0%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Albufera_de_Val%C3%A8ncia_%28Pa%C3%ADs_Valenci%C3%A0%29.JPG/1280px-Albufera_de_Val%C3%A8ncia_%28Pa%C3%ADs_Valenci%C3%A0%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Joanbanjo",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Albufera_de_Val%C3%A8ncia_(Pa%C3%ADs_Valenci%C3%A0).JPG"
+  },
+  {
+    "slug": "ingenieria",
+    "label": "Ingeniería",
+    "src": "/img/areas/ingenieria.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/16/UR16e_robot_arm.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/UR16e_robot_arm.png/1280px-UR16e_robot_arm.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Auledas",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:UR16e_robot_arm.png"
+  },
+  {
+    "slug": "ciencias-sociales-derecho",
+    "label": "Ciencias sociales y derecho",
+    "src": "/img/areas/ciencias-sociales-derecho.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/NYC_Public_Library_Research_Room_Jan_2006-1-_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/NYC_Public_Library_Research_Room_Jan_2006-1-_3.jpg/1280px-NYC_Public_Library_Research_Room_Jan_2006-1-_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Diliff",
+    "license": "CC BY 2.5",
+    "license_url": "https://creativecommons.org/licenses/by/2.5",
+    "source_page": "https://commons.wikimedia.org/wiki/File:NYC_Public_Library_Research_Room_Jan_2006-1-_3.jpg"
+  },
+  {
+    "slug": "humanidades",
+    "label": "Humanidades",
+    "src": "/img/areas/humanidades.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Biblioteca_Universitat_Carrer_la_Nau_IMG_1555.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Biblioteca_Universitat_Carrer_la_Nau_IMG_1555.jpg/1280px-Biblioteca_Universitat_Carrer_la_Nau_IMG_1555.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "B25es",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Biblioteca_Universitat_Carrer_la_Nau_IMG_1555.jpg"
+  },
+  {
+    "slug": "fisica-materiales",
+    "label": "Física y materiales",
+    "src": "/img/areas/fisica-materiales.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Laser_Optics_-_Idaho_National_Laboratory.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Laser_Optics_-_Idaho_National_Laboratory.jpg/1280px-Laser_Optics_-_Idaho_National_Laboratory.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Idaho National Laboratory",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Laser_Optics_-_Idaho_National_Laboratory.jpg"
+  },
+  {
+    "slug": "telecomunicaciones",
+    "label": "Telecomunicaciones",
+    "src": "/img/areas/telecomunicaciones.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/Optical_fiber_cable-01ASD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Optical_fiber_cable-01ASD.jpg/1280px-Optical_fiber_cable-01ASD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Asurnipal",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Optical_fiber_cable-01ASD.jpg"
+  },
+  {
+    "slug": "matematicas",
+    "label": "Matemáticas",
+    "src": "/img/areas/matematicas.webp",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Mandelbrot_Set_Image_94.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Mandelbrot_Set_Image_94.png/1280px-Mandelbrot_Set_Image_94.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Aokoroko",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Mandelbrot_Set_Image_94.png"
+  }
+]
