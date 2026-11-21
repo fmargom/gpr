@@ -3,6 +3,7 @@
  * Si /chat no existe en el backend (404/405), se responde con GET /search sobre el último mensaje.
  */
 import { ApiError, apiBaseUrl, type MatchedLine, type SearchResult, searchGroups, withTimeout } from "./api";
+import type { ChatComparison, ChatIntent, Opportunity } from "@/types/domain";
 import { MATCHED_FIELD_LABEL } from "./labels";
 
 export type Affinity = "alta" | "media" | "baja";
@@ -104,6 +105,11 @@ export interface ChatResponse {
   report_request?: ReportRequest | null;
   /** Estado efectivo de la conversación (SCRUM-54). Ausente en respuestas antiguas. */
   context?: ConversationContext | null;
+  /** Qué ha hecho el asistente con el último mensaje (SCRUM-122). Ausente en respuestas antiguas. */
+  intent?: ChatIntent;
+  comparison?: ChatComparison | null;
+  opportunities?: Opportunity[];
+  opportunities_note?: string | null;
 }
 
 export const MAX_MESSAGES = 20;
