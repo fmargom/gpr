@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ApiError } from "@/lib/api";
 import type { ReportRequest } from "@/lib/chat";
 import { GROUP_TYPE_LABEL } from "@/lib/labels";
@@ -10,12 +10,29 @@ import {
   fetchReport,
   loadReportRequest,
   type Report as ReportData,
-  type Section,
+  type Section as SectionData,
+  type SectionId,
 } from "@/lib/report";
-import { CitedText } from "../CitedText";
-import { EmptyState, ErrorState, Spinner } from "../States";
-import { AffinityChart } from "./AffinityChart";
+import {
+  Button,
+  ButtonLink,
+  catalogCode,
+  GerminatingPlate,
+  hashSeed,
+  HerbariumLabel,
+  Plate,
+  Reveal,
+  RevealItem,
+  Section,
+  Specimen,
+  Stat,
+  StatRow,
+  Tag,
+} from "@/components/ui";
+import { AffinityBreakdown, AffinityChart } from "./AffinityChart";
+import { Opportunities } from "./Opportunities";
 import { ReportMap } from "./ReportMap";
+import { ReportText } from "./ReportText";
 import { SdgList } from "./SdgList";
 import { TradeoffChart } from "./TradeoffChart";
 
@@ -26,16 +43,14 @@ type State =
   | { status: "ok"; report: ReportData };
 
 const SLOW_MS = 6000;
-const AFFINITY_STYLE: Record<string, string> = {
-  alta: "bg-green-50 text-green-800 border-green-200",
-  media: "bg-amber-50 text-amber-800 border-amber-200",
-  baja: "bg-surface text-muted border-line",
-};
+const longDate = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric" });
+const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Vista del informe (SCRUM-86): lee la petición que dejó el chat (perfil y consulta de la conversación),
- * llama a POST /report y pinta las secciones narrativas con sus gráficas, las alternativas y las fuentes.
- * Estados: cargando, error (con reintento), sin conversación previa y sin resultados.
+ * Informe personalizado como «cuaderno de expedición» (SCRUM-86, rediseñado en SCRUM-118 con el design system
+ * Herbario): portada con el perfil → especímenes recomendados con el porqué → localidades → comparación →
+ * oportunidades abiertas → siguientes pasos y fuentes. Lee la petición que dejó el chat y llama a POST /report.
+ * Tiene estilos de impresión propios (globals.css, `.report-*`): es un entregable que el estudiante se lleva.
  */
 export function Report() {
   const [state, setState] = useState<State>({ status: "loading", slow: false });
@@ -65,270 +80,459 @@ export function Report() {
 
   if (state.status === "loading") {
     return (
-      <div className="space-y-4">
-        <Spinner label="Preparando tu informe con las alternativas y sus gráficas…" />
+      <Shell>
+        <p className="folio text-ink-subtle">Cuaderno de expedición</p>
+        <h1 className="mt-4 max-w-[16ch] font-display text-display font-light tracking-[-0.03em]">
+          Preparando tu <em className="text-chlorophyll">cuaderno</em>…
+        </h1>
+        <div className="mt-10 max-w-md">
+          <GerminatingPlate label="Recolectando especímenes y dibujando las láminas…" />
+        </div>
         {state.slow && (
-          <p role="status" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          <p role="status" className="mt-6 max-w-[60ch] border-l-2 border-oxide bg-oxide-wash px-4 py-3 text-ink">
             Está tardando más de lo normal: el servidor puede estar arrancando o el redactor, ocupado. Espera unos
             segundos.
           </p>
         )}
-        <div aria-hidden className="animate-pulse space-y-3">
-          <div className="h-8 w-2/3 rounded bg-line" />
-          <div className="h-4 w-full rounded bg-line" />
-          <div className="h-48 rounded-xl bg-line" />
-        </div>
-      </div>
+      </Shell>
     );
   }
   if (state.status === "empty") {
     return (
-      <EmptyState title="Todavía no hay ningún informe que mostrar">
-        <p>
-          El informe se genera desde el asistente, cuando ya conoce tu tema y tu perfil.{" "}
-          <Link href="/chat" className="font-medium text-brand hover:underline">
-            Ir al asistente
-          </Link>
-        </p>
-      </EmptyState>
+      <Notice kicker="Cuaderno en blanco" title={<>Todavía no hay ninguna <em className="text-chlorophyll">expedición</em></>}>
+        <p>El informe se genera desde el asistente, cuando ya conoce tu tema y tu perfil.</p>
+        <ButtonLink href="/chat" arrow className="mt-8">
+          Ir al asistente
+        </ButtonLink>
+      </Notice>
     );
   }
   if (state.status === "error") {
     return (
-      <ErrorState
-        title="No se ha podido generar el informe"
-        message={state.message}
-        onRetry={() => setRetry((n) => n + 1)}
-      />
+      <Notice kicker="Error" title="No se ha podido generar el informe">
+        <p role="alert">{state.message}</p>
+        <Button arrow className="mt-8" onClick={() => setRetry((n) => n + 1)}>
+          Reintentar
+        </Button>
+      </Notice>
     );
   }
 
   const { report } = state;
   if (report.status === "no_results") {
     return (
-      <EmptyState title={report.title}>
+      <Notice kicker="Sin especímenes" title={report.title}>
         <p>{report.summary}</p>
         {report.suggestions.length > 0 && (
-          <ul className="mt-3 flex flex-wrap justify-center gap-2">
-            {report.suggestions.map((s) => (
-              <li key={s}>
-                <Link
-                  href={`/chat?${new URLSearchParams({ q: s })}`}
-                  className="rounded-full border border-line bg-white px-3 py-1 text-ink hover:border-brand hover:text-brand"
-                >
-                  {s}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="folio mt-8 text-ink-subtle">Prueba a explorar</p>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+              {report.suggestions.map((s) => (
+                <li key={s}>
+                  <Link
+                    href={`/chat?${new URLSearchParams({ q: s })}`}
+                    className="font-display text-xl italic underline decoration-rule decoration-1 underline-offset-4 hover:decoration-chlorophyll"
+                  >
+                    {s}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
-      </EmptyState>
+      </Notice>
     );
   }
+  return <Notebook report={report} />;
+}
 
-  const charts: Record<string, React.ReactNode> = {
-    affinity: <AffinityChart data={report.charts.affinity} />,
-    tradeoff: <TradeoffChart data={report.charts.tradeoff} />,
-    map: <ReportMap data={report.charts.map} />,
-    sdg: <SdgList data={report.charts.sdg} />,
-  };
+function Shell({ children }: { children: ReactNode }) {
+  return <div className="mx-auto max-w-[88rem] px-4 py-14 sm:px-8 sm:py-20">{children}</div>;
+}
+
+function Notice({ kicker, title, children }: { kicker: string; title: ReactNode; children: ReactNode }) {
+  return (
+    <Shell>
+      <p className="folio text-ink-subtle">Cuaderno de expedición · {kicker}</p>
+      <h1 className="mt-4 max-w-[18ch] font-display text-display font-light tracking-[-0.03em] text-balance">{title}</h1>
+      <div className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-muted">{children}</div>
+    </Shell>
+  );
+}
+
+type Chapter = { id: string; kicker: string; title: ReactNode; content: ReactNode };
+
+function Notebook({ report }: { report: ReportData }) {
+  const sec = (id: SectionId) => report.sections.find((s) => s.id === id);
+  const p = report.profile;
+  const alts = report.alternatives;
+  const folio = `EXP·${String(hashSeed(report.generated_at + report.title) % 10000).padStart(4, "0")}`;
+  const date = longDate.format(new Date(report.generated_at));
+  const interest = p.interest_area || report.traceability.search_query;
+
+  const chapters: Chapter[] = [];
+  const body = (s: SectionData | undefined) =>
+    s ? (
+      <div className="max-w-[64ch] text-lg leading-relaxed whitespace-pre-wrap text-ink-muted">
+        <ReportText text={s.body} sources={report.sources} />
+      </div>
+    ) : null;
+
+  chapters.push({
+    id: "perfil",
+    kicker: "Cuaderno de campo",
+    title: <>Lo que sabemos <em>de ti</em></>,
+    content: (
+      <>
+        {body(sec("profile"))}
+        <FieldNotes report={report} />
+      </>
+    ),
+  });
+  if (alts.length > 0)
+    chapters.push({
+      id: "especimenes",
+      kicker: "Especímenes",
+      title: <>Tus especímenes, <em className="text-chlorophyll">y por qué</em></>,
+      content: (
+        <>
+          {body(sec("recommendation"))}
+          <Reveal as="ol" className="mt-12 space-y-16">
+            {alts.map((a) => (
+              <RevealItem as="li" key={a.group_id}>
+                <SpecimenEntry alt={a} report={report} lead={a.n === alts[0].n} />
+              </RevealItem>
+            ))}
+          </Reveal>
+          <div className="mt-16">
+            <AffinityChart data={report.charts.affinity} />
+          </div>
+        </>
+      ),
+    });
+  if (report.charts.map.universities.length > 0)
+    chapters.push({
+      id: "localidades",
+      kicker: "Localidades",
+      title: <>Dónde <em>crecen</em></>,
+      content: (
+        <>
+          {body(sec("location"))}
+          <div className="mt-10">
+            <ReportMap data={report.charts.map} />
+          </div>
+        </>
+      ),
+    });
+  if (alts.length > 1)
+    chapters.push({
+      id: "comparacion",
+      kicker: "Comparación",
+      title: <>Qué ganas, <em>qué cedes</em></>,
+      content: (
+        <>
+          {body(sec("alternatives"))}
+          <div className="mt-10">
+            <TradeoffChart data={report.charts.tradeoff} />
+          </div>
+          {report.charts.sdg.goals.length > 0 && (
+            <div className="mt-16">
+              {body(sec("impact"))}
+              <div className="mt-8">
+                <SdgList data={report.charts.sdg} />
+              </div>
+            </div>
+          )}
+        </>
+      ),
+    });
+  chapters.push({
+    id: "oportunidades",
+    kicker: "Convocatorias",
+    title: <>Puertas <em className="text-chlorophyll">abiertas</em></>,
+    content: (
+      <>
+        <p className="mb-8 max-w-[60ch] text-lg leading-relaxed text-ink-muted">
+          Becas, contratos y plazas abiertas o próximas que encajan con tu interés, ordenadas por afinidad. El número
+          grande son los días que quedan para el cierre.
+        </p>
+        <Opportunities interest={interest} alternatives={alts} />
+      </>
+    ),
+  });
+  chapters.push({
+    id: "siguientes-pasos",
+    kicker: "Siguientes pasos",
+    title: <>Antes de la <em>próxima salida</em></>,
+    content: (
+      <>
+        {body(sec("next_steps"))}
+        <Sources report={report} />
+      </>
+    ),
+  });
 
   return (
-    <article>
-      <header>
-        <p className="text-sm font-medium text-brand">Tu sugerencia completa</p>
-        <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-3xl">{report.title}</h1>
-        <p className="mt-3 text-lg text-muted">
-          <CitedText text={report.summary} sources={report.sources} />
-        </p>
-        <nav aria-label="Secciones del informe" className="mt-4 flex flex-wrap gap-2 text-sm print:hidden">
-          {report.sections.map((s) => (
-            <a
-              key={s.id}
-              href={`#${s.id}`}
-              className="rounded-full border border-line px-3 py-1 text-muted hover:text-ink"
-            >
-              {s.title}
-            </a>
-          ))}
-        </nav>
+    <article className="report mx-auto max-w-[88rem] px-4 sm:px-8">
+      {/* Portada */}
+      <header className="report-cover grid-lines relative -mx-4 border-b border-ink px-4 pb-14 pt-10 sm:-mx-8 sm:px-8 sm:pb-20 sm:pt-14">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <p className="folio text-ink-subtle">Herbarium GPR · Cuaderno de expedición</p>
+          <p className="tabular font-mono text-xs text-ink-subtle">
+            {folio} · <time dateTime={report.generated_at}>{date}</time>
+          </p>
+        </div>
+        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <p className="folio text-chlorophyll">Expedición a</p>
+            <h1 className="mt-3 font-display text-display font-light tracking-[-0.035em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50]">
+              {interest ? <em>{interest}</em> : report.title}
+            </h1>
+            <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-muted">
+              <ReportText text={report.summary} sources={report.sources} />
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-6 print:hidden">
+              <Button variant="ink" onClick={() => window.print()}>
+                Imprimir o guardar en PDF
+              </Button>
+              <ButtonLink href="/chat" variant="quiet">
+                Volver a la conversación
+              </ButtonLink>
+            </div>
+          </div>
+          {alts[0] && (
+            <div className="hidden lg:col-span-4 lg:block" aria-hidden>
+              <Specimen data={specimenData(alts[0])} figure="0" annotated className="mx-auto max-w-[15rem]" />
+            </div>
+          )}
+        </div>
+        <StatRow className="mt-14">
+          <Stat value={alts.length} label="Especímenes" />
+          <Stat value={report.traceability.candidates} label="Grupos examinados" />
+          <Stat value={alts[0] ? `${Math.round(100 * alts[0].score)} %` : "—"} label="Afinidad máxima" />
+          <Stat value={new Set(alts.map((a) => a.university_code)).size} label="Universidades" />
+        </StatRow>
       </header>
 
-      {report.sections.map((s) => (
-        <ReportSection key={s.id} section={s} report={report} chart={s.chart ? charts[s.chart] : null} />
-      ))}
-
-      <section id="fuentes" className="mt-10 border-t border-line pt-6">
-        <h2 className="text-lg font-semibold text-ink">Fuentes oficiales</h2>
-        <ol className="mt-2 space-y-1 text-sm">
-          {report.sources.map((s) => (
-            <li key={s.n}>
-              <span className="mr-1.5 font-semibold text-brand-strong">[{s.n}]</span>
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:underline">
-                {s.group_name} ({s.university_code}) ↗
-              </a>
-            </li>
-          ))}
-        </ol>
-        <details className="mt-4 text-xs text-subtle">
-          <summary className="cursor-pointer select-none">Cómo se ha elaborado este informe</summary>
-          <p className="mt-1">
-            El orden de las alternativas y todas las cifras salen del recomendador (pesos{" "}
-            {report.traceability.weights_version}, {report.traceability.candidates} grupos con evidencia), no del modelo
-            de lenguaje.{" "}
-            {report.traceability.narrative === "template"
-              ? "El texto se ha compuesto con plantillas."
-              : "El texto lo redacta un modelo de lenguaje solo con esos datos, y se comprueba que cada cita, nombre y cifra existe en ellos."}
-          </p>
-          <p className="mt-1 break-words font-mono">{report.traceability.search_query}</p>
-        </details>
-        <p className="mt-6 flex flex-wrap gap-4 text-sm font-medium print:hidden">
-          <Link href="/chat" className="text-brand hover:underline">
-            ← Volver a la conversación
-          </Link>
-          <button type="button" onClick={() => window.print()} className="text-muted hover:text-ink hover:underline">
-            Imprimir o guardar en PDF
-          </button>
-        </p>
-      </section>
+      <div className="relative mt-16">
+        <ChapterIndex chapters={chapters} />
+        {chapters.map((c, i) => (
+          <Section key={c.id} id={c.id} number={i + 1} kicker={c.kicker} title={c.title} className="report-section scroll-mt-20">
+            {c.content}
+          </Section>
+        ))}
+      </div>
     </article>
   );
 }
 
-function ReportSection({
-  section: s,
-  report,
-  chart,
-}: {
-  section: Section;
-  report: ReportData;
-  chart: React.ReactNode;
-}) {
-  const alternatives =
-    s.id === "recommendation"
-      ? report.alternatives.slice(0, 1)
-      : s.id === "alternatives"
-        ? report.alternatives.slice(1)
-        : [];
+/** Índice lateral fijo (xl): marca el capítulo en lectura. Lectura sobria, sin parallax. */
+function ChapterIndex({ chapters }: { chapters: Chapter[] }) {
+  const [current, setCurrent] = useState(chapters[0]?.id);
+  useEffect(() => {
+    const els = chapters.map((c) => document.getElementById(c.id)).filter((e): e is HTMLElement => !!e);
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (vis[0]) setCurrent(vis[0].target.id);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [chapters]);
   return (
-    <section id={s.id} className="mt-10 scroll-mt-20">
-      <h2 className="text-xl font-semibold text-ink">{s.title}</h2>
-      <p className="mt-2 whitespace-pre-wrap leading-relaxed text-ink">
-        <CitedText text={s.body} sources={report.sources} />
-      </p>
-      {s.id === "profile" && <ProfileChips report={report} />}
-      {alternatives.length > 0 && (
-        <ol className={`mt-4 grid gap-3 ${alternatives.length > 1 ? "md:grid-cols-2" : ""}`}>
-          {alternatives.map((a) => (
-            <li key={a.group_id}>
-              <AlternativeCard alt={a} />
-            </li>
-          ))}
-        </ol>
-      )}
-      {chart && <div className="mt-4">{chart}</div>}
-    </section>
+    <nav aria-label="Capítulos del informe" className="report-index mb-12 print:hidden">
+      <ol className="flex flex-wrap gap-x-6 gap-y-2 border-y border-rule py-3">
+        {chapters.map((c, i) => (
+          <li key={c.id}>
+            <a
+              href={`#${c.id}`}
+              aria-current={current === c.id ? "true" : undefined}
+              className={`folio inline-flex gap-2 border-b pb-0.5 transition-colors duration-200 ${
+                current === c.id ? "border-chlorophyll text-ink" : "border-transparent text-ink-subtle hover:text-ink"
+              }`}
+            >
+              <span className="tabular">§ {pad(i + 1)}</span>
+              {c.kicker}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
-function ProfileChips({ report }: { report: ReportData }) {
+function FieldNotes({ report }: { report: ReportData }) {
   const p = report.profile;
-  const items = [
+  const items: [string, string | null][] = [
     ["Interés", p.interest_area],
     ["Formación", p.education],
-    ["Skills", p.skills.join(", ")],
+    ["Skills", p.skills.join(", ") || null],
     ["Ubicación", p.preferred_cities.join(" o ") || p.location],
-    ["Movilidad", p.mobility === true ? "sí" : p.mobility === false ? "no" : null],
+    ["Movilidad", p.mobility === true ? "Dispuesto a moverse" : p.mobility === false ? "Prefiere no moverse" : null],
     ["Objetivo", p.goal],
-  ] as const;
+  ];
   return (
-    <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="mt-10 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-lg border border-line px-3 py-2">
-          <dt className="text-xs text-subtle">{label}</dt>
-          <dd className={value ? "text-ink" : "text-subtle"}>{value || "No indicado"}</dd>
+        <div key={label} className="border-t border-ink py-3">
+          <dt className="folio text-ink-subtle">{label}</dt>
+          <dd className={`mt-1.5 font-display text-xl leading-snug [font-variation-settings:'opsz'_36] ${value ? "italic text-ink" : "text-ink-subtle"}`}>
+            {value || "Sin anotar"}
+          </dd>
         </div>
       ))}
     </dl>
   );
 }
 
-function AlternativeCard({ alt: a }: { alt: Alternative }) {
+/**
+ * Datos de la ilustración de cada espécimen. El informe no trae publicaciones (anillos = 0) y «en flor» se toma de
+ * la variable `activity` del ranking (≥ 0,35) cuando aplica.
+ */
+function specimenData(a: Alternative) {
+  const act = a.components.activity;
+  return {
+    id: a.group_id,
+    lines: a.n_lines,
+    researchers: a.n_researchers ?? 0,
+    publications: 0,
+    sdg: a.sdgs[0]?.sdg ?? null,
+    active: act == null ? true : act >= 0.35,
+  };
+}
+
+function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: ReportData; lead: boolean }) {
   const href = `/grupos/${a.group_id}?${new URLSearchParams({ volver: "/informe" })}`;
+  const area = GROUP_TYPE_LABEL[a.group_type] ?? a.group_type;
+  const ill = `Lámina del espécimen ${a.n}: ${a.n_lines} líneas de investigación (hojas)${
+    a.n_researchers != null ? `, ${a.n_researchers} investigadores (raíces)` : ""
+  }.`;
   return (
-    <article className="h-full rounded-xl border border-line bg-white p-4">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="inline-grid size-5 place-items-center rounded-full bg-ink font-semibold text-white">
-          {a.n}
-        </span>
-        <span className="rounded-full bg-brand-soft px-2 py-0.5 font-medium text-brand-strong">
-          {a.university_code}
-        </span>
-        <span className="rounded-full bg-surface px-2 py-0.5 text-muted">
-          {GROUP_TYPE_LABEL[a.group_type] ?? a.group_type}
-        </span>
-        <span className={`ml-auto rounded-full border px-2 py-0.5 font-medium ${AFFINITY_STYLE[a.affinity]}`}>
-          Afinidad {a.affinity} · {Math.round(100 * a.score)} %
-        </span>
+    <article className="report-avoid-break grid gap-8 lg:grid-cols-9" aria-labelledby={`esp-${a.group_id}`}>
+      <div className="relative lg:col-span-4">
+        <Plate folio={`Fig. ${pad(a.n)}${lead ? " · Recomendación principal" : ""}`} className="pb-28 sm:pb-24">
+          <Specimen data={specimenData(a)} figure={a.n} annotated title={ill} className="mx-auto max-w-[14rem]" />
+        </Plate>
+        <HerbariumLabel
+          code={catalogCode(a.university_code, area, a.group_id)}
+          name={a.group_name}
+          university={a.university_name}
+          area={a.city}
+          retrievedAt={a.retrieved_at}
+          sourceUrl={a.official_url}
+          className="relative -mt-24 ml-auto mr-2 w-[85%] sm:-mt-20"
+        />
       </div>
-      <h3 className="mt-2 font-semibold leading-snug text-ink">
-        <Link href={href} className="hover:text-brand hover:underline">
+      <div className="lg:col-span-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <Tag tone={a.affinity === "alta" ? "chlorophyll" : "outline"}>Afinidad {a.affinity}</Tag>
+          <Tag>{a.university_code}</Tag>
+          <Tag>{area}</Tag>
+        </div>
+        <h3 id={`esp-${a.group_id}`} className="mt-4 font-display text-3xl leading-tight font-light tracking-[-0.02em] text-balance [font-variation-settings:'opsz'_72]">
+          <span className="tabular mr-3 align-middle font-mono text-base text-ink-subtle">{pad(a.n)}</span>
           {a.group_name}
-          {a.acronym && <span className="font-normal text-subtle"> ({a.acronym})</span>}
-        </Link>
-      </h3>
-      <p className="text-sm text-muted">
-        {a.university_name} · {a.city} · {a.n_lines} líneas
-        {a.n_researchers != null && ` · ${a.n_researchers} investigadores`}
-      </p>
-      <p className="mt-2 text-sm text-ink">
-        <CitedText text={a.tradeoff} />
-      </p>
-      {a.evidence.lines.length > 0 && (
-        <ul aria-label="Líneas que encajan" className="mt-2 flex flex-wrap gap-1.5">
-          {a.evidence.lines.map((l) => (
-            <li key={l.line_id} className="rounded-md border border-line bg-surface px-2 py-0.5 text-xs text-ink">
-              {l.name}
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-        {a.pros.length > 0 && <ProsCons title="A favor" items={a.pros} mark="+" tone="text-green-700" />}
-        {a.cons.length > 0 && <ProsCons title="A tener en cuenta" items={a.cons} mark="−" tone="text-amber-700" />}
-      </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
-        <Link href={href} className="text-brand hover:underline">
-          Ver detalle →
-        </Link>
-        <a
-          href={a.official_url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-muted hover:text-ink hover:underline"
-        >
-          Fuente oficial ↗
-          {a.retrieved_at && <span className="font-normal text-subtle"> (leída el {a.retrieved_at})</span>}
-        </a>
+          {a.acronym && <span className="text-ink-subtle"> ({a.acronym})</span>}
+        </h3>
+        <p className="tabular mt-3 font-mono text-sm text-ink-muted">
+          {Math.round(100 * a.score)} % · {a.n_lines} líneas
+          {a.n_researchers != null && ` · ${a.n_researchers} investigadores`} · {a.city}
+        </p>
+        <p className="mt-5 max-w-[60ch] leading-relaxed text-ink">
+          <ReportText text={a.tradeoff} sources={report.sources} />
+        </p>
+
+        <p className="folio mt-8 text-ink-subtle">El porqué</p>
+        <div className="mt-3">
+          <AffinityBreakdown components={report.charts.affinity.components} values={a.components} contributions={a.contributions} />
+        </div>
+
+        {a.evidence.lines.length > 0 && (
+          <>
+            <p className="folio mt-8 text-ink-subtle">Líneas que encajan</p>
+            <ul className="mt-2 space-y-1">
+              {a.evidence.lines.map((l) => (
+                <li key={l.line_id} className="flex gap-3 text-ink">
+                  <span aria-hidden className="text-chlorophyll">—</span>
+                  {l.name}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {(a.pros.length > 0 || a.cons.length > 0) && (
+          <div className="mt-8 grid gap-6 sm:grid-cols-2">
+            {a.pros.length > 0 && <Notes title="A favor" items={a.pros} mark="+" />}
+            {a.cons.length > 0 && <Notes title="A tener en cuenta" items={a.cons} mark="−" />}
+          </div>
+        )}
+        <div className="mt-8 print:hidden">
+          <ButtonLink href={href} variant="quiet" arrow>
+            Ver la ficha completa
+          </ButtonLink>
+        </div>
       </div>
     </article>
   );
 }
 
-function ProsCons({ title, items, mark, tone }: { title: string; items: string[]; mark: string; tone: string }) {
+function Notes({ title, items, mark }: { title: string; items: string[]; mark: string }) {
   return (
-    <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-subtle">{title}</p>
-      <ul className="mt-1 space-y-1">
+    <div className="border-t border-ink pt-3">
+      <p className="folio text-ink-subtle">{title}</p>
+      <ul className="mt-2 space-y-1.5 text-sm">
         {items.map((x) => (
-          <li key={x} className="flex gap-1.5 text-ink">
-            <span aria-hidden className={`font-semibold ${tone}`}>
+          <li key={x} className="flex gap-2 text-ink">
+            <span aria-hidden className="tabular w-3 font-mono text-ink-subtle">
               {mark}
             </span>
             {x}
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+function Sources({ report }: { report: ReportData }) {
+  const t = report.traceability;
+  return (
+    <div className="mt-14">
+      <p className="folio text-ink-subtle">Fuentes oficiales</p>
+      <ol className="mt-3 border-b border-rule">
+        {report.sources.map((s) => (
+          <li key={s.n} className="grid grid-cols-[3rem_1fr] gap-2 border-t border-rule py-2.5 text-sm">
+            <span className="tabular font-mono text-ink-subtle">[{s.n}]</span>
+            <span>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-chlorophyll"
+              >
+                {s.group_name}
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>{" "}
+              <span className="tabular font-mono text-ink-subtle">{s.university_code}</span>
+              <span className="report-url tabular hidden break-all font-mono text-xs text-ink-subtle print:block">{s.url}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-10 max-w-[64ch] border-l border-ink pl-4 text-sm text-ink-muted">
+        <p className="folio text-ink-subtle">Método</p>
+        <p className="mt-2">
+          El orden de los especímenes y todas las cifras salen del recomendador (pesos{" "}
+          <span className="tabular font-mono">{t.weights_version}</span>,{" "}
+          <span className="tabular font-mono">{t.candidates}</span> grupos con evidencia), no del modelo de lenguaje.{" "}
+          {t.narrative === "template"
+            ? "El texto se ha compuesto con plantillas."
+            : "El texto lo redacta un modelo de lenguaje solo con esos datos, y se comprueba que cada cita, nombre y cifra existe en ellos."}
+        </p>
+        <p className="tabular mt-2 break-words font-mono text-xs text-ink-subtle">Consulta: {t.search_query}</p>
+      </div>
     </div>
   );
 }

@@ -194,3 +194,66 @@
     opacity: 0.85;
   }
 }
+
+/* Informe (SCRUM-118): teselas del mapa en escala de grises para que no rompan la paleta. */
+.report-map-tiles {
+  filter: grayscale(1) contrast(0.92) sepia(0.12);
+}
+:root[data-theme="dark"] .report-map-tiles {
+  filter: grayscale(1) invert(0.88) sepia(0.2);
+}
+
+/* Informe imprimible (SCRUM-118): papel blanco, tinta, sin interfaz; cada capítulo empieza página. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm;
+  }
+  :root,
+  :root[data-theme="dark"] {
+    --paper: #fff;
+    --paper-deep: #f6f3ec;
+    --paper-edge: #ddd4c2;
+    --ink: #000;
+    --ink-muted: #2b2823;
+    --ink-subtle: #4f493f;
+    --rule: #bdb39f;
+    --chlorophyll: #1f6b33;
+    --chlorophyll-wash: #e6ecdc;
+    --oxide: #9e3d1b;
+    --oxide-wash: #f0dccf;
+  }
+  body::before {
+    display: none;
+  }
+  body:has(.report) > header,
+  body:has(.report) > footer,
+  body:has(.report) header:not(.report-cover),
+  body:has(.report) footer {
+    display: none !important;
+  }
+  .report {
+    max-width: none;
+    padding: 0;
+  }
+  .report-cover {
+    break-after: page;
+    background-image: none;
+    border-bottom: 0;
+  }
+  .report-section {
+    padding-bottom: 2rem;
+    break-before: page;
+  }
+  .report-section h2,
+  .report-figure figcaption {
+    break-after: avoid;
+  }
+  .report-avoid-break,
+  .report-figure svg {
+    break-inside: avoid;
+  }
+  .report-details > *:not(summary) {
+    display: block;
+  }
+}
