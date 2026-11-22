@@ -132,6 +132,17 @@ export type GroupProjectItem = {
   url: string | null;
   source: string;
   role: string;
+  /** SCRUM-136: financiador («European Commission», «Agencia Estatal de Investigación»…). */
+  funder?: string | null;
+};
+
+/** SCRUM-136: unidad organizativa de una universidad (GET /universities/{code}/units). */
+export type OrgUnit = {
+  id: number;
+  name: string;
+  type: string;
+  parent_unit_id: number | null;
+  groups: number;
 };
 
 

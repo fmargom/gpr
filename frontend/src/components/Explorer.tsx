@@ -6,7 +6,16 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Button, catalogCode, cn, GerminatingPlate, Plate, Reveal, RevealItem, Specimen, Tag } from "@/components/ui";
 import { ApiError, type SearchMode, type SearchResult, searchGroups } from "@/lib/api";
 import { getSpecimenSummaries } from "@/lib/groups";
-import { CITIES, EXAMPLE_QUERIES, GROUP_TYPE_FILTERS, GROUP_TYPE_LABEL, SDG_LABEL, SEARCH_MODES, UNIVERSITIES } from "@/lib/labels";
+import {
+  CITIES,
+  EXAMPLE_QUERIES,
+  GROUP_TYPE_FILTERS,
+  GROUP_TYPE_LABEL,
+  SDG_LABEL,
+  SEARCH_MODES,
+  UNIVERSITIES,
+  unitLabel,
+} from "@/lib/labels";
 import type { GroupSpecimenSummary } from "@/types/domain";
 import { SearchBox } from "./SearchBox";
 
@@ -22,7 +31,7 @@ type Load =
   | { status: "ok"; query: string; mode: SearchMode; total: number; results: SearchResult[]; more: "idle" | "loading" | "error" };
 
 /** Filtros del fichero: todos los resuelve el backend (GET /search, SCRUM-127) y cambian la consulta. */
-const SERVER_FILTERS = ["university", "city", "type", "area", "sdg", "active"] as const;
+const SERVER_FILTERS = ["university", "city", "type", "area", "sdg", "unit", "active"] as const;
 
 /** Resumen del espécimen a partir del propio resultado de /search (SCRUM-127); null si el backend no lo trae. */
 function summaryOf(r: SearchResult): GroupSpecimenSummary | null {
@@ -50,13 +59,15 @@ export function Explorer() {
   const types = params.getAll("type");
   const areas = params.getAll("area");
   const sdgs = params.getAll("sdg").map(Number).filter(Boolean);
+  // SCRUM-136: unidad organizativa (organizational_unit.id)
+  const units = params.getAll("unit").map(Number).filter((n) => Number.isSafeInteger(n) && n > 0);
   const onlyActive = params.get("active") === "1";
   const view: "grid" | "list" = params.get("vista") === "lista" ? "list" : "grid";
   const modeParam = params.get("mode");
   const mode: SearchMode = SEARCH_MODES.some((m) => m.value === modeParam) ? (modeParam as SearchMode) : "hybrid";
 
   // La consulta al backend depende de q, modo y los filtros del fichero.
-  const serverKey = JSON.stringify([q, mode, universities, cities, types, areas, sdgs, onlyActive]);
+  const serverKey = JSON.stringify([q, mode, universities, cities, types, areas, sdgs, units, onlyActive]);
   const searchParams = {
     q,
     university: universities,
@@ -64,6 +75,7 @@ export function Explorer() {
     groupType: types,
     area: areas,
     sdg: sdgs,
+    unitId: units,
     active: onlyActive ? true : undefined,
     mode,
     limit: BATCH,
@@ -153,7 +165,7 @@ export function Explorer() {
 
   const clearFilters = () => updateParams((p) => SERVER_FILTERS.forEach((k) => p.delete(k)));
   const activeFilters =
-    universities.length + cities.length + types.length + areas.length + sdgs.length + (onlyActive ? 1 : 0);
+    universities.length + cities.length + types.length + areas.length + sdgs.length + units.length + (onlyActive ? 1 : 0);
 
   const loaded = useMemo(() => (load.status === "ok" ? load.results : []), [load]);
 
@@ -168,6 +180,20 @@ export function Explorer() {
     () => withSelected(tally(loaded, summaries, (s) => s.sdgs.map(String)), sdgKey ? sdgKey.split("|") : []),
     [loaded, summaries, sdgKey],
   );
+
+  // Unidades: las de lo recolectado (si el backend las trae), más las ya marcadas.
+  const unitKey = units.join("|");
+  const unitOptions = useMemo(() => {
+    const m = new Map<string, { label: string; count: number }>();
+    for (const r of loaded) {
+      if (!r.unit_id || !r.unit_name) continue;
+      const k = String(r.unit_id);
+      const prev = m.get(k);
+      m.set(k, { label: unitLabel(r.unit_name, r.parent_unit_name) ?? r.unit_name, count: (prev?.count ?? 0) + 1 });
+    }
+    for (const u of unitKey ? unitKey.split("|") : []) if (!m.has(u)) m.set(u, { label: `Unidad ${u}`, count: 0 });
+    return [...m.entries()].sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label, "es"));
+  }, [loaded, unitKey]);
 
   const keep = useMemo(() => {
     const k = new URLSearchParams(params.toString());
@@ -258,7 +284,19 @@ export function Explorer() {
                   <EmptyDrawer />
                 )}
               </Drawer>
-              <Drawer letter="F" title="Vigencia" selected={onlyActive ? 1 : 0}>
+              <Drawer letter="F" title="Unidad" selected={units.length} note={unitOptions.length ? "opciones de lo recolectado" : undefined}>
+                {unitOptions.length ? (
+                  <Options
+                    name="unit"
+                    options={unitOptions.slice(0, 14).map(([id, u]) => ({ value: id, label: u.label, count: u.count }))}
+                    selected={units.map(String)}
+                    onToggle={(v) => toggle("unit", v)}
+                  />
+                ) : (
+                  <EmptyDrawer />
+                )}
+              </Drawer>
+              <Drawer letter="G" title="Vigencia" selected={onlyActive ? 1 : 0}>
                 <label className="flex cursor-pointer items-start gap-3 py-1.5 text-[0.9375rem] text-ink">
                   <input
                     type="checkbox"
@@ -272,7 +310,7 @@ export function Explorer() {
                   </span>
                 </label>
               </Drawer>
-              <Drawer letter="G" title="Método de búsqueda" selected={0}>
+              <Drawer letter="H" title="Método de búsqueda" selected={0}>
                 <fieldset>
                   <legend className="sr-only">Método de búsqueda</legend>
                   {SEARCH_MODES.map((m) => (
@@ -538,6 +576,11 @@ function groupHref(id: number, from: string) {
   return `/grupos/${id}?${new URLSearchParams({ volver: from })}`;
 }
 
+/** SCRUM-136: palabras clave de las líneas que casan con la consulta (sin repetir, máx. 4). */
+function matchedKeywords(r: SearchResult): string[] {
+  return [...new Set(r.matched_lines.flatMap((l) => l.keywords ?? []))].slice(0, 4);
+}
+
 function codeOf(r: SearchResult, s?: GroupSpecimenSummary) {
   return catalogCode(r.university_code, s?.area ?? GROUP_TYPE_LABEL[r.group_type] ?? "XX", r.group_id);
 }
@@ -589,10 +632,19 @@ function SpecimenCard({
           </Link>
         </h3>
         <p className="mt-1 text-sm text-ink-muted">{r.university_name}</p>
+        {r.unit_name && (
+          <p className="mt-0.5 line-clamp-2 text-sm text-ink-muted">{unitLabel(r.unit_name, r.parent_unit_name)}</p>
+        )}
         {r.matched_lines.length > 0 && (
           <p className="mt-3 line-clamp-2 border-t border-dashed border-rule pt-2 text-sm text-ink">
             <span className="folio mr-1.5 text-ink-subtle">Encaja en</span>
             {r.matched_lines.map((l) => l.name).join(" · ")}
+          </p>
+        )}
+        {matchedKeywords(r).length > 0 && (
+          <p className="mt-1 line-clamp-1 text-sm text-ink-muted">
+            <span className="folio mr-1.5 text-ink-subtle">Palabra clave</span>
+            {matchedKeywords(r).join(" · ")}
           </p>
         )}
         {s?.sdg && (
@@ -636,6 +688,7 @@ function SpecimenList({
               <p className="text-sm text-ink-muted">
                 {r.university_code} · {GROUP_TYPE_LABEL[r.group_type] ?? r.group_type}
                 {s?.area ? ` · ${s.area}` : ""}
+                {r.unit_name ? ` · ${unitLabel(r.unit_name, r.parent_unit_name)}` : ""}
               </p>
               {r.matched_lines.length > 0 && (
                 <p className="mt-1 line-clamp-1 text-sm text-ink">{r.matched_lines.map((l) => l.name).join(" · ")}</p>

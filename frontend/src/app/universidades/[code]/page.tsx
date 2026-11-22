@@ -12,10 +12,11 @@ import {
   fetchOpportunities,
   fetchUniversities,
   fetchUniversityStats,
+  fetchUniversityUnits,
 } from "@/components/dashboard/data";
 import { universityImage } from "@/lib/images";
-import { GROUP_TYPE_LABEL, UNIVERSITIES } from "@/lib/labels";
-import type { GroupType, OpportunityType } from "@/types/domain";
+import { GROUP_TYPE_LABEL, UNIT_TYPE_LABEL, UNIVERSITIES } from "@/lib/labels";
+import type { GroupType, OpportunityType, OrgUnit } from "@/types/domain";
 
 // SCRUM-119: herbario (detalle) de una universidad.
 export const dynamic = "force-dynamic";
@@ -60,7 +61,16 @@ export default async function UniversityPage({ params }: Props) {
   if (!data) notFound();
   const { code, summary, stats, name, city } = data;
 
-  const [groups, opportunities] = await Promise.all([fetchGroupSpecimens(code, 8), fetchOpportunities(code, 6)]);
+  const [groups, opportunities, units] = await Promise.all([
+    fetchGroupSpecimens(code, 8),
+    fetchOpportunities(code, 6),
+    fetchUniversityUnits(code),
+  ]);
+  const unitTree = buildUnitTree(units);
+  const nUnits = unitTree.reduce((n, u) => n + 1 + u.children.length, 0);
+  // Numeración de secciones: la de unidades solo aparece si hay unidades cargadas (SCRUM-136).
+  let sec = 3;
+  const nextSec = () => ++sec;
   const img = universityImage(code);
   const latest = groups.reduce<string | null>((m, g) => (!m || g.retrievedAt > m ? g.retrievedAt : m), null);
   const pendingKpis = KPI_FIELDS.filter(({ key }) => isPending(key, stats?.kpis[key]));
@@ -159,7 +169,29 @@ export default async function UniversityPage({ params }: Props) {
         )}
       </Section>
 
-      <Section number={4} kicker="Especímenes" title={<>Los grupos más <em>activos</em></>} id="grupos"
+      {unitTree.length > 0 && (
+        <Section number={nextSec()} kicker="Unidades" title={<>Facultades, escuelas y <em>departamentos</em></>} id="unidades"
+          intro={`${nUnits.toLocaleString("es-ES")} unidades organizativas con grupos catalogados, agrupadas por la unidad de la que dependen.`}>
+          <ul className="columns-1 gap-x-10 md:columns-2 xl:columns-3">
+            {unitTree.map((u) => (
+              <li key={u.id} className="mb-6 break-inside-avoid border-t border-ink pt-3">
+                <UnitRow unit={u} strong />
+                {u.children.length > 0 && (
+                  <ul className="mt-1 border-l border-rule pl-4">
+                    {u.children.map((c) => (
+                      <li key={c.id}>
+                        <UnitRow unit={c} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section number={nextSec()} kicker="Especímenes" title={<>Los grupos más <em>activos</em></>} id="grupos"
         intro="Ordenados por líneas e investigadores. Cada ilustración se dibuja con los datos del grupo: hojas = líneas, raíces = investigadores.">
         {groups.length ? (
           <SpecimenGrid groups={groups} university={code} />
@@ -173,7 +205,7 @@ export default async function UniversityPage({ params }: Props) {
         </p>
       </Section>
 
-      <Section number={5} kicker="Oportunidades" title="Convocatorias abiertas" id="oportunidades"
+      <Section number={nextSec()} kicker="Oportunidades" title="Convocatorias abiertas" id="oportunidades"
         intro="Becas, contratos y plazas vinculadas a grupos de esta universidad. Plazos vencidos excluidos.">
         {opportunities.length ? (
           <ul className="grid gap-6 md:grid-cols-2">
@@ -198,7 +230,7 @@ export default async function UniversityPage({ params }: Props) {
         )}
       </Section>
 
-      <Section number={6} kicker="Procedencia" title="Fuentes y actualización" id="fuentes">
+      <Section number={nextSec()} kicker="Procedencia" title="Fuentes y actualización" id="fuentes">
         <dl className="grid max-w-3xl gap-x-6 gap-y-4 sm:grid-cols-[12rem_1fr]">
           <dt className="folio pt-0.5">Recolección más reciente</dt>
           <dd className="tabular font-mono text-sm">{latest ? dateFmt.format(new Date(latest)) : "—"}</dd>
@@ -234,5 +266,48 @@ export default async function UniversityPage({ params }: Props) {
         </dl>
       </Section>
     </article>
+  );
+}
+
+type UnitNode = OrgUnit & { children: OrgUnit[] };
+
+/**
+ * SCRUM-136: unidades con grupos agrupadas por su unidad padre (un nivel). Se omiten las unidades sin grupos que
+ * tampoco tienen hijas con grupos.
+ */
+function buildUnitTree(units: OrgUnit[]): UnitNode[] {
+  const byId = new Map(units.map((u) => [u.id, u]));
+  const roots = new Map<number, UnitNode>();
+  const rootOf = (u: OrgUnit) => {
+    const p = u.parent_unit_id != null ? byId.get(u.parent_unit_id) : undefined;
+    return p && p.id !== u.id ? p : null;
+  };
+  for (const u of units) {
+    const p = rootOf(u);
+    if (!p) {
+      if (!roots.has(u.id)) roots.set(u.id, { ...u, children: [] });
+    } else if (u.groups > 0) {
+      if (!roots.has(p.id)) roots.set(p.id, { ...p, children: [] });
+      roots.get(p.id)!.children.push(u);
+    }
+  }
+  const byName = (a: OrgUnit, b: OrgUnit) => b.groups - a.groups || a.name.localeCompare(b.name, "es");
+  return [...roots.values()]
+    .filter((r) => r.groups > 0 || r.children.length > 0)
+    .map((r) => ({ ...r, children: r.children.sort(byName) }))
+    .sort((a, b) => b.children.length - a.children.length || byName(a, b));
+}
+
+function UnitRow({ unit, strong }: { unit: OrgUnit; strong?: boolean }) {
+  return (
+    <div className="flex items-baseline gap-2 border-b border-dotted border-rule py-1.5">
+      <span className="min-w-0 flex-1">
+        <span className="folio mr-2 text-ink-subtle">{UNIT_TYPE_LABEL[unit.type] ?? "Unidad"}</span>
+        <span className={strong ? "font-display text-lg leading-snug text-ink" : "text-[0.9375rem] text-ink"}>{unit.name}</span>
+      </span>
+      <span className="tabular shrink-0 font-mono text-xs text-ink-subtle">
+        {unit.groups > 0 ? `${unit.groups.toLocaleString("es-ES")} ${unit.groups === 1 ? "grupo" : "grupos"}` : "—"}
+      </span>
+    </div>
   );
 }

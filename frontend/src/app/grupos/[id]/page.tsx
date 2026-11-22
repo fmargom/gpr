@@ -5,7 +5,16 @@ import { cache } from "react";
 import { ButtonLink, catalogCode, HerbariumLabel, Section, SpecimenLoupe, Stat, StatRow, Tag } from "@/components/ui";
 import { apiBaseUrl } from "@/lib/api";
 import { getGroupBundle, roleOf, sdgOf, sortedMembers } from "@/lib/groups";
-import { GROUP_TYPE_LABEL, LANGUAGE_LABEL, OPPORTUNITY_TYPE_LABEL, ROLE_LABEL, SDG_LABEL } from "@/lib/labels";
+import {
+  funderLabel,
+  GROUP_TYPE_LABEL,
+  LANGUAGE_LABEL,
+  OPPORTUNITY_TYPE_LABEL,
+  ROLE_LABEL,
+  SDG_LABEL,
+  UNIT_TYPE_LABEL,
+  unitLabel,
+} from "@/lib/labels";
 import type { GroupType, OpportunitiesResponse, Opportunity } from "@/types/domain";
 
 // SCRUM-117: ficha de grupo como lámina botánica. Datos de la API (GET /groups/{id}, SCRUM-127) con respaldo en
@@ -52,7 +61,9 @@ export default async function GroupPage({ params, searchParams }: Props) {
   const backHref = volver?.startsWith("/explorar?") ? volver : "/explorar";
   if (!bundle) notFound();
 
-  const { group, publications, projects, lineSdgs, projectsNote } = bundle;
+  const { group, publications, projects, lineSdgs, lineKeywords, unit, projectsNote } = bundle;
+  // SCRUM-136: «Departamento X · Escuela Y» (unidad organizativa y la unidad de la que depende)
+  const unitText = unit ? unitLabel(unit.name, unit.parent?.name) : null;
   const opportunities = await getOpportunities(group.id);
 
   const members = sortedMembers(group);
@@ -105,6 +116,13 @@ export default async function GroupPage({ params, searchParams }: Props) {
             {group.acronym && <em className="block text-chlorophyll">{group.acronym}</em>}
           </h1>
 
+          {unitText && (
+            <p className="mt-4 max-w-[60ch] text-[0.9375rem] text-ink-muted">
+              <span className="folio mr-2 text-ink-subtle">{UNIT_TYPE_LABEL[unit!.type] ?? "Unidad"}</span>
+              {unitText}
+            </p>
+          )}
+
           <HerbariumLabel
             className="mt-8 w-full max-w-md"
             code={code}
@@ -148,7 +166,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
       {group.description && (
         <Section number={next()} kicker="Descripción" title={<>Qué <em>estudia</em></>}>
           <p className="max-w-[66ch] whitespace-pre-line text-lg leading-relaxed text-ink">{group.description}</p>
-          {group.parent_unit && <p className="folio mt-6 text-ink-subtle">Pertenece a · {group.parent_unit}</p>}
+          {group.parent_unit && !unitText && <p className="folio mt-6 text-ink-subtle">Pertenece a · {group.parent_unit}</p>}
         </Section>
       )}
 
@@ -163,6 +181,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
           <ol className="border-t border-rule">
             {lines.map((l, i) => {
               const ls = lineSdgs.get(l.id) ?? [];
+              const kws = lineKeywords.get(l.id) ?? [];
               return (
                 <li key={l.id} className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-rule py-5 sm:grid-cols-[4rem_1fr_auto]">
                   <span className="tabular font-mono text-sm text-ink-subtle">{String(i + 1).padStart(2, "0")}</span>
@@ -170,6 +189,15 @@ export default async function GroupPage({ params, searchParams }: Props) {
                     <p className="font-display text-xl leading-snug text-ink">{l.name}</p>
                     {l.category && <p className="folio mt-1 text-ink-subtle">{l.category}</p>}
                     {l.description && <p className="mt-2 max-w-[66ch] text-ink-muted">{l.description}</p>}
+                    {kws.length > 0 && (
+                      <ul aria-label="Palabras clave" className="mt-3 flex flex-wrap gap-1.5">
+                        {kws.map((k) => (
+                          <li key={k}>
+                            <Tag>{k}</Tag>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                   {ls.length > 0 && (
                     <div className="col-start-2 mt-3 flex flex-wrap gap-1.5 sm:col-start-auto sm:mt-0">
@@ -283,7 +311,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
             {projects.map((p) => (
               <li key={p.id} className="border-t border-ink pt-3">
                 <p className="folio text-ink-subtle">
-                  {[p.acronym, p.programme, years(p.start_date, p.end_date)].filter(Boolean).join(" · ")}
+                  {[p.acronym, p.funder ? null : p.programme, years(p.start_date, p.end_date)].filter(Boolean).join(" · ")}
                 </p>
                 <p className="mt-2 text-ink">
                   {p.url ? (
@@ -295,6 +323,12 @@ export default async function GroupPage({ params, searchParams }: Props) {
                     p.title
                   )}
                 </p>
+                {funderLabel(p.funder, p.programme) && (
+                  <p className="mt-2 text-sm text-ink-muted">
+                    <span className="folio mr-2 text-ink-subtle">Financia</span>
+                    {funderLabel(p.funder, p.programme)}
+                  </p>
+                )}
                 {p.role === "coordinator" && <Tag className="mt-2">Coordina</Tag>}
               </li>
             ))}
