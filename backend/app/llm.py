@@ -1,12 +1,20 @@
-"""Cliente mínimo de la Gemini API (SCRUM-51): un único proveedor, clave en variables de entorno,
-timeout y reintentos limitados. Cualquier fallo se convierte en `LLMError`; quien llama decide cómo
-degradar (el chat responde sin LLM), nunca se propaga un stack trace al cliente."""
+"""Proveedores de LLM (SCRUM-51, SCRUM-129 / anexo §13).
+
+Interfaz común `LLMProvider` con dos implementaciones:
+
+- `GeminiProvider`: Gemini API (por defecto si hay `GEMINI_API_KEY`).
+- `OllamaProvider`: API HTTP local de Ollama (`OLLAMA_URL`, `OLLAMA_MODEL`), pensada para desarrollo local.
+
+Se elige con `LLM_PROVIDER=gemini|ollama|none` (`make_provider`). Mismo timeout y reintentos limitados en ambos.
+Cualquier fallo se convierte en `LLMError`; quien llama degrada al modo plantillas, nunca se propaga un stack trace.
+"""
 
 from __future__ import annotations
 
 import json
 import logging
 import time
+from abc import ABC, abstractmethod
 from typing import Any
 
 import httpx
@@ -23,19 +31,27 @@ class LLMError(Exception):
     pass
 
 
-class GeminiClient:
-    def __init__(self, settings: Settings, transport: httpx.BaseTransport | None = None):
-        if not settings.gemini_api_key:
-            raise LLMError("GEMINI_API_KEY no configurada")
-        self.models = [m for m in (settings.gemini_model, settings.gemini_fallback_model) if m]
-        self._http = httpx.Client(
-            timeout=settings.llm_timeout_s,
-            headers={"x-goog-api-key": settings.gemini_api_key, "Content-Type": "application/json"},
-            transport=transport,
-        )
+class LLMProvider(ABC):
+    """Contrato que usan chat, report y compare: `generate()` y `close()`."""
+
+    name: str = "llm"
+    models: list[str]
+    _http: httpx.Client
 
     def close(self) -> None:
         self._http.close()
+
+    @abstractmethod
+    def _call(
+        self,
+        model: str,
+        system: str,
+        messages: list[dict[str, str]],
+        schema: dict[str, Any] | None,
+        temperature: float,
+        max_tokens: int,
+    ) -> tuple[int, str | None]:
+        """Una petición al modelo. Devuelve (código HTTP, texto o None)."""
 
     def generate(
         self,
@@ -48,6 +64,50 @@ class GeminiClient:
     ) -> str | dict:
         """Devuelve texto o, si se pasa `schema`, el JSON ya parseado. `messages`: [{role, content}],
         con role "user" o "assistant"."""
+        errors: list[str] = []
+        # Como mucho 2 intentos por modelo y 2 modelos (principal y alternativo).
+        for model in self.models:
+            for attempt in range(2):
+                try:
+                    status, text = self._call(model, system, messages, schema, temperature, max_tokens)
+                except httpx.HTTPError as exc:
+                    errors.append(f"{model}: {type(exc).__name__}")
+                    break  # timeout o red: pasar al modelo alternativo, sin repetir la espera
+                if status == 200:
+                    if text is None:
+                        errors.append(f"{model}: respuesta sin texto")
+                        break
+                    if schema is None:
+                        return text.strip()
+                    try:
+                        return json.loads(text)
+                    except json.JSONDecodeError:
+                        errors.append(f"{model}: JSON inválido")
+                        break
+                errors.append(f"{model}: HTTP {status}")
+                if status not in RETRY_STATUS:
+                    break  # 400/403/404: no tiene sentido repetir con el mismo modelo
+                if attempt == 0:
+                    time.sleep(0.8)
+        summary = "; ".join(errors) or "sin intentos"
+        log.warning("LLM %s no disponible: %s", self.name, summary)
+        raise LLMError(summary)
+
+
+class GeminiProvider(LLMProvider):
+    name = "gemini"
+
+    def __init__(self, settings: Settings, transport: httpx.BaseTransport | None = None):
+        if not settings.gemini_api_key:
+            raise LLMError("GEMINI_API_KEY no configurada")
+        self.models = [m for m in (settings.gemini_model, settings.gemini_fallback_model) if m]
+        self._http = httpx.Client(
+            timeout=settings.llm_timeout_s,
+            headers={"x-goog-api-key": settings.gemini_api_key, "Content-Type": "application/json"},
+            transport=transport,
+        )
+
+    def _call(self, model, system, messages, schema, temperature, max_tokens):
         body: dict[str, Any] = {
             "systemInstruction": {"parts": [{"text": system}]},
             "contents": [
@@ -63,36 +123,66 @@ class GeminiClient:
         }
         if schema:
             body["generationConfig"] |= {"responseMimeType": "application/json", "responseSchema": schema}
+        r = self._http.post(API.format(model=model), json=body)
+        return r.status_code, (_extract_text(r.json()) if r.status_code == 200 else None)
 
-        errors: list[str] = []
-        # Como mucho 2 intentos por modelo y 2 modelos (principal y alternativo).
-        for model in self.models:
-            for attempt in range(2):
-                try:
-                    r = self._http.post(API.format(model=model), json=body)
-                except httpx.HTTPError as exc:
-                    errors.append(f"{model}: {type(exc).__name__}")
-                    break  # timeout o red: pasar al modelo alternativo, sin repetir la espera
-                if r.status_code == 200:
-                    text = _extract_text(r.json())
-                    if text is None:
-                        errors.append(f"{model}: respuesta sin texto")
-                        break
-                    if schema is None:
-                        return text.strip()
-                    try:
-                        return json.loads(text)
-                    except json.JSONDecodeError:
-                        errors.append(f"{model}: JSON inválido")
-                        break
-                errors.append(f"{model}: HTTP {r.status_code}")
-                if r.status_code not in RETRY_STATUS:
-                    break  # 400/403/404: no tiene sentido repetir con el mismo modelo
-                if attempt == 0:
-                    time.sleep(0.8)
-        summary = "; ".join(errors) or "sin intentos"
-        log.warning("Gemini no disponible: %s", summary)
-        raise LLMError(summary)
+
+class OllamaProvider(LLMProvider):
+    """Ollama local (`ollama serve` o el servicio `ollama` de docker-compose): POST {OLLAMA_URL}/api/chat."""
+
+    name = "ollama"
+
+    def __init__(self, settings: Settings, transport: httpx.BaseTransport | None = None):
+        if not settings.ollama_model:
+            raise LLMError("OLLAMA_MODEL no configurado")
+        self.models = [settings.ollama_model]
+        self._http = httpx.Client(
+            base_url=settings.ollama_url.rstrip("/"), timeout=settings.llm_timeout_s, transport=transport
+        )
+
+    def _call(self, model, system, messages, schema, temperature, max_tokens):
+        body: dict[str, Any] = {
+            "model": model,
+            "stream": False,
+            "messages": [{"role": "system", "content": system}]
+            + [{"role": "assistant" if m["role"] == "assistant" else "user", "content": m["content"]} for m in messages],
+            "options": {"temperature": temperature, "num_predict": max_tokens},
+        }
+        if schema:
+            body["format"] = schema  # Ollama acepta un JSON Schema como formato de salida
+        r = self._http.post("/api/chat", json=body)
+        if r.status_code != 200:
+            return r.status_code, None
+        try:
+            text = r.json()["message"]["content"]
+        except (KeyError, TypeError, ValueError):
+            text = None
+        return 200, (text or None)
+
+
+# Compatibilidad con el nombre anterior (SCRUM-51).
+GeminiClient = GeminiProvider
+
+
+def provider_name(settings: Settings) -> str:
+    """gemini | ollama | none. Sin LLM_PROVIDER explícito: gemini si hay clave; si no, none (plantillas)."""
+    choice = (settings.llm_provider or "").strip().lower()
+    if choice in ("gemini", "ollama", "none"):
+        return choice
+    return "gemini" if settings.gemini_api_key else "none"
+
+
+def make_provider(settings: Settings, transport: httpx.BaseTransport | None = None) -> LLMProvider | None:
+    """El proveedor configurado, o None (modo plantillas). Nunca lanza."""
+    name = provider_name(settings)
+    try:
+        if name == "gemini":
+            return GeminiProvider(settings, transport)
+        if name == "ollama":
+            return OllamaProvider(settings, transport)
+    except LLMError as exc:
+        log.warning("LLM desactivado: %s", exc)
+    return None
 
 
 def _extract_text(payload: dict) -> str | None:

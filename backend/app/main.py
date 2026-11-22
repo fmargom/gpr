@@ -19,13 +19,13 @@ from . import chat, compare, groups, network, opportunities, ops, recommend, rep
 from .config import Settings, get_settings
 from .db import DatabaseUnavailable, make_pool
 from .embeddings import Embedder, EmbeddingService
-from .llm import GeminiClient, LLMError
+from .llm import LLMProvider, make_provider
 
 log = logging.getLogger("gpr")
 
 
 def create_app(
-    settings: Settings | None = None, llm: GeminiClient | None = None, embedder: Embedder | None = None
+    settings: Settings | None = None, llm: LLMProvider | None = None, embedder: Embedder | None = None
 ) -> FastAPI:
     settings = settings or get_settings()
 
@@ -36,11 +36,8 @@ def create_app(
             pool.open(wait=False)
         app.state.pool = pool
         client = llm
-        if client is None and settings.gemini_api_key:
-            try:
-                client = GeminiClient(settings)
-            except LLMError as exc:
-                log.warning("LLM desactivado: %s", exc)
+        if client is None:
+            client = make_provider(settings)
         app.state.llm = client
         app.state.embeddings.warm_up()
         yield

@@ -24,6 +24,10 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash"
     gemini_fallback_model: str | None = "gemini-3.5-flash-lite"  # si el principal está saturado (429/503)
     llm_timeout_s: float = 20.0
+    # SCRUM-129: proveedor del LLM. Vacío = gemini si hay GEMINI_API_KEY; si no, none (modo plantillas).
+    llm_provider: Literal["gemini", "ollama", "none", ""] = ""
+    ollama_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:3b"
     # Embeddings (SCRUM-43/45): modelo local con ONNX Runtime. Si no está descargado o se desactiva,
     # la búsqueda y el recomendador funcionan solo con la parte léxica.
     embeddings_enabled: bool = True
