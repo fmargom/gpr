@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
                 and any(u["groups"] for u in charts.get("map", {}).get("universities", [])),
             )
 
-        for path in ("/", "/explorar?q=robotica", "/chat", "/informe"):
+        for path in ("/", "/explorar?q=robotica", "/chat", "/informe", "/universidades", "/comparar", "/mapa"):
             p = c.get(f"{web}{path}")
             check(f"web {path}", p.status_code == 200)
         if recs:
