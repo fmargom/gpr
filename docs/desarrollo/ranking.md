@@ -136,3 +136,20 @@ GPR_RANK_W_CAPABILITY_MATCH=0.10 make eval
 
 Las capacidades no aportan candidatos nuevos (solo puntúan y justifican los que ya trae la búsqueda de líneas y
 grupos), para no cambiar la regla de evidencia mínima de SCRUM-55.
+
+## Feedback humano (REC-10, SCRUM-129)
+
+Las tarjetas de recomendación del chat y del informe llevan dos botones discretos (👍/👎) que envían
+`POST /feedback` con la consulta, el grupo, la valoración y la versión de pesos (`weights_version`). No se guarda
+ningún dato personal.
+
+Uso para ajustar los pesos:
+
+1. `DATABASE_URL=... uv run python -m evaluation.feedback_report --min-votes 3` resume por versión de pesos
+   (votos, 👍, 👎, aprobación) y por grupo (peor aprobación primero).
+2. Los grupos con más 👎 para una misma consulta se revisan a mano: si el 👎 se explica por una variable
+   (p.ej. mucha `activity` pero poca afinidad temática), es candidata a bajar de peso.
+3. Las consultas con 👎 se añaden a `evaluation/benchmark.json` como casos negativos y se recalibra con
+   `evaluation/run.py` como en «Calibración». Un cambio de pesos sube `WEIGHTS_BASE_VERSION`, así el informe
+   compara la aprobación antes y después de cada versión.
+4. El feedback es una señal débil (pocos votos, sesgo de quien vota): no se ajustan pesos automáticamente.

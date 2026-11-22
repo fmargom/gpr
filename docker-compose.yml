@@ -64,6 +64,20 @@ services:
     depends_on:
       - backend
 
+  # LLM local opcional (SCRUM-129). Solo arranca con el perfil:
+  #   docker compose --profile ollama up -d ollama
+  #   docker compose exec ollama ollama pull qwen2.5:3b
+  # y en .env: LLM_PROVIDER=ollama, OLLAMA_URL=http://ollama:11434 (desde el backend en Docker)
+  # o http://localhost:11434 (backend fuera de Docker).
+  ollama:
+    image: ollama/ollama:0.5.7
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
 volumes:
+  ollama_models:
   pgdata:
   frontend_node_modules:

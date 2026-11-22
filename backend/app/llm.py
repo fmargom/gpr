@@ -145,7 +145,9 @@ class OllamaProvider(LLMProvider):
             "model": model,
             "stream": False,
             "messages": [{"role": "system", "content": system}]
-            + [{"role": "assistant" if m["role"] == "assistant" else "user", "content": m["content"]} for m in messages],
+            + [
+                {"role": "assistant" if m["role"] == "assistant" else "user", "content": m["content"]} for m in messages
+            ],
             "options": {"temperature": temperature, "num_predict": max_tokens},
         }
         if schema:

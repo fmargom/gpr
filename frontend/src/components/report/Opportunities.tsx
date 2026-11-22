@@ -13,6 +13,9 @@ const TYPE_LABEL: Record<string, string> = {
   grant: "Ayuda",
   internship: "Prácticas",
   scholarship: "Beca",
+  tfg: "TFG",
+  tfm: "TFM",
+  hosting_offer: "Grupo de acogida",
   other: "Otra",
 };
 const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" });

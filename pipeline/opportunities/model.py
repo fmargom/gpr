@@ -7,7 +7,7 @@ import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, date, datetime
 
-TYPES = ("phd", "postdoc", "contract", "grant", "internship", "scholarship", "other")
+TYPES = ("phd", "postdoc", "contract", "grant", "internship", "scholarship", "tfg", "tfm", "hosting_offer", "other")
 STATUSES = ("open", "upcoming", "closed")
 
 
@@ -52,8 +52,15 @@ def norm(text: str | None) -> str:
 # Orden importa: la primera regla que casa decide (type, level).
 _RULES: list[tuple[str, str, str | None]] = [
     (r"practicas|internship|becas? de colaboracion", "internship", "grado"),
-    (r"\btfg\b|trabajo fin de grado", "scholarship", "grado"),
-    (r"\btfm\b|trabajo fin de master", "scholarship", "master"),
+    (r"\btfg\b|trabajos? (de )?fin(al)? de grado", "tfg", "grado"),
+    (r"\btfm\b|trabajos? (de )?fin(al)? de master", "tfm", "master"),
+    # SCRUM-129: ofertas de grupos/centros que acogen a investigadores (estancias, incorporación de talento)
+    (
+        r"ofertas? de acogida|grupos? de acogida|centros? de acogida|entidad(es)? de acogida|hosting offer|"
+        r"host institution|expression of interest",
+        "hosting_offer",
+        None,
+    ),
     (
         r"posdoctoral|postdoctoral|juan de la cierva|ramon y cajal|\bryc\b|atrae|beatriz galindo|margarita salas",
         "postdoc",
@@ -74,7 +81,8 @@ _RULES: list[tuple[str, str, str | None]] = [
 # Palabras que indican que la convocatoria es para personas (estudiantes/investigadores).
 RELEVANT = re.compile(
     r"predoctoral|posdoctoral|postdoctoral|doctorad|doctores|\bfpi\b|\bfpu\b|juan de la cierva|ramon y cajal|"
-    r"torres quevedo|\bbecas?\b|practicas|\btfg\b|\btfm\b|trabajo fin de|estudiantes|alumn|personal investigador|"
+    r"torres quevedo|\bbecas?\b|practicas|\btfg\b|\btfm\b|trabajos? (de )?fin(al)? de|acogida|estudiantes|alumn|"
+    r"personal investigador|"
     r"investigador(es|as)? en formacion|profesorado universitario|talento investigador|movilidad|estancias|"
     r"contratos? de investigador|contratacion de (personal )?investigador|atrae|beatriz galindo|margarita salas"
 )

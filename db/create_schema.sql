@@ -375,6 +375,54 @@ CREATE INDEX IF NOT EXISTS capability_tsv_idx       ON capability USING gin (sea
 CREATE INDEX IF NOT EXISTS capability_embedding_idx ON capability USING hnsw (embedding vector_cosine_ops);
 
 -- -----------------------------------------------------------------------------
+-- SCRUM-129: huecos del diseño original (todo aditivo e idempotente)
+-- -----------------------------------------------------------------------------
+-- §18: oportunidades de TFG, TFM y ofertas de acogida (hosting_offer)
+ALTER TABLE opportunity DROP CONSTRAINT IF EXISTS opportunity_type_check;
+ALTER TABLE opportunity ADD CONSTRAINT opportunity_type_check
+    CHECK (type IN ('phd','postdoc','contract','grant','internship','scholarship','tfg','tfm','hosting_offer','other'));
+
+-- §11: unidades organizativas (facultad, escuela, departamento, instituto, centro). pipeline.load la rellena a partir
+-- de research_group.parent_unit y de las estructuras (group_type institute/department/centre).
+CREATE TABLE IF NOT EXISTS organizational_unit (
+    id             bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    university_id  bigint      NOT NULL REFERENCES university(id) ON DELETE CASCADE,
+    name           text        NOT NULL,
+    type           text        NOT NULL DEFAULT 'other'
+                   CHECK (type IN ('faculty','school','department','institute','centre','other')),
+    parent_unit_id bigint      REFERENCES organizational_unit(id) ON DELETE SET NULL,
+    source_url     text,
+    retrieved_at   timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (university_id, name)
+);
+ALTER TABLE research_group ADD COLUMN IF NOT EXISTS unit_id bigint REFERENCES organizational_unit(id) ON DELETE SET NULL;
+CREATE INDEX IF NOT EXISTS research_group_unit_idx ON research_group (unit_id);
+
+-- Palabras clave de cada línea (máx. 8, calculadas en pipeline.keywords)
+ALTER TABLE research_line ADD COLUMN IF NOT EXISTS keywords text[] NOT NULL DEFAULT '{}';
+
+-- Financiador del proyecto ('European Commission', 'Agencia Estatal de Investigación', ...)
+ALTER TABLE project ADD COLUMN IF NOT EXISTS funder text;
+UPDATE project SET funder = 'European Commission (' || coalesce(programme, '?') || ')'
+    WHERE source = 'cordis' AND funder IS NULL;
+UPDATE project SET funder = 'Agencia Estatal de Investigación'
+    WHERE source = 'aei' AND funder IS NULL;
+
+-- REC-10: valoración humana de las recomendaciones. SIN datos personales: ni IP ni usuario; session_hash es un
+-- identificador aleatorio de sesión generado en el navegador (solo para agrupar votos de una misma visita).
+CREATE TABLE IF NOT EXISTS recommendation_feedback (
+    id              bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    created_at      timestamptz NOT NULL DEFAULT now(),
+    query           text        NOT NULL,
+    group_id        bigint      NOT NULL REFERENCES research_group(id) ON DELETE CASCADE,
+    rating          smallint    NOT NULL CHECK (rating IN (-1, 1)),
+    comment         text,
+    weights_version text,
+    session_hash    text
+);
+CREATE INDEX IF NOT EXISTS recommendation_feedback_group_idx ON recommendation_feedback (group_id);
+
+-- -----------------------------------------------------------------------------
 -- updated_at automático
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.set_updated_at() RETURNS trigger

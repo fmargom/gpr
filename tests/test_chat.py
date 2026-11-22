@@ -503,7 +503,7 @@ def test_detects_compare_and_opportunity_intents():
     assert wants_comparison("¿Cuál es mejor para IA, el grupo A o el B?")
     assert not wants_comparison("grupos de visión por computador")
     assert opportunity_request("¿hay becas de doctorado?") == ("scholarship", "grant", "phd")
-    assert opportunity_request("busco un TFG") == ("internship", "scholarship")
+    assert opportunity_request("busco un TFG") == ("tfg", "internship", "scholarship")
     assert opportunity_request("visión por computador") is None
     cited = {1: "Grupo A", 2: "Grupo B", 3: "Grupo C"}
     assert referenced_groups("compara el primero y el tercero", cited) == ["Grupo A", "Grupo C"]

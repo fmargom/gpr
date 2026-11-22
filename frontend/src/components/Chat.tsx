@@ -10,6 +10,7 @@ import { saveReportRequest } from "@/lib/report";
 import { FieldNote, stripStructured } from "./chat/FieldNote";
 import { LightTable } from "./chat/LightTable";
 import { OpportunitySlips } from "./chat/OpportunitySlips";
+import { FeedbackButtons } from "./FeedbackButtons";
 import { RecommendationCard } from "./RecommendationCard";
 
 /** Pasado este tiempo se avisa de que el backend puede estar arrancando (plan gratuito de Render). */
@@ -40,6 +41,12 @@ type Turn =
 type Status = { kind: "idle" } | { kind: "loading"; slow: boolean } | { kind: "error"; message: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Texto de la última consulta del usuario antes del turno `i` (para el feedback). */
+function lastUserText(turns: Turn[], i: number): string {
+  for (let j = i - 1; j >= 0; j--) if (turns[j].role === "user") return turns[j].content;
+  return "";
+}
 
 /**
  * Asistente como cuaderno de campo del conservador del herbario (SCRUM-116): cada consulta es una entrada
@@ -234,6 +241,11 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
                     {t.recommendations.map((r, k) => (
                       <li key={r.group_id}>
                         <RecommendationCard rec={r} n={k + 1} from={from} openBreakdown={isLast && k === 0} />
+                        <FeedbackButtons
+                          className="mt-2 justify-end"
+                          query={t.searchQuery || lastUserText(turns, i)}
+                          groupId={r.group_id}
+                        />
                       </li>
                     ))}
                   </ol>

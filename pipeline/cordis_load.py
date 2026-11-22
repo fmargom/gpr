@@ -30,13 +30,15 @@ STAGING = {
 
 UPSERTS = {
     "projects": """
-        INSERT INTO project (source, external_id, title, acronym, description, programme, start_date, end_date,
-            budget_eur, url, source_url, retrieved_at)
-        SELECT source, external_id, title, acronym, description, programme, start_date, end_date, budget_eur, url,
-            source_url, retrieved_at
+        INSERT INTO project (source, external_id, title, acronym, description, programme, funder, start_date,
+            end_date, budget_eur, url, source_url, retrieved_at)
+        SELECT source, external_id, title, acronym, description, programme,
+            CASE WHEN source = 'cordis' THEN 'European Commission (' || coalesce(programme, '?') || ')' END,
+            start_date, end_date, budget_eur, url, source_url, retrieved_at
         FROM stg_projects
         ON CONFLICT (source, external_id) DO UPDATE SET title = EXCLUDED.title, acronym = EXCLUDED.acronym,
             description = EXCLUDED.description, programme = EXCLUDED.programme,
+            funder = coalesce(EXCLUDED.funder, project.funder),
             start_date = EXCLUDED.start_date, end_date = EXCLUDED.end_date, budget_eur = EXCLUDED.budget_eur,
             url = EXCLUDED.url, source_url = EXCLUDED.source_url, retrieved_at = EXCLUDED.retrieved_at,
             -- si cambia el texto, el embedding queda obsoleto
