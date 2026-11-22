@@ -23,6 +23,11 @@ concurrency:
   group: etl
   cancel-in-progress: false
 
+# issues: write para abrir/comentar la issue `etl-fallo` si el job falla (REFRESH-12).
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   etl:
     runs-on: ubuntu-latest
@@ -76,3 +81,36 @@ jobs:
           path: data/runs/*.json
           if-no-files-found: warn
           retention-days: 30
+      # REFRESH-12: si algo falla, abre una issue con etiqueta `etl-fallo` (o comenta en la que ya esté abierta).
+      - name: Avisa del fallo (issue)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STAGES: ${{ steps.args.outputs.args }}
+        run: |
+          {
+            echo "El ETL ha fallado en el run [${GITHUB_RUN_ID}](${RUN_URL}) (evento \`${EVENT}\`, cron \`${CRON:-manual}\`, etapas \`${STAGES:-todas}\`, commit \`${GITHUB_SHA::7}\`)."
+            echo
+            f=$(ls -t data/runs/*.json 2>/dev/null | grep -v latest | head -1 || true)
+            if [ -n "$f" ]; then
+              echo "Resumen (\`$f\`; completo en el artifact \`etl-summary-${GITHUB_RUN_ID}\`):"
+              echo
+              echo '```json'
+              head -c 6000 "$f"
+              echo
+              echo '```'
+            else
+              echo "No hay resumen: el job falló antes del ETL (secreto, instalación o modelo). Revisa el log del run."
+            fi
+            echo
+            echo "Qué hacer: docs/desarrollo/etl.md, sección «Si falla»."
+          } > body.md
+          gh label create etl-fallo --color B60205 --description "Fallo del ETL programado" 2>/dev/null || true
+          n=$(gh issue list --label etl-fallo --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file body.md
+          else
+            gh issue create --title "ETL fallido ($(date -u +%F))" --label etl-fallo --body-file body.md
+          fi

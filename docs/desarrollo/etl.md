@@ -58,6 +58,13 @@ Requisitos: `uv sync`, el modelo de embeddings descargado
   pooler de Supabase. Sin él el job falla en el primer paso. Variable opcional `ETL_DISABLED_CONNECTORS`.
 - El modelo de embeddings (`models/`) se cachea con `actions/cache`; solo se descarga si no está en caché.
 - El resumen se sube como artifact `etl-summary-<run_id>` (30 días).
+- **Alerta de fallo (REFRESH-12, SCRUM-113):** si el job falla (cualquier paso: falta el secreto, falla la
+  instalación o el ETL sale con código ≠ 0 por una etapa crítica), el último paso abre una issue en el repositorio
+  con la etiqueta `etl-fallo`, el enlace al run, las etapas y el JSON del resumen (primeros 6 KB). Si ya hay una
+  issue abierta con esa etiqueta, **comenta en ella** en vez de abrir otra, así que una racha de fallos queda en un
+  solo hilo. Usa `gh` con el `GITHUB_TOKEN` del run (el workflow declara `permissions: issues: write`; la etiqueta
+  se crea sola la primera vez). Cuando se arregle, **cierra la issue** a mano: el siguiente fallo abrirá una nueva.
+  Un `scrape: partial` (una fuente caída) no hace fallar el job y, por tanto, no abre issue: se ve en el resumen.
 
 ## Tiempos esperados (orientativos)
 
