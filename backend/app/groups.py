@@ -39,6 +39,7 @@ def filter_sql(
     areas: list[str] | None = None,
     sdgs: list[int] | None = None,
     active: bool | None = None,
+    unit_ids: list[int] | None = None,
 ) -> tuple[list[str], dict]:
     """Condiciones SQL (sobre `g` = research_group y `u` = university) y sus parámetros."""
     where: list[str] = []
@@ -63,6 +64,9 @@ def filter_sql(
     if active is not None:
         where.append("g.active = %(f_active)s")
         params["f_active"] = active
+    if unit_ids:
+        where.append("g.unit_id = ANY(%(f_unit_ids)s::bigint[])")
+        params["f_unit_ids"] = sorted(set(unit_ids))
     return where, params
 
 
@@ -115,11 +119,16 @@ class GroupsResponse(BaseModel):
 
 
 def group_summaries(conn, ids: list[int]) -> dict[int, dict]:
-    """Área, vigencia, recuentos y ODS de varios grupos (enriquecimiento de /search)."""
+    """Área, vigencia, unidad (y su padre), recuentos y ODS de varios grupos (enriquecimiento de /search)."""
     if not ids:
         return {}
     rows = conn.execute(
-        f"SELECT g.id, g.area, g.active, {COUNTS_SQL} FROM research_group g WHERE g.id = ANY(%s::bigint[])", (ids,)
+        f"""SELECT g.id, g.area, g.active, g.unit_id, ou.name AS unit_name, pu.name AS parent_unit_name, {COUNTS_SQL}
+            FROM research_group g
+            LEFT JOIN organizational_unit ou ON ou.id = g.unit_id
+            LEFT JOIN organizational_unit pu ON pu.id = ou.parent_unit_id
+            WHERE g.id = ANY(%s::bigint[])""",
+        (ids,),
     ).fetchall()
     return {r["id"]: {k: v for k, v in r.items() if k != "id"} for r in rows}
 
@@ -198,11 +207,18 @@ def list_groups(
 
 
 # --- Detalle ----------------------------------------------------------------------------------------------------
+class ParentUnitRef(BaseModel):
+    id: int
+    name: str
+    type: str
+
+
 class UnitRef(BaseModel):
     id: int
     name: str
     type: str
     parent_unit_id: int | None = None
+    parent: ParentUnitRef | None = Field(default=None, description="Unidad de la que depende (si se conoce)")
 
 
 class UniversityRef(BaseModel):
@@ -312,7 +328,11 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         unit = None
         if g["unit_id"] is not None:
             unit = conn.execute(
-                "SELECT id, name, type, parent_unit_id FROM organizational_unit WHERE id = %s", (g["unit_id"],)
+                """SELECT ou.id, ou.name, ou.type, ou.parent_unit_id,
+                          pu.name AS p_name, pu.type AS p_type
+                   FROM organizational_unit ou LEFT JOIN organizational_unit pu ON pu.id = ou.parent_unit_id
+                   WHERE ou.id = %s""",
+                (g["unit_id"],),
             ).fetchone()
         lines = conn.execute(
             "SELECT id, name, description, category, language, sdg, keywords FROM research_line WHERE group_id = %s "
@@ -368,7 +388,17 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         sources.append(SourceOut(name="cordis", url="https://cordis.europa.eu"))
     return GroupDetail(
         **{k: g[k] for k in GroupDetail.model_fields if k in g},
-        unit=UnitRef(**unit) if unit else None,
+        unit=UnitRef(
+            id=unit["id"],
+            name=unit["name"],
+            type=unit["type"],
+            parent_unit_id=unit["parent_unit_id"],
+            parent=ParentUnitRef(id=unit["parent_unit_id"], name=unit["p_name"], type=unit["p_type"])
+            if unit["p_name"] is not None
+            else None,
+        )
+        if unit
+        else None,
         university=UniversityRef(
             code=g["code"], name=g["u_name"], short_name=g["short_name"], city=g["city"], website=g["u_website"]
         ),
@@ -434,9 +464,10 @@ def list_lines(
         params["group_id"] = group_id
     order = "l.name, l.id"
     if q and q.strip():
-        where.append("l.search_tsv @@ gpr_tsquery(%(q)s)")
+        # SCRUM-136: también casan las keywords (keywords_tsv, peso B)
+        where.append("(l.search_tsv @@ gpr_tsquery(%(q)s) OR l.keywords_tsv @@ gpr_tsquery(%(q)s))")
         params["q"] = " ".join(q.split())
-        order = "ts_rank(l.search_tsv, gpr_tsquery(%(q)s)) DESC, l.name, l.id"
+        order = "ts_rank(l.search_tsv || coalesce(l.keywords_tsv, ''::tsvector), gpr_tsquery(%(q)s)) DESC, l.name, l.id"
     base = (
         "FROM research_line l JOIN research_group g ON g.id = l.group_id JOIN university u ON u.id = g.university_id "
         f"WHERE {' AND '.join(where)}"

@@ -70,6 +70,18 @@ def grp_db(seeded_db):
         c = group("GC", "Grupo dormido zz", "Agua", active=False)
         d = group("GD", "Duplicado zz", "Agua")
         conn.execute("UPDATE research_group SET duplicate_of = %s WHERE id = %s", (a, d))
+        # SCRUM-136: unidad (con padre) para el grupo a
+        school = conn.execute(
+            "INSERT INTO organizational_unit (university_id, name, type) VALUES (%s, 'Escuela zz', 'school') "
+            "RETURNING id",
+            (uni,),
+        ).fetchone()[0]
+        dept = conn.execute(
+            "INSERT INTO organizational_unit (university_id, name, type, parent_unit_id) "
+            "VALUES (%s, 'Departamento zz', 'department', %s) RETURNING id",
+            (uni, school),
+        ).fetchone()[0]
+        conn.execute("UPDATE research_group SET unit_id = %s WHERE id = %s", (dept, a))
         for g, name, sdg in (
             (a, "Gestion del agua zzlinea", [6, 13]),
             (a, "Riego eficiente zzlinea", [6]),
@@ -117,7 +129,12 @@ def grp_db(seeded_db):
             (date.today() + timedelta(days=30),),
         ).fetchone()[0]
         conn.execute("INSERT INTO opportunity_group (opportunity_id, group_id, score) VALUES (%s,%s,0.7)", (opp, a))
-        yield {"a": a, "b": b, "c": c, "d": d}
+        # Palabra clave que no aparece en el nombre ni en la descripción de la línea
+        conn.execute(
+            "UPDATE research_line SET keywords = '{zzqkeyword,regadio}' WHERE name = 'Riego eficiente zzlinea'"
+        )
+        conn.execute("UPDATE project SET funder = 'European Commission', programme = 'HORIZON' WHERE id = %s", (proj,))
+        yield {"a": a, "b": b, "c": c, "d": d, "school": school, "dept": dept}
         conn.execute("DELETE FROM opportunity WHERE id = %s", (opp,))
         conn.execute("DELETE FROM project WHERE id = %s", (proj,))
         conn.execute("DELETE FROM publication WHERE id = ANY(%s)", (pubs,))
@@ -207,3 +224,63 @@ def test_opportunities_have_eligibility_and_uncertainty(gc, grp_db):
     items = gc.get(f"/groups/{grp_db['a']}/opportunities").json()["items"]
     assert items[0]["eligibility_summary"].startswith("Titulados de máster")
     assert items[0]["uncertainty"] == "baja"  # afinidad 0,7, con plazo y fuente oficial
+
+
+# --- SCRUM-136: keywords en la búsqueda, unidad organizativa y financiador ---------------------------------------
+@pytest.mark.db
+def test_keyword_only_query_finds_line(gc, grp_db):
+    """`zzqkeyword` solo está en research_line.keywords: antes no casaba (search_tsv no la contiene)."""
+    body = gc.get("/search", params={"q": "zzqkeyword", "city": "Ávila"}).json()
+    assert [r["group_id"] for r in body["results"]] == [grp_db["a"]]
+    r = body["results"][0]
+    assert "line.keywords" in r["matched_fields"] and "line.name" not in r["matched_fields"]
+    assert r["matched_lines"][0]["name"] == "Riego eficiente zzlinea"
+    assert r["matched_lines"][0]["keywords"] == ["zzqkeyword"]
+    lines = gc.get("/research-lines", params={"q": "zzqkeyword"}).json()["items"]
+    assert [ln["name"] for ln in lines] == ["Riego eficiente zzlinea"]
+
+
+@pytest.mark.db
+def test_keywords_tsv_trigger_and_idempotent_schema(seeded_db, grp_db):
+    from tests.conftest import ROOT
+
+    with psycopg.connect(seeded_db, autocommit=True) as conn:
+        # Reaplicar el esquema y las funciones no falla ni cambia nada (idempotente)
+        for f in ("create_schema.sql", "search.sql"):
+            conn.execute((ROOT / "db" / f).read_text(encoding="utf-8"))
+        stale = conn.execute(
+            "SELECT count(*) FROM research_line WHERE keywords_tsv IS DISTINCT FROM gpr_keywords_tsv(keywords)"
+        ).fetchone()[0]
+        assert stale == 0
+        hits = conn.execute(
+            "SELECT group_id FROM search_concepts('[[\"zzqkeyword\"]]'::jsonb) "
+            "WHERE 'line.keywords' = ANY(matched_fields)"
+        ).fetchall()
+        assert [h[0] for h in hits] == [grp_db["a"]]
+        # El trigger mantiene keywords_tsv al cambiar las keywords
+        lid = conn.execute("SELECT id FROM research_line WHERE name = 'Proteinas zzlinea'").fetchone()[0]
+        conn.execute("UPDATE research_line SET keywords = '{zzenzima}' WHERE id = %s", (lid,))
+        assert conn.execute(
+            "SELECT keywords_tsv @@ to_tsquery('simple', 'zzenzima') FROM research_line WHERE id = %s", (lid,)
+        ).fetchone()[0]
+        conn.execute("UPDATE research_line SET keywords = '{}' WHERE id = %s", (lid,))
+
+
+@pytest.mark.db
+def test_unit_filter_detail_and_university_units(gc, grp_db):
+    base = {"q": "zzlinea", "city": "Ávila"}
+    res = gc.get("/search", params=base | {"unit_id": grp_db["dept"]}).json()["results"]
+    assert [r["group_id"] for r in res] == [grp_db["a"]]
+    assert res[0]["unit_name"] == "Departamento zz" and res[0]["parent_unit_name"] == "Escuela zz"
+    assert gc.get("/search", params=base | {"unit_id": 0}).status_code == 422
+    g = gc.get(f"/groups/{grp_db['a']}").json()
+    assert g["unit"]["name"] == "Departamento zz"
+    assert g["unit"]["parent"] == {"id": grp_db["school"], "name": "Escuela zz", "type": "school"}
+    assert gc.get(f"/groups/{grp_db['b']}").json()["unit"] is None
+    assert g["projects"][0]["funder"] == "European Commission"
+    kw = {ln["name"]: ln["keywords"] for ln in g["lines"]}
+    assert kw["Riego eficiente zzlinea"] == ["zzqkeyword", "regadio"]
+    units = {u["name"]: u for u in gc.get("/universities/GRPU/units").json()}
+    assert units["Departamento zz"]["groups"] == 1 and units["Departamento zz"]["parent_unit_id"] == grp_db["school"]
+    assert units["Escuela zz"]["groups"] == 0 and units["Escuela zz"]["parent_unit_id"] is None
+    assert gc.get("/universities/NOPE/units").status_code == 404

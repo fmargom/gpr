@@ -108,6 +108,9 @@ def explain(r: Ranked) -> str:
     ev, parts = r.evidence, []
     if ev.lines:
         parts.append(f"Trabaja en {_join([f'«{ln.name}»' for ln in ev.lines[:2]])}.")
+        kws = list(dict.fromkeys(k for ln in ev.lines for k in ln.keywords))
+        if kws:  # SCRUM-136
+            parts.append(f"Coincide por palabra clave: {_join(kws[:3])}.")
     elif r.matched_fields:
         parts.append("Tu consulta coincide con la descripción del grupo.")
     else:

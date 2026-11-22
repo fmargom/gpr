@@ -5,7 +5,7 @@
 -- * Solo lectura (SELECT) para los roles de la Data API: anon y authenticated.
 --   No hay políticas de escritura: las cargas se hacen con DATABASE_URL (rol postgres,
 --   que ignora RLS) desde pipeline/load.py.
--- * Columnas internas ocultas por permisos de columna: `embedding` y `search_tsv`.
+-- * Columnas internas ocultas por permisos de columna: `embedding`, `search_tsv` y `keywords_tsv` (SCRUM-136).
 --   Consecuencia: en supabase-js hay que listar columnas (no usar select('*')).
 -- * Las funciones de búsqueda no se exponen por RPC: la búsqueda va por FastAPI (/search).
 --

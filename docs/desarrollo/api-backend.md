@@ -78,6 +78,21 @@ analizador que `/search`; ordena por relevancia), `university`, `city`, `group_t
 - `GET /research-lines` añade `keywords` (lista, máx. 8) a cada línea.
 - `GET /opportunities?type=` admite también `tfg`, `tfm` y `hosting_offer`.
 
+## SCRUM-136: keywords en la búsqueda y unidad organizativa
+
+- **Búsqueda léxica con keywords.** `search_lexical`, `search_concepts` y `GET /research-lines?q=` casan también
+  con `research_line.keywords` (columna `keywords_tsv`, peso B; ver modelo de datos). Nueva evidencia:
+  `matched_fields` puede incluir `line.keywords` («coincide por palabra clave») y cada línea de `matched_lines`
+  (en `/search` y `/recommend`, y `evidence.lines` en `/recommend`) lleva `keywords`: las palabras clave de esa
+  línea que casan con la consulta (`[]` si ninguna). La `explanation` de `/recommend` añade «Coincide por palabra
+  clave: …» cuando las hay.
+- **`GET /search?unit_id=`** (repetible, ≥ 1): filtra por unidad organizativa, igual que `area`/`sdg`/`active`
+  (sobre la ventana de candidatos). Cada resultado trae `unit_id`, `unit_name` y `parent_unit_name` (o `null`).
+- **`GET /groups/{id}`**: `unit` añade `parent` (`{id, name, type}` de la unidad padre, o `null`).
+- **`GET /universities/{code}/units`**: lista de `{id, name, type, parent_unit_id, groups}` (grupos activos y no
+  duplicados asignados directamente a la unidad), ordenada por nombre; `[]` si aún no hay unidades; 404 si la
+  universidad no existe. La ficha de universidad la usa para la sección «Unidades» (con respaldo en Supabase).
+
 ### POST /feedback
 
 Valoración humana 👍/👎 de una recomendación (chat e informe). Cuerpo:
