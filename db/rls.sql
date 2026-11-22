@@ -29,7 +29,7 @@ DECLARE
 BEGIN
   FOREACH t IN ARRAY ARRAY['university','research_group','research_line','researcher','group_researcher',
                          'project','group_project','publication','group_publication','researcher_publication',
-                         'opportunity','opportunity_group','source_record'] LOOP
+                         'opportunity','opportunity_group','source_record','capability'] LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('DROP POLICY IF EXISTS "lectura publica" ON public.%I', t);
     EXECUTE format('CREATE POLICY "lectura publica" ON public.%I FOR SELECT TO anon, authenticated USING (true)', t);
@@ -62,6 +62,10 @@ GRANT SELECT (id, group_id, external_id, name, description, category, language, 
               created_at, updated_at, quality_flags, sdg, sdg_scores)
   ON public.research_line TO anon, authenticated;
 
+-- SCRUM-128: capability, sin `embedding` ni `search_tsv`
+GRANT SELECT (id, group_id, name, description, kind, source_url, retrieved_at, created_at, updated_at)
+  ON public.capability TO anon, authenticated;
+
 -- Funciones: fuera del alcance de la Data API (se usan desde FastAPI con el rol postgres).
 REVOKE EXECUTE ON FUNCTION public.search_lexical(text, text[], text[], integer, integer, text[]) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.search_semantic(extensions.vector, text[], text[], integer) FROM PUBLIC, anon, authenticated;
@@ -70,3 +74,4 @@ REVOKE EXECUTE ON FUNCTION public.search_concepts(jsonb, text[], text[], integer
 REVOKE EXECUTE ON FUNCTION public.search_semantic_groups(extensions.vector, text[], text[], integer, integer, text[], real) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.gpr_semantic_scores(extensions.vector, bigint[]) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.gpr_semantic_lines(extensions.vector, bigint[], integer) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.gpr_capability_hits(extensions.vector, text, bigint[]) FROM PUBLIC, anon, authenticated;

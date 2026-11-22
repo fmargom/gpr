@@ -43,3 +43,7 @@
 ## Volumen
 
 El descubrimiento recorre solo las 9 áreas PAIDI. Los listados de sectores repiten los mismos grupos y tardan más de 30 s en responder (timeouts). El 2026-11-21 se descubrieron **328 grupos**, menos que los 613 grupos oficiales, porque el portal solo recoge los grupos con oferta de transferencia. En una muestra de 5 grupos hubo entre 2 y 18 líneas por grupo. Los títulos usan los formatos "AGR-139 Nombre" y "TIC-216: Nombre".
+
+## Capacidades (SCRUM-128)
+
+El portal es la propia oferta I+D+i de la OTRI: lo que publica por grupo ya se carga como líneas. No hay una lista separada de servicios o tecnologías por grupo en las fichas usadas, así que no se cargan capacidades (no se ha comprobado el catálogo de tecnologías de la OTRI).

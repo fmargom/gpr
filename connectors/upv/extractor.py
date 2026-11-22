@@ -17,6 +17,10 @@ def lines_url(code: str) -> str:
     return f"{BASE}/ficha-investigacion/linea_investigacion/{quote(code)}"
 
 
+def structure_url(code: str) -> str:
+    return f"{BASE}/ficha-estructura/estructura/{quote(code)}"
+
+
 class UPVConnector(Connector):
     code = "UPV"
 
@@ -25,5 +29,11 @@ class UPVConnector(Connector):
 
     def extract(self, ref: str) -> GroupRecord:
         url = lines_url(ref)
-        html = self.client.get_html(url)
-        return mapper.to_record(ref, parser.parse_lines_page(html), url=url, retrieved_at=datetime.now(UTC))
+        parsed = parser.parse_lines_page(self.client.get_html(url))
+        # SCRUM-128: oferta de la estructura (servicios de I+D, patentes, software) en su ficha propia.
+        capabilities = parser.parse_capabilities(self.client.get_html(structure_url(ref)))
+        for cap in capabilities:  # solo los servicios tienen ficha con descripción útil
+            if cap["kind"] == "service":
+                cap["description"] = parser.parse_service_page(self.client.get_html(cap["url"]))
+        parsed["capabilities"] = capabilities
+        return mapper.to_record(ref, parsed, url=url, retrieved_at=datetime.now(UTC))

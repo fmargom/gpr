@@ -17,6 +17,7 @@ const FILL: Record<ComponentKey, { kind: "solid" | "hatch" | "dots"; color: stri
   skills: { kind: "solid", color: "var(--ochre)" },
   location: { kind: "hatch", color: "var(--ink)" },
   activity: { kind: "dots", color: "var(--ink)" },
+  capability_match: { kind: "dots", color: "var(--ochre)" },
 };
 
 /** Definiciones SVG de las tramas; `uid` evita colisiones de id entre láminas. */

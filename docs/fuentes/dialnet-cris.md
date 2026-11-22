@@ -58,3 +58,7 @@ Descartados: Extremadura (SSO), Salamanca (no es Dialnet CRIS), ULPGC (sin respu
 - `language` no se fija: los nombres de líneas están en español o en inglés según el grupo (lo detecta `build_dataset`).
 - Los ids de grupo e investigador son del portal de cada universidad (`external_id`), estables entre ejecuciones.
 - Sin descripción de grupo en la mayoría de fichas.
+
+## Capacidades (SCRUM-128)
+
+Las fichas de grupo revisadas (fixtures de UBU, UAH y UniRioja: descripción, líneas, miembros) no publican servicios ni oferta tecnológica. No se cargan capacidades.

@@ -44,3 +44,11 @@ Descubiertos **234 grupos** (2026-11-21). Los institutos (`/es/institutos-invest
 | URL oficial | ✅ | URL de la ficha |
 
 Nombres en formato `APELLIDOS, NOMBRE` (mayúsculas) tal como los publica la fuente.
+
+## Capacidades (SCRUM-128)
+
+"Servicios que ofrecen" (`#capacidades`) se sigue usando como descripción del grupo y, además, se divide en
+capacidades `kind = service`: una por viñeta ("* …" o " - …"). Se descartan los encabezados en mayúsculas
+("ÓPTICA VISUAL") y los fragmentos de menos de 15 caracteres; si una viñeta pasa de 200 caracteres, el nombre es
+su primera frase y el texto completo va a la descripción. Sin peticiones extra. Riesgo: un " - " dentro de una
+frase la parte en dos.

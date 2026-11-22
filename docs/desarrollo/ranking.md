@@ -12,22 +12,23 @@ score = factor_entidad × Σ pesoᵢ · variableᵢ / Σ pesoᵢ     (solo varia
 Todas las variables valen entre 0 y 1. Si una variable no aplica (p. ej. el perfil no trae skills) o su peso es 0,
 no cuenta y su peso se reparte entre las demás. Las aportaciones (`contributions`) suman el score.
 
-## Pesos por defecto (`w-2026.11-v5`)
+## Pesos por defecto (`w-2026.11-v6`)
 
 | Variable | Peso | Variable de entorno | Notas |
 |---|---|---|---|
-| `semantic` | 0,414675 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
-| `lexical` | 0,27645 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
-| `skills` | 0,138225 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
-| `location` | 0,09215 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
+| `semantic` | 0,39394125 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
+| `lexical` | 0,2626275 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
+| `skills` | 0,13131375 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
+| `location` | 0,0875425 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
 | `completeness` | 0 | `GPR_RANK_W_COMPLETENESS` | Fracción de descripción, área, web, acrónimo y líneas presentes. Con peso > 0 añade una consulta por petición |
-| `activity` | 0,0485 | `GPR_RANK_W_ACTIVITY` | Actividad investigadora reciente (SCRUM-110, ver abajo). Una consulta por petición |
-| `opportunity_available` | 0,03 | `GPR_RANK_W_OPPORTUNITY_AVAILABLE` | Oportunidades abiertas vinculadas al grupo (SCRUM-127, ver abajo). Dos consultas por petición |
+| `activity` | 0,046075 | `GPR_RANK_W_ACTIVITY` | Actividad investigadora reciente (SCRUM-110, ver abajo). Una consulta por petición |
+| `opportunity_available` | 0,0285 | `GPR_RANK_W_OPPORTUNITY_AVAILABLE` | Oportunidades abiertas vinculadas al grupo (SCRUM-127, ver abajo). Dos consultas por petición |
+| `capability_match` | 0,05 | `GPR_RANK_W_CAPABILITY_MATCH` | Encaje con las capacidades/servicios del grupo (SCRUM-128, ver abajo). `null` si el grupo no tiene capacidades |
 | factor de tipo de entidad | 0,85 | `GPR_RANK_STRUCTURE_FACTOR` | Multiplica el score de institutos, departamentos y centros (1 para grupos) |
 
 Los valores se leen al arrancar el backend (hay que reiniciarlo para cambiarlos). Un valor negativo, no numérico o un
 factor > 1 hace fallar el arranque. Si algún valor difiere del de por defecto, `weights_version` se publica como
-`w-2026.11-v5+custom`, así los resultados son trazables.
+`w-2026.11-v6+custom`, así los resultados son trazables.
 
 ## Qué expone `/recommend`
 
@@ -108,3 +109,30 @@ Una oportunidad `upcoming` (aún no abierta) se multiplica además por 0,8. Cons
   Con datos cargados, un grupo sin oportunidades abiertas vale 0.
 - **Peso 0,03**: muy prudente, solo desempata (cuesta como mucho 3 puntos). Los demás pesos de v4 se escalaron ×0,97
   (sus proporciones no cambian). Para calibrarlo: `GPR_RANK_W_OPPORTUNITY_AVAILABLE=0 make eval` frente a `make eval`.
+## Capacidades del grupo (`capability_match`, SCRUM-128)
+
+Mide si lo que el grupo **sabe hacer** (capacidades de I+D, servicios científico-técnicos, patentes, software;
+tabla `capability`) encaja con la consulta. Una sola consulta por petición (`gpr_capability_hits`, `db/search.sql`)
+devuelve todas las capacidades de los candidatos con su similitud coseno y su rank léxico:
+
+```
+capability_match = max sobre las capacidades del grupo de max(sem, léx)
+    sem = (coseno − 0,78) / (0,88 − 0,78) acotado a [0, 1]      (misma escala que `semantic`)
+    léx = r / (r + 0,1)    r = ts_rank de la consulta en nombre (A) + descripción (B)
+```
+
+- **Grupo sin capacidades** (fuente que no las publica, p. ej. UC3M): `null`; la variable no aplica y su peso se
+  reparte. Así no se penaliza a las universidades cuya fuente no publica oferta. Con capacidades y ninguna afín: 0.
+- **Evidencia**: `evidence.capabilities` de `/recommend` y `/report` lista hasta 3 (primero las que casan por texto,
+  después las de coseno ≥ 0,78) con `kind`, `score`, `match` y la `source_url` de su ficha.
+- **Peso 0,05**: prudente, como `activity`; los demás pesos de v5 se escalaron ×0,95 (v6). Sin benchmark con capacidades
+  cargadas en la sesión de SCRUM-128. Para calibrarlo:
+
+```bash
+GPR_RANK_W_CAPABILITY_MATCH=0 make eval    # línea base (equivale a v5)
+make eval                                   # 0,05 por defecto
+GPR_RANK_W_CAPABILITY_MATCH=0.10 make eval
+```
+
+Las capacidades no aportan candidatos nuevos (solo puntúan y justifican los que ya trae la búsqueda de líneas y
+grupos), para no cambiar la regla de evidencia mínima de SCRUM-55.

@@ -345,6 +345,36 @@ CREATE INDEX IF NOT EXISTS project_embedding_idx     ON project     USING hnsw (
 CREATE INDEX IF NOT EXISTS opportunity_embedding_idx ON opportunity USING hnsw (embedding vector_cosine_ops);
 
 -- -----------------------------------------------------------------------------
+-- capability (SCRUM-128): "qué sabe hacer" el grupo — capacidades de I+D, servicios
+-- científico-técnicos, oferta tecnológica (patentes, software) e infraestructuras.
+-- Clave natural (group_id, name), como research_line. Solo aditivo.
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS capability (
+    id                 bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    group_id           bigint      NOT NULL REFERENCES research_group(id) ON DELETE CASCADE,
+    name               text        NOT NULL,
+    description        text,
+    kind               text        NOT NULL DEFAULT 'capability'
+                       CHECK (kind IN ('capability','service','technology','infrastructure','other')),
+    source_url         text        NOT NULL,
+    retrieved_at       timestamptz NOT NULL DEFAULT now(),
+    embedding          vector(384),
+    embedding_model    text,
+    embedding_text_md5 text,
+    search_tsv         tsvector GENERATED ALWAYS AS (
+                           setweight(to_tsvector('simple', f_unaccent(coalesce(name, ''))),        'A') ||
+                           setweight(to_tsvector('simple', f_unaccent(coalesce(description, ''))), 'B')
+                       ) STORED,
+    created_at         timestamptz NOT NULL DEFAULT now(),
+    updated_at         timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (group_id, name)
+);
+
+CREATE INDEX IF NOT EXISTS capability_group_idx     ON capability (group_id);
+CREATE INDEX IF NOT EXISTS capability_tsv_idx       ON capability USING gin (search_tsv);
+CREATE INDEX IF NOT EXISTS capability_embedding_idx ON capability USING hnsw (embedding vector_cosine_ops);
+
+-- -----------------------------------------------------------------------------
 -- updated_at automático
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.set_updated_at() RETURNS trigger
@@ -362,7 +392,7 @@ DECLARE
     t text;
 BEGIN
     FOREACH t IN ARRAY ARRAY['university','research_group','research_line','researcher',
-                            'project','publication','opportunity'] LOOP
+                            'project','publication','opportunity','capability'] LOOP
         EXECUTE format('DROP TRIGGER IF EXISTS %1$s_set_updated_at ON %1$I', t);
         EXECUTE format('CREATE TRIGGER %1$s_set_updated_at BEFORE UPDATE ON %1$I
                         FOR EACH ROW EXECUTE FUNCTION public.set_updated_at()', t);

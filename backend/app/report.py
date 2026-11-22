@@ -72,6 +72,7 @@ COMPONENT_LABEL = {
     "completeness": "Completitud de la ficha",
     "activity": "Actividad (publicaciones y proyectos)",
     "opportunity_available": "Oportunidades abiertas vinculadas",
+    "capability_match": "Capacidades y servicios del grupo",
 }
 CRITERIA = {
     "topic": ("Afinidad temática", "Similitud semántica y coincidencia de términos con las líneas del grupo"),

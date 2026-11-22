@@ -66,3 +66,39 @@ def parse_lines_page(html: str) -> dict:
         "n_researchers": n_researchers,
         "lines": lines,
     }
+
+
+# --- Capacidades (SCRUM-128) -----------------------------------------------------------------------------------
+# La ficha de estructura (`ficha-estructura/estructura/{COD}`) tiene un acordeón con la oferta de la estructura.
+# Sección del acordeón -> `kind` del modelo. "Proyectos" no es una capacidad y se ignora.
+CAPABILITY_SECTIONS = {
+    "servicios de i+d": "service",
+    "patentes": "technology",
+    "software": "technology",
+}
+EXPLORA = "https://aplicat.upv.es"
+_PATENT_CODE = re.compile(r"^[A-Z]{1,3}-?\d+-\d{4}\s+-\s+")
+
+
+def parse_capabilities(html: str) -> list[dict]:
+    """Ficha de estructura: [{"name", "kind", "url"}] de "Servicios de I+D", "Patentes" y "Software"."""
+    soup = _soup(html)
+    out: list[dict] = []
+    for header in soup.select(".ui-accordion-header"):
+        kind = CAPABILITY_SECTIONS.get(_text(header).casefold())
+        panel = header.find_next_sibling("div")
+        if kind is None or panel is None:
+            continue
+        for a in panel.select("a[href]"):
+            name = _text(a)
+            if not name:
+                continue
+            href = a["href"].strip()
+            name = _PATENT_CODE.sub("", name)  # "K9103-2006 - Dispositivo..." -> "Dispositivo..."
+            out.append({"name": name, "kind": kind, "url": EXPLORA + href if href.startswith("/") else href})
+    return out
+
+
+def parse_service_page(html: str) -> str | None:
+    """Ficha `ficha-servicio/capacidad/{ID}`: texto libre que describe el servicio."""
+    return _text(_soup(html).select_one(".imc--text-lliure")) or None

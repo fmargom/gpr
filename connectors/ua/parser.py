@@ -66,6 +66,30 @@ def _general_field(soup: BeautifulSoup, label: str):
     return None
 
 
+_BULLET = re.compile(r"(?:^|\s)[*•\-–]\s+")
+_TRAILING_HEADING = re.compile(r"\s+[A-ZÁÉÍÓÚÑÜÇ][A-ZÁÉÍÓÚÑÜÇ ]{3,}$")
+MAX_CAPABILITY_NAME = 200
+
+
+def split_services(text: str | None) -> list[dict]:
+    """SCRUM-128: "Servicios que ofrecen" -> una capacidad (`service`) por viñeta ("* …" o "- …").
+
+    Los encabezados en mayúsculas ("ÓPTICA VISUAL") se descartan. Si el texto es largo, el nombre es su primera
+    frase (máx. 200 caracteres) y el texto completo va a la descripción.
+    """
+    out: list[dict] = []
+    for item in _BULLET.split(text or ""):
+        item = _TRAILING_HEADING.sub("", item.strip()).strip()
+        if len(item) < 15 or item.isupper():
+            continue
+        name = item
+        if len(item) > MAX_CAPABILITY_NAME:
+            first = item.split(". ", 1)[0]
+            name = first if len(first) <= MAX_CAPABILITY_NAME else item[:MAX_CAPABILITY_NAME].rsplit(" ", 1)[0] + "…"
+        out.append({"name": name.rstrip("."), "description": item if name != item else None, "kind": "service"})
+    return out
+
+
 def parse_group_page(html: str) -> dict:
     soup = _soup(html)
     title = _text(soup.select_one("#jsTxtSitio"))
@@ -107,6 +131,7 @@ def parse_group_page(html: str) -> dict:
         "website": website,
         "description": description,
         "lines": lines,
+        "capabilities": split_services(description),
     }
 
 

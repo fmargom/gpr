@@ -462,6 +462,21 @@ function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: Rep
             </ul>
           </>
         )}
+        {(a.evidence.capabilities?.length ?? 0) > 0 && (
+          <>
+            <p className="folio mt-8 text-ink-subtle">Capacidades que encajan</p>
+            <ul className="mt-2 space-y-1">
+              {a.evidence.capabilities?.map((c) => (
+                <li key={c.capability_id} className="flex gap-3 text-ink">
+                  <span aria-hidden className="text-chlorophyll">—</span>
+                  <a href={c.source_url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                    {c.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {(a.pros.length > 0 || a.cons.length > 0) && (
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             {a.pros.length > 0 && <Notes title="A favor" items={a.pros} mark="+" />}

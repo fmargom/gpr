@@ -33,6 +33,8 @@ STAGING = {
     "normalized_name text, position text, profile_url text, source_url text, retrieved_at timestamptz",
     "memberships": "university_code text, group_external_id text, researcher_key text, role text, source_url text, "
     "retrieved_at timestamptz",
+    "capabilities": "university_code text, group_external_id text, name text, description text, kind text, "
+    "source_url text, retrieved_at timestamptz",
 }
 
 UPSERTS = {
@@ -108,7 +110,29 @@ UPSERTS = {
             array_position(ARRAY['director','member','collaborator','unknown'], s.role)
         ON CONFLICT (group_id, researcher_id) DO UPDATE SET role = EXCLUDED.role,
             source_url = EXCLUDED.source_url, retrieved_at = EXCLUDED.retrieved_at""",
+    # SCRUM-128: capacidades por (grupo, nombre). Las que ya no publica la fuente se borran solo en los grupos
+    # que vienen en el dataset (son atributos del grupo, no entidades con historia propia).
+    "capabilities": """
+        INSERT INTO capability (group_id, name, description, kind, source_url, retrieved_at)
+        SELECT DISTINCT ON (g.id, s.name) g.id, s.name, s.description, s.kind, s.source_url, s.retrieved_at
+        FROM stg_capabilities s
+        JOIN university u ON u.code = s.university_code
+        JOIN research_group g ON g.university_id = u.id AND g.external_id = s.group_external_id
+        ORDER BY g.id, s.name
+        ON CONFLICT (group_id, name) DO UPDATE SET description = EXCLUDED.description, kind = EXCLUDED.kind,
+            source_url = EXCLUDED.source_url, retrieved_at = EXCLUDED.retrieved_at;
+        DELETE FROM capability c
+        USING research_group g, university u
+        WHERE g.id = c.group_id AND u.id = g.university_id
+          AND EXISTS (SELECT 1 FROM stg_groups sg
+                      WHERE sg.university_code = u.code AND sg.external_id = g.external_id)
+          AND NOT EXISTS (SELECT 1 FROM stg_capabilities s
+                          WHERE s.university_code = u.code AND s.group_external_id = g.external_id
+                            AND s.name = c.name)""",
 }
+
+# Ficheros que pueden faltar en datasets antiguos (se omiten sin error).
+OPTIONAL = {"capabilities"}
 
 TABLES = {
     "universities": "university",
@@ -116,6 +140,7 @@ TABLES = {
     "lines": "research_line",
     "researchers": "researcher",
     "memberships": "group_researcher",
+    "capabilities": "capability",
 }
 
 
@@ -132,7 +157,10 @@ def load(conn: psycopg.Connection, dataset: Path) -> dict:
         cur.execute("SET LOCAL search_path = public, extensions")
         for kind, cols in STAGING.items():
             cur.execute(f"CREATE TEMP TABLE stg_{kind} ({cols}) ON COMMIT DROP")
-            with (dataset / f"{kind}.csv").open("rb") as fh:
+            path = dataset / f"{kind}.csv"
+            if not path.exists() and kind in OPTIONAL:
+                continue  # dataset anterior a SCRUM-128: no se tocan las capacidades
+            with path.open("rb") as fh:
                 with cur.copy(f"COPY stg_{kind} FROM STDIN WITH (FORMAT csv, HEADER true)") as copy:
                     while chunk := fh.read(1 << 16):
                         copy.write(chunk)

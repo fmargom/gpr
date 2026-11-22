@@ -90,6 +90,7 @@ erDiagram
 | University → ResearchGroup | 1 : N | `research_group.university_id` NOT NULL | CASCADE |
 | University → Researcher | 1 : N | `researcher.university_id` NOT NULL | CASCADE |
 | ResearchGroup → ResearchLine | 1 : N (un grupo puede tener 0 líneas) | `research_line.group_id` NOT NULL | CASCADE |
+| ResearchGroup → Capability | 1 : N (0 si la fuente no las publica) | `capability.group_id` NOT NULL | CASCADE |
 | ResearchGroup ↔ Researcher | **N : M** con rol | tabla `group_researcher` | CASCADE en ambos lados |
 
 **Claves naturales (para cargas idempotentes con UPSERT):**
@@ -99,6 +100,7 @@ erDiagram
 | university | `code` |
 | research_group | `(university_id, external_id)` |
 | research_line | `(group_id, name)`. La mayoría de fuentes no dan id de línea |
+| capability | `(group_id, name)` (SCRUM-128) |
 | researcher | `(university_id, external_id)` si la fuente da id; si no, `(university_id, normalized_name)` (índices únicos parciales) |
 | group_researcher | `(group_id, researcher_id)` |
 
@@ -213,3 +215,42 @@ erDiagram
 | `opportunity` | (`source`, `url`) | `type`: `phd` \| `postdoc` \| `contract` \| `grant` \| `internship` \| `scholarship` \| `other`; `status`: `open` \| `upcoming` \| `closed`; `deadline`, `level`, `eligibility`, `embedding vector(384)` |
 | `opportunity_group` | (`opportunity_id`, `group_id`) | `score` de afinidad (0..1) |
 | `source_record` | (`entity_type`, `entity_id`, `source_name`, `source_url`) | Trazabilidad multi-fuente: `retrieved_at` y `raw_hash` (sha256 del registro crudo) |
+
+## Capacidades de los grupos (SCRUM-128)
+
+"Qué sabe hacer la universidad": capacidades de I+D, servicios científico-técnicos, oferta tecnológica (patentes,
+software) e infraestructuras de cada grupo. Es la entidad `Capability` del diseño original y alimenta la variable
+`capability_match` del ranking (`docs/desarrollo/ranking.md`).
+
+```mermaid
+erDiagram
+    RESEARCH_GROUP ||--o{ CAPABILITY : "ofrece"
+    CAPABILITY {
+        bigint id PK
+        bigint group_id FK
+        text name "UNIQUE(group_id, name)"
+        text description "nullable"
+        text kind "capability|service|technology|infrastructure|other"
+        text source_url "NOT NULL: ficha de la capacidad o, si no tiene, la del grupo"
+        timestamptz retrieved_at
+        vector embedding "384, oculta en la Data API"
+    }
+```
+
+| Columna | Notas |
+|---|---|
+| `kind` | `capability` (capacidad de I+D), `service` (servicio científico-técnico), `technology` (patente, software, oferta tecnológica), `infrastructure` (equipamiento), `other` |
+| `embedding`, `embedding_model`, `embedding_text_md5` | Como en `research_line`: `pipeline.embed` solo recalcula las nuevas o modificadas |
+| `search_tsv` | Generada: nombre (peso A) + descripción (B), sin acentos |
+
+- Índices: `capability_group_idx` (FK), `capability_tsv_idx` (GIN) y `capability_embedding_idx` (HNSW coseno).
+- Trigger `updated_at` y RLS de lectura pública sin `embedding` ni `search_tsv` (`db/rls.sql`).
+- Carga (`pipeline.load`): upsert por (grupo, nombre); en los grupos presentes en el dataset se borran las
+  capacidades que la fuente ya no publica (son atributos del grupo). Un dataset sin `capabilities.csv` (anterior a
+  SCRUM-128) no las toca.
+
+| Fuente | Qué se carga como capacidad |
+|---|---|
+| UPV (eXplora) | "Servicios de I+D" (`service`, con la descripción de su ficha), "Patentes" y "Software" (`technology`) de la ficha de estructura |
+| UV (OCT) | "Objectius CT" (objetivos de transferencia) de la ficha de grupo (`capability`, sin descripción) |
+| UC3M, UGR, UPM, UA, Dialnet CRIS | Sin capacidades por ahora (ver `docs/fuentes/*.md`) |

@@ -66,3 +66,17 @@ El rastreo de `/exploraupv/` está **permitido explícitamente**. No se ha encon
 - Sin investigadores nominales, en UPV no se podrá cumplir "investigadores" como campo mínimo. Se acepta como nulo (ver política de nulos).
 - Nivel de grano distinto (estructura frente a grupo) del resto de universidades. Se refleja en `group_type`.
 - Pendiente: condiciones de uso generales de la UPV.
+
+## Capacidades (SCRUM-128)
+
+La ficha de estructura (`ficha-estructura/estructura/{COD}`) tiene un acordeón con la oferta de la estructura:
+
+| Sección | `kind` | Detalle |
+|---|---|---|
+| Servicios de I+D | `service` | Enlace a `ficha-servicio/capacidad/{ID}`; se descarga para tomar la descripción (`.imc--text-lliure`) |
+| Patentes | `technology` | Enlace a `ficha-tecnologia/patente_software/{ID}`; el código de solicitud ("K9103-2006 - ") se quita del nombre |
+| Software | `technology` | Igual que patentes; solo nombre |
+| Proyectos | — | No es una capacidad; se ignora |
+
+Coste: 1 petición más por estructura + 1 por servicio (IIAMA: 8 servicios), siempre con el `PoliteClient`
+(robots.txt permite `/exploraupv/*`). Fixtures: `tests/fixtures/upv/estructura_PRHLT.html` y `servicio_52229.html`.

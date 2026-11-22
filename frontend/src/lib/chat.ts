@@ -7,7 +7,7 @@ import type { ChatComparison, ChatIntent, Opportunity } from "@/types/domain";
 import { MATCHED_FIELD_LABEL } from "./labels";
 
 export type Affinity = "alta" | "media" | "baja";
-export type ComponentKey = "semantic" | "lexical" | "skills" | "location" | "activity";
+export type ComponentKey = "semantic" | "lexical" | "skills" | "location" | "activity" | "capability_match";
 
 /** Perfil estructurado que extrae el asistente (SCRUM-52). Lo que no se ha dicho es null o lista vacía. */
 export interface Profile {
@@ -20,9 +20,20 @@ export interface Profile {
   goal: string | null;
 }
 
+export interface CapabilityEvidence {
+  capability_id: number;
+  name: string;
+  kind: "capability" | "service" | "technology" | "infrastructure" | "other";
+  score: number;
+  match: "lexical" | "semantic";
+  source_url: string;
+}
+
 export interface Evidence {
   interest: string | null;
   lines: (MatchedLine & { match: "lexical" | "semantic" })[];
+  /** Capacidades, servicios u oferta tecnológica del grupo que encajan (SCRUM-128). Ausente en respuestas antiguas. */
+  capabilities?: CapabilityEvidence[];
   skills: { skill: string; matched: boolean; score: number; line: string | null }[];
   location: { city: string; preferred: boolean; mobility: boolean | null } | null;
   source_url: string;

@@ -433,3 +433,26 @@ AS $$
   LEFT JOIN evidence e ON e.group_id = p.group_id
   ORDER BY p.score DESC, g.name
 $$;
+
+-- =============================================================================
+-- Capacidades (SCRUM-128): coincidencia de la consulta con las capacidades, servicios y oferta
+-- tecnológica de los grupos candidatos. Devuelve TODAS las capacidades de p_group_ids con su similitud
+-- coseno (NULL sin vector de consulta o sin embedding) y su rank léxico (0 si no casa). El ranking toma
+-- el máximo por grupo (`capability_match`) y las mejores como evidencia. Pocas filas por grupo: sin índice.
+-- =============================================================================
+DROP FUNCTION IF EXISTS public.gpr_capability_hits(vector, text, bigint[]);
+CREATE FUNCTION public.gpr_capability_hits(query_embedding vector, q text, p_group_ids bigint[])
+RETURNS TABLE (group_id bigint, capability_id bigint, name text, kind text, source_url text,
+               sim real, lex_rank real)
+LANGUAGE sql STABLE
+SET search_path = public, extensions
+AS $$
+  WITH query AS (SELECT public.gpr_tsquery(q) AS tsq)
+  SELECT c.group_id, c.id, c.name, c.kind, c.source_url,
+         CASE WHEN query_embedding IS NULL OR c.embedding IS NULL THEN NULL
+              ELSE (1 - (c.embedding <=> query_embedding)) END::real,
+         CASE WHEN query.tsq IS NOT NULL AND c.search_tsv @@ query.tsq
+              THEN ts_rank(c.search_tsv, query.tsq) ELSE 0 END::real
+  FROM capability c, query
+  WHERE c.group_id = ANY (p_group_ids)
+$$;
