@@ -38,16 +38,19 @@ def client_for(database_url, embedder=None) -> TestClient:
 
 # --- variables y score (sin base de datos) ------------------------------------------------------
 def test_weights_are_documented_and_sum_one():
-    assert set(WEIGHTS) == {"semantic", "lexical", "skills", "location", "completeness", "activity"}
+    assert set(WEIGHTS) == {
+        "semantic", "lexical", "skills", "location", "completeness", "activity", "opportunity_available"
+    }  # fmt: skip
     assert sum(WEIGHTS.values()) == pytest.approx(1.0)
-    assert WEIGHTS["activity"] == pytest.approx(0.05)  # SCRUM-110: peso prudente
+    assert WEIGHTS["activity"] == pytest.approx(0.0485)  # SCRUM-110: peso prudente (× 0,97 en v5)
+    assert WEIGHTS["opportunity_available"] == pytest.approx(0.03)  # SCRUM-127
 
 
 def test_weights_can_be_overridden_by_environment():
     """SCRUM-50: pesos centralizados en RankingWeights, con override por variable de entorno."""
     assert RankingWeights.from_env({}) == RankingWeights() and RankingWeights().version == WEIGHTS_BASE_VERSION
     custom = RankingWeights.from_env({"GPR_RANK_W_SEMANTIC": "0.6", "GPR_RANK_STRUCTURE_FACTOR": "0.9"})
-    assert custom.semantic == 0.6 and custom.lexical == 0.285 and custom.structure_factor == 0.9
+    assert custom.semantic == 0.6 and custom.lexical == 0.27645 and custom.structure_factor == 0.9
     assert custom.version.endswith("+custom")
     for bad in ({"GPR_RANK_W_LEXICAL": "-1"}, {"GPR_RANK_W_SKILLS": "abc"}, {"GPR_RANK_STRUCTURE_FACTOR": "1.5"}):
         with pytest.raises(ValueError):
@@ -102,7 +105,9 @@ def test_combine_renormalises_weights_and_contributions_add_up():
     score, contrib = combine(Components(semantic=1.0, lexical=0.5))
     assert score == pytest.approx((0.45 * 1 + 0.30 * 0.5) / 0.75) and sum(contrib.values()) == pytest.approx(score)
     assert set(contrib) == {"semantic", "lexical"}  # sin perfil, skills y ubicación no cuentan
-    full, contrib = combine(Components(semantic=1, lexical=1, skills=1, location=1, activity=1))
+    full, contrib = combine(
+        Components(semantic=1, lexical=1, skills=1, location=1, activity=1, opportunity_available=1)
+    )
     assert full == pytest.approx(1.0) and contrib == pytest.approx({k: v for k, v in WEIGHTS.items() if v > 0})
     assert combine(Components()) == (0.0, {})
     assert [affinity_of(x) for x in (0.7, 0.6, 0.5, 0.39)] == ["alta", "alta", "media", "baja"]
@@ -270,3 +275,23 @@ def test_profile_changes_the_order_coherently(embedded_db):
         assert rank_of(skilled, neuro) <= rank_of(base, neuro)
     matched = [s for r in skilled for s in r["evidence"]["skills"] if s["matched"]]
     assert all(s["skill"] == "neuroimagen" and s["line"] for s in matched)
+
+
+def test_opportunity_available_decays_with_deadline():
+    """SCRUM-127: 1 con un plazo razonable, menos si cierra ya o queda muy lejos; None sin datos de oportunidades."""
+    from backend.app.ranking import deadline_factor, opportunity_components
+
+    assert deadline_factor(30) == 1 and deadline_factor(120) == 1
+    assert deadline_factor(0) == pytest.approx(0.4) and 0.4 < deadline_factor(7) < 1
+    assert 0.5 < deadline_factor(200) < 1 and deadline_factor(2000) == pytest.approx(0.5)
+    assert deadline_factor(None) == pytest.approx(0.7) and deadline_factor(-1) == 0
+    rows = [
+        {"group_id": 1, "status": "open", "days": 3},
+        {"group_id": 1, "status": "open", "days": 40},
+        {"group_id": 2, "status": "upcoming", "days": 40},
+    ]
+    assert opportunity_components([1, 2, 3], rows, True) == {1: 1.0, 2: pytest.approx(0.8), 3: 0.0}
+    assert opportunity_components([1, 2], rows, False) == {1: None, 2: None}
+    # None no penaliza; 0 resta un poco (peso prudente)
+    assert combine(Components(semantic=0.8, lexical=0.8, opportunity_available=None))[0] == pytest.approx(0.8)
+    assert 0.76 < combine(Components(semantic=0.8, lexical=0.8, opportunity_available=0))[0] < 0.8

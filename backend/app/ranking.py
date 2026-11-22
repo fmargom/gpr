@@ -14,6 +14,7 @@ Variables (todas entre 0 y 1; documentadas en docs/desarrollo/recomendador.md):
 
 | `completeness` | Completitud de la ficha (descripción, área, web, acrónimo, líneas); peso 0 por defecto | `research_group` |
 | `activity` | Actividad reciente: publicaciones (5 años) y proyectos vigentes (SCRUM-110), en percentil | `group_publication`, `group_project` |
+| `opportunity_available` | Oportunidades abiertas vinculadas al grupo, según la cercanía del plazo (SCRUM-127) | `opportunity_group` |
 
 score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ, solo sobre las variables aplicables con peso > 0: si el perfil no trae
 skills o ubicación, esas variables no cuentan y su peso se reparte entre las demás. Pesos en `RankingWeights`
@@ -45,9 +46,9 @@ log = logging.getLogger("gpr.ranking")
 # Único sitio donde se definen. Valores por defecto calibrados con el benchmark (docs/desarrollo/ranking.md) y
 # sobrescribibles por entorno: GPR_RANK_W_<COMPONENTE> (p. ej. GPR_RANK_W_SEMANTIC=0.5) y
 # GPR_RANK_STRUCTURE_FACTOR. Cualquier cambio de los valores por defecto sube WEIGHTS_BASE_VERSION.
-WEIGHTS_BASE_VERSION = "w-2026.11-v4"
+WEIGHTS_BASE_VERSION = "w-2026.11-v5"
 ENV_PREFIX = "GPR_RANK_W_"
-COMPONENTS = ("semantic", "lexical", "skills", "location", "completeness", "activity")
+COMPONENTS = ("semantic", "lexical", "skills", "location", "completeness", "activity", "opportunity_available")
 
 
 @dataclass(frozen=True)
@@ -55,12 +56,14 @@ class RankingWeights:
     """Pesos de cada variable (se renormalizan sobre las aplicables) y factor por tipo de entidad (SCRUM-109)."""
 
     # v4 (SCRUM-110): los cuatro pesos de v3 (0,45/0,30/0,15/0,10) × 0,95 para dejar 0,05 a `activity`.
-    semantic: float = 0.4275  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
-    lexical: float = 0.285
-    skills: float = 0.1425
-    location: float = 0.095
+    # v5 (SCRUM-127): los pesos de v4 × 0,97 para dejar 0,03 a `opportunity_available`.
+    semantic: float = 0.414675  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
+    lexical: float = 0.27645
+    skills: float = 0.138225
+    location: float = 0.09215
     completeness: float = 0.0  # completitud de la ficha; 0 hasta poder calibrarla con BD (ver ranking.md)
-    activity: float = 0.05  # actividad reciente (SCRUM-110): peso prudente, desempata más que reordena
+    activity: float = 0.0485  # actividad reciente (SCRUM-110): peso prudente, desempata más que reordena
+    opportunity_available: float = 0.03  # oportunidades abiertas vinculadas (SCRUM-127): solo desempata
     # Institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej. VRAIN).
     # Su score se multiplica por este factor: 0,85 resta ~10 puntos a una estructura con 70 %.
     structure_factor: float = 0.85
@@ -166,6 +169,7 @@ class Components(BaseModel):
     location: float | None = None
     completeness: float | None = None
     activity: float | None = None
+    opportunity_available: float | None = None
 
 
 class LineEvidence(BaseModel):
@@ -302,6 +306,52 @@ def activity_components(rows: list[Mapping]) -> dict[int, float | None]:
         below = sum(1 for x in values if x < v)
         equal = sum(1 for x in values if x == v)
         out[gid] = (below + equal) / n  # empates comparten el percentil más alto; mínimo 1/n > 0
+    return out
+
+
+# --- Oportunidades abiertas vinculadas (SCRUM-127) -----------------------------------------------------------
+OPP_NEAR_DAYS = 14  # con menos de 2 semanas de plazo apenas da tiempo a preparar la solicitud
+OPP_NEAR_FLOOR = 0.4  # valor de una convocatoria que cierra hoy
+OPP_FAR_DAYS = 120  # más allá de ~4 meses la convocatoria es menos accionable
+OPP_FAR_FLOOR = 0.5  # valor mínimo de una convocatoria lejana
+OPP_FAR_SPAN = 245  # días desde OPP_FAR_DAYS hasta llegar a OPP_FAR_FLOOR (≈ 1 año de plazo)
+OPP_NO_DEADLINE = 0.7  # sin plazo publicado: abierta, pero con incertidumbre
+OPP_UPCOMING = 0.8  # aún no abierta (status 'upcoming'): factor adicional
+OPPORTUNITY_SQL = """
+SELECT og.group_id, o.status, (o.deadline - current_date) AS days
+FROM opportunity_group og JOIN opportunity o ON o.id = og.opportunity_id
+WHERE og.group_id = ANY(%(ids)s::bigint[]) AND o.status IN ('open', 'upcoming')
+  AND (o.deadline IS NULL OR o.deadline >= current_date)
+"""
+OPPORTUNITY_COVERAGE_SQL = "SELECT EXISTS (SELECT 1 FROM opportunity_group) AS covered"
+
+
+def deadline_factor(days: int | None) -> float:
+    """Valor de una oportunidad según los días que quedan de plazo: 1 entre 2 semanas y 4 meses; menos si cierra
+    muy pronto (poco margen) o si queda muy lejos (menos accionable); OPP_NO_DEADLINE si no hay plazo."""
+    if days is None:
+        return OPP_NO_DEADLINE
+    if days < 0:
+        return 0.0
+    if days < OPP_NEAR_DAYS:
+        return OPP_NEAR_FLOOR + (1 - OPP_NEAR_FLOOR) * days / OPP_NEAR_DAYS
+    if days <= OPP_FAR_DAYS:
+        return 1.0
+    return max(OPP_FAR_FLOOR, 1 - (1 - OPP_FAR_FLOOR) * (days - OPP_FAR_DAYS) / OPP_FAR_SPAN)
+
+
+def opportunity_components(ids: list[int], rows: list[Mapping], covered: bool) -> dict[int, float | None]:
+    """`opportunity_available` de cada grupo: la mejor de sus oportunidades abiertas o próximas (0 si no tiene).
+
+    Si no hay ningún vínculo oportunidad-grupo cargado (`covered` falso), la variable no aplica (None) para nadie
+    y su peso se reparte: no se penaliza la falta de datos."""
+    if not covered:
+        return {g: None for g in ids}
+    out: dict[int, float | None] = {g: 0.0 for g in ids}
+    for r in rows:
+        v = deadline_factor(r["days"]) * (OPP_UPCOMING if r["status"] == "upcoming" else 1.0)
+        if v > (out.get(r["group_id"]) or 0.0):
+            out[r["group_id"]] = v
     return out
 
 
@@ -484,6 +534,13 @@ def rank(
                 }
                 activity = activity_components(conn.execute(ACTIVITY_SQL, params).fetchall())
 
+            # 3d. Oportunidades abiertas vinculadas (SCRUM-127)
+            opportunity: dict[int, float | None] = {}
+            if WEIGHTS["opportunity_available"] > 0 and ids:
+                covered = conn.execute(OPPORTUNITY_COVERAGE_SQL).fetchone()["covered"]
+                rows = conn.execute(OPPORTUNITY_SQL, {"ids": ids}).fetchall() if covered else []
+                opportunity = opportunity_components(ids, rows, covered)
+
             # 4. Score ponderado
             scored: list[tuple[float, Components, dict[str, float], dict]] = []
             sem_only_min = SEM_ONLY_MIN if lex_rows else SEM_ALONE_MIN
@@ -499,6 +556,7 @@ def rank(
                     location=location_component(row["city"], profile),
                     completeness=completeness.get(gid) if WEIGHTS["completeness"] > 0 else None,
                     activity=activity.get(gid),
+                    opportunity_available=opportunity.get(gid),
                 )
                 total, contrib = apply_structure(*combine(comp), structure_factor(row.get("group_type")))
                 scored.append((total, comp, contrib, row))

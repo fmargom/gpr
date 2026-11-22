@@ -3,6 +3,9 @@
 Lee la tabla `opportunity` (cargada por pipeline.opportunities) y la afinidad `opportunity_group`
 (pipeline.opportunities.affinity). Por defecto solo devuelve oportunidades abiertas o próximas y nunca caducadas
 (deadline pasado) salvo `include_expired=true`.
+
+Cada oportunidad trae además (OPP-13/OPP-14, SCRUM-127) `eligibility_summary`, quién puede optar (derivado de
+level, type y eligibility), y `uncertainty` (alta/media/baja) según la afinidad, la presencia de plazo y la fuente.
 """
 
 from __future__ import annotations
@@ -20,6 +23,27 @@ router = APIRouter(tags=["opportunities"])
 
 OpportunityType = Literal["phd", "postdoc", "contract", "grant", "internship", "scholarship", "other"]
 OpportunityStatus = Literal["open", "upcoming", "closed"]
+Uncertainty = Literal["alta", "media", "baja"]
+
+# Quién puede optar, por nivel (si la fuente lo da) o, si no, por tipo de oportunidad.
+LEVEL_ELIGIBILITY = {
+    "grado": "Estudiantes de grado",
+    "master": "Estudiantes o titulados de máster",
+    "doctorado": "Titulados de máster (o equivalente) que quieran hacer el doctorado, o doctorandos",
+    "postdoc": "Personas con el doctorado, normalmente obtenido hace pocos años",
+}
+TYPE_ELIGIBILITY = {
+    "phd": "Titulados de máster (o equivalente) que quieran hacer el doctorado",
+    "postdoc": "Personas con el doctorado, normalmente obtenido hace pocos años",
+    "contract": "Titulados con el perfil que pida el puesto",
+    "grant": "Investigadores o grupos que solicitan financiación para un proyecto",
+    "internship": "Estudiantes de grado o máster",
+    "scholarship": "Estudiantes del nivel que indique la convocatoria",
+    "other": "Consulta los requisitos en la convocatoria",
+}
+ELIGIBILITY_MAX = 160
+# Fuentes oficiales de convocatorias (portal europeo de movilidad, Base de Datos Nacional de Subvenciones, AEI).
+OFFICIAL_SOURCES = {"euraxess", "bdns", "aei"}
 
 
 class Opportunity(BaseModel):
@@ -39,6 +63,38 @@ class Opportunity(BaseModel):
     score: float | None = Field(
         default=None, ge=0, le=1, description="Afinidad con el grupo (group_id) o con el perfil (profile)"
     )
+    eligibility_summary: str = Field(default="", description="Quién puede optar (de level, type y eligibility)")
+    uncertainty: Uncertainty = Field(
+        default="media", description="Incertidumbre de la recomendación: afinidad, plazo publicado y fuente"
+    )
+
+
+def _norm(text: str) -> str:
+    import unicodedata
+
+    return "".join(c for c in unicodedata.normalize("NFKD", text.lower()) if not unicodedata.combining(c)).strip()
+
+
+def eligibility_summary(type: str, level: str | None, eligibility: str | None) -> str:
+    """Frase corta sobre quién puede optar: nivel de la fuente o, si no lo hay, el típico del tipo; más un extracto
+    de los requisitos publicados (primera frase, recortada)."""
+    base = LEVEL_ELIGIBILITY.get(_norm(level or "")) or TYPE_ELIGIBILITY.get(type, TYPE_ELIGIBILITY["other"])
+    text = " ".join((eligibility or "").split())
+    if not text:
+        return base + "."
+    first = text.split(". ")[0].rstrip(".")
+    if len(first) > ELIGIBILITY_MAX:
+        first = first[: ELIGIBILITY_MAX - 1].rsplit(" ", 1)[0] + "…"
+    return f"{base}. Requisitos según la fuente: {first}."
+
+
+def uncertainty_of(score: float | None, deadline: date | None, source: str) -> Uncertainty:
+    """Suma de señales de duda: afinidad desconocida o media (+1) o baja (+2), sin plazo publicado (+1) y fuente no
+    oficial (+1). 0 = baja, 1–2 = media, 3 o más = alta."""
+    points = 1 if score is None else 0 if score >= 0.6 else 1 if score >= 0.4 else 2
+    points += 1 if deadline is None else 0
+    points += 0 if (source or "").lower() in OFFICIAL_SOURCES else 1
+    return "baja" if points == 0 else "media" if points <= 2 else "alta"
 
 
 class OpportunitiesResponse(BaseModel):
@@ -139,6 +195,8 @@ def list_opportunities(
         r.pop("total")
         if r["score"] is not None:
             r["score"] = min(1.0, max(0.0, float(r["score"])))
+        r["eligibility_summary"] = eligibility_summary(r["type"], r["level"], r["eligibility"])
+        r["uncertainty"] = uncertainty_of(r["score"], r["deadline"], r["source"])
         items.append(Opportunity(**r))
     return OpportunitiesResponse(total=total, limit=limit, offset=offset, items=items)
 
