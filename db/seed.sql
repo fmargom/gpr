@@ -1,7 +1,7 @@
 -- =============================================================================
 -- seed.sql — Datos SINTÉTICOS mínimos (SCRUM-29)
 --
--- 3 universidades, 10 grupos, 30 líneas, 15 investigadores (4 de ellos en
+-- 3 universidades, 10 grupos, 30 líneas, 4 capacidades, 15 investigadores (4 de ellos en
 -- varios grupos, para probar la relación N:M).
 --
 -- Los grupos, líneas e investigadores son FICTICIOS: external_id empieza por
@@ -173,5 +173,19 @@ FROM (VALUES
 JOIN research_group rg ON rg.external_id = m.group_ext
 JOIN researcher r      ON r.external_id  = m.researcher_ext
 ON CONFLICT (group_id, researcher_id) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- Capacidades (SCRUM-128): 4 en 2 grupos; el resto de grupos no tiene (la variable no aplica).
+-- -----------------------------------------------------------------------------
+INSERT INTO capability (group_id, name, description, kind, source_url)
+SELECT rg.id, c.name, c.description, c.kind, 'https://example.org/seed/capacidad/' || c.slug
+FROM (VALUES
+  ('SEED-UPV-02','Análisis de calidad de aguas','Laboratorio de análisis físico-químico de agua y sedimentos.','service','agua'),
+  ('SEED-UPV-02','Modelos hidrológicos de cuencas',NULL,'technology','hidro'),
+  ('SEED-UC3M-02','Consultoría en aprendizaje automático','Desarrollo de modelos de machine learning para empresas.','service','ml'),
+  ('SEED-UC3M-02','Clúster de cálculo con GPU',NULL,'infrastructure','gpu')
+) AS c(group_ext, name, description, kind, slug)
+JOIN research_group rg ON rg.external_id = c.group_ext
+ON CONFLICT (group_id, name) DO NOTHING;
 
 COMMIT;
