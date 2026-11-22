@@ -29,6 +29,9 @@ const OPP_TYPE: Record<OpportunityType, string> = {
   grant: "Ayuda",
   internship: "Prácticas",
   scholarship: "Beca",
+  tfg: "TFG",
+  tfm: "TFM",
+  hosting_offer: "Grupo de acogida",
   other: "Otra",
 };
 

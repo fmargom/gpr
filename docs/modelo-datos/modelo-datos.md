@@ -254,3 +254,16 @@ erDiagram
 | UPV (eXplora) | "Servicios de I+D" (`service`, con la descripción de su ficha), "Patentes" y "Software" (`technology`) de la ficha de estructura |
 | UV (OCT) | "Objectius CT" (objetivos de transferencia) de la ficha de grupo (`capability`, sin descripción) |
 | UC3M, UGR, UPM, UA, Dialnet CRIS | Sin capacidades por ahora (ver `docs/fuentes/*.md`) |
+
+## Huecos del diseño original (SCRUM-129)
+
+Todo aditivo e idempotente en `db/create_schema.sql` (+ `db/rls.sql`).
+
+| Cambio | Detalle |
+|---|---|
+| `opportunity.type` | El CHECK admite además `tfg`, `tfm` y `hosting_offer` (informe §18). Se recrea con `DROP CONSTRAINT IF EXISTS` + `ADD`. `pipeline/opportunities/model.py` clasifica por texto (AEI/BDNS): «TFG / trabajo fin de grado» → `tfg`, «TFM / trabajo fin de máster» → `tfm`, «grupo/centro/entidad de acogida», «hosting offer», «expression of interest» → `hosting_offer`. |
+| `organizational_unit` | (§11) `id`, `university_id` FK, `name`, `type` ∈ faculty/school/department/institute/centre/other, `parent_unit_id` FK a sí misma (NULL), `source_url`, `retrieved_at`, `UNIQUE(university_id, name)`. Lectura pública por RLS. |
+| `research_group.unit_id` | FK NULL a `organizational_unit`. `pipeline.load` crea las unidades a partir de `parent_unit` (nombre con espacios normalizados; tipo deducido del nombre: facultad/escuela/departamento/instituto/centro) y de las estructuras `group_type` institute/department/centre, y enlaza cada grupo con la unidad de su `parent_unit`. Sin tocar conectores. `parent_unit_id` queda NULL hasta que una fuente dé la jerarquía. |
+| `research_line.keywords` | `text[]`, máx. 8 términos por TF-IDF dentro de cada universidad (nombre ×2 + descripción, sin stopwords es/ca/en). `pipeline/keywords.py`, invocado por `pipeline.load`; también `uv run python -m pipeline.keywords` para recalcular todo. |
+| `project.funder` | Financiador. CORDIS → `European Commission (<programa>)` en `pipeline.cordis_load` (y relleno de filas existentes en el propio SQL); `source = 'aei'` → «Agencia Estatal de Investigación». |
+| `recommendation_feedback` | (REC-10) `id`, `created_at`, `query`, `group_id` FK, `rating` ∈ {-1, 1}, `comment` NULL, `weights_version`, `session_hash`. **Sin datos personales** (ni IP ni usuario; `session_hash` es aleatorio por pestaña). RLS activado **sin políticas**: la Data API no puede leerla ni escribirla; solo el backend (`POST /feedback`). |

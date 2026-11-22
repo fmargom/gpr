@@ -21,7 +21,9 @@ from .universities import get_pool
 
 router = APIRouter(tags=["opportunities"])
 
-OpportunityType = Literal["phd", "postdoc", "contract", "grant", "internship", "scholarship", "other"]
+OpportunityType = Literal[
+    "phd", "postdoc", "contract", "grant", "internship", "scholarship", "tfg", "tfm", "hosting_offer", "other"
+]
 OpportunityStatus = Literal["open", "upcoming", "closed"]
 Uncertainty = Literal["alta", "media", "baja"]
 
@@ -39,6 +41,9 @@ TYPE_ELIGIBILITY = {
     "grant": "Investigadores o grupos que solicitan financiación para un proyecto",
     "internship": "Estudiantes de grado o máster",
     "scholarship": "Estudiantes del nivel que indique la convocatoria",
+    "tfg": "Estudiantes de grado que van a hacer su Trabajo Fin de Grado",
+    "tfm": "Estudiantes de máster que van a hacer su Trabajo Fin de Máster",
+    "hosting_offer": "Investigadores que buscan un grupo o centro que los acoja (estancias, contratos propios)",
     "other": "Consulta los requisitos en la convocatoria",
 }
 ELIGIBILITY_MAX = 160

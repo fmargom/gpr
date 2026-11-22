@@ -29,6 +29,7 @@ import {
   StatRow,
   Tag,
 } from "@/components/ui";
+import { FeedbackButtons } from "../FeedbackButtons";
 import { AffinityBreakdown, AffinityChart } from "./AffinityChart";
 import { Opportunities } from "./Opportunities";
 import { ReportMap } from "./ReportMap";
@@ -483,10 +484,15 @@ function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: Rep
             {a.cons.length > 0 && <Notes title="A tener en cuenta" items={a.cons} mark="−" />}
           </div>
         )}
-        <div className="mt-8 print:hidden">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 print:hidden">
           <ButtonLink href={href} variant="quiet" arrow>
             Ver la ficha completa
           </ButtonLink>
+          <FeedbackButtons
+            query={report.traceability.search_query}
+            groupId={a.group_id}
+            weightsVersion={report.traceability.weights_version}
+          />
         </div>
       </div>
     </article>

@@ -8,6 +8,9 @@ const TYPE_LABEL: Record<OpportunityType, string> = {
   grant: "Ayuda",
   internship: "Prácticas",
   scholarship: "Beca",
+  tfg: "TFG",
+  tfm: "TFM",
+  hosting_offer: "Grupo de acogida",
   other: "Otra",
 };
 

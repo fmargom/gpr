@@ -71,6 +71,28 @@ analizador que `/search`; ordena por relevancia), `university`, `city`, `group_t
 `description`, `category`, `language`, `sdg` y `group` (`id`, `name`, `acronym`, `group_type`, `university_code`,
 `city`).
 
+## SCRUM-129: unidades, palabras clave, financiador y feedback
+
+- `GET /groups?unit_id=` filtra por unidad organizativa. `GET /groups/{id}` añade `unit` (`{id, name, type,
+  parent_unit_id}` o `null`), `keywords` en cada línea y `funder` en cada proyecto.
+- `GET /research-lines` añade `keywords` (lista, máx. 8) a cada línea.
+- `GET /opportunities?type=` admite también `tfg`, `tfm` y `hosting_offer`.
+
+### POST /feedback
+
+Valoración humana 👍/👎 de una recomendación (chat e informe). Cuerpo:
+
+```json
+{"query": "aprendizaje automático en salud", "group_id": 42, "rating": 1,
+ "comment": null, "weights_version": "w-2026.11-v6", "session_hash": "a1b2c3"}
+```
+
+- `rating` ∈ {-1, 1}; `query` 1–500 caracteres; `comment` ≤ 500; `session_hash` alfanumérico ≤ 64;
+  `weights_version` por defecto la versión actual de pesos.
+- 201 `{"ok": true}`; 404 si el grupo no existe; 422 si no valida; 429 si una IP supera 30 votos/minuto
+  (límite en memoria; la IP no se guarda).
+- No hay endpoint de lectura: el resumen se obtiene con `evaluation/feedback_report.py` (ver `ranking.md`).
+
 ## POST /recommend
 
 ```json
@@ -293,3 +315,13 @@ uv run python -m evaluation.hallucination          # test de alucinaciones (usa 
 ```
 
 Resultados en [docs/evaluacion/](../evaluacion/): recomendador P@5 0,575 · P@10 0,388 · MRR 0,938 (relevancia ≥ 1).
+
+### LLM (SCRUM-129)
+
+| Variable | Por defecto | Uso |
+|---|---|---|
+| `LLM_PROVIDER` | vacío | `gemini`, `ollama` o `none`. Vacío: `gemini` si hay `GEMINI_API_KEY`; si no, `none` (plantillas). |
+| `OLLAMA_URL` | `http://localhost:11434` | API de Ollama (`http://ollama:11434` desde docker-compose). |
+| `OLLAMA_MODEL` | `qwen2.5:3b` | Modelo local (hay que hacer `ollama pull` antes). |
+
+Ambos proveedores comparten `LLM_TIMEOUT_S`, 2 intentos por modelo y el mismo fallback a plantillas.

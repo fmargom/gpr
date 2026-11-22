@@ -46,7 +46,7 @@ from pydantic import BaseModel, Field, ValidationError, field_validator, model_v
 
 from .compare import CompareResponse, _group_items, _university_items
 from .db import DatabaseUnavailable
-from .llm import GeminiClient, LLMError
+from .llm import LLMError, LLMProvider
 from .opportunities import Opportunity, OpportunityType, list_opportunities
 from .ranking import CITIES, Profile, rank
 from .recommend import Recommendation, to_recommendations
@@ -406,7 +406,7 @@ def trim_history(messages: list[dict], max_chars: int = MAX_HISTORY_CHARS) -> li
     return out
 
 
-def interpret(llm: GeminiClient, messages: list[dict]) -> Interpretation:
+def interpret(llm: LLMProvider, messages: list[dict]) -> Interpretation:
     """Llama al LLM y valida su salida. Lanza LLMError si la API falla o el JSON no tiene la forma esperada."""
     data = llm.generate(INTERPRET_SYSTEM, messages, schema=INTERPRET_SCHEMA, temperature=0.0, max_tokens=1200)
     try:
@@ -574,7 +574,10 @@ OPPORTUNITY_TYPES: dict[str, tuple[OpportunityType, ...]] = {
     r"\bbecas?\b|\bbeques?\b|scholarship": ("scholarship", "grant"),
     r"\bayudas?\b|\bconvocatorias?\b|\bgrants?\b": ("grant", "scholarship"),
     r"\bcontratos?\b|\bcontract|\bempleo\b|\bjobs?\b": ("contract", "postdoc"),
-    r"\btfg\b|\btfm\b|\bpracticas\b|\binternships?\b|\bpractiques\b": ("internship", "scholarship"),
+    r"\btfg\b": ("tfg", "internship", "scholarship"),
+    r"\btfm\b": ("tfm", "internship", "scholarship"),
+    r"\bpracticas\b|\binternships?\b|\bpractiques\b": ("internship", "scholarship"),
+    r"\bacogida\b|\bacollida\b|\bhosting\b|\bestancias?\b": ("hosting_offer", "postdoc"),
     r"\bdoctorado\b|\bdoctorat\b|\bphd\b|\bpredoc|\btesis\b": ("phd", "scholarship", "grant"),
     r"\bpostdoc|\bposdoc": ("postdoc",),
     r"\boportunidad|\boportunitat|\bopportunit": (),
@@ -793,7 +796,7 @@ def opportunities_text(items: list[Opportunity], note: str | None) -> str:
 
 
 def compare_reply(
-    llm: GeminiClient | None, cmp: CompareResponse, topic: str | None, affinity: dict[str, str], language: str
+    llm: LLMProvider | None, cmp: CompareResponse, topic: str | None, affinity: dict[str, str], language: str
 ) -> tuple[str, bool]:
     """Conclusión de la comparación: el LLM si está y respeta los datos; si no, la plantilla. (texto, usó LLM)."""
     if llm is not None:
@@ -820,7 +823,7 @@ def compare_reply(
 @router.post("/chat", response_model=ChatResponse, summary="Asistente: recomienda grupos a partir de la conversación")
 def chat(request: Request, body: ChatRequest) -> ChatResponse:
     pool = request.app.state.pool
-    llm: GeminiClient | None = request.app.state.llm
+    llm: LLMProvider | None = request.app.state.llm
     embedder = request.app.state.embeddings.get()
     messages = trim_history([m.model_dump() for m in body.messages])
     last = messages[-1]["content"]
@@ -966,7 +969,7 @@ COMPARE_SUGGESTIONS = ["UPV vs UC3M en robótica", "Compara la UPV y la UV"]
 
 
 def compare_turn(
-    request: Request, llm: GeminiClient | None, embedder, last: str, cited: dict[int, str], concepts, profile,
+    request: Request, llm: LLMProvider | None, embedder, last: str, cited: dict[int, str], concepts, profile,
     language: str, context_state: ConversationContext, mode: str,
 ) -> ChatResponse:  # fmt: skip
     """SCRUM-122: compara grupos (por cita previa, nombre o sigla) o universidades (opcionalmente por un tema)."""

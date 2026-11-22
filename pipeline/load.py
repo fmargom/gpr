@@ -18,6 +18,8 @@ from pathlib import Path
 
 import psycopg
 
+from .keywords import update_keywords
+
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ROOT / "data" / "dataset"
 
@@ -131,6 +133,39 @@ UPSERTS = {
                             AND s.name = c.name)""",
 }
 
+# SCRUM-129: unidades organizativas a partir de lo que ya da la fuente (sin tocar conectores):
+#  1) cada `parent_unit` distinto (nombre normalizado) es una unidad; su tipo se deduce del nombre;
+#  2) las estructuras de tipo instituto/departamento/centro (UPV eXplora) son también unidades;
+#  3) research_group.unit_id apunta a la unidad de su parent_unit.
+_UNIT_NAME = "regexp_replace(btrim({0}), '\\s+', ' ', 'g')"
+_UNIT_TYPE = """CASE
+    WHEN f_unaccent(lower({0})) ~ '\\m(facultad|facultat|faculty)' THEN 'faculty'
+    WHEN f_unaccent(lower({0})) ~ '\\m(escuela|escola|school)' THEN 'school'
+    WHEN f_unaccent(lower({0})) ~ '\\m(departamento|departament|department|dpto)' THEN 'department'
+    WHEN f_unaccent(lower({0})) ~ '\\m(instituto|institut|institute)' THEN 'institute'
+    WHEN f_unaccent(lower({0})) ~ '\\m(centro|centre|center)' THEN 'centre'
+    ELSE 'other' END"""
+UNITS_SQL = f"""
+    INSERT INTO organizational_unit (university_id, name, type, source_url, retrieved_at)
+    SELECT DISTINCT ON (u.id, {_UNIT_NAME.format("s.parent_unit")}) u.id, {_UNIT_NAME.format("s.parent_unit")},
+        {_UNIT_TYPE.format("s.parent_unit")}, s.source_url, s.retrieved_at
+    FROM stg_groups s JOIN university u ON u.code = s.university_code
+    WHERE nullif(btrim(s.parent_unit), '') IS NOT NULL
+    ORDER BY u.id, {_UNIT_NAME.format("s.parent_unit")}, s.retrieved_at DESC
+    ON CONFLICT (university_id, name) DO UPDATE SET retrieved_at = EXCLUDED.retrieved_at;
+    INSERT INTO organizational_unit (university_id, name, type, source_url, retrieved_at)
+    SELECT DISTINCT ON (u.id, {_UNIT_NAME.format("s.name")}) u.id, {_UNIT_NAME.format("s.name")}, s.group_type,
+        s.official_url, s.retrieved_at
+    FROM stg_groups s JOIN university u ON u.code = s.university_code
+    WHERE s.group_type IN ('institute', 'department', 'centre')
+    ORDER BY u.id, {_UNIT_NAME.format("s.name")}, s.retrieved_at DESC
+    ON CONFLICT (university_id, name) DO UPDATE SET type = EXCLUDED.type, source_url = EXCLUDED.source_url,
+        retrieved_at = EXCLUDED.retrieved_at;
+    UPDATE research_group g SET unit_id = ou.id
+    FROM stg_groups s JOIN university u ON u.code = s.university_code
+    JOIN organizational_unit ou ON ou.university_id = u.id AND ou.name = {_UNIT_NAME.format("s.parent_unit")}
+    WHERE g.university_id = u.id AND g.external_id = s.external_id AND g.unit_id IS DISTINCT FROM ou.id"""
+
 # Ficheros que pueden faltar en datasets antiguos (se omiten sin error).
 OPTIONAL = {"capabilities"}
 
@@ -172,6 +207,13 @@ def load(conn: psycopg.Connection, dataset: Path) -> dict:
             if kind == "groups":
                 cur.execute("SELECT count(*) FROM research_group WHERE NOT active")
                 report[kind]["inactivos_en_bd"] = cur.fetchone()[0]
+                cur.execute(UNITS_SQL)
+                cur.execute("SELECT count(*) FROM organizational_unit")
+                report["units"] = {"total_en_bd": cur.fetchone()[0]}
+            if kind == "lines":
+                cur.execute("SELECT DISTINCT university_code FROM stg_lines")
+                codes = [r[0] for r in cur.fetchall()]
+                report[kind]["keywords_actualizadas"] = update_keywords(cur, codes)
     return report
 
 

@@ -102,5 +102,6 @@ export const SDG_LABEL: Record<number, string> = {
 
 export const OPPORTUNITY_TYPE_LABEL: Record<string, string> = {
   phd: "Doctorado", postdoc: "Postdoc", contract: "Contrato", grant: "Ayuda",
-  internship: "Prácticas", scholarship: "Beca", other: "Otra",
+  internship: "Prácticas", scholarship: "Beca", tfg: "TFG", tfm: "TFM", hosting_offer: "Grupo de acogida",
+  other: "Otra",
 };

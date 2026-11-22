@@ -148,6 +148,7 @@ def list_groups(
     group_type: Annotated[list[GroupTypeQ] | None, Query(description="Tipo de entidad")] = None,
     area: Annotated[list[str] | None, Query(description="Área temática (exacta, sin distinguir acentos)")] = None,
     sdg: Annotated[list[Sdg] | None, Query(description="ODS de alguna de sus líneas")] = None,
+    unit_id: int | None = Query(default=None, description="Unidad organizativa (organizational_unit.id)"),
     active: Annotated[ActiveQ, Query(description="true (por defecto), false o all")] = "true",
     order: Literal["name", "activity"] = Query(default="name", description="Por nombre o por actividad"),
     limit: int = Query(default=20, ge=1, le=100),
@@ -159,6 +160,9 @@ def list_groups(
         universities=university, cities=city, group_types=group_type, areas=area, sdgs=sdg, active=_active(active)
     )
     where.insert(0, "g.duplicate_of IS NULL")
+    if unit_id is not None:
+        where.append("g.unit_id = %(unit_id)s")
+        params["unit_id"] = unit_id
     if q and q.strip():
         where.append("f_unaccent(concat_ws(' ', g.name, g.acronym)) ILIKE f_unaccent(%(q)s)")
         params["q"] = _like(" ".join(q.split()))
@@ -194,6 +198,13 @@ def list_groups(
 
 
 # --- Detalle ----------------------------------------------------------------------------------------------------
+class UnitRef(BaseModel):
+    id: int
+    name: str
+    type: str
+    parent_unit_id: int | None = None
+
+
 class UniversityRef(BaseModel):
     code: str
     name: str
@@ -209,6 +220,7 @@ class LineOut(BaseModel):
     category: str | None = None
     language: str | None = None
     sdg: list[int] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list, description="Términos clave (TF-IDF, máx. 8)")
 
 
 class ResearcherOut(BaseModel):
@@ -235,6 +247,7 @@ class ProjectOut(BaseModel):
     title: str
     acronym: str | None = None
     programme: str | None = None
+    funder: str | None = None
     start_date: str | None = None
     end_date: str | None = None
     url: str | None = None
@@ -262,6 +275,7 @@ class GroupDetail(GroupCounts):
     description: str | None = None
     area: str | None = None
     parent_unit: str | None = None
+    unit: UnitRef | None = Field(default=None, description="Unidad organizativa")
     website: str | None = None
     language: str | None = None
     official_url: str
@@ -287,7 +301,7 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         g = conn.execute(
             f"""
             SELECT g.id, g.name, g.acronym, g.group_type, g.description, g.area, g.parent_unit, g.website,
-                   g.language, g.official_url, g.source_url, g.retrieved_at, g.active, g.duplicate_of,
+                   g.language, g.official_url, g.source_url, g.retrieved_at, g.active, g.duplicate_of, g.unit_id,
                    u.code, u.name AS u_name, u.short_name, u.city, u.website AS u_website, {COUNTS_SQL}
             FROM research_group g JOIN university u ON u.id = g.university_id WHERE g.id = %s
             """,
@@ -295,8 +309,13 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         ).fetchone()
         if g is None:
             raise HTTPException(status_code=404, detail=f"Grupo {group_id} no encontrado")
+        unit = None
+        if g["unit_id"] is not None:
+            unit = conn.execute(
+                "SELECT id, name, type, parent_unit_id FROM organizational_unit WHERE id = %s", (g["unit_id"],)
+            ).fetchone()
         lines = conn.execute(
-            "SELECT id, name, description, category, language, sdg FROM research_line WHERE group_id = %s "
+            "SELECT id, name, description, category, language, sdg, keywords FROM research_line WHERE group_id = %s "
             "ORDER BY name, id",
             (group_id,),
         ).fetchall()
@@ -320,8 +339,8 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         ).fetchall()
         projects = conn.execute(
             """
-            SELECT p.id, p.title, p.acronym, p.programme, p.start_date::text, p.end_date::text, p.url, p.source,
-                   gj.role
+            SELECT p.id, p.title, p.acronym, p.programme, p.funder, p.start_date::text, p.end_date::text, p.url,
+                   p.source, gj.role
             FROM group_project gj JOIN project p ON p.id = gj.project_id
             WHERE gj.group_id = %s ORDER BY p.start_date DESC NULLS LAST, p.id LIMIT %s
             """,
@@ -349,10 +368,11 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         sources.append(SourceOut(name="cordis", url="https://cordis.europa.eu"))
     return GroupDetail(
         **{k: g[k] for k in GroupDetail.model_fields if k in g},
+        unit=UnitRef(**unit) if unit else None,
         university=UniversityRef(
             code=g["code"], name=g["u_name"], short_name=g["short_name"], city=g["city"], website=g["u_website"]
         ),
-        lines=[LineOut(**{**r, "sdg": list(r["sdg"] or [])}) for r in lines],
+        lines=[LineOut(**{**r, "sdg": list(r["sdg"] or []), "keywords": list(r["keywords"] or [])}) for r in lines],
         researchers=[ResearcherOut(**r) for r in researchers],
         publications=[PublicationOut(**r) for r in publications],
         projects=[ProjectOut(**r) for r in projects],
@@ -422,7 +442,7 @@ def list_lines(
         f"WHERE {' AND '.join(where)}"
     )
     sql = f"""
-        SELECT l.id, l.name, l.description, l.category, l.language, l.sdg,
+        SELECT l.id, l.name, l.description, l.category, l.language, l.sdg, l.keywords,
                g.id AS g_id, g.name AS g_name, g.acronym, g.group_type, u.code AS university_code, u.city,
                count(*) OVER () AS total
         {base} ORDER BY {order} LIMIT %(limit)s OFFSET %(offset)s"""
@@ -438,6 +458,7 @@ def list_lines(
             category=r["category"],
             language=r["language"],
             sdg=list(r["sdg"] or []),
+            keywords=list(r["keywords"] or []),
             group=LineGroupRef(
                 id=r["g_id"],
                 name=r["g_name"],

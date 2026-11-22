@@ -56,7 +56,8 @@ export type CompareItem = {
 
 export type CompareResponse = { kind: "university" | "group"; items: CompareItem[] };
 
-export type OpportunityType = "phd" | "postdoc" | "contract" | "grant" | "internship" | "scholarship" | "other";
+export type OpportunityType =
+  | "phd" | "postdoc" | "contract" | "grant" | "internship" | "scholarship" | "tfg" | "tfm" | "hosting_offer" | "other";
 export type OpportunityStatus = "open" | "upcoming" | "closed";
 
 export type Opportunity = {

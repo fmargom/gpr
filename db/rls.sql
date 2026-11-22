@@ -66,6 +66,21 @@ GRANT SELECT (id, group_id, external_id, name, description, category, language, 
 GRANT SELECT (id, group_id, name, description, kind, source_url, retrieved_at, created_at, updated_at)
   ON public.capability TO anon, authenticated;
 
+-- SCRUM-129: unidades organizativas (lectura pública) y columnas nuevas.
+ALTER TABLE public.organizational_unit ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "lectura publica" ON public.organizational_unit;
+CREATE POLICY "lectura publica" ON public.organizational_unit FOR SELECT TO anon, authenticated USING (true);
+REVOKE ALL ON public.organizational_unit FROM anon, authenticated;
+GRANT SELECT ON public.organizational_unit TO anon, authenticated;
+GRANT SELECT (unit_id) ON public.research_group TO anon, authenticated;
+GRANT SELECT (keywords) ON public.research_line TO anon, authenticated;
+GRANT SELECT (funder) ON public.project TO anon, authenticated;
+
+-- recommendation_feedback: RLS activado y SIN políticas => la Data API (anon/authenticated) no lee ni escribe.
+-- Solo el backend (POST /feedback, rol postgres) inserta; la lectura es para evaluation/feedback_report.py.
+ALTER TABLE public.recommendation_feedback ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.recommendation_feedback FROM anon, authenticated;
+
 -- Funciones: fuera del alcance de la Data API (se usan desde FastAPI con el rol postgres).
 REVOKE EXECUTE ON FUNCTION public.search_lexical(text, text[], text[], integer, integer, text[]) FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.search_semantic(extensions.vector, text[], text[], integer) FROM PUBLIC, anon, authenticated;

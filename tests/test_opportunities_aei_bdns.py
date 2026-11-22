@@ -29,7 +29,7 @@ TODAY = date(2026, 11, 21)
         ("Convocatoria de contratos predoctorales FPI asociados a proyectos", ("phd", "doctorado")),
         ("Ayudas para contratos Torres Quevedo (PTQ) 2026", ("contract", None)),
         ("PRÁCTICAS BECADAS EN EL DEPARTAMENTO DE TECNOLOGÍA INFORMÁTICA", ("internship", "grado")),
-        ("Becas para la realización de Trabajos de Final de Grado (TFG)", ("scholarship", "grado")),
+        ("Becas para la realización de Trabajos de Final de Grado (TFG)", ("tfg", "grado")),
         ("Redes de Investigación 2026", ("other", None)),
     ],
 )
