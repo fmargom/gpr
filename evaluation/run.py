@@ -19,12 +19,12 @@ from contextlib import nullcontext
 from datetime import date
 from pathlib import Path
 
-from .metrics import max_precision_at_k, precision_at_k, reciprocal_rank, summarize
+from .metrics import max_precision_at_k, ndcg_at_k, precision_at_k, reciprocal_rank, summarize
 
 ROOT = Path(__file__).resolve().parents[1]
 BENCHMARK = Path(__file__).with_name("benchmark.json")
 DEPTH = 50  # profundidad del ranking que se pide al buscador (para MRR)
-METRICS = ("p@5", "p@10", "mrr")
+METRICS = ("p@5", "p@10", "mrr", "ndcg@5", "ndcg@10")
 
 INTERPRETATIONS = Path(__file__).with_name("interpretations.json")
 SYSTEMS = {
@@ -179,6 +179,8 @@ def evaluate(benchmark: dict, search: Searcher) -> dict:
         rows = []
         for q in benchmark["queries"]:
             rel = {(r["university_code"], r["external_id"]) for r in q["relevant"] if r["grade"] >= threshold}
+            grades = {(r["university_code"], r["external_id"]): r["grade"] for r in q["relevant"]}
+            grades = {k: g for k, g in grades.items() if k in rel}
             ranked = rankings[q["id"]]
             first = next((i for i, k in enumerate(ranked, 1) if k in rel), None)
             rows.append(
@@ -189,6 +191,8 @@ def evaluate(benchmark: dict, search: Searcher) -> dict:
                     "p@5": precision_at_k(ranked, rel, 5),
                     "p@10": precision_at_k(ranked, rel, 10),
                     "mrr": reciprocal_rank(ranked, rel),
+                    "ndcg@5": ndcg_at_k(ranked, grades, 5),
+                    "ndcg@10": ndcg_at_k(ranked, grades, 10),
                     "max_p@5": max_precision_at_k(len(rel), 5),
                     "max_p@10": max_precision_at_k(len(rel), 10),
                     "first_relevant_rank": first,
@@ -214,7 +218,7 @@ def render(benchmark: dict, result: dict, system: str) -> str:
             f"## {label}",
             "",
             f"**Media sobre {r['n_queries']} consultas:** P@5 = {m['p@5']:.3f} · P@10 = {m['p@10']:.3f} · "
-            f"MRR = {m['mrr']:.3f}",
+            f"MRR = {m['mrr']:.3f} · NDCG@5 = {m['ndcg@5']:.3f} · NDCG@10 = {m['ndcg@10']:.3f}",
             "",
             "| Consulta | Tema | Relevantes | P@5 (máx.) | P@10 (máx.) | RR | 1.er relevante |",
             "|---|---|---|---|---|---|---|",

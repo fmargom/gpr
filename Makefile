@@ -32,8 +32,8 @@ data-enrich:  ## Tras cargar el dataset: marca duplicados, calcula embeddings y 
 	uv run python -m pipeline.embed --database-url "$(DATABASE_URL)"
 	uv run python -m pipeline.sdg --database-url "$(DATABASE_URL)" --apply --evaluate
 
-eval-all:  ## Evaluación final: todos los sistemas, trazabilidad y duplicados (SCRUM-78)
-	uv run python -m evaluation.final --database-url "$(DATABASE_URL)"
+eval-all:  ## Evaluación final: P@k, MRR, NDCG, trazabilidad, cobertura y duplicados; ARGS="--check-urls --out ..." (SCRUM-78/123)
+	uv run python -m evaluation.final --database-url "$(DATABASE_URL)" $(ARGS)
 
 .PHONY: data-refresh
 DATE ?= $(shell date +%F)

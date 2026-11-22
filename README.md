@@ -1,185 +1,114 @@
-# GPR — Orientador de grupos y líneas de investigación
+# GPR — Orientador de grupos y líneas de investigación (v1.0-gpr)
 
-GPR ayuda a encontrar el grupo de investigación que mejor encaja con una persona en tres universidades (UPV, UV y
-UC3M). Combina búsqueda léxica y semántica, un recomendador explicable que tiene en cuenta el perfil (skills y
-ubicación), un asistente conversacional y un informe narrativo con gráficas. Cada recomendación enlaza a su ficha
-oficial.
+GPR ayuda a estudiantes e investigadores a encontrar **el grupo de investigación universitario que mejor encaja**
+con sus intereses y su perfil. Combina búsqueda léxica y semántica, un **recomendador explicable** (cada score se
+desglosa por variable), un asistente conversacional, un informe con alternativas y gráficas, comparación de grupos y
+universidades, oportunidades (becas y contratos) y un mapa. Cada recomendación enlaza a su **ficha oficial**.
 
 - **Prod:** <https://gpr-plum.vercel.app> · **Dev:** <https://gpr-git-develop-ordantis-8590s-projects.vercel.app>
-- **Jira:** proyecto SCRUM · <https://fmargom.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog>
+- **API:** <https://gpr-api-prod.onrender.com/docs> (OpenAPI) · **Jira:** proyecto SCRUM
 
-## Arquitectura
+## La web
 
-```mermaid
-flowchart LR
-    subgraph Fuentes
-        A[UPV eXplora] & B[UV Oferta C-T] & C[UC3M Research Portal]
-    end
-    subgraph Pipeline["Pipeline de datos (una vez)"]
-        D[scrape] --> E[build_dataset] --> F[load] --> G[dedupe] --> H[embed] --> I[sdg]
-    end
-    A & B & C --> D
-    I --> DB[(Supabase: PostgreSQL + pgvector)]
-    subgraph Backend["FastAPI en Render"]
-        S["/search"] & R["/recommend"] & CH["/chat"] & RP["/report"]
-        RK[Recomendador] --- EMB[Embeddings E5 · ONNX]
-    end
-    DB <--> Backend
-    CH & RP <--> LLM[Gemini API]
-    FE["Next.js en Vercel"] --> Backend
-    FE -->|detalle de grupo| DB
+| Ruta | Qué ofrece |
+|---|---|
+| `/` | Portada: buscador, cifras del catálogo y accesos |
+| `/explorar` | Explorador con búsqueda híbrida y filtros |
+| `/grupos/[id]` | Ficha del grupo: líneas, investigadores, publicaciones, proyectos relacionados, oportunidades y fuente oficial |
+| `/chat` | Asistente: interpreta lo que buscas, recomienda con citas `[n]`, compara y sugiere oportunidades |
+| `/informe` | Informe personalizado: alternativas, trade-off, radar, mapa y red de colaboración |
+| `/universidades` | Panel por universidad (`/universidades/[code]`) |
+| `/comparar` | Comparación lado a lado de grupos o universidades |
+| `/mapa` | Mapa de las universidades del catálogo |
+
+## Universidades y fuentes
+
+**10 universidades:** UPV, UV, UC3M, UA, UPM y UGR (portales propios) y La Rioja, Alcalá, León y Burgos (Dialnet
+CRIS). Enriquecimiento con **OpenAlex** (publicaciones), **CORDIS** (proyectos europeos) y **AEI + BDNS**
+(convocatorias). Scraping respetuoso: `robots.txt`, límite de peticiones y ningún bloqueo eludido; no se guardan
+emails ni teléfonos. Fichas de cada fuente en [docs/fuentes/](docs/fuentes/README.md); las bloqueadas (UCLM, UPCT,
+EURAXESS) en [limitaciones](docs/limitaciones.md).
+
+## Documentación
+
+| Tema | Documento |
+|---|---|
+| Arquitectura y decisiones | [docs/arquitectura.md](docs/arquitectura.md) |
+| Limitaciones | [docs/limitaciones.md](docs/limitaciones.md) |
+| Modelo de datos | [docs/modelo-datos/modelo-datos.md](docs/modelo-datos/modelo-datos.md) |
+| Fuentes | [docs/fuentes/](docs/fuentes/README.md) · contrato: [contrato-datos.md](docs/desarrollo/contrato-datos.md) |
+| ETL programado | [docs/desarrollo/etl.md](docs/desarrollo/etl.md) |
+| API y recomendador | [api-backend.md](docs/desarrollo/api-backend.md) · [recomendador.md](docs/desarrollo/recomendador.md) · [ranking.md](docs/desarrollo/ranking.md) |
+| Evaluación | [evaluacion-v1.md](docs/evaluacion/evaluacion-v1.md) · [benchmark](docs/evaluacion/benchmark.md) · [anteriores](docs/evaluacion/) |
+| Diseño visual | [DESIGN.md](DESIGN.md) |
+| Despliegue y release | [backend](docs/desarrollo/despliegue-backend.md) · [frontend](docs/desarrollo/despliegue-frontend.md) · [release](docs/desarrollo/release.md) · [ramas](docs/desarrollo/ramas.md) |
+| Gestión | [riesgos y decisiones](docs/gestion/registro-riesgos-decisiones.md) · [plan final](docs/gestion/plan-final.md) |
+
+## Arquitectura en una línea
+
+Fuentes → `connectors/` → `pipeline/` (ETL en GitHub Actions) → **Supabase** (PostgreSQL + pgvector) → **FastAPI**
+en Render (`/search`, `/recommend`, `/chat`, `/report`, `/compare`, `/opportunities`, `/network`, `/universities`)
+→ **Next.js** en Vercel. El LLM (Gemini) solo interpreta y redacta; **el orden lo decide siempre el recomendador**,
+y sin LLM todo funciona con plantillas. Diagramas en [docs/arquitectura.md](docs/arquitectura.md).
+
+```
+backend/app/   API FastAPI (búsqueda, recomendador, chat, informe, comparación, oportunidades, red)
+connectors/    un conector por portal + PoliteClient (robots.txt, rate limit)
+pipeline/      ETL: scrape → quality → dataset → load → enrich → openalex → cordis → opportunities → affinity
+db/            esquema, funciones de búsqueda, RLS y seed (SQL idempotente)
+evaluation/    benchmark, métricas (P@k, MRR, NDCG), cobertura, URLs, duplicados, alucinaciones
+frontend/      Next.js + TypeScript + Tailwind
+tests/         pytest
 ```
 
-| Capa | Tecnología | Dónde |
-|---|---|---|
-| Datos | PostgreSQL 17 + pgvector en Supabase (una BD compartida por Dev y Prod, D-05) | `db/` |
-| Conectores y pipeline | Python: scraping respetuoso, limpieza, carga, duplicados, embeddings y ODS | `connectors/`, `pipeline/` |
-| Backend | FastAPI. El ranking lo hace siempre el recomendador; el LLM solo interpreta y redacta (D-06, D-20) | `backend/app/` |
-| Embeddings | `intfloat/multilingual-e5-small` con ONNX Runtime, 384 dimensiones (D-22) | `backend/app/embeddings.py` |
-| LLM | Gemini API, con degradación a plantillas si falla (D-21) | `backend/app/llm.py` |
-| Frontend | Next.js 15 + TypeScript + Tailwind; mapa con Leaflet | `frontend/` |
+## Ejecutar en local
 
-## Estructura
-
-```
-backend/app/        API FastAPI
-  search.py           /search: léxica, semántica e híbrida                     SCRUM-79, 45
-  ranking.py          recomendador: variables, pesos, perfil y evidencia       SCRUM-46..49
-  recommend.py        /recommend                                               SCRUM-59
-  chat.py             /chat: perfil, respuesta con fuentes, sin resultados     SCRUM-52, 53, 55, 82
-  report.py           /report: informe narrativo y datos de las gráficas       SCRUM-81, 83, 84
-  embeddings.py       modelo de embeddings (ONNX)                              SCRUM-43
-connectors/         Conectores UPV, UV y UC3M                                  SCRUM-30..34
-pipeline/           scrape -> build_dataset -> load -> dedupe -> embed -> sdg  SCRUM-35..40, 39, 44, 92
-evaluation/         Benchmark, métricas, test de alucinaciones y evaluación final  SCRUM-75..78, 56
-data/               universities.csv, datos crudos y dataset versionado
-db/                 Esquema, búsqueda, RLS y seed (SQL idempotente)            SCRUM-28, 41, 42, 45, 58
-docs/               Fuentes, modelo de datos, desarrollo, evaluación, calidad y gestión
-frontend/           Inicio, explorador, asistente, informe y detalle de grupo
-tests/              pytest (parsers, pipeline, API, recomendador, chat, informe)
-```
-
-## Modelo de datos
-
-`university` 1—N `research_group` 1—N `research_line`; `researcher` N—M `research_group` (`group_researcher`, con
-rol). Cada tabla guarda `source_url` y `retrieved_at`. En la UPV la unidad es la estructura (instituto,
-departamento o centro), marcada con `group_type` (D-11). Diagrama y políticas en
-[docs/modelo-datos/modelo-datos.md](docs/modelo-datos/modelo-datos.md).
-
-| | UPV | UV | UC3M | Total |
-|---|---|---|---|---|
-| Grupos o estructuras | 67 | 451 | 136 | 654 |
-| Líneas | 1.121 | 1.573 | 1.086 | 3.780 |
-| Investigadores | 0 | 2.361 | 2.173 | 4.534 |
-
-## Fuentes
-
-| Universidad | Portal | Análisis |
-|---|---|---|
-| UPV | eXplora (`aplicat.upv.es/exploraupv`) | [docs/fuentes/upv-explora.md](docs/fuentes/upv-explora.md) |
-| UV | Oferta Científico-Tecnológica (`www.uv.es`) | [docs/fuentes/uv-oct.md](docs/fuentes/uv-oct.md) |
-| UC3M | Research Portal (`researchportal.uc3m.es`) | [docs/fuentes/uc3m-research-portal.md](docs/fuentes/uc3m-research-portal.md) |
-
-Scraping único (dataset 2026-11-07), respetando `robots.txt` y los límites de cada portal. No se guardan emails ni
-teléfonos (D-13).
-
-## Puesta en marcha (local)
-
-Requisitos: [uv](https://docs.astral.sh/uv/), `psql`, Docker (u OrbStack) y Node 20+.
-
-```bash
-uv sync                                    # Python 3.11 + dependencias
-cp .env.example .env                       # y rellenar
-
-docker run -d --name gpr-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=gpr -p 55433:5432 pgvector/pgvector:pg16
-export DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr
-
-make db-schema                             # esquema + búsqueda + RLS (idempotente)
-uv run python -m pipeline.load             # dataset real (o `make db-seed` para datos sintéticos)
-
-uv run python -m backend.app.embeddings --download fp32        # una vez, ~450 MB (corpus y ODS)
-uv run python -m backend.app.embeddings --download quantized   # una vez, ~125 MB (consultas)
-make data-enrich                           # duplicados + embeddings + ODS
-
-uv run uvicorn backend.app.main:app --reload
-curl "localhost:8000/search?q=visión%20por%20computador&mode=hybrid"
-
-cd frontend && npm ci && npm run dev       # http://localhost:3000 (variables en frontend/.env.example)
-```
-
-## Arranque local con Docker
-
-`docker-compose.yml` levanta Postgres 16 + pgvector (esquema, búsqueda y RLS de `db/` aplicados al crear el volumen), el backend (`backend/Dockerfile`) y el frontend en modo dev (Node 22).
+### Con Docker (recomendado)
 
 ```bash
 cp .env.example .env              # GEMINI_API_KEY (opcional) y NEXT_PUBLIC_SUPABASE_* para el frontend
-SEED=1 docker compose up --build  # SEED=1: datos sintéticos de db/seed.sql (solo con el volumen vacío)
-
-curl localhost:8000/health        # vivo
-curl -i localhost:8000/ready      # 200 si BD y LLM listos; 503 con el detalle si no
-# frontend: http://localhost:3000 · Postgres: localhost:55433 (postgres/postgres, BD gpr)
-
-docker compose down -v            # parar y borrar el volumen (vuelve a ejecutar los init)
+SEED=1 docker compose up --build  # Postgres+pgvector, backend y frontend; SEED=1 carga datos sintéticos
+# web: http://localhost:3000 · API: http://localhost:8000/docs · Postgres: localhost:55433 (postgres/postgres, BD gpr)
+curl -i localhost:8000/ready      # 200 si BD y LLM están listos
+docker compose down -v            # parar y borrar el volumen
 ```
 
-El backend escribe una línea JSON por petición en stdout (`request_id`, `method`, `endpoint`, `status_code`, `duration_ms`, `error_type`; nunca cuerpos ni claves). El nivel se ajusta con `LOG_LEVEL` y la cabecera `X-Request-ID` entrante se reutiliza y se devuelve en la respuesta.
+### Sin Docker
 
-## Pipeline de datos
+Requisitos: [uv](https://docs.astral.sh/uv/), Node 20+ y un PostgreSQL con pgvector (local o Supabase).
 
 ```bash
-uv run python -m pipeline.scrape                              # ~40 min; respeta robots.txt y rate limit
-uv run python -m pipeline.build_dataset --date AAAA-MM-DD     # limpieza + idioma -> CSV
-uv run python -m pipeline.quality --date AAAA-MM-DD --check-urls 10
-DATABASE_URL=... uv run python -m pipeline.load               # idempotente
-DATABASE_URL=... make data-enrich                             # dedupe -> embed -> sdg
+uv sync && cp .env.example .env
+export DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr
+make db-schema                                                 # esquema + búsqueda + RLS (idempotente)
+make db-seed                                                   # datos sintéticos, o datos reales con el ETL:
+uv run python -m backend.app.embeddings --download fp32        # una vez (corpus); y --download quantized (consultas)
+make etl ARGS="--skip openalex cordis"                         # ETL (horas); ver docs/desarrollo/etl.md
+
+uv run uvicorn backend.app.main:app --reload                   # API en :8000
+cd frontend && npm ci && npm run dev                           # web en :3000 (frontend/.env.example)
 ```
 
-## API
+Sin `GEMINI_API_KEY` el asistente y el informe responden con plantillas. Con `EMBEDDINGS_ENABLED=false` la búsqueda
+funciona solo en modo léxico.
 
-`GET /health` · `GET /search` · `POST /recommend` · `POST /chat` · `POST /report`. Referencia en
-[docs/desarrollo/api-backend.md](docs/desarrollo/api-backend.md); recomendador en
-[docs/desarrollo/recomendador.md](docs/desarrollo/recomendador.md); contrato del informe en
-[docs/desarrollo/informe-contrato.md](docs/desarrollo/informe-contrato.md). OpenAPI en `/docs` de cada entorno.
-
-## Métricas
-
-Benchmark de 8 consultas con juicios de relevancia ([criterio](docs/evaluacion/benchmark.md)), relevancia ≥ 1:
-
-| Sistema | P@5 | P@10 | MRR |
-|---|---|---|---|
-| Búsqueda léxica (Sprint 1) | 0,375 | 0,237 | 0,766 |
-| Búsqueda semántica | 0,500 | 0,350 | 0,906 |
-| Asistente del Sprint 1 (conceptos del LLM, solo léxica) | 0,575 | 0,350 | 0,885 |
-| **Recomendador del asistente (conceptos + semántica)** | **0,575** | **0,388** | **0,938** |
-
-| Otras medidas | Resultado | Informe |
-|---|---|---|
-| Recomendaciones del top-5 con fuente oficial y evidencia | 40 de 40 | [evaluación final](docs/evaluacion/evaluacion-final-2026-11-16.md) |
-| URLs oficiales del top-5 que responden | 27 de 27 | ídem |
-| Grupos duplicados en un top-5 | 0 | ídem |
-| Respuestas del asistente con entidades no respaldadas | 0 de 24 | [alucinaciones](docs/evaluacion/alucinaciones-2026-11-15.md) |
-| Precisión de la clasificación por ODS (muestra de 50 líneas) | 0,81 | [ODS](docs/evaluacion/ods.md) |
+## Tests, calidad y evaluación
 
 ```bash
-uv run python -m evaluation.run --system lexical|semantic|hybrid|concepts|recommender
-uv run python -m evaluation.final --check-urls
-uv run python -m evaluation.hallucination          # usa Gemini
+uv run ruff check . && uv run ruff format --check . && uv run pytest -q
+TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr_test uv run pytest   # incluye los de BD
+cd frontend && npm run lint && npm run build
+make eval-all DATABASE_URL=... ARGS="--check-urls --out docs/evaluacion/evaluacion-v1.md"  # evaluación final
 ```
 
-Comparativa y análisis de errores: [docs/evaluacion/comparativa-lexica-semantica.md](docs/evaluacion/comparativa-lexica-semantica.md).
+La CI (GitHub Actions) ejecuta ruff, pytest contra `pgvector/pgvector:pg16`, la imagen Docker y el build del
+frontend. Los tests no necesitan el modelo de embeddings ni el LLM.
 
-## Tests y calidad
-
-```bash
-docker exec gpr-pg psql -U postgres -c "CREATE DATABASE gpr_test"   # una vez
-TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr_test uv run pytest
-uv run ruff check . && uv run ruff format --check .
-cd frontend && npm run lint && npm run typecheck && npm run build
-```
-
-Sin `TEST_DATABASE_URL`, los tests de base de datos se saltan. La CI (GitHub Actions) los ejecuta siempre contra
-`pgvector/pgvector:pg16`, construye la imagen Docker y el frontend. Los tests no necesitan el modelo de embeddings
-ni el LLM (usan dobles).
+**Métricas** (benchmark de 8 consultas, dataset inicial de 3 universidades; las de la v1.0 se rellenan en
+[evaluacion-v1.md](docs/evaluacion/evaluacion-v1.md)): recomendador del asistente P@5 0,575 · P@10 0,388 ·
+MRR 0,938; 40/40 recomendaciones del top-5 con fuente oficial y evidencia; 0 duplicados en el top-5; 0 de 24
+respuestas del asistente con entidades no respaldadas. Detalle en
+[evaluacion-final-2026-11-16.md](docs/evaluacion/evaluacion-final-2026-11-16.md).
 
 ## Despliegue
 
@@ -188,29 +117,17 @@ ni el LLM (usan dobles).
 | Dev | `develop` | <https://gpr-git-develop-ordantis-8590s-projects.vercel.app> | <https://gpr-api-dev.onrender.com> |
 | Prod | `main` | <https://gpr-plum.vercel.app> | <https://gpr-api-prod.onrender.com> |
 
-`feature/*` → PR a `develop` (Dev) → PR a `main` (Prod, al final de cada sprint).
+- Se trabaja en **cofrian/gpr** (`feature/*` → PR a `develop`); Render despliega **fmargom/gpr**, que se
+  sincroniza por PR. BD: Supabase, compartida por Dev y Prod (solo cambios aditivos).
+- Backend: Blueprint [`render.yaml`](render.yaml) + `backend/Dockerfile` ([guía](docs/desarrollo/despliegue-backend.md)).
+- Frontend: Vercel ([guía](docs/desarrollo/despliegue-frontend.md)).
+- Datos: ETL programado en [`.github/workflows/etl.yml`](.github/workflows/etl.yml) (secreto `DATABASE_URL`;
+  abre una issue `etl-fallo` si falla).
+- Release y smoke test (`uv run python scripts/smoke.py [--env dev]`): [release.md](docs/desarrollo/release.md).
 
-- Ramas: [docs/desarrollo/ramas.md](docs/desarrollo/ramas.md)
-- Backend: [docs/desarrollo/despliegue-backend.md](docs/desarrollo/despliegue-backend.md), `render.yaml` y `backend/Dockerfile`
-- Frontend: [docs/desarrollo/despliegue-frontend.md](docs/desarrollo/despliegue-frontend.md)
-- Release y comprobación (`uv run python scripts/smoke.py [--env dev]`): [docs/desarrollo/release.md](docs/desarrollo/release.md)
+## Limitaciones (resumen)
 
-## Limitaciones
-
-- **Benchmark pequeño**: 8 consultas, con juicios de una sola persona asistida por Claude Code. Los pesos del
-  recomendador se ajustaron con ese mismo benchmark, así que sus cifras son optimistas.
-- **Datos desiguales entre fuentes**: la UPV publica estructuras y no investigadores (D-11); la UC3M no publica
-  descripciones. El criterio «equipo» del informe no existe para la UPV.
-- **Sin proyectos, publicaciones ni oportunidades** (D-09): el trade-off usa solo criterios derivados de líneas,
-  investigadores, ubicación y ODS.
-- **ODS orientativos**: clasificación automática; el 76 % de las líneas queda sin ODS y la muestra etiquetada está
-  pendiente de revisión por el equipo.
-- **El mapa sitúa universidades, no grupos**: las fuentes no publican la sede de cada grupo.
-- **Scraping único**: los datos son del 2026-11-07 y no se actualizan (D-07).
-- **Planes gratuitos**: Render duerme el servicio tras 15 minutos (el primer acceso tarda 30–60 s) y Gemini tiene
-  cuota; cuando se agota, el asistente y el informe responden con plantillas.
-- **El LLM varía entre ejecuciones**: la misma conversación puede dar conceptos algo distintos y, con ellos,
-  afinidades ligeramente diferentes.
-
-Riesgos y decisiones: [docs/gestion/registro-riesgos-decisiones.md](docs/gestion/registro-riesgos-decisiones.md).
-Sprint Reviews: [1](docs/gestion/sprint-review-1.md) · [2](docs/gestion/sprint-review-2.md).
+Cobertura de 10 universidades (UCLM, UPCT y EURAXESS bloqueadas); datos desiguales entre fuentes; vínculos CORDIS
+inferidos (~73 % de precisión, se muestran como «proyectos relacionados»); recuentos que miden volumen y no calidad;
+umbrales sin calibrar con datos de Prod; planes gratuitos (Render duerme, 512 MB); sin cuentas ni perfiles
+persistentes. Todo en [docs/limitaciones.md](docs/limitaciones.md).
