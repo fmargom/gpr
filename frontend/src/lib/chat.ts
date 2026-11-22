@@ -2,7 +2,7 @@
  * Cliente del asistente (POST /chat). Los tipos reflejan backend/app/chat.py y backend/app/recommend.py.
  * Si /chat no existe en el backend (404/405), se responde con GET /search sobre el último mensaje.
  */
-import { ApiError, apiBaseUrl, type MatchedLine, type SearchResult, searchGroups, withTimeout } from "./api";
+import { ApiError, apiBaseUrl, type MatchedLine, type SearchFacts, SearchResult, searchGroups, withTimeout } from "./api";
 import type { ChatComparison, ChatIntent, Opportunity } from "@/types/domain";
 import { MATCHED_FIELD_LABEL } from "./labels";
 
@@ -28,7 +28,7 @@ export interface Evidence {
   source_url: string;
 }
 
-export interface Recommendation extends Omit<SearchResult, "matched_fields"> {
+export interface Recommendation extends Omit<SearchResult, "matched_fields" | keyof SearchFacts> {
   affinity: Affinity;
   explanation: string;
   tags: string[];

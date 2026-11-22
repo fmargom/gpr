@@ -56,6 +56,7 @@ export const COMPONENT_LABEL: Record<string, string> = {
   skills: "Skills del perfil",
   location: "Ubicación",
   activity: "Actividad investigadora",
+  opportunity_available: "Oportunidades abiertas",
 };
 export const COMPONENT_COLOR: Record<string, string> = {
   semantic: "#2a78d6",
@@ -63,6 +64,7 @@ export const COMPONENT_COLOR: Record<string, string> = {
   skills: "#1baf7a",
   location: "#eda100",
   activity: "#8a5cd6",
+  opportunity_available: "#7d5e14",
 };
 /** Nombre corto de cada variable, para los ejes de los radares pequeños (SCRUM-90). */
 export const COMPONENT_LABEL_SHORT: Record<string, string> = {
@@ -71,6 +73,7 @@ export const COMPONENT_LABEL_SHORT: Record<string, string> = {
   skills: "Skills",
   location: "Ubicación",
   activity: "Actividad",
+  opportunity_available: "Oportun.",
 };
 /** Gráficos de araña: la alternativa que se mira frente a la recomendación principal (línea discontinua). */
 export const COMPARE_COLOR = { selected: "#2a78d6", reference: "#eb6834" } as const;

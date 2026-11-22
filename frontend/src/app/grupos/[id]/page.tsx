@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ButtonLink, catalogCode, HerbariumLabel, Section, SpecimenLoupe, Stat, StatRow, Tag } from "@/components/ui";
 import { apiBaseUrl } from "@/lib/api";
-import { getGroupDetail, getGroupProjects, getGroupPublications, getLineSdgs, roleOf, sdgOf, sortedMembers } from "@/lib/groups";
+import { getGroupBundle, roleOf, sdgOf, sortedMembers } from "@/lib/groups";
 import { GROUP_TYPE_LABEL, LANGUAGE_LABEL, OPPORTUNITY_TYPE_LABEL, ROLE_LABEL, SDG_LABEL } from "@/lib/labels";
 import type { GroupType, OpportunitiesResponse, Opportunity } from "@/types/domain";
 
-// SCRUM-117: ficha de grupo como lámina botánica. Datos de Supabase (grupo, líneas, investigadores,
-// publicaciones OpenAlex, proyectos CORDIS) y de la API (GET /groups/{id}/opportunities).
+// SCRUM-117: ficha de grupo como lámina botánica. Datos de la API (GET /groups/{id}, SCRUM-127) con respaldo en
+// la lectura directa de Supabase si la API falla, y oportunidades de GET /groups/{id}/opportunities.
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ volver?: string }> };
@@ -17,7 +17,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ volver?:
 const loadGroup = cache(async (rawId: string) => {
   const id = Number(rawId);
   if (!Number.isSafeInteger(id) || id <= 0) return null;
-  return getGroupDetail(id);
+  return getGroupBundle(id);
 });
 
 /** Oportunidades abiertas del grupo. Si la API no responde a tiempo, la sección se omite. */
@@ -36,8 +36,8 @@ async function getOpportunities(id: number): Promise<Opportunity[]> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   try {
-    const group = await loadGroup((await params).id);
-    return { title: group ? group.name : "Grupo no encontrado" };
+    const bundle = await loadGroup((await params).id);
+    return { title: bundle ? bundle.group.name : "Grupo no encontrado" };
   } catch {
     return { title: "Ficha de grupo" };
   }
@@ -46,18 +46,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Madrid" });
 
 export default async function GroupPage({ params, searchParams }: Props) {
-  const group = await loadGroup((await params).id);
+  const bundle = await loadGroup((await params).id);
   // Solo rutas internas del explorador (evita redirecciones abiertas).
   const volver = (await searchParams).volver;
   const backHref = volver?.startsWith("/explorar?") ? volver : "/explorar";
-  if (!group) notFound();
+  if (!bundle) notFound();
 
-  const [publications, projects, opportunities, lineSdgs] = await Promise.all([
-    getGroupPublications(group.id),
-    getGroupProjects(group.id),
-    getOpportunities(group.id),
-    getLineSdgs(group.id),
-  ]);
+  const { group, publications, projects, lineSdgs, projectsNote } = bundle;
+  const opportunities = await getOpportunities(group.id);
 
   const members = sortedMembers(group);
   const lines = group.research_line;
@@ -278,7 +274,10 @@ export default async function GroupPage({ params, searchParams }: Props) {
           kicker="CORDIS"
           id="proyectos"
           title={<>Proyectos <em>relacionados</em></>}
-          intro="Vinculados automáticamente desde CORDIS. La asociación acierta en torno al 73 % de los casos: compruébalo en la fuente."
+          intro={
+            projectsNote ??
+            "Vinculados automáticamente desde CORDIS. La asociación acierta en torno al 73 % de los casos: compruébalo en la fuente."
+          }
         >
           <ul className="grid gap-6 sm:grid-cols-2">
             {projects.map((p) => (
@@ -320,9 +319,13 @@ export default async function GroupPage({ params, searchParams }: Props) {
                     <span className="sr-only"> (se abre en una pestaña nueva)</span>
                   </a>
                   <p className="text-sm text-ink-muted">{[o.organization, o.location].filter(Boolean).join(" · ")}</p>
+                  {o.eligibility_summary && <p className="mt-1 max-w-[66ch] text-sm text-ink-muted">{o.eligibility_summary}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Tag tone={o.status === "open" ? "chlorophyll" : "outline"}>{OPPORTUNITY_TYPE_LABEL[o.type] ?? o.type}</Tag>
+                  {o.uncertainty && (
+                    <Tag tone={o.uncertainty === "alta" ? "oxide" : "outline"}>Incertidumbre {o.uncertainty}</Tag>
+                  )}
                   <span className="tabular font-mono text-xs text-ink-subtle">
                     {o.deadline ? `Plazo ${dateFmt.format(new Date(o.deadline))}` : "Sin plazo"}
                   </span>
