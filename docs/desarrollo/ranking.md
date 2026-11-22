@@ -12,21 +12,22 @@ score = factor_entidad × Σ pesoᵢ · variableᵢ / Σ pesoᵢ     (solo varia
 Todas las variables valen entre 0 y 1. Si una variable no aplica (p. ej. el perfil no trae skills) o su peso es 0,
 no cuenta y su peso se reparte entre las demás. Las aportaciones (`contributions`) suman el score.
 
-## Pesos por defecto (`w-2026.11-v4`)
+## Pesos por defecto (`w-2026.11-v5`)
 
 | Variable | Peso | Variable de entorno | Notas |
 |---|---|---|---|
-| `semantic` | 0,4275 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
-| `lexical` | 0,285 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
-| `skills` | 0,1425 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
-| `location` | 0,095 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
+| `semantic` | 0,414675 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
+| `lexical` | 0,27645 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
+| `skills` | 0,138225 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
+| `location` | 0,09215 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
 | `completeness` | 0 | `GPR_RANK_W_COMPLETENESS` | Fracción de descripción, área, web, acrónimo y líneas presentes. Con peso > 0 añade una consulta por petición |
-| `activity` | 0,05 | `GPR_RANK_W_ACTIVITY` | Actividad investigadora reciente (SCRUM-110, ver abajo). Una consulta por petición |
+| `activity` | 0,0485 | `GPR_RANK_W_ACTIVITY` | Actividad investigadora reciente (SCRUM-110, ver abajo). Una consulta por petición |
+| `opportunity_available` | 0,03 | `GPR_RANK_W_OPPORTUNITY_AVAILABLE` | Oportunidades abiertas vinculadas al grupo (SCRUM-127, ver abajo). Dos consultas por petición |
 | factor de tipo de entidad | 0,85 | `GPR_RANK_STRUCTURE_FACTOR` | Multiplica el score de institutos, departamentos y centros (1 para grupos) |
 
 Los valores se leen al arrancar el backend (hay que reiniciarlo para cambiarlos). Un valor negativo, no numérico o un
 factor > 1 hace fallar el arranque. Si algún valor difiere del de por defecto, `weights_version` se publica como
-`w-2026.11-v4+custom`, así los resultados son trazables.
+`w-2026.11-v5+custom`, así los resultados son trazables.
 
 ## Qué expone `/recommend`
 
@@ -87,3 +88,23 @@ GPR_RANK_W_ACTIVITY=0.10 make eval
 ```
 
 Si 0,10 no empeora P@5/MRR frente a 0, se puede subir; si 0,05 empeora MRR, bajarlo o dejarlo a 0.
+
+## Oportunidades abiertas (`opportunity_available`, SCRUM-127)
+
+Vale 1 si el grupo tiene alguna oportunidad **abierta o próxima** (`status` `open`/`upcoming`, plazo no vencido)
+vinculada en `opportunity_group`, con decaimiento según el plazo. Se toma la mejor oportunidad del grupo:
+
+| Días hasta el plazo | Valor |
+|---|---|
+| 0–13 (muy cerca: poco margen para preparar la solicitud) | de 0,4 (cierra hoy) a 1, lineal |
+| 14–120 | 1 |
+| > 120 (lejana, menos accionable) | baja linealmente hasta 0,5 al llegar a ~1 año (365 días) |
+| sin plazo publicado | 0,7 |
+
+Una oportunidad `upcoming` (aún no abierta) se multiplica además por 0,8. Constantes `OPP_*` en `ranking.py`.
+
+- **Sin datos de oportunidades**: si `opportunity_group` está vacía (no se ha ejecutado
+  `make data-opportunities`), la variable es `null` para todos los grupos y su peso se reparte: no se penaliza.
+  Con datos cargados, un grupo sin oportunidades abiertas vale 0.
+- **Peso 0,03**: muy prudente, solo desempata (cuesta como mucho 3 puntos). Los demás pesos de v4 se escalaron ×0,97
+  (sus proporciones no cambian). Para calibrarlo: `GPR_RANK_W_OPPORTUNITY_AVAILABLE=0 make eval` frente a `make eval`.

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Button, catalogCode, cn, GerminatingPlate, Plate, Reveal, RevealItem, Specimen, Tag } from "@/components/ui";
 import { ApiError, type SearchMode, type SearchResult, searchGroups } from "@/lib/api";
 import { getSpecimenSummaries } from "@/lib/groups";
-import { EXAMPLE_QUERIES, GROUP_TYPE_FILTERS, GROUP_TYPE_LABEL, SDG_LABEL, SEARCH_MODES, UNIVERSITIES } from "@/lib/labels";
+import { CITIES, EXAMPLE_QUERIES, GROUP_TYPE_FILTERS, GROUP_TYPE_LABEL, SDG_LABEL, SEARCH_MODES, UNIVERSITIES } from "@/lib/labels";
 import type { GroupSpecimenSummary } from "@/types/domain";
 import { SearchBox } from "./SearchBox";
 
@@ -21,9 +21,23 @@ type Load =
   | { status: "error"; message: string }
   | { status: "ok"; query: string; mode: SearchMode; total: number; results: SearchResult[]; more: "idle" | "loading" | "error" };
 
-/** Filtros que resuelve el backend (cambian la consulta) y los que se aplican sobre lo ya recolectado. */
-const SERVER_FILTERS = ["university", "type"] as const;
-const LOCAL_FILTERS = ["area", "sdg", "active"] as const;
+/** Filtros del fichero: todos los resuelve el backend (GET /search, SCRUM-127) y cambian la consulta. */
+const SERVER_FILTERS = ["university", "city", "type", "area", "sdg", "active"] as const;
+
+/** Resumen del espécimen a partir del propio resultado de /search (SCRUM-127); null si el backend no lo trae. */
+function summaryOf(r: SearchResult): GroupSpecimenSummary | null {
+  if (r.n_lines == null) return null;
+  return {
+    id: r.group_id,
+    area: r.area ?? null,
+    active: r.active ?? true,
+    lines: r.n_lines,
+    researchers: r.n_researchers ?? 0,
+    publications: r.n_publications ?? 0,
+    sdg: r.dominant_sdg ?? null,
+    sdgs: r.sdgs ?? [],
+  };
+}
 
 export function Explorer() {
   const router = useRouter();
@@ -32,6 +46,7 @@ export function Explorer() {
 
   const q = (params.get("q") ?? "").trim();
   const universities = params.getAll("university");
+  const cities = params.getAll("city");
   const types = params.getAll("type");
   const areas = params.getAll("area");
   const sdgs = params.getAll("sdg").map(Number).filter(Boolean);
@@ -40,8 +55,19 @@ export function Explorer() {
   const modeParam = params.get("mode");
   const mode: SearchMode = SEARCH_MODES.some((m) => m.value === modeParam) ? (modeParam as SearchMode) : "hybrid";
 
-  // La consulta al backend solo depende de q, modo y filtros de servidor.
-  const serverKey = JSON.stringify([q, mode, universities, types]);
+  // La consulta al backend depende de q, modo y los filtros del fichero.
+  const serverKey = JSON.stringify([q, mode, universities, cities, types, areas, sdgs, onlyActive]);
+  const searchParams = {
+    q,
+    university: universities,
+    city: cities,
+    groupType: types,
+    area: areas,
+    sdg: sdgs,
+    active: onlyActive ? true : undefined,
+    mode,
+    limit: BATCH,
+  };
 
   const [load, setLoad] = useState<Load>({ status: "idle" });
   const [summaries, setSummaries] = useState<Map<number, GroupSpecimenSummary>>(new Map());
@@ -49,13 +75,21 @@ export function Explorer() {
   const ctrlRef = useRef<AbortController | null>(null);
 
   const enrich = useCallback((results: SearchResult[]) => {
-    getSpecimenSummaries(results.map((r) => r.group_id)).then((m) =>
+    const merge = (m: Map<number, GroupSpecimenSummary>) =>
       setSummaries((prev) => {
         const next = new Map(prev);
         m.forEach((v, k) => next.set(k, v));
         return next;
-      }),
-    );
+      });
+    const own = new Map<number, GroupSpecimenSummary>();
+    for (const r of results) {
+      const s = summaryOf(r);
+      if (s) own.set(r.group_id, s);
+    }
+    merge(own);
+    // Respaldo para backends sin los campos nuevos: resumen desde Supabase.
+    const missing = results.filter((r) => !own.has(r.group_id)).map((r) => r.group_id);
+    if (missing.length) getSpecimenSummaries(missing).then(merge);
   }, []);
 
   useEffect(() => {
@@ -67,7 +101,7 @@ export function Explorer() {
     ctrlRef.current = ctrl;
     setLoad({ status: "loading", slow: false });
     const slowTimer = setTimeout(() => setLoad((s) => (s.status === "loading" ? { ...s, slow: true } : s)), SLOW_MS);
-    searchGroups({ q, university: universities, groupType: types, mode, limit: BATCH, offset: 0 }, ctrl.signal)
+    searchGroups({ ...searchParams, offset: 0 }, ctrl.signal)
       .then((data) => {
         setLoad({ status: "ok", query: data.query, mode: data.mode, total: data.total, results: data.results, more: "idle" });
         enrich(data.results);
@@ -89,10 +123,7 @@ export function Explorer() {
     if (load.status !== "ok" || load.more === "loading") return;
     const offset = load.results.length;
     setLoad({ ...load, more: "loading" });
-    searchGroups(
-      { q, university: universities, groupType: types, mode, limit: BATCH, offset },
-      ctrlRef.current?.signal,
-    )
+    searchGroups({ ...searchParams, offset }, ctrlRef.current?.signal)
       .then((data) => {
         setLoad((s) =>
           s.status === "ok"
@@ -120,25 +151,23 @@ export function Explorer() {
       (values.includes(value) ? values.filter((v) => v !== value) : [...values, value]).forEach((v) => p.append(name, v));
     });
 
-  const clearFilters = () => updateParams((p) => [...SERVER_FILTERS, ...LOCAL_FILTERS].forEach((k) => p.delete(k)));
-  const activeFilters = universities.length + types.length + areas.length + sdgs.length + (onlyActive ? 1 : 0);
+  const clearFilters = () => updateParams((p) => SERVER_FILTERS.forEach((k) => p.delete(k)));
+  const activeFilters =
+    universities.length + cities.length + types.length + areas.length + sdgs.length + (onlyActive ? 1 : 0);
 
-  // Filtros locales (área, ODS, vigencia) sobre lo ya recolectado: /search no los admite todavía.
   const loaded = useMemo(() => (load.status === "ok" ? load.results : []), [load]);
-  const visible = useMemo(
-    () =>
-      loaded.filter((r) => {
-        const s = summaries.get(r.group_id);
-        if (areas.length && !(s?.area && areas.includes(s.area))) return false;
-        if (sdgs.length && !s?.sdgs.some((x) => sdgs.includes(x))) return false;
-        if (onlyActive && s && !s.active) return false;
-        return true;
-      }),
-    [loaded, summaries, areas, sdgs, onlyActive],
-  );
 
-  const areaOptions = useMemo(() => tally(loaded, summaries, (s) => (s.area ? [s.area] : [])), [loaded, summaries]);
-  const sdgOptions = useMemo(() => tally(loaded, summaries, (s) => s.sdgs.map(String)), [loaded, summaries]);
+  // Opciones de área y ODS: las de lo recolectado, más las ya marcadas (para poder desmarcarlas).
+  const areaKey = areas.join("|");
+  const sdgKey = sdgs.join("|");
+  const areaOptions = useMemo(
+    () => withSelected(tally(loaded, summaries, (s) => (s.area ? [s.area] : [])), areaKey ? areaKey.split("|") : []),
+    [loaded, summaries, areaKey],
+  );
+  const sdgOptions = useMemo(
+    () => withSelected(tally(loaded, summaries, (s) => s.sdgs.map(String)), sdgKey ? sdgKey.split("|") : []),
+    [loaded, summaries, sdgKey],
+  );
 
   const keep = useMemo(() => {
     const k = new URLSearchParams(params.toString());
@@ -187,7 +216,15 @@ export function Explorer() {
                   onToggle={(v) => toggle("university", v)}
                 />
               </Drawer>
-              <Drawer letter="B" title="Tipo de entidad" selected={types.length} defaultOpen>
+              <Drawer letter="B" title="Ciudad" selected={cities.length} defaultOpen>
+                <Options
+                  name="city"
+                  options={CITIES.map((c) => ({ value: c, label: c }))}
+                  selected={cities}
+                  onToggle={(v) => toggle("city", v)}
+                />
+              </Drawer>
+              <Drawer letter="C" title="Tipo de entidad" selected={types.length} defaultOpen>
                 <Options
                   name="type"
                   options={GROUP_TYPE_FILTERS.map((t) => ({ value: t, label: GROUP_TYPE_LABEL[t] }))}
@@ -195,7 +232,7 @@ export function Explorer() {
                   onToggle={(v) => toggle("type", v)}
                 />
               </Drawer>
-              <Drawer letter="C" title="Área" selected={areas.length} note={areaOptions.length ? "de lo recolectado" : undefined}>
+              <Drawer letter="D" title="Área" selected={areas.length} note={areaOptions.length ? "opciones de lo recolectado" : undefined}>
                 {areaOptions.length ? (
                   <Options
                     name="area"
@@ -207,7 +244,7 @@ export function Explorer() {
                   <EmptyDrawer />
                 )}
               </Drawer>
-              <Drawer letter="D" title="ODS" selected={sdgs.length} note={sdgOptions.length ? "de lo recolectado" : undefined}>
+              <Drawer letter="E" title="ODS" selected={sdgs.length} note={sdgOptions.length ? "opciones de lo recolectado" : undefined}>
                 {sdgOptions.length ? (
                   <Options
                     name="sdg"
@@ -221,7 +258,7 @@ export function Explorer() {
                   <EmptyDrawer />
                 )}
               </Drawer>
-              <Drawer letter="E" title="Vigencia" selected={onlyActive ? 1 : 0}>
+              <Drawer letter="F" title="Vigencia" selected={onlyActive ? 1 : 0}>
                 <label className="flex cursor-pointer items-start gap-3 py-1.5 text-[0.9375rem] text-ink">
                   <input
                     type="checkbox"
@@ -235,7 +272,7 @@ export function Explorer() {
                   </span>
                 </label>
               </Drawer>
-              <Drawer letter="F" title="Método de búsqueda" selected={0}>
+              <Drawer letter="G" title="Método de búsqueda" selected={0}>
                 <fieldset>
                   <legend className="sr-only">Método de búsqueda</legend>
                   {SEARCH_MODES.map((m) => (
@@ -296,7 +333,7 @@ export function Explorer() {
             )}
 
             {load.status === "ok" && load.total === 0 && (
-              <NoSpecimens query={load.query} hasFilters={universities.length + types.length > 0} onClear={clearFilters} />
+              <NoSpecimens query={load.query} hasFilters={activeFilters > 0} onClear={clearFilters} />
             )}
 
             {load.status === "ok" && load.total > 0 && (
@@ -309,9 +346,7 @@ export function Explorer() {
                     </h2>
                     <p className="folio mt-2 text-ink-subtle">
                       Por relevancia · {SEARCH_MODES.find((m) => m.value === load.mode)?.label.toLowerCase()} ·{" "}
-                      {visible.length !== loaded.length
-                        ? `${visible.length} de ${loaded.length} recolectados pasan el fichero`
-                        : `${loaded.length} recolectados`}
+                      {loaded.length} recolectados
                     </p>
                   </div>
                   <ViewToggle
@@ -320,29 +355,16 @@ export function Explorer() {
                   />
                 </div>
 
-                {visible.length === 0 ? (
-                  <div className="mt-8 border border-dashed border-rule p-8">
-                    <p className="font-display text-2xl font-light italic text-ink">Ningún pliego pasa el fichero.</p>
-                    <p className="mt-2 max-w-[60ch] text-ink-muted">
-                      Los cajones de área, ODS o vigencia filtran lo ya recolectado. Carga más especímenes o vacía los
-                      cajones.
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-4">
-                      <Button variant="ink" size="sm" onClick={clearFilters}>
-                        Vaciar cajones
-                      </Button>
-                    </div>
-                  </div>
-                ) : view === "grid" ? (
+                {view === "grid" ? (
                   <Reveal as="ol" className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
-                    {visible.map((r, i) => (
+                    {loaded.map((r, i) => (
                       <RevealItem as="li" key={r.group_id}>
                         <SpecimenCard result={r} summary={summaries.get(r.group_id)} index={i + 1} from={from} />
                       </RevealItem>
                     ))}
                   </Reveal>
                 ) : (
-                  <SpecimenList results={visible} summaries={summaries} from={from} />
+                  <SpecimenList results={loaded} summaries={summaries} from={from} />
                 )}
 
                 <div className="mt-12 flex flex-col items-center gap-3 border-t border-rule pt-8 text-center">
@@ -380,6 +402,11 @@ function tally(
     if (s) for (const k of pick(s)) m.set(k, (m.get(k) ?? 0) + 1);
   }
   return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es"));
+}
+
+function withSelected(options: [string, number][], selected: string[]): [string, number][] {
+  const have = new Set(options.map(([k]) => k));
+  return [...options, ...selected.filter((x) => !have.has(x)).map((x) => [x, 0] as [string, number])];
 }
 
 /* ---------- Fichero ---------- */

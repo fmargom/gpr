@@ -23,7 +23,19 @@ export interface MatchedLine {
   match?: "lexical" | "semantic";
 }
 
-export interface SearchResult {
+/** SCRUM-127: datos del grupo que /search añade a cada resultado (ausentes en backends anteriores). */
+export interface SearchFacts {
+  area?: string | null;
+  active?: boolean | null;
+  dominant_sdg?: number | null;
+  sdgs?: number[];
+  n_lines?: number | null;
+  n_researchers?: number | null;
+  n_publications?: number | null;
+  n_projects?: number | null;
+}
+
+export interface SearchResult extends SearchFacts {
   group_id: number;
   group_name: string;
   acronym: string | null;
@@ -51,6 +63,10 @@ export interface SearchParams {
   university?: string[];
   city?: string[];
   groupType?: string[];
+  /** SCRUM-127: filtros que ahora resuelve el servidor. */
+  area?: string[];
+  sdg?: number[];
+  active?: boolean;
   mode?: SearchMode;
   limit?: number;
   offset?: number;
@@ -104,6 +120,9 @@ export function buildSearchQuery(p: SearchParams): URLSearchParams {
   p.university?.forEach((u) => qs.append("university", u));
   p.city?.forEach((c) => qs.append("city", c));
   p.groupType?.forEach((t) => qs.append("group_type", t));
+  p.area?.forEach((a) => qs.append("area", a));
+  p.sdg?.forEach((s) => qs.append("sdg", String(s)));
+  if (p.active !== undefined) qs.set("active", String(p.active));
   if (p.mode) qs.set("mode", p.mode);
   if (p.limit) qs.set("limit", String(p.limit));
   if (p.offset) qs.set("offset", String(p.offset));

@@ -4,6 +4,7 @@
  * embedding y search_tsv no son legibles por el rol anon (db/rls.sql).
  */
 import type { GroupProjectItem, GroupPublicationItem, GroupSpecimenSummary, MemberRole } from "@/types/domain";
+import { apiBaseUrl } from "./api";
 import { getSupabase } from "./supabase";
 
 export const GROUP_DETAIL_SELECT = `
@@ -145,4 +146,115 @@ export async function getLineSdgs(groupId: number): Promise<Map<number, number[]
     // Sin ODS: la ficha simplemente no los muestra.
   }
   return out;
+}
+
+/** Respuesta de GET /groups/{id} (backend/app/groups.py, SCRUM-127). */
+type ApiGroupDetail = {
+  id: number;
+  name: string;
+  acronym: string | null;
+  group_type: string;
+  description: string | null;
+  area: string | null;
+  parent_unit: string | null;
+  website: string | null;
+  language: string | null;
+  official_url: string;
+  source_url: string;
+  retrieved_at: string;
+  active: boolean;
+  university: { code: string; name: string; short_name: string | null; city: string; website: string | null };
+  lines: {
+    id: number;
+    name: string;
+    description: string | null;
+    category: string | null;
+    language: string | null;
+    sdg: number[];
+  }[];
+  researchers: {
+    id: number;
+    full_name: string;
+    role: string;
+    position: string | null;
+    orcid: string | null;
+    profile_url: string | null;
+  }[];
+  publications: GroupPublicationItem[];
+  n_publications: number;
+  projects: GroupProjectItem[];
+  projects_note: string | null;
+};
+
+export type GroupBundle = {
+  group: GroupDetail;
+  publications: { items: GroupPublicationItem[]; total: number };
+  projects: GroupProjectItem[];
+  lineSdgs: Map<number, number[]>;
+  /** Aviso de precisión de CORDIS que da la API (null si los datos vienen de Supabase). */
+  projectsNote: string | null;
+};
+
+/**
+ * Ficha completa desde la API (GET /groups/{id}, SCRUM-127). `undefined` si la API no responde o falla (el
+ * llamador recurre a Supabase); `null` si el grupo no existe.
+ */
+export async function getGroupFromApi(id: number, timeoutMs = 8000): Promise<GroupBundle | null | undefined> {
+  try {
+    const res = await fetch(`${apiBaseUrl()}/groups/${id}`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+    if (res.status === 404) return null;
+    if (!res.ok) return undefined;
+    const g = (await res.json()) as ApiGroupDetail;
+    // Misma forma que la lectura de Supabase (GROUP_DETAIL_SELECT), para no tocar la ficha.
+    const group = {
+      id: g.id,
+      name: g.name,
+      acronym: g.acronym,
+      group_type: g.group_type,
+      description: g.description,
+      area: g.area,
+      parent_unit: g.parent_unit,
+      website: g.website,
+      language: g.language,
+      official_url: g.official_url,
+      source_url: g.source_url,
+      retrieved_at: g.retrieved_at,
+      active: g.active,
+      university: g.university,
+      research_line: g.lines.map((l) => ({
+        id: l.id,
+        name: l.name,
+        description: l.description,
+        category: l.category,
+        language: l.language,
+      })),
+      group_researcher: g.researchers.map((r) => ({
+        role: r.role,
+        researcher: { id: r.id, full_name: r.full_name, position: r.position, orcid: r.orcid, profile_url: r.profile_url },
+      })),
+    } as unknown as GroupDetail;
+    return {
+      group,
+      publications: { items: g.publications.slice(0, 6), total: g.n_publications },
+      projects: g.projects.slice(0, 8),
+      lineSdgs: new Map(g.lines.map((l) => [l.id, l.sdg ?? []])),
+      projectsNote: g.projects_note,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Ficha completa: primero la API; si falla, la lectura directa de Supabase. `null` si el grupo no existe. */
+export async function getGroupBundle(id: number): Promise<GroupBundle | null> {
+  const fromApi = await getGroupFromApi(id);
+  if (fromApi !== undefined) return fromApi;
+  const group = await getGroupDetail(id);
+  if (!group) return null;
+  const [publications, projects, lineSdgs] = await Promise.all([
+    getGroupPublications(id),
+    getGroupProjects(id),
+    getLineSdgs(id),
+  ]);
+  return { group, publications, projects, lineSdgs, projectsNote: null };
 }

@@ -6,7 +6,9 @@ es válida y **503** si la base de datos no está disponible (`{"detail": "Base 
 | Endpoint | Para qué | LLM | Ticket |
 |---|---|---|---|
 | `GET /health` | Estado: `{"status", "env", "db", "llm", "embeddings"}` | — | SCRUM-57 |
-| `GET /search` | Búsqueda léxica, semántica o híbrida con filtros (explorador) | No | SCRUM-79, 45 |
+| `GET /search` | Búsqueda léxica, semántica o híbrida con filtros (explorador) | No | SCRUM-79, 45, 127 |
+| `GET /groups`, `GET /groups/{id}` | Listado de grupos con filtros y ficha completa | No | SCRUM-127 |
+| `GET /research-lines` | Búsqueda y listado de líneas con filtros | No | SCRUM-127 |
 | `POST /recommend` | Recomendación con score desglosado, perfil y evidencia | No | SCRUM-59, 47–49 |
 | `POST /chat` | Asistente conversacional | Gemini (si hay clave) | SCRUM-59, 52, 53, 55, 82, 122 |
 | `POST /report` | Informe narrativo con datos para las gráficas | Gemini (si hay clave) | SCRUM-84 |
@@ -16,7 +18,9 @@ es válida y **503** si la base de datos no está disponible (`{"detail": "Base 
 
 ## GET /search
 
-`q` (2–200 caracteres), filtros `university`, `city`, `group_type`, `limit` (1–50), `offset` y **`mode`**:
+`q` (2–200 caracteres), filtros `university`, `city`, `group_type`, `area` (área del grupo, exacta sin acentos ni
+mayúsculas), `sdg` (1–17, alguna línea con ese ODS), `active` (`true`/`false`; sin él no se filtra), todos repetibles
+salvo `active`; `limit` (1–50), `offset` y **`mode`**:
 
 | `mode` | Qué hace |
 |---|---|
@@ -27,6 +31,45 @@ es válida y **503** si la base de datos no está disponible (`{"detail": "Base 
 La respuesta incluye el `mode` realmente usado: sin modelo de embeddings, `semantic` e `hybrid` degradan a
 `lexical`. `matched_fields` puede incluir `semantic` (coincide por significado) y cada línea de `matched_lines`
 lleva `match: "lexical" | "semantic"`. Tiempo de respuesta en local con el modelo cargado: 10–20 ms.
+
+Cada resultado trae además (SCRUM-127) `area`, `active`, `dominant_sdg`, `sdgs` y los recuentos `n_lines`,
+`n_researchers`, `n_publications` y `n_projects`, para que el explorador dibuje los especímenes sin otra consulta.
+Con `area`, `sdg` o `active` el filtro se aplica sobre los 100 primeros candidatos de la búsqueda base
+(`FILTER_WINDOW`) y `total` cuenta los que lo pasan dentro de esa ventana.
+
+## GET /groups (SCRUM-127)
+
+Grupos **no duplicados** (`duplicate_of IS NULL`), por defecto solo **activos**. Parámetros opcionales:
+
+| Parámetro | Efecto |
+|---|---|
+| `q` | subcadena en nombre o acrónimo (sin acentos ni mayúsculas) |
+| `university`, `city`, `group_type`, `area`, `sdg` (repetibles) | mismos filtros que `/search` (aquí `university` admite cualquier código) |
+| `active` | `true` (por defecto), `false` (solo en reposo) o `all` |
+| `order` | `name` (por defecto) o `activity` (publicaciones + 3 × proyectos, de más a menos) |
+| `limit` (1–100, 20), `offset` | paginación; `total` es el recuento sin paginar |
+
+Cada elemento: `id`, `name`, `acronym`, `group_type`, `area`, `active`, `university_code`, `university_name`,
+`city`, `official_url`, `retrieved_at`, `n_lines`, `n_researchers` (sin duplicados), `n_publications`,
+`n_projects`, `dominant_sdg` (ODS más frecuente entre sus líneas; empate → el menor) y `sdgs`.
+
+## GET /groups/{id} (SCRUM-127)
+
+Ficha completa (404 si no existe; devuelve también grupos en reposo o duplicados, con `active` y `duplicate_of`):
+datos del grupo y recuentos como en `/groups`, `university` (`code`, `name`, `short_name`, `city`, `website`),
+`lines` (con `sdg` de cada una), `researchers` (`role`, `position`, `orcid`, `profile_url`; dirección primero),
+`publications` (las 10 más recientes), `projects` (hasta 20, con `source` y `role`), `projects_note` (aviso de
+precisión si alguno viene de CORDIS: los vínculos aciertan ~73 %), `sdg_breakdown` (ODS con nº de líneas),
+`retrieved_at` y `sources` (portal oficial, fuente de extracción, `source_record` y OpenAlex/CORDIS si aportan
+datos). La ficha del frontend (`/grupos/[id]`) la usa y, si la API falla, vuelve a la lectura directa de Supabase.
+
+## GET /research-lines (SCRUM-127)
+
+Líneas de grupos no duplicados (por defecto activos). `q` (palabras en nombre, categoría y descripción, mismo
+analizador que `/search`; ordena por relevancia), `university`, `city`, `group_type`, `area` (del grupo), `sdg`
+(de la línea), `group_id`, `active` (`true`/`false`/`all`), `limit` (1–100), `offset`. Cada elemento: `id`, `name`,
+`description`, `category`, `language`, `sdg` y `group` (`id`, `name`, `acronym`, `group_type`, `university_code`,
+`city`).
 
 ## POST /recommend
 
@@ -191,6 +234,16 @@ final). `profile` sin modelo de embeddings cargado → 503. Sin base de datos �
 ```
 
 `GET /groups/{group_id}/opportunities` es un atajo de `/opportunities?group_id=` (abiertas/próximas, por afinidad).
+
+**Elegibilidad e incertidumbre (OPP-13/OPP-14, SCRUM-127).** Cada oportunidad (aquí y en `/chat`) trae:
+
+- `eligibility_summary`: quién puede optar. Por `level` (grado, máster, doctorado, postdoc) o, si falta, por `type`,
+  más la primera frase de `eligibility` recortada a 160 caracteres («Requisitos según la fuente: …»).
+- `uncertainty` (`alta` | `media` | `baja`): suma de señales de duda — afinidad desconocida o entre 0,4 y 0,6 (+1),
+  menor de 0,4 (+2); sin plazo publicado (+1); fuente que no es oficial (`euraxess`, `bdns`, `aei`) (+1). 0 → baja,
+  1–2 → media, 3 o más → alta.
+
+Las fichas de oportunidades del chat y de la ficha de grupo muestran ambos campos.
 
 **Afinidad** (`make data-opportunities`, último paso `pipeline.opportunities.affinity`): calcula
 `opportunity.embedding` (multilingual-e5-small fp32, prefijo `passage:`, texto = título + organización + nivel +

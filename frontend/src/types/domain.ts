@@ -74,6 +74,9 @@ export type Opportunity = {
   source: string;
   group_ids: number[];
   score: number | null;
+  /** SCRUM-127 (OPP-13/14): quién puede optar e incertidumbre de la recomendación. */
+  eligibility_summary?: string;
+  uncertainty?: "alta" | "media" | "baja";
 };
 
 export type OpportunitiesResponse = { total: number; items: Opportunity[] };

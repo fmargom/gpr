@@ -47,7 +47,17 @@ export function OpportunitySlips({ items, note }: { items: Opportunity[]; note?:
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink pb-2">
                 <Tag tone="ink">{TYPE_LABEL[o.type] ?? o.type}</Tag>
-                {o.status === "upcoming" && <Tag>Próxima</Tag>}
+                <span className="flex flex-wrap gap-1.5">
+                  {o.status === "upcoming" && <Tag>Próxima</Tag>}
+                  {o.uncertainty && (
+                    <Tag
+                      tone={o.uncertainty === "alta" ? "oxide" : "outline"}
+                      title="Según la afinidad, si hay plazo publicado y la fuente"
+                    >
+                      Incertidumbre {o.uncertainty}
+                    </Tag>
+                  )}
+                </span>
               </div>
               <p className="mt-3 font-display text-lg leading-snug italic text-balance">
                 {href ? (
@@ -76,6 +86,12 @@ export function OpportunitySlips({ items, note }: { items: Opportunity[]; note?:
                   <>
                     <dt className="folio pt-0.5 text-ink-subtle">Lugar</dt>
                     <dd>{o.location}</dd>
+                  </>
+                )}
+                {o.eligibility_summary && (
+                  <>
+                    <dt className="folio pt-0.5 text-ink-subtle">Quién</dt>
+                    <dd>{o.eligibility_summary}</dd>
                   </>
                 )}
                 <dt className="folio pt-0.5 text-ink-subtle">Plazo</dt>
