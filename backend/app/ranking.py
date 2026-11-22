@@ -15,6 +15,7 @@ Variables (todas entre 0 y 1; documentadas en docs/desarrollo/recomendador.md):
 | `completeness` | Completitud de la ficha (descripción, área, web, acrónimo, líneas); peso 0 por defecto | `research_group` |
 | `activity` | Actividad reciente: publicaciones (5 años) y proyectos vigentes (SCRUM-110), en percentil | `group_publication`, `group_project` |
 | `opportunity_available` | Oportunidades abiertas vinculadas al grupo, según la cercanía del plazo (SCRUM-127) | `opportunity_group` |
+| `capability_match` | Máxima similitud consulta ↔ capacidades/servicios/oferta del grupo (SCRUM-128); None sin capacidades | `capability` |
 
 score = Σ pesoᵢ · variableᵢ / Σ pesoᵢ, solo sobre las variables aplicables con peso > 0: si el perfil no trae
 skills o ubicación, esas variables no cuentan y su peso se reparte entre las demás. Pesos en `RankingWeights`
@@ -46,9 +47,12 @@ log = logging.getLogger("gpr.ranking")
 # Único sitio donde se definen. Valores por defecto calibrados con el benchmark (docs/desarrollo/ranking.md) y
 # sobrescribibles por entorno: GPR_RANK_W_<COMPONENTE> (p. ej. GPR_RANK_W_SEMANTIC=0.5) y
 # GPR_RANK_STRUCTURE_FACTOR. Cualquier cambio de los valores por defecto sube WEIGHTS_BASE_VERSION.
-WEIGHTS_BASE_VERSION = "w-2026.11-v5"
+WEIGHTS_BASE_VERSION = "w-2026.11-v6"
 ENV_PREFIX = "GPR_RANK_W_"
-COMPONENTS = ("semantic", "lexical", "skills", "location", "completeness", "activity", "opportunity_available")
+COMPONENTS = (
+    "semantic", "lexical", "skills", "location", "completeness", "activity", "opportunity_available",
+    "capability_match",
+)  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -57,13 +61,15 @@ class RankingWeights:
 
     # v4 (SCRUM-110): los cuatro pesos de v3 (0,45/0,30/0,15/0,10) × 0,95 para dejar 0,05 a `activity`.
     # v5 (SCRUM-127): los pesos de v4 × 0,97 para dejar 0,03 a `opportunity_available`.
-    semantic: float = 0.414675  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
-    lexical: float = 0.27645
-    skills: float = 0.138225
-    location: float = 0.09215
+    # v6 (SCRUM-128): los pesos de v5 × 0,95 para dejar 0,05 a `capability_match`.
+    semantic: float = 0.39394125  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
+    lexical: float = 0.2626275
+    skills: float = 0.13131375
+    location: float = 0.0875425
     completeness: float = 0.0  # completitud de la ficha; 0 hasta poder calibrarla con BD (ver ranking.md)
-    activity: float = 0.0485  # actividad reciente (SCRUM-110): peso prudente, desempata más que reordena
-    opportunity_available: float = 0.03  # oportunidades abiertas vinculadas (SCRUM-127): solo desempata
+    activity: float = 0.046075  # actividad reciente (SCRUM-110): peso prudente, desempata más que reordena
+    opportunity_available: float = 0.0285  # oportunidades abiertas vinculadas (SCRUM-127): solo desempata
+    capability_match: float = 0.05  # capacidades del grupo (SCRUM-128): peso prudente, como `activity`
     # Institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej. VRAIN).
     # Su score se multiplica por este factor: 0,85 resta ~10 puntos a una estructura con 70 %.
     structure_factor: float = 0.85
@@ -170,6 +176,7 @@ class Components(BaseModel):
     completeness: float | None = None
     activity: float | None = None
     opportunity_available: float | None = None
+    capability_match: float | None = None
 
 
 class LineEvidence(BaseModel):
@@ -192,11 +199,23 @@ class LocationEvidence(BaseModel):
     mobility: bool | None
 
 
+class CapabilityEvidence(BaseModel):
+    """Capacidad, servicio u oferta tecnológica del grupo que encaja con la consulta (SCRUM-128)."""
+
+    capability_id: int
+    name: str
+    kind: str
+    score: float
+    match: Literal["lexical", "semantic"]
+    source_url: str
+
+
 class Evidence(BaseModel):
     """Por qué se recomienda el grupo: qué líneas coinciden, con qué intereses o skills, y la fuente oficial."""
 
     interest: str | None = None
     lines: list[LineEvidence] = []
+    capabilities: list[CapabilityEvidence] = []
     skills: list[SkillEvidence] = []
     location: LocationEvidence | None = None
     source_url: str
@@ -353,6 +372,47 @@ def opportunity_components(ids: list[int], rows: list[Mapping], covered: bool) -
         if v > (out.get(r["group_id"]) or 0.0):
             out[r["group_id"]] = v
     return out
+
+
+# --- Capacidades (SCRUM-128) ----------------------------------------------------------------------------------
+CAPABILITY_LEX_HALF = 0.1  # ts_rank de una capacidad que equivale a 0,5 (saturación r / (r + 0,1))
+MAX_CAPABILITY_EVIDENCE = 3
+CAPABILITY_SQL = (
+    "SELECT group_id, capability_id, name, kind, source_url, sim, lex_rank "
+    "FROM gpr_capability_hits(%s::extensions.vector, %s, %s::bigint[])"
+)
+
+
+def capability_components(rows: list[Mapping]) -> tuple[dict[int, float], dict[int, list[CapabilityEvidence]]]:
+    """`capability_match` por grupo y evidencia.
+
+    Valor = máximo, entre sus capacidades, de la similitud semántica reescalada (SEM_LOW–SEM_HIGH) y de la
+    coincidencia léxica saturada. Los grupos sin capacidades no aparecen (la variable no aplica: None).
+    Evidencia: primero las que casan por texto, después las de similitud ≥ SEM_LOW; como mucho 3.
+    """
+    value: dict[int, float] = {}
+    hits: dict[int, list[CapabilityEvidence]] = {}
+    for r in rows:
+        gid = r["group_id"]
+        lex = float(r["lex_rank"] or 0)
+        lex_n = lex / (lex + CAPABILITY_LEX_HALF) if lex > 0 else 0.0
+        sem = rescale(r["sim"], SEM_LOW, SEM_HIGH) if r["sim"] is not None else 0.0
+        value[gid] = max(value.get(gid, 0.0), sem, lex_n)
+        if lex > 0 or (r["sim"] is not None and r["sim"] >= SEM_LOW):
+            hits.setdefault(gid, []).append(
+                CapabilityEvidence(
+                    capability_id=r["capability_id"],
+                    name=r["name"],
+                    kind=r["kind"],
+                    score=round(max(sem, lex_n), 4),
+                    match="lexical" if lex > 0 else "semantic",
+                    source_url=r["source_url"],
+                )
+            )
+    for gid, items in hits.items():
+        items.sort(key=lambda c: (c.match != "lexical", -c.score, c.name))
+        hits[gid] = items[:MAX_CAPABILITY_EVIDENCE]
+    return value, hits
 
 
 def combine(components: Components, weights: Mapping[str, float] | None = None) -> tuple[float, dict[str, float]]:
@@ -540,6 +600,13 @@ def rank(
                 covered = conn.execute(OPPORTUNITY_COVERAGE_SQL).fetchone()["covered"]
                 rows = conn.execute(OPPORTUNITY_SQL, {"ids": ids}).fetchall() if covered else []
                 opportunity = opportunity_components(ids, rows, covered)
+            # 3d. Capacidades del grupo (SCRUM-128): una sola consulta para todo el lote
+            cap_value: dict[int, float] = {}
+            cap_hits: dict[int, list[CapabilityEvidence]] = {}
+            if WEIGHTS["capability_match"] > 0 and ids:
+                qvec_or_none = to_pgvector(vectors[0]) if vectors is not None else None
+                cap_rows = conn.execute(CAPABILITY_SQL, (qvec_or_none, interest, ids)).fetchall()
+                cap_value, cap_hits = capability_components(cap_rows)
 
             # 4. Score ponderado
             scored: list[tuple[float, Components, dict[str, float], dict]] = []
@@ -557,6 +624,7 @@ def rank(
                     completeness=completeness.get(gid) if WEIGHTS["completeness"] > 0 else None,
                     activity=activity.get(gid),
                     opportunity_available=opportunity.get(gid),
+                    capability_match=cap_value.get(gid),
                 )
                 total, contrib = apply_structure(*combine(comp), structure_factor(row.get("group_type")))
                 scored.append((total, comp, contrib, row))
@@ -607,6 +675,7 @@ def rank(
                 evidence=Evidence(
                     interest=interest,
                     lines=lines,
+                    capabilities=cap_hits.get(gid, []),
                     skills=[
                         SkillEvidence(
                             skill=s,

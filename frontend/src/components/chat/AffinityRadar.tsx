@@ -10,7 +10,7 @@ const H = 200;
 const CX = W / 2;
 const CY = H / 2 + 2;
 const R = 64;
-const ORDER: ComponentKey[] = ["semantic", "lexical", "skills", "location", "activity"];
+const ORDER: ComponentKey[] = ["semantic", "lexical", "skills", "location", "activity", "capability_match"];
 const pct = (v: number) => `${Math.round(100 * v)} %`;
 
 function point(i: number, n: number, v: number): [number, number] {

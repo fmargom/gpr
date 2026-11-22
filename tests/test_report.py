@@ -79,7 +79,8 @@ def test_report_charts_match_the_ranking(embedded_db):
         assert sum(g["contributions"].values()) == pytest.approx(g["score"], abs=1e-3)
         # `activity` puede no aplicar (None) a grupos de universidades sin cobertura (SCRUM-110)
         assert set(g["contributions"]) <= {c["key"] for c in aff["components"]}
-        assert {c["key"] for c in aff["components"]} - set(g["contributions"]) <= {"activity"}
+        # `capability_match` no aplica a grupos sin capacidades (SCRUM-128)
+        assert {c["key"] for c in aff["components"]} - set(g["contributions"]) <= {"activity", "capability_match"}
     trade = charts["tradeoff"]
     assert [s["group_id"] for s in trade["series"]] == [a["group_id"] for a in alts]
     keys = [c["key"] for c in trade["criteria"]]

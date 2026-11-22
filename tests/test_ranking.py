@@ -39,18 +39,20 @@ def client_for(database_url, embedder=None) -> TestClient:
 # --- variables y score (sin base de datos) ------------------------------------------------------
 def test_weights_are_documented_and_sum_one():
     assert set(WEIGHTS) == {
-        "semantic", "lexical", "skills", "location", "completeness", "activity", "opportunity_available"
+        "semantic", "lexical", "skills", "location", "completeness", "activity", "opportunity_available",
+        "capability_match",
     }  # fmt: skip
     assert sum(WEIGHTS.values()) == pytest.approx(1.0)
-    assert WEIGHTS["activity"] == pytest.approx(0.0485)  # SCRUM-110: peso prudente (× 0,97 en v5)
-    assert WEIGHTS["opportunity_available"] == pytest.approx(0.03)  # SCRUM-127
+    assert WEIGHTS["activity"] == pytest.approx(0.046075)  # SCRUM-110: peso prudente (× 0,97 en v5, × 0,95 en v6)
+    assert WEIGHTS["opportunity_available"] == pytest.approx(0.0285)  # SCRUM-127 (× 0,95 en v6)
+    assert WEIGHTS["capability_match"] == pytest.approx(0.05)  # SCRUM-128: peso prudente
 
 
 def test_weights_can_be_overridden_by_environment():
     """SCRUM-50: pesos centralizados en RankingWeights, con override por variable de entorno."""
     assert RankingWeights.from_env({}) == RankingWeights() and RankingWeights().version == WEIGHTS_BASE_VERSION
     custom = RankingWeights.from_env({"GPR_RANK_W_SEMANTIC": "0.6", "GPR_RANK_STRUCTURE_FACTOR": "0.9"})
-    assert custom.semantic == 0.6 and custom.lexical == 0.27645 and custom.structure_factor == 0.9
+    assert custom.semantic == 0.6 and custom.lexical == 0.2626275 and custom.structure_factor == 0.9
     assert custom.version.endswith("+custom")
     for bad in ({"GPR_RANK_W_LEXICAL": "-1"}, {"GPR_RANK_W_SKILLS": "abc"}, {"GPR_RANK_STRUCTURE_FACTOR": "1.5"}):
         with pytest.raises(ValueError):
@@ -106,7 +108,7 @@ def test_combine_renormalises_weights_and_contributions_add_up():
     assert score == pytest.approx((0.45 * 1 + 0.30 * 0.5) / 0.75) and sum(contrib.values()) == pytest.approx(score)
     assert set(contrib) == {"semantic", "lexical"}  # sin perfil, skills y ubicación no cuentan
     full, contrib = combine(
-        Components(semantic=1, lexical=1, skills=1, location=1, activity=1, opportunity_available=1)
+        Components(semantic=1, lexical=1, skills=1, location=1, activity=1, opportunity_available=1, capability_match=1)
     )
     assert full == pytest.approx(1.0) and contrib == pytest.approx({k: v for k, v in WEIGHTS.items() if v > 0})
     assert combine(Components()) == (0.0, {})
@@ -295,3 +297,43 @@ def test_opportunity_available_decays_with_deadline():
     # None no penaliza; 0 resta un poco (peso prudente)
     assert combine(Components(semantic=0.8, lexical=0.8, opportunity_available=None))[0] == pytest.approx(0.8)
     assert 0.76 < combine(Components(semantic=0.8, lexical=0.8, opportunity_available=0))[0] < 0.8
+
+
+# --- capacidades (SCRUM-128) ---------------------------------------------------------------------
+def test_capability_components_take_best_match_and_build_evidence():
+    from backend.app.ranking import capability_components
+
+    def row(gid, cid, sim, lex, name="c"):
+        return {"group_id": gid, "capability_id": cid, "name": f"{name}{cid}", "kind": "service",
+                "source_url": "https://x.org", "sim": sim, "lex_rank": lex}  # fmt: skip
+
+    rows = [row(1, 1, 0.80, 0), row(1, 2, 0.90, 0), row(1, 3, 0.70, 0.1), row(2, 4, 0.70, 0), row(3, 5, None, 0)]
+    value, hits = capability_components(rows)
+    assert value[1] == 1.0  # 0,90 ≥ SEM_HIGH: máximo
+    assert value[2] == 0.0 and value[3] == 0.0  # tiene capacidades, ninguna encaja: 0 (no None)
+    assert [c.capability_id for c in hits[1]] == [3, 2, 1]  # primero la léxica, luego por similitud
+    assert hits[1][0].match == "lexical" and hits[1][1].match == "semantic"
+    assert 2 not in hits  # similitud < SEM_LOW: no es evidencia
+    # Sin capacidades la variable no aplica y su peso se reparte
+    score, contrib = combine(Components(semantic=1.0, lexical=1.0, capability_match=None))
+    assert "capability_match" not in contrib and score == pytest.approx(1.0)
+
+
+@pytest.mark.db
+def test_capabilities_are_embedded_and_reach_recommend(embedded_db):
+    with psycopg.connect(embedded_db) as conn:
+        n, with_emb = conn.execute(
+            "SELECT count(*), count(c.embedding) FROM capability c JOIN research_group g ON g.id = c.group_id "
+            "WHERE g.external_id LIKE 'SEED-%'"
+        ).fetchone()
+    assert n == 4 and with_emb == 4  # pipeline.embed también vectoriza las capacidades
+    with client_for(embedded_db, embedder=FakeEmbedder()) as c:
+        body = c.post("/recommend", json={"q": "calidad del agua", "limit": 10}).json()
+    by_name = {r["group_name"]: r for r in body["recommendations"]}
+    water = by_name["Instituto de Ingeniería Hídrica y Ambiental"]
+    assert water["components"]["capability_match"] > 0.5
+    assert water["evidence"]["capabilities"][0]["name"] == "Análisis de calidad de aguas"
+    assert water["evidence"]["capabilities"][0]["source_url"].startswith("https://example.org/seed/")
+    others = [r for r in body["recommendations"] if r["group_name"] != water["group_name"]]
+    assert all(r["components"]["capability_match"] is None for r in others if r["acronym"] != "SICD")
+    assert all("capability_match" not in r["contributions"] for r in others if r["acronym"] != "SICD")
