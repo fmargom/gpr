@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..models import GroupRecord, GroupType, LineRecord
+from ..models import CapabilityRecord, GroupRecord, GroupType, LineRecord
 
 
 def group_type_from_name(name: str) -> GroupType:
@@ -48,4 +48,13 @@ def to_record(code: str, parsed: dict, *, url: str, retrieved_at: datetime) -> G
             for line in parsed["lines"]
         ],
         researchers=[],  # solo hay recuento, no nombres (ver política de nulos)
+        capabilities=[
+            CapabilityRecord(
+                name=_title_case_category(c["name"]),  # muchas patentes vienen en MAYÚSCULAS
+                kind=c["kind"],
+                description=c.get("description"),
+                source_url=c.get("url"),
+            )
+            for c in parsed.get("capabilities", [])
+        ],
     )

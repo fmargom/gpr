@@ -10,6 +10,8 @@
 - **No se recalcula** lo que ya está: cada fila guarda el modelo (`embedding_model`) y el hash del texto
   (`embedding_text_md5`); solo se procesan las filas nuevas, las que han cambiado de texto o las de otro modelo.
 - Las líneas marcadas `empty` (SCRUM-39) no tienen texto útil y se quedan sin embedding.
+- Capacidades (SCRUM-128): un vector por capacidad (nombre + descripción), con el mismo modelo y la misma
+  regla de "solo las nuevas o modificadas".
 """
 
 from __future__ import annotations
@@ -41,6 +43,11 @@ def line_text(name: str, description: str | None, flags: list[str] | None) -> st
     return name
 
 
+def capability_text(name: str, description: str | None) -> str:
+    """Texto que se vectoriza de una capacidad: nombre y, si la hay, descripción (recortada)."""
+    return f"{name}. {description[:1500]}" if description else name
+
+
 def group_text(name: str, acronym: str | None, area: str | None, description: str | None, lines: list[str]) -> str:
     return " ".join(p for p in [name, acronym, area, description, "; ".join(lines)] if p)
 
@@ -59,7 +66,7 @@ def pending(conn: psycopg.Connection, tag: str, force: bool = False) -> dict[str
         "SELECT id, name, acronym, area, description, embedding_model, embedding_text_md5, embedding IS NOT NULL "
         "FROM research_group ORDER BY id"
     ).fetchall()
-    out: dict[str, list[tuple[int, str | None]]] = {"research_line": [], "research_group": []}
+    out: dict[str, list[tuple[int, str | None]]] = {"research_line": [], "research_group": [], "capability": []}
     names_by_group: dict[int, list[str]] = {}
     for id_, group_id, name, desc, flags, model, md5, has in lines:
         text = line_text(name, desc, flags)
@@ -74,6 +81,14 @@ def pending(conn: psycopg.Connection, tag: str, force: bool = False) -> dict[str
         text = group_text(name, acronym, area, desc, names_by_group.get(id_, []))
         if force or not has or model != tag or md5 != _md5(text):
             out["research_group"].append((id_, text))
+    caps = conn.execute(
+        "SELECT id, name, description, embedding_model, embedding_text_md5, embedding IS NOT NULL "
+        "FROM capability ORDER BY id"
+    ).fetchall()
+    for id_, name, desc, model, md5, has in caps:
+        text = capability_text(name, desc)
+        if force or not has or model != tag or md5 != _md5(text):
+            out["capability"].append((id_, text))
     return out
 
 

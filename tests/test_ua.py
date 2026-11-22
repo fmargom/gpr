@@ -60,3 +60,15 @@ def test_mapper():
     assert rec.external_id == "607"
     assert len(rec.lines) == 2
     assert len(rec.researchers) == 17
+
+
+def test_services_become_capabilities():
+    """SCRUM-128: "Servicios que ofrecen" -> una capacidad `service` por viñeta; sin encabezados en mayúsculas."""
+    caps = parser.parse_group_page(fixture("ua/grupo_607.html"))["capabilities"]
+    assert len(caps) == 5 and {c["kind"] for c in caps} == {"service"}
+    assert caps[0]["name"].startswith("Desarrollo de modelos óptico-geométricos")
+    assert not any(c["name"].isupper() or "PERCEPCIÓN VISUAL" in c["name"] for c in caps)
+    assert all(len(c["name"]) <= 201 for c in caps)
+    caps431 = parser.parse_group_page(fixture("ua/grupo_431.html"))["capabilities"]
+    assert len(caps431) == 4 and caps431[0]["name"].startswith("Soluciones para la gestión")
+    assert parser.split_services(None) == [] and parser.split_services("Sin datos") == []

@@ -48,3 +48,7 @@ Cada grupo, centro o instituto es un término de la taxonomía `donde`:
 ## Volumen (medido el 2026-11-21)
 
 265 entidades (≈241 grupos, 19 centros, 5 institutos), 1450 líneas, 235 responsables. Son 3 peticiones (más robots.txt).
+
+## Capacidades (SCRUM-128)
+
+No revisado en SCRUM-128: el conector no extrae capacidades. `capability_match` es `null` para la UPM.

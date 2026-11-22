@@ -61,6 +61,11 @@ def test_build_dataset_cleans_and_counts(dataset):
     with (out / "researchers.csv").open(encoding="utf-8") as fh:
         names = {r["full_name"] for r in csv.DictReader(fh)}
     assert "Girbes Juan, Vicent" in names  # mayúsculas normalizadas
+    # SCRUM-128: las capacidades de UV (Objectius CT) heredan la URL de la ficha del grupo
+    with (out / "capabilities.csv").open(encoding="utf-8") as fh:
+        caps = list(csv.DictReader(fh))
+    assert manifest["counts"]["capabilities"] == len(caps) == 4
+    assert {c["university_code"] for c in caps} == {"UV"} and all("GrupsInves" in c["source_url"] for c in caps)
 
 
 @pytest.mark.db
@@ -72,6 +77,7 @@ def test_load_is_idempotent(seeded_db, dataset):
     assert first == second  # 2ª ejecución: mismos totales, sin duplicados
     assert first["groups"]["en_dataset"] == 3
     assert first["lines"]["en_dataset"] == manifest["counts"]["lines"]
+    assert first["capabilities"]["en_dataset"] == 4
     with psycopg.connect(seeded_db) as conn:
         ror, city = conn.execute("SELECT ror_id, city FROM university WHERE code = 'UC3M'").fetchone()
         director = conn.execute(
@@ -185,3 +191,21 @@ def test_load_marks_missing_groups_inactive(seeded_db, dataset):
     assert rows == {"GONE-126": False, "KEEP-126": True}
     assert loaded == (True, True)
     assert report["groups"]["inactivos_en_bd"] >= 1
+
+
+@pytest.mark.db
+def test_load_replaces_capabilities_no_longer_published(seeded_db, dataset):
+    """SCRUM-128: una capacidad que la fuente deja de publicar desaparece del grupo al recargar."""
+    out, _ = dataset
+    with psycopg.connect(seeded_db) as conn:
+        load(conn, out)
+        rows = (out / "capabilities.csv").read_text(encoding="utf-8").splitlines()
+        (out / "capabilities.csv").write_text("\n".join(rows[:-1]) + "\n", encoding="utf-8")
+        load(conn, out)
+        n = conn.execute(
+            "SELECT count(*) FROM capability c JOIN research_group g ON g.id = c.group_id "
+            "WHERE g.external_id = '1286263401233'"
+        ).fetchone()[0]
+        seed = conn.execute("SELECT count(*) FROM capability c JOIN research_group g ON g.id = c.group_id "
+                            "WHERE g.external_id LIKE 'SEED-%'").fetchone()[0]  # fmt: skip
+    assert n == 3 and seed == 4  # los grupos que no vienen en el dataset no se tocan
