@@ -111,8 +111,8 @@ STAGES: list[Stage] = [
         lambda a: [_py("pipeline.scrape", "--date", a.date, "--only", c) for c in a.connectors],
         per_source=True,
     ),
-    Stage("quality", lambda a: [_py("pipeline.quality", "--date", a.date)]),
     Stage("dataset", lambda a: [_py("pipeline.build_dataset", "--date", a.date)], critical=True),
+    Stage("quality", lambda a: [_py("pipeline.quality", "--date", a.date)]),
     Stage("units", lambda a: [_py("pipeline.units")]),  # SCRUM-137: organigramas -> data/units/*.csv
     Stage("load", lambda a: [_py("pipeline.load", "--date", a.date, *_db(a))], critical=True, needs_db=True),
     Stage(
@@ -157,7 +157,15 @@ STAGE_NAMES = [s.name for s in STAGES]
 
 
 def subprocess_runner(cmd: list[str]) -> tuple[int, str]:
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    proc = subprocess.run(
+        cmd,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"},
+    )
     sys.stdout.write(proc.stdout)
     sys.stderr.write(proc.stderr)
     tail = "\n".join((proc.stdout + proc.stderr).strip().splitlines()[-5:])
