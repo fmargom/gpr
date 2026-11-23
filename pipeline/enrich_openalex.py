@@ -32,6 +32,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 import time
 import unicodedata
 from collections import defaultdict
@@ -175,18 +176,40 @@ class OpenAlex:
         if key := os.environ.get("OPENALEX_API_KEY"):
             self.params["api_key"] = key
         self.requests = 0
+        # Caché en disco: si se agota el presupuesto diario, al relanzar no se repiten consultas ya hechas.
+        self.cache: sqlite3.Connection | None = None
+        if cache_path := os.environ.get("OPENALEX_CACHE", "data/cache/openalex.sqlite"):
+            if cache_path != "off" and client is None:
+                Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
+                self.cache = sqlite3.connect(cache_path)
+                self.cache.execute("CREATE TABLE IF NOT EXISTS resp (k TEXT PRIMARY KEY, v TEXT)")
 
     def get(self, path: str, **params) -> dict:
+        key = path + "?" + json.dumps(params, sort_keys=True)
+        if self.cache is not None:
+            row = self.cache.execute("SELECT v FROM resp WHERE k = ?", (key,)).fetchone()
+            if row:
+                return json.loads(row[0])
+        data = self._fetch(path, **params)
+        if self.cache is not None:
+            self.cache.execute("INSERT OR REPLACE INTO resp VALUES (?, ?)", (key, json.dumps(data)))
+            self.cache.commit()
+        return data
+
+    def _fetch(self, path: str, **params) -> dict:
         for attempt in range(self.retries + 1):
             time.sleep(self.delay)
             self.requests += 1
-            r = self.client.get(f"{API}{path}", params={**params, **self.params})
+            try:
+                r = self.client.get(f"{API}{path}", params={**params, **self.params})
+            except httpx.TransportError:  # cortes de red puntuales: reintentar
+                time.sleep(min(60, 2 ** (attempt + 1)))
+                continue
             if r.status_code == 429 or r.status_code >= 500:
                 time.sleep(min(60, 2 ** (attempt + 1)))
                 continue
             r.raise_for_status()
             return r.json()
-        r.raise_for_status()
         raise RuntimeError(f"OpenAlex sin respuesta tras {self.retries} reintentos: {path}")
 
 
@@ -206,15 +229,38 @@ def match_researcher(oa: OpenAlex, r: dict, ror: str) -> AuthorMatch | None:
             return AuthorMatch(**base, openalex_author_id=short_id(a["id"]), method="orcid",
                                display_name=a["display_name"], works_count=a.get("works_count") or 0)  # fmt: skip
     parts = split_name(r["normalized_name"])
-    query = f"{parts[1][0]} {parts[0][0]}" if parts else r["normalized_name"].replace(",", " ")
-    data = oa.get(
-        "/authors",
-        search=query,
-        filter=f"affiliations.institution.ror:{ror}",
-        select="id,display_name,display_name_alternatives,works_count",
-        per_page="25",
-    )
-    return pick_author(r, data.get("results", []), base)
+    key = parts[0][0] if parts else _norm(r["normalized_name"]).replace(",", " ").split()[0]
+    return pick_author(r, institution_index(oa, ror).get(key, []), base)
+
+
+_INDEX: dict[tuple[int, str], dict[str, list[dict]]] = {}
+
+
+def institution_index(oa: OpenAlex, ror: str) -> dict[str, list[dict]]:
+    """Todos los autores de la institución (listado paginado a 0,0001 $/página de 200, frente a 0,001 $ por
+    búsqueda), indexados por cada token de sus nombres para casar localmente sin una búsqueda por investigador."""
+    ck = (id(oa), ror)
+    if ck in _INDEX:
+        return _INDEX[ck]
+    index: dict[str, list[dict]] = defaultdict(list)
+    cursor = "*"
+    while cursor:
+        data = oa.get(
+            "/authors",
+            filter=f"affiliations.institution.ror:{ror}",
+            select="id,display_name,display_name_alternatives,works_count",
+            per_page="200",
+            cursor=cursor,
+        )
+        for a in data.get("results", []):
+            tokens = set()
+            for n in [a["display_name"], *(a.get("display_name_alternatives") or [])]:
+                tokens.update(t for t in _norm(n).replace(",", " ").split() if len(t) > 1)
+            for t in tokens:
+                index[t].append(a)
+        cursor = (data.get("meta") or {}).get("next_cursor") if data.get("results") else None
+    _INDEX[ck] = index
+    return index
 
 
 def pick_author(r: dict, results: list[dict], base: dict | None = None) -> AuthorMatch | None:
