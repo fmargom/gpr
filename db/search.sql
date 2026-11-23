@@ -13,6 +13,8 @@
 --   prefijo (:*) en palabras de 4+ letras ("material" encuentra "materiales").
 -- * Score = rank del grupo + 0.8 x mejor rank de línea + 0.02 x nº líneas que casan (máx. 10).
 --   Pesos de campo (search_tsv): A = nombre/acrónimo, B = descripción, C = área/categoría.
+--   SCRUM-136: las keywords de la línea (keywords_tsv, peso B) también casan y puntúan; evidencia `line.keywords`
+--   y, en cada línea de matched_lines, `keywords` = las que coinciden con la consulta.
 -- * Filtros por universidad (códigos), ciudad y tipo de grupo (SCRUM-64), combinables con la búsqueda
 --   semántica (search_semantic, que usa los mismos filtros).
 -- =============================================================================
@@ -102,12 +104,14 @@ AS $$
   ),
   line_hits AS (
     SELECT l.group_id, l.id, l.name,
-           ts_rank(l.search_tsv, query.tsq) AS rank,
+           ts_rank(l.search_tsv || coalesce(l.keywords_tsv, ''::tsvector), query.tsq) AS rank,
            to_tsvector('simple', public.f_unaccent(l.name)) @@ query.tsq AS in_name,
-           to_tsvector('simple', public.f_unaccent(coalesce(l.description, ''))) @@ query.tsq AS in_desc
+           to_tsvector('simple', public.f_unaccent(coalesce(l.description, ''))) @@ query.tsq AS in_desc,
+           ARRAY(SELECT k FROM unnest(l.keywords) k
+                  WHERE to_tsvector('simple', public.f_unaccent(k)) @@ query.tsq) AS kws
     FROM research_line l, query
     WHERE query.tsq IS NOT NULL
-      AND l.search_tsv @@ query.tsq
+      AND (l.search_tsv @@ query.tsq OR l.keywords_tsv @@ query.tsq)
       AND l.group_id IN (SELECT group_id FROM allowed)
   ),
   line_agg AS (
@@ -116,10 +120,10 @@ AS $$
            count(*) AS n_lines,
            bool_or(in_name) AS any_line_name,
            bool_or(in_desc) AS any_line_desc,
-           (jsonb_agg(jsonb_build_object('line_id', id, 'name', name, 'score', round(rank::numeric, 4))
-                      ORDER BY rank DESC) -> 0) AS top1,
+           bool_or(cardinality(kws) > 0) AS any_line_kw,
            jsonb_path_query_array(
-             jsonb_agg(jsonb_build_object('line_id', id, 'name', name, 'score', round(rank::numeric, 4))
+             jsonb_agg(jsonb_build_object('line_id', id, 'name', name, 'score', round(rank::numeric, 4),
+                                          'keywords', to_jsonb(kws))
                        ORDER BY rank DESC), '$[0 to 2]') AS top_lines
     FROM line_hits GROUP BY group_id
   ),
@@ -136,7 +140,8 @@ AS $$
              + 0.02 * least(coalesce(la.n_lines, 0), 10))::real AS score,
            la.top_lines,
            coalesce(la.any_line_name, false) AS any_line_name,
-           coalesce(la.any_line_desc, false) AS any_line_desc
+           coalesce(la.any_line_desc, false) AS any_line_desc,
+           coalesce(la.any_line_kw, false) AS any_line_kw
     FROM group_hits gh FULL JOIN line_agg la ON la.group_id = gh.group_id
   )
   SELECT g.id, g.name, g.acronym, g.group_type, u.code, u.name, u.city, g.official_url, s.score,
@@ -148,7 +153,8 @@ AS $$
            CASE WHEN to_tsvector('simple', public.f_unaccent(coalesce(g.area, '')))
                      @@ (SELECT tsq FROM query) THEN 'group.area' END,
            CASE WHEN s.any_line_name THEN 'line.name' END,
-           CASE WHEN s.any_line_desc THEN 'line.description' END
+           CASE WHEN s.any_line_desc THEN 'line.description' END,
+           CASE WHEN s.any_line_kw THEN 'line.keywords' END
          ], NULL) AS matched_fields,
          coalesce(s.top_lines, '[]'::jsonb) AS matched_lines,
          count(*) OVER () AS total_count
@@ -255,8 +261,9 @@ AS $$
   ),
   -- Coincidencias por (línea, concepto) y por (grupo, concepto)
   line_c AS (
-    SELECT l.group_id, l.id AS line_id, l.name, v.ord, ts_rank(l.search_tsv, v.tsq) AS rank
-    FROM research_line l JOIN valid v ON l.search_tsv @@ v.tsq
+    SELECT l.group_id, l.id AS line_id, l.name, v.ord,
+           ts_rank(l.search_tsv || coalesce(l.keywords_tsv, ''::tsvector), v.tsq) AS rank
+    FROM research_line l JOIN valid v ON (l.search_tsv @@ v.tsq OR l.keywords_tsv @@ v.tsq)
     WHERE l.group_id IN (SELECT group_id FROM allowed)
   ),
   group_c AS (
@@ -285,13 +292,24 @@ AS $$
            (pc.group_id IN (SELECT group_id FROM cooc)) AS co
     FROM per_concept pc GROUP BY pc.group_id
   ),
+  -- SCRUM-136: keywords de cada línea candidata que casan con algún concepto
+  line_kw AS (
+    SELECT pl.line_id,
+           ARRAY(SELECT k FROM research_line rl, unnest(rl.keywords) k
+                  WHERE rl.id = pl.line_id
+                    AND to_tsvector('simple', public.f_unaccent(k)) @@ (SELECT tsq FROM any_q)) AS kws
+    FROM per_line pl
+  ),
   evidence AS (
-    SELECT group_id,
+    SELECT pl.group_id,
            jsonb_path_query_array(
-             jsonb_agg(jsonb_build_object('line_id', line_id, 'name', name, 'score', round(rank::numeric, 4))
-                       ORDER BY k DESC, rank DESC), '$[0 to 2]') AS top_lines,
-           bool_or(true) AS any_line
-    FROM per_line GROUP BY group_id
+             jsonb_agg(jsonb_build_object('line_id', pl.line_id, 'name', pl.name, 'score', round(pl.rank::numeric, 4),
+                                          'keywords', to_jsonb(lk.kws))
+                       ORDER BY pl.k DESC, pl.rank DESC), '$[0 to 2]') AS top_lines,
+           bool_or(true) AS any_line,
+           bool_or(cardinality(lk.kws) > 0) AS any_kw
+    FROM per_line pl JOIN line_kw lk ON lk.line_id = pl.line_id
+    GROUP BY pl.group_id
   )
   SELECT g.id, g.name, g.acronym, g.group_type, u.code, u.name, u.city, g.official_url,
          (s.covered + CASE WHEN s.co THEN 0.5 ELSE 0 END + 0.49 * s.strength / (1 + s.strength))::real,
@@ -303,7 +321,8 @@ AS $$
                      @@ (SELECT tsq FROM any_q) THEN 'group.description' END,
            CASE WHEN to_tsvector('simple', public.f_unaccent(coalesce(g.area, '')))
                      @@ (SELECT tsq FROM any_q) THEN 'group.area' END,
-           CASE WHEN e.any_line THEN 'line.name' END
+           CASE WHEN e.any_line THEN 'line.name' END,
+           CASE WHEN e.any_kw THEN 'line.keywords' END
          ], NULL),
          coalesce(e.top_lines, '[]'::jsonb),
          count(*) OVER ()

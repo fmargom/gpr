@@ -5,7 +5,8 @@ Tres modos (`mode`):
 - `semantic` (SCRUM-45): similitud coseno entre el embedding de la consulta y los de líneas y grupos.
 - `hybrid`: el recomendador sin perfil (semántica + léxica ponderadas, backend/app/ranking.py).
 
-Filtros de servidor (SCRUM-127) además de universidad, ciudad y tipo: `area`, `sdg` y `active`. Se aplican sobre una
+Filtros de servidor (SCRUM-127) además de universidad, ciudad y tipo: `area`, `sdg`, `active` y `unit_id` (SCRUM-136).
+Se aplican sobre una
 ventana de candidatos (FILTER_WINDOW) de la búsqueda base, así que `total` cuenta los que pasan el filtro dentro
 de esa ventana. Cada resultado trae área, vigencia, ODS dominante y recuentos (para el explorador).
 
@@ -42,7 +43,7 @@ UniversityCode = Annotated[str, AfterValidator(_university_code)]
 GroupType = Literal["group", "institute", "department", "centre", "other"]
 SearchMode = Literal["lexical", "semantic", "hybrid"]
 MatchedField = Literal[
-    "group.name", "group.description", "group.area", "line.name", "line.description", "semantic"
+    "group.name", "group.description", "group.area", "line.name", "line.description", "line.keywords", "semantic"
 ]  # fmt: skip
 
 # En modo semántico solo se listan los grupos con similitud apreciable (coseno ≥ 0,80 ≈ 20 % de la escala 0–1)
@@ -56,6 +57,7 @@ class MatchedLine(BaseModel):
     name: str
     score: float
     match: Literal["lexical", "semantic"] = "lexical"
+    keywords: list[str] = Field(default_factory=list, description="Palabras clave de la línea que casan (SCRUM-136)")
 
 
 class SearchResult(BaseModel):
@@ -80,6 +82,9 @@ class SearchResult(BaseModel):
     n_researchers: int | None = None
     n_publications: int | None = None
     n_projects: int | None = None
+    unit_id: int | None = Field(default=None, description="Unidad organizativa (SCRUM-136)")
+    unit_name: str | None = None
+    parent_unit_name: str | None = Field(default=None, description="Unidad de la que depende la unidad del grupo")
 
 
 class SearchResponse(BaseModel):
@@ -176,6 +181,9 @@ def search(
         list[Annotated[int, Field(ge=1, le=17)]] | None, Query(description="Filtrar por ODS de alguna línea")
     ] = None,
     active: Annotated[bool | None, Query(description="true: solo vigentes; false: solo en reposo")] = None,
+    unit_id: Annotated[
+        list[Annotated[int, Field(ge=1)]] | None, Query(description="Filtrar por unidad organizativa (SCRUM-136)")
+    ] = None,
     mode: Annotated[SearchMode, Query(description="lexical (palabras), semantic (significado) o hybrid")] = "lexical",
     limit: Annotated[int, Query(ge=1, le=50)] = 10,
     offset: Annotated[int, Query(ge=0, le=1000)] = 0,
@@ -184,7 +192,7 @@ def search(
     pool = request.app.state.pool
     embedder = request.app.state.embeddings.get() if mode != "lexical" else None
     filters = {"universities": university, "cities": city, "group_types": group_type}
-    extra_where, extra_params = filter_sql(areas=area, sdgs=sdg, active=active)
+    extra_where, extra_params = filter_sql(areas=area, sdgs=sdg, active=active, unit_ids=unit_id)
     # Con filtros extra se pide una ventana de candidatos y se pagina tras filtrar.
     window = {"limit": FILTER_WINDOW, "offset": 0} if extra_where else {"limit": limit, "offset": offset}
 

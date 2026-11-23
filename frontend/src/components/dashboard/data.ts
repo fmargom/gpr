@@ -3,8 +3,9 @@
  * dormido o Supabase no está configurado devuelven `null` / `[]` y la página muestra el hueco con un aviso.
  */
 import { apiBaseUrl } from "@/lib/api";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
-import type { OpportunitiesResponse, Opportunity, UniversityStats, UniversitySummary } from "@/types/domain";
+import type { OpportunitiesResponse, Opportunity, OrgUnit, UniversityStats, UniversitySummary } from "@/types/domain";
 import type { GroupSpecimen } from "./types";
 
 const TIMEOUT_MS = 25_000;
@@ -82,3 +83,31 @@ type RawGroupRow = {
   research_line: { count: number }[] | null;
   group_researcher: { count: number }[] | null;
 };
+
+/**
+ * SCRUM-136: unidades organizativas de la universidad con su nº de grupos. Primero la API
+ * (GET /universities/{code}/units); si no responde o es anterior, lectura directa de Supabase. `[]` si aún no hay
+ * unidades cargadas o si todo falla (la sección se oculta).
+ */
+export async function fetchUniversityUnits(code: string): Promise<OrgUnit[]> {
+  const fromApi = await getJson<OrgUnit[]>(`/universities/${encodeURIComponent(code)}/units`);
+  if (fromApi) return fromApi;
+  try {
+    const sb = getSupabase() as unknown as SupabaseClient;
+    const { data, error } = await sb
+      .from("organizational_unit")
+      .select("id, name, type, parent_unit_id, university!inner(code), research_group(count)")
+      .eq("university.code", code.toUpperCase());
+    if (error || !data) return [];
+    type Row = Omit<OrgUnit, "groups"> & { research_group: { count: number }[] | null };
+    return (data as unknown as Row[]).map((u) => ({
+      id: u.id,
+      name: u.name,
+      type: u.type,
+      parent_unit_id: u.parent_unit_id,
+      groups: u.research_group?.[0]?.count ?? 0,
+    }));
+  } catch {
+    return [];
+  }
+}

@@ -184,6 +184,7 @@ class LineEvidence(BaseModel):
     name: str
     score: float
     match: Literal["lexical", "semantic"] = "lexical"
+    keywords: list[str] = Field(default_factory=list, description="Palabras clave de la línea que casan (SCRUM-136)")
 
 
 class SkillEvidence(BaseModel):

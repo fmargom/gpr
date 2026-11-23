@@ -401,6 +401,34 @@ CREATE INDEX IF NOT EXISTS research_group_unit_idx ON research_group (unit_id);
 -- Palabras clave de cada línea (máx. 8, calculadas en pipeline.keywords)
 ALTER TABLE research_line ADD COLUMN IF NOT EXISTS keywords text[] NOT NULL DEFAULT '{}';
 
+-- SCRUM-136: las keywords cuentan en la búsqueda léxica con peso B (A mejoraba MRR/nDCG pero bajaba P@5 del
+-- benchmark; B lo deja igual: docs/modelo-datos/modelo-datos.md). No se recrea la columna generada search_tsv
+-- (reescribe la tabla con bloqueo exclusivo): se añade keywords_tsv, mantenida por un trigger cuando cambian las
+-- keywords, con su propio índice GIN. Las funciones de db/search.sql buscan en search_tsv OR keywords_tsv y
+-- puntúan sobre search_tsv || keywords_tsv. Aditivo e idempotente (el relleno solo toca filas desfasadas).
+ALTER TABLE research_line ADD COLUMN IF NOT EXISTS keywords_tsv tsvector;
+CREATE OR REPLACE FUNCTION public.gpr_keywords_tsv(kw text[]) RETURNS tsvector
+LANGUAGE sql IMMUTABLE PARALLEL SAFE
+SET search_path = public, extensions
+AS $$
+  SELECT setweight(to_tsvector('simple', public.f_unaccent(array_to_string(coalesce(kw, '{}'::text[]), ' '))), 'B')
+$$;
+CREATE OR REPLACE FUNCTION public.research_line_set_keywords_tsv() RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public, extensions
+AS $$
+BEGIN
+    NEW.keywords_tsv := public.gpr_keywords_tsv(NEW.keywords);
+    RETURN NEW;
+END
+$$;
+DROP TRIGGER IF EXISTS research_line_keywords_tsv ON research_line;
+CREATE TRIGGER research_line_keywords_tsv BEFORE INSERT OR UPDATE OF keywords ON research_line
+    FOR EACH ROW EXECUTE FUNCTION public.research_line_set_keywords_tsv();
+UPDATE research_line SET keywords_tsv = public.gpr_keywords_tsv(keywords)
+    WHERE keywords_tsv IS DISTINCT FROM public.gpr_keywords_tsv(keywords);
+CREATE INDEX IF NOT EXISTS research_line_keywords_tsv_idx ON research_line USING gin (keywords_tsv);
+
 -- Financiador del proyecto ('European Commission', 'Agencia Estatal de Investigación', ...)
 ALTER TABLE project ADD COLUMN IF NOT EXISTS funder text;
 UPDATE project SET funder = 'European Commission (' || coalesce(programme, '?') || ')'

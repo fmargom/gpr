@@ -166,3 +166,31 @@ def university_stats(code: str, request: Request) -> UniversityStats:
     """KPIs y distribuciones de una universidad (404 si no existe)."""
     with get_pool(request).connection() as conn:
         return fetch_stats(conn, code)
+
+
+# --- Unidades organizativas (SCRUM-136) --------------------------------------------------------------------------
+class OrgUnit(BaseModel):
+    id: int
+    name: str
+    type: str = Field(description="faculty, school, department, institute, centre u other")
+    parent_unit_id: int | None = None
+    groups: int = Field(ge=0, description="Grupos activos y no duplicados asignados directamente a la unidad")
+
+
+@router.get("/universities/{code}/units", response_model=list[OrgUnit])
+def university_units(code: str, request: Request) -> list[OrgUnit]:
+    """Unidades organizativas de una universidad (facultades, escuelas, departamentos, institutos…) con su nº de
+    grupos y su unidad padre. Lista vacía si aún no se han cargado; 404 si la universidad no existe."""
+    with get_pool(request).connection() as conn:
+        uni = conn.execute("SELECT id FROM university WHERE code = upper(%s)", (code,)).fetchone()
+        if uni is None:
+            raise HTTPException(status_code=404, detail=f"Universidad {code!r} no encontrada")
+        rows = conn.execute(
+            f"""
+            SELECT ou.id, ou.name, ou.type, ou.parent_unit_id,
+                   (SELECT count(*) FROM research_group g WHERE g.unit_id = ou.id AND {ACTIVE}) AS groups
+            FROM organizational_unit ou WHERE ou.university_id = %s ORDER BY ou.name, ou.id
+            """,
+            (uni["id"],),
+        ).fetchall()
+    return [OrgUnit(**r) for r in rows]

@@ -5,7 +5,19 @@
  */
 import type { GroupProjectItem, GroupPublicationItem, GroupSpecimenSummary, MemberRole } from "@/types/domain";
 import { apiBaseUrl } from "./api";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "./supabase";
+
+/**
+ * SCRUM-136: cliente sin tipos para las columnas y tablas nuevas (keywords, funder, organizational_unit) que aún no
+ * están en types/supabase.ts. Las lecturas que lo usan toleran que la columna no exista (devuelven vacío).
+ */
+function untyped(): SupabaseClient {
+  return getSupabase() as unknown as SupabaseClient;
+}
+
+/** Unidad organizativa del grupo y, si se conoce, la unidad de la que depende (SCRUM-136). */
+export type GroupUnit = { name: string; type: string; parent: { name: string; type: string } | null };
 
 export const GROUP_DETAIL_SELECT = `
   id, name, acronym, group_type, description, area, parent_unit, website, language,
@@ -119,6 +131,19 @@ export async function getGroupPublications(id: number, limit = 6): Promise<{ ite
 /** Proyectos relacionados (CORDIS). Vacío si aún no están cargados o si falla la consulta. */
 export async function getGroupProjects(id: number, limit = 8): Promise<GroupProjectItem[]> {
   try {
+    // SCRUM-136: con `funder`; si la columna aún no existe, se repite sin ella.
+    const first = await untyped()
+      .from("group_project")
+      .select("role, project ( id, title, acronym, programme, funder, start_date, end_date, url, source )")
+      .eq("group_id", id)
+      .limit(40);
+    if (!first.error && first.data) {
+      return (first.data as unknown as { role: string; project: Omit<GroupProjectItem, "role"> | null }[])
+        .filter((r) => r.project !== null)
+        .map((r) => ({ ...r.project!, role: r.role }))
+        .sort((a, b) => (b.start_date ?? "").localeCompare(a.start_date ?? ""))
+        .slice(0, limit);
+    }
     const { data, error } = await getSupabase()
       .from("group_project")
       .select("role, project ( id, title, acronym, programme, start_date, end_date, url, source )")
@@ -148,6 +173,42 @@ export async function getLineSdgs(groupId: number): Promise<Map<number, number[]
   return out;
 }
 
+/** SCRUM-136: keywords de cada línea del grupo. Vacío si la columna aún no existe o si falla la consulta. */
+export async function getLineKeywords(groupId: number): Promise<Map<number, string[]>> {
+  const out = new Map<number, string[]>();
+  try {
+    const { data, error } = await untyped().from("research_line").select("id, keywords").eq("group_id", groupId);
+    if (error || !data) return out;
+    for (const l of data as { id: number; keywords: string[] | null }[]) out.set(l.id, l.keywords ?? []);
+  } catch {
+    // Sin keywords: la ficha no muestra etiquetas.
+  }
+  return out;
+}
+
+/** SCRUM-136: unidad organizativa del grupo (y su padre). `null` si no tiene o si aún no está cargada. */
+export async function getGroupUnit(groupId: number): Promise<GroupUnit | null> {
+  try {
+    const sb = untyped();
+    const g = await sb.from("research_group").select("unit_id").eq("id", groupId).maybeSingle();
+    const unitId = (g.data as { unit_id: number | null } | null)?.unit_id;
+    if (g.error || !unitId) return null;
+    type Row = { id: number; name: string; type: string; parent_unit_id: number | null };
+    const u = await sb.from("organizational_unit").select("id, name, type, parent_unit_id").eq("id", unitId).maybeSingle();
+    const unit = u.data as Row | null;
+    if (u.error || !unit) return null;
+    let parent: GroupUnit["parent"] = null;
+    if (unit.parent_unit_id) {
+      const p = await sb.from("organizational_unit").select("id, name, type").eq("id", unit.parent_unit_id).maybeSingle();
+      const row = p.data as Row | null;
+      if (!p.error && row) parent = { name: row.name, type: row.type };
+    }
+    return { name: unit.name, type: unit.type, parent };
+  } catch {
+    return null;
+  }
+}
+
 /** Respuesta de GET /groups/{id} (backend/app/groups.py, SCRUM-127). */
 type ApiGroupDetail = {
   id: number;
@@ -163,6 +224,14 @@ type ApiGroupDetail = {
   source_url: string;
   retrieved_at: string;
   active: boolean;
+  /** SCRUM-136 (ausente en backends anteriores). */
+  unit?: {
+    id: number;
+    name: string;
+    type: string;
+    parent_unit_id: number | null;
+    parent?: { id: number; name: string; type: string } | null;
+  } | null;
   university: { code: string; name: string; short_name: string | null; city: string; website: string | null };
   lines: {
     id: number;
@@ -171,6 +240,7 @@ type ApiGroupDetail = {
     category: string | null;
     language: string | null;
     sdg: number[];
+    keywords?: string[];
   }[];
   researchers: {
     id: number;
@@ -191,6 +261,10 @@ export type GroupBundle = {
   publications: { items: GroupPublicationItem[]; total: number };
   projects: GroupProjectItem[];
   lineSdgs: Map<number, number[]>;
+  /** SCRUM-136: palabras clave por línea (vacío si no hay). */
+  lineKeywords: Map<number, string[]>;
+  /** SCRUM-136: unidad organizativa (null si no tiene o no está cargada). */
+  unit: GroupUnit | null;
   /** Aviso de precisión de CORDIS que da la API (null si los datos vienen de Supabase). */
   projectsNote: string | null;
 };
@@ -238,6 +312,14 @@ export async function getGroupFromApi(id: number, timeoutMs = 8000): Promise<Gro
       publications: { items: g.publications.slice(0, 6), total: g.n_publications },
       projects: g.projects.slice(0, 8),
       lineSdgs: new Map(g.lines.map((l) => [l.id, l.sdg ?? []])),
+      lineKeywords: new Map(g.lines.map((l) => [l.id, l.keywords ?? []])),
+      unit: g.unit
+        ? {
+            name: g.unit.name,
+            type: g.unit.type,
+            parent: g.unit.parent ? { name: g.unit.parent.name, type: g.unit.parent.type } : null,
+          }
+        : null,
       projectsNote: g.projects_note,
     };
   } catch {
@@ -251,10 +333,12 @@ export async function getGroupBundle(id: number): Promise<GroupBundle | null> {
   if (fromApi !== undefined) return fromApi;
   const group = await getGroupDetail(id);
   if (!group) return null;
-  const [publications, projects, lineSdgs] = await Promise.all([
+  const [publications, projects, lineSdgs, lineKeywords, unit] = await Promise.all([
     getGroupPublications(id),
     getGroupProjects(id),
     getLineSdgs(id),
+    getLineKeywords(id),
+    getGroupUnit(id),
   ]);
-  return { group, publications, projects, lineSdgs, projectsNote: null };
+  return { group, publications, projects, lineSdgs, lineKeywords, unit, projectsNote: null };
 }

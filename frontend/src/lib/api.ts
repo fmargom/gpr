@@ -11,6 +11,7 @@ export type MatchedField =
   | "group.area"
   | "line.name"
   | "line.description"
+  | "line.keywords"
   | "semantic";
 
 /** Modo de búsqueda de GET /search (SCRUM-45). El backend degrada a "lexical" si no hay embeddings. */
@@ -21,6 +22,8 @@ export interface MatchedLine {
   name: string;
   score: number;
   match?: "lexical" | "semantic";
+  /** SCRUM-136: palabras clave de la línea que casan con la consulta. */
+  keywords?: string[];
 }
 
 /** SCRUM-127: datos del grupo que /search añade a cada resultado (ausentes en backends anteriores). */
@@ -33,6 +36,10 @@ export interface SearchFacts {
   n_researchers?: number | null;
   n_publications?: number | null;
   n_projects?: number | null;
+  /** SCRUM-136: unidad organizativa del grupo y la unidad de la que depende. */
+  unit_id?: number | null;
+  unit_name?: string | null;
+  parent_unit_name?: string | null;
 }
 
 export interface SearchResult extends SearchFacts {
@@ -67,6 +74,8 @@ export interface SearchParams {
   area?: string[];
   sdg?: number[];
   active?: boolean;
+  /** SCRUM-136: unidad organizativa (organizational_unit.id). */
+  unitId?: number[];
   mode?: SearchMode;
   limit?: number;
   offset?: number;
@@ -122,6 +131,7 @@ export function buildSearchQuery(p: SearchParams): URLSearchParams {
   p.groupType?.forEach((t) => qs.append("group_type", t));
   p.area?.forEach((a) => qs.append("area", a));
   p.sdg?.forEach((s) => qs.append("sdg", String(s)));
+  p.unitId?.forEach((u) => qs.append("unit_id", String(u)));
   if (p.active !== undefined) qs.set("active", String(p.active));
   if (p.mode) qs.set("mode", p.mode);
   if (p.limit) qs.set("limit", String(p.limit));

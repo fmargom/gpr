@@ -35,8 +35,50 @@ export const MATCHED_FIELD_LABEL: Record<string, string> = {
   "group.area": "área",
   "line.name": "líneas de investigación",
   "line.description": "descripción de líneas",
+  "line.keywords": "palabra clave",
   semantic: "significado (búsqueda semántica)",
 };
+
+/** SCRUM-136: tipos de unidad organizativa (organizational_unit.type). */
+export const UNIT_TYPE_LABEL: Record<string, string> = {
+  faculty: "Facultad",
+  school: "Escuela",
+  department: "Departamento",
+  institute: "Instituto",
+  centre: "Centro",
+  other: "Unidad",
+};
+
+/** «Departamento X · Escuela Y»: la unidad y, si se conoce, la unidad de la que depende. */
+export function unitLabel(name?: string | null, parent?: string | null): string | null {
+  if (!name) return null;
+  return parent && parent !== name ? `${name} · ${parent}` : name;
+}
+
+const FUNDER_ES: Record<string, string> = {
+  "european commission": "Comisión Europea",
+  "european research council": "Consejo Europeo de Investigación",
+};
+const PROGRAMME_ES: Record<string, string> = {
+  HORIZON: "Horizon Europe",
+  HE: "Horizon Europe",
+  H2020: "Horizonte 2020",
+  FP7: "7.º Programa Marco",
+};
+
+/**
+ * SCRUM-136: «Comisión Europea · Horizon Europe». `funder` puede traer el programa entre paréntesis
+ * («European Commission (HORIZON)»); si no hay financiador, null.
+ */
+export function funderLabel(funder?: string | null, programme?: string | null): string | null {
+  if (!funder) return null;
+  const m = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(funder.trim());
+  const name = (m ? m[1] : funder).trim();
+  const prog = (programme ?? (m && m[2] !== "?" ? m[2] : null))?.trim() || null;
+  const nameEs = FUNDER_ES[name.toLowerCase()] ?? name;
+  const progEs = prog ? (PROGRAMME_ES[prog.toUpperCase()] ?? prog) : null;
+  return progEs ? `${nameEs} · ${progEs}` : nameEs;
+}
 
 /** Modos de búsqueda del explorador (SCRUM-45). */
 export const SEARCH_MODES = [
