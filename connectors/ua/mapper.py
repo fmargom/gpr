@@ -23,5 +23,5 @@ def to_record(group_id: str, parsed: dict, people: list[dict], *, url: str, retr
         retrieved_at=retrieved_at,
         lines=[LineRecord(**line, language="es") for line in parsed["lines"] if line["name"]],
         researchers=[ResearcherRecord(**p) for p in people],
-        capabilities=[CapabilityRecord(**c) for c in parsed.get("capabilities", [])],
+        capabilities=[CapabilityRecord(**c) for c in parsed.get("capabilities", []) if (c.get("name") or "").strip()],
     )
