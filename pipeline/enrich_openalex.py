@@ -32,6 +32,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 import time
 import unicodedata
 from collections import defaultdict
@@ -175,8 +176,27 @@ class OpenAlex:
         if key := os.environ.get("OPENALEX_API_KEY"):
             self.params["api_key"] = key
         self.requests = 0
+        # Caché en disco: si se agota el presupuesto diario, al relanzar no se repiten consultas ya hechas.
+        self.cache: sqlite3.Connection | None = None
+        if cache_path := os.environ.get("OPENALEX_CACHE", "data/cache/openalex.sqlite"):
+            if cache_path != "off" and client is None:
+                Path(cache_path).parent.mkdir(parents=True, exist_ok=True)
+                self.cache = sqlite3.connect(cache_path)
+                self.cache.execute("CREATE TABLE IF NOT EXISTS resp (k TEXT PRIMARY KEY, v TEXT)")
 
     def get(self, path: str, **params) -> dict:
+        key = path + "?" + json.dumps(params, sort_keys=True)
+        if self.cache is not None:
+            row = self.cache.execute("SELECT v FROM resp WHERE k = ?", (key,)).fetchone()
+            if row:
+                return json.loads(row[0])
+        data = self._fetch(path, **params)
+        if self.cache is not None:
+            self.cache.execute("INSERT OR REPLACE INTO resp VALUES (?, ?)", (key, json.dumps(data)))
+            self.cache.commit()
+        return data
+
+    def _fetch(self, path: str, **params) -> dict:
         for attempt in range(self.retries + 1):
             time.sleep(self.delay)
             self.requests += 1
