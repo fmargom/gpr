@@ -36,3 +36,5 @@ iteración posterior (comprobando antes `robots.txt` y términos de uso de cada 
   publicarse por escuela/facultad y a menudo tras autenticación de estudiante (en ese caso, descartados).
 - Ofertas de acogida de grupos (p.ej. «expression of interest» de MSCA en EURAXESS), que encajarían como
   `hosting_offer` reutilizando el conector de EURAXESS.
+
+Jerarquía de unidades organizativas (facultades, departamentos, institutos) desde organigramas oficiales: ver [organigramas.md](organigramas.md) (SCRUM-137).
