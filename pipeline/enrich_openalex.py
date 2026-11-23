@@ -200,13 +200,16 @@ class OpenAlex:
         for attempt in range(self.retries + 1):
             time.sleep(self.delay)
             self.requests += 1
-            r = self.client.get(f"{API}{path}", params={**params, **self.params})
+            try:
+                r = self.client.get(f"{API}{path}", params={**params, **self.params})
+            except httpx.TransportError:  # cortes de red puntuales: reintentar
+                time.sleep(min(60, 2 ** (attempt + 1)))
+                continue
             if r.status_code == 429 or r.status_code >= 500:
                 time.sleep(min(60, 2 ** (attempt + 1)))
                 continue
             r.raise_for_status()
             return r.json()
-        r.raise_for_status()
         raise RuntimeError(f"OpenAlex sin respuesta tras {self.retries} reintentos: {path}")
 
 
