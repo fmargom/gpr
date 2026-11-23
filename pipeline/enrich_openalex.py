@@ -226,15 +226,38 @@ def match_researcher(oa: OpenAlex, r: dict, ror: str) -> AuthorMatch | None:
             return AuthorMatch(**base, openalex_author_id=short_id(a["id"]), method="orcid",
                                display_name=a["display_name"], works_count=a.get("works_count") or 0)  # fmt: skip
     parts = split_name(r["normalized_name"])
-    query = f"{parts[1][0]} {parts[0][0]}" if parts else r["normalized_name"].replace(",", " ")
-    data = oa.get(
-        "/authors",
-        search=query,
-        filter=f"affiliations.institution.ror:{ror}",
-        select="id,display_name,display_name_alternatives,works_count",
-        per_page="25",
-    )
-    return pick_author(r, data.get("results", []), base)
+    key = parts[0][0] if parts else _norm(r["normalized_name"]).replace(",", " ").split()[0]
+    return pick_author(r, institution_index(oa, ror).get(key, []), base)
+
+
+_INDEX: dict[tuple[int, str], dict[str, list[dict]]] = {}
+
+
+def institution_index(oa: OpenAlex, ror: str) -> dict[str, list[dict]]:
+    """Todos los autores de la institución (listado paginado a 0,0001 $/página de 200, frente a 0,001 $ por
+    búsqueda), indexados por cada token de sus nombres para casar localmente sin una búsqueda por investigador."""
+    ck = (id(oa), ror)
+    if ck in _INDEX:
+        return _INDEX[ck]
+    index: dict[str, list[dict]] = defaultdict(list)
+    cursor = "*"
+    while cursor:
+        data = oa.get(
+            "/authors",
+            filter=f"affiliations.institution.ror:{ror}",
+            select="id,display_name,display_name_alternatives,works_count",
+            per_page="200",
+            cursor=cursor,
+        )
+        for a in data.get("results", []):
+            tokens = set()
+            for n in [a["display_name"], *(a.get("display_name_alternatives") or [])]:
+                tokens.update(t for t in _norm(n).replace(",", " ").split() if len(t) > 1)
+            for t in tokens:
+                index[t].append(a)
+        cursor = (data.get("meta") or {}).get("next_cursor") if data.get("results") else None
+    _INDEX[ck] = index
+    return index
 
 
 def pick_author(r: dict, results: list[dict], base: dict | None = None) -> AuthorMatch | None:
