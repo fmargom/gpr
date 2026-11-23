@@ -1,6 +1,6 @@
 """Embeddings de oportunidades y afinidad oportunidad <-> grupo (SCRUM-108).
 
-    uv run python -m pipeline.opportunities.affinity --database-url "$DATABASE_URL" [--top 5] [--min-score 0.80]
+    uv run python -m pipeline.opportunities.affinity --database-url "$DATABASE_URL" [--top 5] [--min-score 0.84]
 
 1. Calcula `opportunity.embedding` (multilingual-e5-small, prefijo "passage: ", mismo modelo que grupos y líneas)
    para las oportunidades sin vector (o todas con --force).
@@ -19,8 +19,10 @@ import psycopg
 from backend.app.embeddings import Embedder, to_pgvector
 
 TOP_N = 5
-# E5 da cosenos altos incluso entre textos poco relacionados (~0,75); 0,80 deja fuera el ruido.
-MIN_SCORE = 0.80
+# E5 da cosenos altos incluso entre textos poco relacionados: con los datos reales (212 oportunidades × 1.958 grupos)
+# la mediana de cualquier par es 0,805 y el p95 0,836, así que 0,80 no filtraba nada. 0,84 (> p95) conserva el 92 %
+# de los enlaces top-5 y deja con algún grupo a 206 de 212 oportunidades (SCRUM-108, docs/evaluacion/evaluacion-v1.md).
+MIN_SCORE = 0.84
 
 
 def opportunity_text(title: str, organization: str | None, description: str | None, level: str | None) -> str:
