@@ -1,22 +1,22 @@
 name,type,parent_name,source_url,retrieved_at,method
-Facultad de Ciencia y Tecnología,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencia-y-tecnologia/,2026-11-23T00:01:20+00:00,scraped
-Facultad de Ciencias Empresariales,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencias-empresariales/,2026-11-23T00:01:20+00:00,scraped
-Facultad de Ciencias Jurídicas y Sociales,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencias-juridicas-y-sociales/,2026-11-23T00:01:20+00:00,scraped
-Facultad de Ciencias de la Salud,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencias-de-la-salud/,2026-11-23T00:01:20+00:00,scraped
-Facultad de Letras y de la Educación,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-letras-y-de-la-educacion/,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingeniería Industrial,school,,https://www.unirioja.es/facultades-escuelas-y-centros/escuela-tecnica-superior-de-ingenieria-industrial/,2026-11-23T00:01:20+00:00,scraped
-Escuela de Máster y Doctorado,school,,https://www.unirioja.es/facultades-escuelas-y-centros/escuela-de-master-y-doctorado/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Agricultura y Alimentación,department,,https://www.unirioja.es/departamentos/departamento-de-agricultura-y-alimentacion/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Ciencias Humanas,department,,https://www.unirioja.es/departamentos/departamento-de-ciencias-humanas/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Ciencias de la Educación,department,,https://www.unirioja.es/departamentos/departamento-de-ciencias-de-la-educacion/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Derecho,department,,https://www.unirioja.es/departamentos/departamento-de-derecho/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Economía y Empresa,department,,https://www.unirioja.es/departamentos/departamento-de-economia-y-empresa/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Filologías Hispánica y Clásicas,department,,https://www.unirioja.es/departamentos/departamento-de-filologias-hispanica-y-clasica/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Filologías Modernas,department,,https://www.unirioja.es/departamentos/departamento-de-filologias-modernas/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Ingeniería Eléctrica,department,,https://www.unirioja.es/departamentos/departamento-de-ingenieria-electrica/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Ingeniería Mecánica,department,,https://www.unirioja.es/departamentos/departamento-de-ingenieria-mecanica/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Matemáticas y Computación,department,,https://www.unirioja.es/departamentos/departamento-de-matematicas-y-computacion/,2026-11-23T00:01:20+00:00,scraped
-Departamento de Química,department,,https://www.unirioja.es/departamentos/departamento-de-quimica/,2026-11-23T00:01:20+00:00,scraped
-Instituto de Ciencias de la Vid y el Vino (ICVV),institute,,https://www.icvv.es/,2026-11-23T00:01:20+00:00,scraped
-Instituto de Investigación en Computación Científica (SCRIUR),institute,,https://www.unirioja.es/instituto-de-investigacion-en-computacion-cientifica-de-la-universidad-de-la-rioja-scriur/,2026-11-23T00:01:20+00:00,scraped
-Instituto de Investigación en Química (IQUR),institute,,https://www.unirioja.es/instituto-de-investigacion-en-quimica-de-la-universidad-de-la-rioja-iqur/,2026-11-23T00:01:20+00:00,scraped
+Facultad de Ciencia y Tecnología,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencia-y-tecnologia/,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias Empresariales,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencias-empresariales/,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias Jurídicas y Sociales,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencias-juridicas-y-sociales/,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Salud,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-ciencias-de-la-salud/,2026-11-23T13:51:24+00:00,scraped
+Facultad de Letras y de la Educación,faculty,,https://www.unirioja.es/facultades-escuelas-y-centros/facultad-de-letras-y-de-la-educacion/,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingeniería Industrial,school,,https://www.unirioja.es/facultades-escuelas-y-centros/escuela-tecnica-superior-de-ingenieria-industrial/,2026-11-23T13:51:24+00:00,scraped
+Escuela de Máster y Doctorado,school,,https://www.unirioja.es/facultades-escuelas-y-centros/escuela-de-master-y-doctorado/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Agricultura y Alimentación,department,,https://www.unirioja.es/departamentos/departamento-de-agricultura-y-alimentacion/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ciencias Humanas,department,,https://www.unirioja.es/departamentos/departamento-de-ciencias-humanas/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ciencias de la Educación,department,,https://www.unirioja.es/departamentos/departamento-de-ciencias-de-la-educacion/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho,department,,https://www.unirioja.es/departamentos/departamento-de-derecho/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Economía y Empresa,department,,https://www.unirioja.es/departamentos/departamento-de-economia-y-empresa/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filologías Hispánica y Clásicas,department,,https://www.unirioja.es/departamentos/departamento-de-filologias-hispanica-y-clasica/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filologías Modernas,department,,https://www.unirioja.es/departamentos/departamento-de-filologias-modernas/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ingeniería Eléctrica,department,,https://www.unirioja.es/departamentos/departamento-de-ingenieria-electrica/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ingeniería Mecánica,department,,https://www.unirioja.es/departamentos/departamento-de-ingenieria-mecanica/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Matemáticas y Computación,department,,https://www.unirioja.es/departamentos/departamento-de-matematicas-y-computacion/,2026-11-23T13:51:24+00:00,scraped
+Departamento de Química,department,,https://www.unirioja.es/departamentos/departamento-de-quimica/,2026-11-23T13:51:24+00:00,scraped
+Instituto de Ciencias de la Vid y el Vino (ICVV),institute,,https://www.icvv.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto de Investigación en Computación Científica (SCRIUR),institute,,https://www.unirioja.es/instituto-de-investigacion-en-computacion-cientifica-de-la-universidad-de-la-rioja-scriur/,2026-11-23T13:51:24+00:00,scraped
+Instituto de Investigación en Química (IQUR),institute,,https://www.unirioja.es/instituto-de-investigacion-en-quimica-de-la-universidad-de-la-rioja-iqur/,2026-11-23T13:51:24+00:00,scraped

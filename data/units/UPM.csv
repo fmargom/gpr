@@ -1,104 +1,104 @@
 name,type,parent_name,source_url,retrieved_at,method
-Facultad de Ciencias de la Actividad Física y del Deporte (INEF),faculty,,https://www.upm.es/UPM/Centros?id=CON00282&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Politécnica de Enseñanza Superior (EPES),school,,https://www.upm.es/UPM/Centros?id=CON00333&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Arquitectura,school,,https://www.upm.es/UPM/Centros?id=CON00260&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Edificación,school,,https://www.upm.es/UPM/Centros?id=CON00286&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingenieros Industriales,school,,https://www.upm.es/UPM/Centros?id=CON00239&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingenieros Informáticos,school,,https://www.upm.es/UPM/Centros?id=CON00269&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingenieros Navales,school,,https://www.upm.es/UPM/Centros?id=CON00272&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",school,,https://www.upm.es/UPM/Centros?id=CON00322&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingenieros de Minas y Energía,school,,https://www.upm.es/UPM/Centros?id=CON00257&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingenieros de Telecomunicación,school,,https://www.upm.es/UPM/Centros?id=CON00277&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-"Escuela Técnica Superior de Ingenieros en Topografía, Geodesia y Cartografía",school,,https://www.upm.es/UPM/Centros?id=CON00267&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,school,,https://www.upm.es/UPM/Centros?id=CON00221&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",school,,https://www.upm.es/UPM/Centros?id=CON00233&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-"Escuela Técnica Superior de Ingeniería de Montes, Forestal y del Medio Natural",school,,https://www.upm.es/UPM/Centros?id=CON00291&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingeniería de Sistemas Informáticos,school,,https://www.upm.es/UPM/Centros?id=CON00215&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingeniería y Diseño Industrial,school,,https://www.upm.es/UPM/Centros?id=CON00250&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Escuela Técnica Superior de Ingeniería y Sistemas de Telecomunicación,school,,https://www.upm.es/UPM/Centros?id=CON00253&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-AERONAVES Y VEHÍCULOS ESPACIALES (DAVE),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-ARQUITECTURA Y TECNOLOGÍA DE SISTEMAS INFORMÁTICOS,department,Escuela Técnica Superior de Ingenieros Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"ARQUITECTURA, CONSTRUCCIÓN Y SISTEMAS OCEÁNICOS Y NAVALES (DACSON)",department,Escuela Técnica Superior de Ingenieros Navales,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"AUTOMÁTICA, INGENIERÍA ELÉCTRICA Y ELECTRÓNICA E INFORMÁTICA INDUSTRIAL",department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-BIOTECNOLOGÍA - BIOLOGÍA VEGETAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-CIENCIA DE MATERIALES,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-CIENCIAS BÁSICAS APLICADAS A LA INGENIERÍA FORESTAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"CIENCIAS SOCIALES DE LA ACTIVIDAD FÍSICA, DEL DEPORTE Y DEL OCIO",department,Facultad de Ciencias de la Actividad Física y del Deporte (INEF),https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-COMPOSICIÓN ARQUITECTÓNICA,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-CONSTRUCCIONES ARQUITECTÓNICAS Y SU CONTROL,department,Escuela Técnica Superior de Edificación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-CONSTRUCCIÓN Y TECNOLOGÍA ARQUITECTÓNICAS,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-CONSTRUCCIÓN Y VÍAS RURALES,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-DEPORTES,department,Facultad de Ciencias de la Actividad Física y del Deporte (INEF),https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"ECONOMÍA AGRARIA, ESTADÍSTICA Y GESTIÓN DE EMPRESAS",department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"ELECTRÓNICA FÍSICA, INGENIERÍA ELÉCTRICA Y FÍSICA APLICADA",department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-ENERGÍA Y COMBUSTIBLES,department,Escuela Técnica Superior de Ingenieros de Minas y Energía,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-ESTRUCTURAS Y FÍSICA DE EDIFICACIÓN,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-FÍSICA APLICADA A LAS INGENIERÍAS AERONÁUTICA Y NAVAL (FAIAN),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-FÍSICA APLICADA E INGENIERÍA DE MATERIALES,department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-IDEACIÓN GRÁFICA ARQUITECTÓNICA,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"INGENIERIA DEL TRANSPORTE, TERRITORIO Y URBANISMO",department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA AGROFORESTAL,department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA AUDIOVISUAL Y COMUNICACIONES,department,Escuela Técnica Superior de Ingeniería y Sistemas de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA CIVIL: CONSTRUCCIÓN,department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"INGENIERÍA CIVIL: HIDRAÚLICA, ENERGÍA Y MEDIO AMBIENTE",department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"INGENIERÍA DE ORGANIZACIÓN, ADMINISTRACIÓN DE EMPRESAS Y ESTADÍSTICA",department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA DE SISTEMAS TELEMÁTICOS,department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA ELECTRÓNICA,department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"INGENIERÍA ELÉCTRICA, ELECTRÓNICA AUTOMÁTICA Y FÍSICA APLICADA",department,Escuela Técnica Superior de Ingeniería y Diseño Industrial,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA ENERGÉTICA,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA GEOLÓGICA Y MINERA,department,Escuela Técnica Superior de Ingenieros de Minas y Energía,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA MECÁNICA,department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"INGENIERÍA MECÁNICA, QUÍMICA Y DISEÑO INDUSTRIAL",department,Escuela Técnica Superior de Ingeniería y Diseño Industrial,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA QUÍMICA INDUSTRIAL Y DEL MEDIO AMBIENTE,department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA TELEMÁTICA Y ELECTRÓNICA,department,Escuela Técnica Superior de Ingeniería y Sistemas de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA TOPOGRÁFICA Y CARTOGRAFÍA,department,"Escuela Técnica Superior de Ingenieros en Topografía, Geodesia y Cartografía",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA Y GESTIÓN FORESTAL Y AMBIENTAL,department,"Escuela Técnica Superior de Ingeniería de Montes, Forestal y del Medio Natural",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INGENIERÍA Y MORFOLOGÍA DEL TERRENO,department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-INTELIGENCIA ARTIFICIAL,department,Escuela Técnica Superior de Ingenieros Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-LENGUAJES Y SISTEMAS INFORMÁTICOS E INGENIERÍA DE SOFTWARE,department,Escuela Técnica Superior de Ingenieros Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MATEMÁTICA APLICADA,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MATEMÁTICA APLICADA A LA INGENIERÍA AEROESPACIAL (DMAIA),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MATEMÁTICA APLICADA A LA INGENIERÍA INDUSTRIAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MATEMÁTICA APLICADA A LAS TECNOLOGÍAS DE LA INFORMACIÓN Y LAS COMUNICACIONES,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MATEMÁTICA E INFORMÁTICA APLICADAS A LAS INGENIERÍAS CIVIL Y NAVAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MATERIALES Y PRODUCCIÓN AEROESPACIAL (DMPA),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MECÁNICA DE FLUIDOS Y PROPULSIÓN AEROESPACIAL (MFPA),department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-MECÁNICA DE MEDIOS CONTINUOS Y TEORÍA DE ESTRUCTURAS,department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-PRODUCCIÓN AGRARIA,department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-PROYECTOS ARQUITECTÓNICOS,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-QUÍMICA Y TECNOLOGÍA DE ALIMENTOS,department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-SALUD Y RENDIMIENTO HUMANO,department,Facultad de Ciencias de la Actividad Física y del Deporte (INEF),https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-SECCIÓN DEPARTAMENTAL DE LINGÜÍSTICA APLICADA A LA CIENCIA Y A LA TECNOLOGÍA,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"SEÑALES, SISTEMAS Y RADIOCOMUNICACIONES",department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"SISTEMAS AEROESPACIALES, TRANSPORTE AÉREO Y AEROPUERTOS (SATAA)",department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-SISTEMAS INFORMÁTICOS,department,Escuela Técnica Superior de Ingeniería de Sistemas Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-SISTEMAS Y RECURSOS NATURALES,department,"Escuela Técnica Superior de Ingeniería de Montes, Forestal y del Medio Natural",https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-TECNOLOGÍA DE LA EDIFICACIÓN,department,Escuela Técnica Superior de Edificación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-TECNOLOGÍA FOTÓNICA Y BIOINGENIERÍA,department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"UNIDAD DOCENTE DE INGENIERÍA DE ORGANIZACIÓN, ADMINISTRACIÓN DE EMPRESAS Y ESTADÍSTICA (INGOR)",department,,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-URBANÍSTICA Y ORDENACIÓN DEL TERRITORIO,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T00:01:20+00:00,scraped
-"Instituto Universitario de Microgravedad ""Ignacio Da Riva"" (IDR)",institute,,https://www.upm.es/UPM/Centros?id=CON00238&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Instituto de Ciencias de la Educación ICE,institute,,https://www.upm.es/UPM/Centros?id=CON00317&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Instituto de Energía Solar (IES),institute,,https://www.upm.es/UPM/Centros?id=CON00318&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Instituto de Energía Solar (IES) - Sede Campus Sur,institute,,https://www.upm.es/UPM/Centros?id=CON26770&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-"Instituto de Fusión Nuclear ""Guillermo Velarde"" (IFN-GV)",institute,,https://www.upm.es/UPM/Centros?id=CON00319&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Instituto de Investigación del Automóvil (INSIA),institute,,https://www.upm.es/UPM/Centros?id=CON00320&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Instituto de Sistemas Optoelectrónicos y Microtecnología (ISOM),institute,,https://www.upm.es/UPM/Centros?id=CON00321&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Instituto de Sistemas Optoelectrónicos y Microtecnología (ISOM) - Sede Campus Sur,institute,,https://www.upm.es/UPM/Centros?id=CON26839&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro I+D+i en Infraestructuras Civiles Inteligentes y Sostenibles (CIVILis),centre,,https://www.upm.es/UPM/Centros?id=CON26767&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro Láser UPM,centre,,https://www.upm.es/UPM/Centros?id=CON07551&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro Superior de Diseño de Moda de Madrid (Centro Adscrito a la UPM),centre,,https://www.upm.es/UPM/Centros?id=CON00328&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro Tecnológico de Seguridad y Calidad en Industrias Energéticas y Minas (TECMINERGY),centre,,https://www.upm.es/UPM/Centros?id=CON26843&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Automática y Robótica (CAR). Centro Mixto UPM-CSIC,centre,,https://www.upm.es/UPM/Centros?id=CON25084&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Digitalización Intermodular (CeDInt),centre,,https://www.upm.es/UPM/Centros?id=CON00292&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Electrónica Industrial y Sistemas Multimodales (CEIMM),centre,,https://www.upm.es/UPM/Centros?id=CON26617&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Electrónica Industrial y Sistemas Multimodales (CEIMM) - Sede Campus Sur,centre,,https://www.upm.es/UPM/Centros?id=CON26679&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Estudios e Investigación para la Gestión de Riesgos Agrarios y Medioambientales (CEIGRAM),centre,,https://www.upm.es/UPM/Centros?id=CON26075&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de I+D+i en Inteligencia Artificial (AI.nnovation Space),centre,,https://www.upm.es/UPM/Centros?id=CON26840&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de I+D+i para la Conservación de la Biodiversidad y el Desarrollo Sostenible (CBDS),centre,,https://www.upm.es/UPM/Centros?id=CON26764&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Investigación del Transporte (TRANSYT),centre,,https://www.upm.es/UPM/Centros?id=CON26680&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Investigación en Biotecnología y Genómica de Plantas (CBGP),centre,,https://www.upm.es/UPM/Centros?id=CON00316&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Investigación en Materiales Estructurales (CIME),centre,,https://www.upm.es/UPM/Centros?id=CON26765&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Investigación en Simulación Computacional (CCS),centre,,https://www.upm.es/UPM/Centros?id=CON26841&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Materiales y Dispositivos Avanzados para las TICs (CEMDATIC),centre,,https://www.upm.es/UPM/Centros?id=CON26766&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
-Centro de Tecnología Biomédica (CTB),centre,,https://www.upm.es/UPM/Centros?id=CON00289&prefmt=centros&fmt=detail,2026-11-23T00:01:20+00:00,scraped
+Facultad de Ciencias de la Actividad Física y del Deporte (INEF),faculty,,https://www.upm.es/UPM/Centros?id=CON00282&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Politécnica de Enseñanza Superior (EPES),school,,https://www.upm.es/UPM/Centros?id=CON00333&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Arquitectura,school,,https://www.upm.es/UPM/Centros?id=CON00260&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Edificación,school,,https://www.upm.es/UPM/Centros?id=CON00286&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingenieros Industriales,school,,https://www.upm.es/UPM/Centros?id=CON00239&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingenieros Informáticos,school,,https://www.upm.es/UPM/Centros?id=CON00269&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingenieros Navales,school,,https://www.upm.es/UPM/Centros?id=CON00272&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",school,,https://www.upm.es/UPM/Centros?id=CON00322&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingenieros de Minas y Energía,school,,https://www.upm.es/UPM/Centros?id=CON00257&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingenieros de Telecomunicación,school,,https://www.upm.es/UPM/Centros?id=CON00277&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+"Escuela Técnica Superior de Ingenieros en Topografía, Geodesia y Cartografía",school,,https://www.upm.es/UPM/Centros?id=CON00267&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,school,,https://www.upm.es/UPM/Centros?id=CON00221&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",school,,https://www.upm.es/UPM/Centros?id=CON00233&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+"Escuela Técnica Superior de Ingeniería de Montes, Forestal y del Medio Natural",school,,https://www.upm.es/UPM/Centros?id=CON00291&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingeniería de Sistemas Informáticos,school,,https://www.upm.es/UPM/Centros?id=CON00215&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingeniería y Diseño Industrial,school,,https://www.upm.es/UPM/Centros?id=CON00250&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Escuela Técnica Superior de Ingeniería y Sistemas de Telecomunicación,school,,https://www.upm.es/UPM/Centros?id=CON00253&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+AERONAVES Y VEHÍCULOS ESPACIALES (DAVE),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+ARQUITECTURA Y TECNOLOGÍA DE SISTEMAS INFORMÁTICOS,department,Escuela Técnica Superior de Ingenieros Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"ARQUITECTURA, CONSTRUCCIÓN Y SISTEMAS OCEÁNICOS Y NAVALES (DACSON)",department,Escuela Técnica Superior de Ingenieros Navales,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"AUTOMÁTICA, INGENIERÍA ELÉCTRICA Y ELECTRÓNICA E INFORMÁTICA INDUSTRIAL",department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+BIOTECNOLOGÍA - BIOLOGÍA VEGETAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+CIENCIA DE MATERIALES,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+CIENCIAS BÁSICAS APLICADAS A LA INGENIERÍA FORESTAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"CIENCIAS SOCIALES DE LA ACTIVIDAD FÍSICA, DEL DEPORTE Y DEL OCIO",department,Facultad de Ciencias de la Actividad Física y del Deporte (INEF),https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+COMPOSICIÓN ARQUITECTÓNICA,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+CONSTRUCCIONES ARQUITECTÓNICAS Y SU CONTROL,department,Escuela Técnica Superior de Edificación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+CONSTRUCCIÓN Y TECNOLOGÍA ARQUITECTÓNICAS,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+CONSTRUCCIÓN Y VÍAS RURALES,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+DEPORTES,department,Facultad de Ciencias de la Actividad Física y del Deporte (INEF),https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"ECONOMÍA AGRARIA, ESTADÍSTICA Y GESTIÓN DE EMPRESAS",department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"ELECTRÓNICA FÍSICA, INGENIERÍA ELÉCTRICA Y FÍSICA APLICADA",department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+ENERGÍA Y COMBUSTIBLES,department,Escuela Técnica Superior de Ingenieros de Minas y Energía,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+ESTRUCTURAS Y FÍSICA DE EDIFICACIÓN,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+FÍSICA APLICADA A LAS INGENIERÍAS AERONÁUTICA Y NAVAL (FAIAN),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+FÍSICA APLICADA E INGENIERÍA DE MATERIALES,department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+IDEACIÓN GRÁFICA ARQUITECTÓNICA,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"INGENIERIA DEL TRANSPORTE, TERRITORIO Y URBANISMO",department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA AGROFORESTAL,department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA AUDIOVISUAL Y COMUNICACIONES,department,Escuela Técnica Superior de Ingeniería y Sistemas de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA CIVIL: CONSTRUCCIÓN,department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"INGENIERÍA CIVIL: HIDRAÚLICA, ENERGÍA Y MEDIO AMBIENTE",department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"INGENIERÍA DE ORGANIZACIÓN, ADMINISTRACIÓN DE EMPRESAS Y ESTADÍSTICA",department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA DE SISTEMAS TELEMÁTICOS,department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA ELECTRÓNICA,department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"INGENIERÍA ELÉCTRICA, ELECTRÓNICA AUTOMÁTICA Y FÍSICA APLICADA",department,Escuela Técnica Superior de Ingeniería y Diseño Industrial,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA ENERGÉTICA,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA GEOLÓGICA Y MINERA,department,Escuela Técnica Superior de Ingenieros de Minas y Energía,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA MECÁNICA,department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"INGENIERÍA MECÁNICA, QUÍMICA Y DISEÑO INDUSTRIAL",department,Escuela Técnica Superior de Ingeniería y Diseño Industrial,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA QUÍMICA INDUSTRIAL Y DEL MEDIO AMBIENTE,department,Escuela Técnica Superior de Ingenieros Industriales,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA TELEMÁTICA Y ELECTRÓNICA,department,Escuela Técnica Superior de Ingeniería y Sistemas de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA TOPOGRÁFICA Y CARTOGRAFÍA,department,"Escuela Técnica Superior de Ingenieros en Topografía, Geodesia y Cartografía",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA Y GESTIÓN FORESTAL Y AMBIENTAL,department,"Escuela Técnica Superior de Ingeniería de Montes, Forestal y del Medio Natural",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INGENIERÍA Y MORFOLOGÍA DEL TERRENO,department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+INTELIGENCIA ARTIFICIAL,department,Escuela Técnica Superior de Ingenieros Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+LENGUAJES Y SISTEMAS INFORMÁTICOS E INGENIERÍA DE SOFTWARE,department,Escuela Técnica Superior de Ingenieros Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MATEMÁTICA APLICADA,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MATEMÁTICA APLICADA A LA INGENIERÍA AEROESPACIAL (DMAIA),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MATEMÁTICA APLICADA A LA INGENIERÍA INDUSTRIAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MATEMÁTICA APLICADA A LAS TECNOLOGÍAS DE LA INFORMACIÓN Y LAS COMUNICACIONES,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MATEMÁTICA E INFORMÁTICA APLICADAS A LAS INGENIERÍAS CIVIL Y NAVAL,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MATERIALES Y PRODUCCIÓN AEROESPACIAL (DMPA),department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MECÁNICA DE FLUIDOS Y PROPULSIÓN AEROESPACIAL (MFPA),department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+MECÁNICA DE MEDIOS CONTINUOS Y TEORÍA DE ESTRUCTURAS,department,"Escuela Técnica Superior de Ingenieros de Caminos, Canales y Puertos",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+PRODUCCIÓN AGRARIA,department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+PROYECTOS ARQUITECTÓNICOS,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+QUÍMICA Y TECNOLOGÍA DE ALIMENTOS,department,"Escuela Técnica Superior de Ingeniería Agronómica, Alimentaria y de Biosistemas",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+SALUD Y RENDIMIENTO HUMANO,department,Facultad de Ciencias de la Actividad Física y del Deporte (INEF),https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+SECCIÓN DEPARTAMENTAL DE LINGÜÍSTICA APLICADA A LA CIENCIA Y A LA TECNOLOGÍA,department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"SEÑALES, SISTEMAS Y RADIOCOMUNICACIONES",department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"SISTEMAS AEROESPACIALES, TRANSPORTE AÉREO Y AEROPUERTOS (SATAA)",department,Escuela Técnica Superior de Ingeniería Aeronáutica y del Espacio,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+SISTEMAS INFORMÁTICOS,department,Escuela Técnica Superior de Ingeniería de Sistemas Informáticos,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+SISTEMAS Y RECURSOS NATURALES,department,"Escuela Técnica Superior de Ingeniería de Montes, Forestal y del Medio Natural",https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+TECNOLOGÍA DE LA EDIFICACIÓN,department,Escuela Técnica Superior de Edificación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+TECNOLOGÍA FOTÓNICA Y BIOINGENIERÍA,department,Escuela Técnica Superior de Ingenieros de Telecomunicación,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"UNIDAD DOCENTE DE INGENIERÍA DE ORGANIZACIÓN, ADMINISTRACIÓN DE EMPRESAS Y ESTADÍSTICA (INGOR)",department,,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+URBANÍSTICA Y ORDENACIÓN DEL TERRITORIO,department,Escuela Técnica Superior de Arquitectura,https://www.upm.es/UPM/Departamentos,2026-11-23T13:51:24+00:00,scraped
+"Instituto Universitario de Microgravedad ""Ignacio Da Riva"" (IDR)",institute,,https://www.upm.es/UPM/Centros?id=CON00238&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Instituto de Ciencias de la Educación ICE,institute,,https://www.upm.es/UPM/Centros?id=CON00317&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Instituto de Energía Solar (IES),institute,,https://www.upm.es/UPM/Centros?id=CON00318&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Instituto de Energía Solar (IES) - Sede Campus Sur,institute,,https://www.upm.es/UPM/Centros?id=CON26770&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+"Instituto de Fusión Nuclear ""Guillermo Velarde"" (IFN-GV)",institute,,https://www.upm.es/UPM/Centros?id=CON00319&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Instituto de Investigación del Automóvil (INSIA),institute,,https://www.upm.es/UPM/Centros?id=CON00320&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Instituto de Sistemas Optoelectrónicos y Microtecnología (ISOM),institute,,https://www.upm.es/UPM/Centros?id=CON00321&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Instituto de Sistemas Optoelectrónicos y Microtecnología (ISOM) - Sede Campus Sur,institute,,https://www.upm.es/UPM/Centros?id=CON26839&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro I+D+i en Infraestructuras Civiles Inteligentes y Sostenibles (CIVILis),centre,,https://www.upm.es/UPM/Centros?id=CON26767&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro Láser UPM,centre,,https://www.upm.es/UPM/Centros?id=CON07551&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro Superior de Diseño de Moda de Madrid (Centro Adscrito a la UPM),centre,,https://www.upm.es/UPM/Centros?id=CON00328&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro Tecnológico de Seguridad y Calidad en Industrias Energéticas y Minas (TECMINERGY),centre,,https://www.upm.es/UPM/Centros?id=CON26843&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Automática y Robótica (CAR). Centro Mixto UPM-CSIC,centre,,https://www.upm.es/UPM/Centros?id=CON25084&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Digitalización Intermodular (CeDInt),centre,,https://www.upm.es/UPM/Centros?id=CON00292&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Electrónica Industrial y Sistemas Multimodales (CEIMM),centre,,https://www.upm.es/UPM/Centros?id=CON26617&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Electrónica Industrial y Sistemas Multimodales (CEIMM) - Sede Campus Sur,centre,,https://www.upm.es/UPM/Centros?id=CON26679&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Estudios e Investigación para la Gestión de Riesgos Agrarios y Medioambientales (CEIGRAM),centre,,https://www.upm.es/UPM/Centros?id=CON26075&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de I+D+i en Inteligencia Artificial (AI.nnovation Space),centre,,https://www.upm.es/UPM/Centros?id=CON26840&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de I+D+i para la Conservación de la Biodiversidad y el Desarrollo Sostenible (CBDS),centre,,https://www.upm.es/UPM/Centros?id=CON26764&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Investigación del Transporte (TRANSYT),centre,,https://www.upm.es/UPM/Centros?id=CON26680&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Investigación en Biotecnología y Genómica de Plantas (CBGP),centre,,https://www.upm.es/UPM/Centros?id=CON00316&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Investigación en Materiales Estructurales (CIME),centre,,https://www.upm.es/UPM/Centros?id=CON26765&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Investigación en Simulación Computacional (CCS),centre,,https://www.upm.es/UPM/Centros?id=CON26841&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Materiales y Dispositivos Avanzados para las TICs (CEMDATIC),centre,,https://www.upm.es/UPM/Centros?id=CON26766&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
+Centro de Tecnología Biomédica (CTB),centre,,https://www.upm.es/UPM/Centros?id=CON00289&prefmt=centros&fmt=detail,2026-11-23T13:51:24+00:00,scraped
