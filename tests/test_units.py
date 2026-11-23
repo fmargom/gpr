@@ -37,7 +37,13 @@ def test_normalize_aliases():
         (U.parse_uc3m_departments, "uc3m_departamentos.html", "department", 28, "Ingeniería Telemática"),
         (U.parse_ugr_centres, "ugr_centros.html", "faculty", 20, "Facultad de Ciencias"),
         (U.parse_ugr_departments, "ugr_departamentos.html", "department", 120, "Departamento de Álgebra"),
-        (U.parse_ugr_institutes, "ugr_institutos.html", "institute", 20, "Instituto Universitario de Investigación del Agua"),
+        (
+            U.parse_ugr_institutes,
+            "ugr_institutos.html",
+            "institute",
+            20,
+            "Instituto Universitario de Investigación del Agua",
+        ),
         (U.parse_upm_centres, "upm_centros.html", "school", 15, "Escuela Técnica Superior de Arquitectura"),
         (U.parse_upm_departments, "upm_departamentos.html", "department", 50, "COMPOSICIÓN ARQUITECTÓNICA"),
         (U.parse_ua_centres, "ua_centros.html", "faculty", 7, "Facultad de Derecho"),
@@ -92,7 +98,9 @@ def test_resolve_parents_drops_unknown_and_dedupes():
 
 
 def test_write_and_read_csv(tmp_path):
-    path = U.write_csv("UGR", [U.Unit("Facultad de Ciencias", "faculty", None, "u")], "2026-11-23T00:00:00+00:00", tmp_path)
+    path = U.write_csv(
+        "UGR", [U.Unit("Facultad de Ciencias", "faculty", None, "u")], "2026-11-23T00:00:00+00:00", tmp_path
+    )
     rows = U.read_csv(path)
     assert rows[0]["method"] == "scraped" and list(rows[0]) == U.COLUMNS
     assert not U.is_manual(path)
@@ -104,8 +112,16 @@ def test_load_units_is_idempotent(seeded_db, tmp_path):
         w = csv.writer(fh)
         w.writerow(U.COLUMNS)
         w.writerow(["Escuela Test 137", "school", "", "https://www.upv.es/x", "2026-11-23T00:00:00+00:00", "manual"])
-        w.writerow(["Departamento de Test 137", "department", "Escuela Test 137", "https://www.upv.es/y",
-                    "2026-11-23T00:00:00+00:00", "manual"])
+        w.writerow(
+            [
+                "Departamento de Test 137",
+                "department",
+                "Escuela Test 137",
+                "https://www.upv.es/y",
+                "2026-11-23T00:00:00+00:00",
+                "manual",
+            ]
+        )
     with psycopg.connect(seeded_db) as conn, conn.cursor() as cur:
         cur.execute("SELECT id FROM university WHERE code = 'UPV'")
         uid = cur.fetchone()[0]

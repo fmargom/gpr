@@ -57,7 +57,8 @@ SKIPPED = {
 
 # -- normalización -------------------------------------------------------------------------------------------
 _PREFIX = re.compile(
-    r"^(departamento|departament|dpto\.?|dept\.?|department|seccion departamental)\s+(de\s+(la\s+|los\s+|las\s+)?|d'|del\s+|of\s+)?"
+    r"^(departamento|departament|dpto\.?|dept\.?|department|seccion departamental)\s+"
+    r"(de\s+(la\s+|los\s+|las\s+)?|d'|del\s+|of\s+)?"
 )
 
 
@@ -137,10 +138,7 @@ FAC_RE = r"^(Facultad|Facultat|Escuela|Escola)\b"
 
 
 def parse_upv_centres(html: str, url: str) -> list[Unit]:
-    return [
-        Unit(t, unit_type(t), None, u)
-        for t, u in _links(html, url, r"/entidades/[A-Z]+/index-es\.html$", FAC_RE)
-    ]
+    return [Unit(t, unit_type(t), None, u) for t, u in _links(html, url, r"/entidades/[A-Z]+/index-es\.html$", FAC_RE)]
 
 
 def parse_upv_departments(html: str, url: str) -> list[Unit]:
@@ -250,7 +248,9 @@ def parse_upm_departments(html: str, url: str) -> list[Unit]:
     out = []
     for name, ps in parents.items():
         parent = next(iter(ps)) if len(ps) == 1 else None
-        out.append(Unit(name, "department", parent if parent and unit_type(parent) in ("school", "faculty") else None, url))
+        out.append(
+            Unit(name, "department", parent if parent and unit_type(parent) in ("school", "faculty") else None, url)
+        )
     return out
 
 
@@ -263,7 +263,13 @@ def parse_ua_departments(html: str, url: str) -> list[Unit]:
     out, seen = [], set()
     for li in root.select("li > a[href]"):
         t, h = clean(li.get_text(" ")), li["href"]
-        if not t or t in seen or "ua-organizacion" in h or "vuala" in h or not re.match(r"https?://[a-z0-9-]+\.ua\.es", h):
+        if (
+            not t
+            or t in seen
+            or "ua-organizacion" in h
+            or "vuala" in h
+            or not re.match(r"https?://[a-z0-9-]+\.ua\.es", h)
+        ):
             continue
         seen.add(t)
         out.append(Unit(t, "department", None, h))
@@ -291,7 +297,9 @@ def parse_unirioja_departments(html: str, url: str) -> list[Unit]:
 def parse_unirioja_institutes(html: str, url: str) -> list[Unit]:
     return [
         Unit(t, unit_type(t), None, u)
-        for t, u in _links(html, url, r".", r"^(Instituto|Centro) de Investigaci|^Instituto de Ciencias de la Vid", False)
+        for t, u in _links(
+            html, url, r".", r"^(Instituto|Centro) de Investigaci|^Instituto de Ciencias de la Vid", False
+        )
     ]
 
 
@@ -368,7 +376,10 @@ SOURCES: dict[str, list[tuple[str, Parser]]] = {
         ),
     ],
     "UAH": [
-        ("https://www.uah.es/es/conoce-la-uah/campus-centros-y-departamentos/facultades-y-escuelas/", parse_uah_centres),
+        (
+            "https://www.uah.es/es/conoce-la-uah/campus-centros-y-departamentos/facultades-y-escuelas/",
+            parse_uah_centres,
+        ),
         ("https://www.uah.es/es/conoce-la-uah/campus-centros-y-departamentos/departamentos/", parse_uah_departments),
     ],
     "UBU": [
@@ -428,7 +439,10 @@ def write_csv(code: str, units: list[Unit], retrieved_at: str, out_dir: Path = U
     with path.open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(COLUMNS)
-        for u in sorted(units, key=lambda u: (["faculty", "school", "department", "institute", "centre", "other"].index(u.type), u.name)):
+        for u in sorted(
+            units,
+            key=lambda u: (["faculty", "school", "department", "institute", "centre", "other"].index(u.type), u.name),
+        ):
             w.writerow([u.name, u.type, u.parent_name or "", u.source_url, retrieved_at, "scraped"])
     return path
 
@@ -475,6 +489,27 @@ def coverage(conn) -> list[dict]:
         return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
 
 
+def csv_coverage(units_dir: Path = UNITS_DIR) -> list[str]:
+    """Tabla Markdown de los CSV versionados (no necesita BD): unidades y % con padre por universidad."""
+    lines = [
+        "## Dataset `data/units/` (organigramas oficiales)",
+        "",
+        "| Universidad | Unidades | Facultades/escuelas | Departamentos | Institutos/centros | Con padre | Método |",
+        "|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for path in sorted(units_dir.glob("*.csv")):
+        rows = read_csv(path)
+        n = len(rows)
+        fac = sum(r["type"] in ("faculty", "school") for r in rows)
+        dep = sum(r["type"] == "department" for r in rows)
+        par = sum(bool(r["parent_name"]) for r in rows)
+        methods = ", ".join(sorted({r["method"] for r in rows}))
+        lines.append(f"| {path.stem} | {n} | {fac} | {dep} | {n - fac - dep} | {par} ({_pct(par, n)}) | {methods} |")
+    for code, why in SKIPPED.items():
+        lines.append(f"| {code} | — | — | — | — | — | no disponible: {why} |")
+    return lines + ["", "## Base de datos (tras `pipeline.load`)", ""]
+
+
 def report_markdown(rows: list[dict], day: str) -> str:
     lines = [
         f"# Cobertura de unidades organizativas — {day} (SCRUM-137)",
@@ -482,8 +517,10 @@ def report_markdown(rows: list[dict], day: str) -> str:
         "Generado con `python -m pipeline.units --report`. *Unidades con padre*: facultad/escuela resuelta desde el",
         "organigrama oficial; en muchas universidades los departamentos dependen directamente de la universidad y",
         "el padre vacío es lo correcto (ver docs/fuentes/organigramas.md). *Grupos vinculados*: grupos activos con",
-        f"`unit_id` (por `parent_unit` o, en estructuras, por su propio nombre; umbral de similitud {FUZZY_THRESHOLD}).",
+        f"`unit_id` (por `parent_unit` o, en estructuras, por su propio nombre; umbral de similitud "
+        f"{FUZZY_THRESHOLD}).",
         "",
+        *csv_coverage(),
         "| Universidad | Unidades | Con padre | Deptos. con padre | Grupos activos | Con `parent_unit` | Vinculados |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]

@@ -167,7 +167,6 @@ UNITS_SQL = f"""
     WHERE g.university_id = u.id AND g.external_id = s.external_id AND g.unit_id IS DISTINCT FROM ou.id"""
 
 
-
 def load_units(cur, units_dir: Path | None = None) -> dict:
     """SCRUM-137: jerarquía oficial desde data/units/<CODE>.csv (pipeline.units). Idempotente.
 
@@ -214,7 +213,8 @@ def load_units(cur, units_dir: Path | None = None) -> dict:
             if parent == ids[normalize(r["name"])]:
                 parent = None
             cur.execute(
-                "UPDATE organizational_unit SET parent_unit_id = %s WHERE id = %s AND parent_unit_id IS DISTINCT FROM %s",
+                "UPDATE organizational_unit SET parent_unit_id = %s "
+                "WHERE id = %s AND parent_unit_id IS DISTINCT FROM %s",
                 (parent, ids[normalize(r["name"])], parent),
             )
             report["with_parent"] += parent is not None
@@ -222,9 +222,7 @@ def load_units(cur, units_dir: Path | None = None) -> dict:
         cur.execute("SELECT id, name, type FROM organizational_unit WHERE university_id = %s", (uid,))
         units = [(i, n, normalize(n), t) for i, n, t in cur.fetchall()]
         exact = {k: i for i, _, k, _ in units}
-        cur.execute(
-            "SELECT id, parent_unit, name, group_type FROM research_group WHERE university_id = %s", (uid,)
-        )
+        cur.execute("SELECT id, parent_unit, name, group_type FROM research_group WHERE university_id = %s", (uid,))
         for gid, parent_unit, name, gtype in cur.fetchall():
             target = parent_unit if parent_unit and parent_unit.strip() else None
             if target is None and gtype in ("institute", "department", "centre"):
