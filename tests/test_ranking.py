@@ -43,16 +43,17 @@ def test_weights_are_documented_and_sum_one():
         "capability_match",
     }  # fmt: skip
     assert sum(WEIGHTS.values()) == pytest.approx(1.0)
-    assert WEIGHTS["activity"] == pytest.approx(0.046075)  # SCRUM-110: peso prudente (× 0,97 en v5, × 0,95 en v6)
+    assert WEIGHTS["activity"] == pytest.approx(0.02)  # SCRUM-110 (recalibrado en v7 con datos reales)
     assert WEIGHTS["opportunity_available"] == pytest.approx(0.0285)  # SCRUM-127 (× 0,95 en v6)
-    assert WEIGHTS["capability_match"] == pytest.approx(0.05)  # SCRUM-128: peso prudente
+    assert WEIGHTS["capability_match"] == pytest.approx(0.10)  # SCRUM-128 (recalibrado en v7)
+    assert WEIGHTS["semantic"] / WEIGHTS["lexical"] == pytest.approx(1.5)  # semántica : léxica = 3 : 2
 
 
 def test_weights_can_be_overridden_by_environment():
     """SCRUM-50: pesos centralizados en RankingWeights, con override por variable de entorno."""
     assert RankingWeights.from_env({}) == RankingWeights() and RankingWeights().version == WEIGHTS_BASE_VERSION
     custom = RankingWeights.from_env({"GPR_RANK_W_SEMANTIC": "0.6", "GPR_RANK_STRUCTURE_FACTOR": "0.9"})
-    assert custom.semantic == 0.6 and custom.lexical == 0.2626275 and custom.structure_factor == 0.9
+    assert custom.semantic == 0.6 and custom.lexical == 0.25545 and custom.structure_factor == 0.9
     assert custom.version.endswith("+custom")
     for bad in ({"GPR_RANK_W_LEXICAL": "-1"}, {"GPR_RANK_W_SKILLS": "abc"}, {"GPR_RANK_STRUCTURE_FACTOR": "1.5"}):
         with pytest.raises(ValueError):

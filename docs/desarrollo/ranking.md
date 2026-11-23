@@ -12,23 +12,25 @@ score = factor_entidad × Σ pesoᵢ · variableᵢ / Σ pesoᵢ     (solo varia
 Todas las variables valen entre 0 y 1. Si una variable no aplica (p. ej. el perfil no trae skills) o su peso es 0,
 no cuenta y su peso se reparte entre las demás. Las aportaciones (`contributions`) suman el score.
 
-## Pesos por defecto (`w-2026.11-v6`)
+## Pesos por defecto (`w-2026.11-v7`)
 
 | Variable | Peso | Variable de entorno | Notas |
 |---|---|---|---|
-| `semantic` | 0,39394125 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
-| `lexical` | 0,2626275 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
-| `skills` | 0,13131375 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
-| `location` | 0,0875425 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
+| `semantic` | 0,383175 | `GPR_RANK_W_SEMANTIC` | Coseno E5 reescalado (0,78–0,88 → 0–1) |
+| `lexical` | 0,25545 | `GPR_RANK_W_LEXICAL` | Semántica : léxica = 3 : 2, la mejor P@5/MRR medida |
+| `skills` | 0,127725 | `GPR_RANK_W_SKILLS` | Solo si el perfil trae skills |
+| `location` | 0,08515 | `GPR_RANK_W_LOCATION` | Solo si el perfil indica ciudad preferida |
 | `completeness` | 0 | `GPR_RANK_W_COMPLETENESS` | Fracción de descripción, área, web, acrónimo y líneas presentes. Con peso > 0 añade una consulta por petición |
-| `activity` | 0,046075 | `GPR_RANK_W_ACTIVITY` | Actividad investigadora reciente (SCRUM-110, ver abajo). Una consulta por petición |
+| `activity` | 0,02 | `GPR_RANK_W_ACTIVITY` | Actividad investigadora reciente (SCRUM-110, ver abajo). Una consulta por petición |
 | `opportunity_available` | 0,0285 | `GPR_RANK_W_OPPORTUNITY_AVAILABLE` | Oportunidades abiertas vinculadas al grupo (SCRUM-127, ver abajo). Dos consultas por petición |
-| `capability_match` | 0,05 | `GPR_RANK_W_CAPABILITY_MATCH` | Encaje con las capacidades/servicios del grupo (SCRUM-128, ver abajo). `null` si el grupo no tiene capacidades |
-| factor de tipo de entidad | 0,85 | `GPR_RANK_STRUCTURE_FACTOR` | Multiplica el score de institutos, departamentos y centros (1 para grupos) |
+| `capability_match` | 0,10 | `GPR_RANK_W_CAPABILITY_MATCH` | Encaje con las capacidades/servicios del grupo (SCRUM-128, ver abajo). `null` si el grupo no tiene capacidades |
+| factor de tipo de entidad | 0,9 | `GPR_RANK_STRUCTURE_FACTOR` | Multiplica el score de institutos, departamentos y centros (1 para grupos) |
 
 Los valores se leen al arrancar el backend (hay que reiniciarlo para cambiarlos). Un valor negativo, no numérico o un
 factor > 1 hace fallar el arranque. Si algún valor difiere del de por defecto, `weights_version` se publica como
-`w-2026.11-v6+custom`, así los resultados son trazables.
+`w-2026.11-v7+custom`, así los resultados son trazables.
+
+v7 (SCRUM-50/123) se recalibró con los datos reales de 10 universidades; el barrido de variantes y las métricas antes/después están en [evaluacion-v1.md](../evaluacion/evaluacion-v1.md).
 
 ## Qué expone `/recommend`
 

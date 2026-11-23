@@ -47,7 +47,7 @@ log = logging.getLogger("gpr.ranking")
 # Único sitio donde se definen. Valores por defecto calibrados con el benchmark (docs/desarrollo/ranking.md) y
 # sobrescribibles por entorno: GPR_RANK_W_<COMPONENTE> (p. ej. GPR_RANK_W_SEMANTIC=0.5) y
 # GPR_RANK_STRUCTURE_FACTOR. Cualquier cambio de los valores por defecto sube WEIGHTS_BASE_VERSION.
-WEIGHTS_BASE_VERSION = "w-2026.11-v6"
+WEIGHTS_BASE_VERSION = "w-2026.11-v7"
 ENV_PREFIX = "GPR_RANK_W_"
 COMPONENTS = (
     "semantic", "lexical", "skills", "location", "completeness", "activity", "opportunity_available",
@@ -62,17 +62,19 @@ class RankingWeights:
     # v4 (SCRUM-110): los cuatro pesos de v3 (0,45/0,30/0,15/0,10) × 0,95 para dejar 0,05 a `activity`.
     # v5 (SCRUM-127): los pesos de v4 × 0,97 para dejar 0,03 a `opportunity_available`.
     # v6 (SCRUM-128): los pesos de v5 × 0,95 para dejar 0,05 a `capability_match`.
-    semantic: float = 0.39394125  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
-    lexical: float = 0.2626275
-    skills: float = 0.13131375
-    location: float = 0.0875425
+    # v7 (SCRUM-50/123, recalibrado con los datos reales de 10 universidades, docs/evaluacion/evaluacion-v1.md):
+    # activity 0,046 → 0,02 y capability_match 0,05 → 0,10; los cuatro de v3 × 0,8515 para que sumen 1.
+    semantic: float = 0.383175  # semántica : léxica = 3 : 2, la proporción con mejor P@5 y MRR (docs/evaluacion/)
+    lexical: float = 0.25545
+    skills: float = 0.127725
+    location: float = 0.08515
     completeness: float = 0.0  # completitud de la ficha; 0 hasta poder calibrarla con BD (ver ranking.md)
-    activity: float = 0.046075  # actividad reciente (SCRUM-110): peso prudente, desempata más que reordena
+    activity: float = 0.02  # actividad reciente (SCRUM-110): con datos reales favorecía a grupos activos poco afines
     opportunity_available: float = 0.0285  # oportunidades abiertas vinculadas (SCRUM-127): solo desempata
-    capability_match: float = 0.05  # capacidades del grupo (SCRUM-128): peso prudente, como `activity`
+    capability_match: float = 0.10  # capacidades del grupo (SCRUM-128): v7 lo sube, mejora P@5/NDCG en el benchmark
     # Institutos, departamentos y centros cubren muchas líneas y casan con casi cualquier consulta (p. ej. VRAIN).
-    # Su score se multiplica por este factor: 0,85 resta ~10 puntos a una estructura con 70 %.
-    structure_factor: float = 0.85
+    # Su score se multiplica por este factor: 0,9 resta ~7 puntos a una estructura con 70 % (0,85 hasta v6).
+    structure_factor: float = 0.9
 
     def __post_init__(self) -> None:
         for f in fields(self):
