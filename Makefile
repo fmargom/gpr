@@ -64,3 +64,8 @@ data-cordis:  ## Proyectos CORDIS (Horizon Europe + H2020) -> CSV del dataset ->
 .PHONY: etl
 etl:  ## ETL programado (SCRUM-113): todas las etapas; ARGS="--only opportunities" o "--skip scrape" (docs/desarrollo/etl.md)
 	uv run python -m pipeline.etl $(if $(DATE),--date $(DATE)) $(ARGS)
+
+.PHONY: data-units
+data-units:  ## Jerarquía de unidades desde organigramas oficiales -> data/units/*.csv (+ informe si hay DATABASE_URL) (SCRUM-137)
+	uv run python -m pipeline.units $(if $(UNIVERSITIES),--only $(UNIVERSITIES))
+	$(if $(DATABASE_URL),uv run python -m pipeline.units --report --database-url "$(DATABASE_URL)")

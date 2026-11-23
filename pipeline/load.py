@@ -166,6 +166,86 @@ UNITS_SQL = f"""
     JOIN organizational_unit ou ON ou.university_id = u.id AND ou.name = {_UNIT_NAME.format("s.parent_unit")}
     WHERE g.university_id = u.id AND g.external_id = s.external_id AND g.unit_id IS DISTINCT FROM ou.id"""
 
+
+
+def load_units(cur, units_dir: Path | None = None) -> dict:
+    """SCRUM-137: jerarquía oficial desde data/units/<CODE>.csv (pipeline.units). Idempotente.
+
+    1) upsert de cada unidad: si ya existe una con el mismo nombre normalizado (p.ej. creada por UNITS_SQL desde
+       `parent_unit`) se actualiza esa fila en lugar de duplicarla;
+    2) parent_unit_id resuelto por nombre normalizado dentro de la universidad;
+    3) research_group.unit_id: `parent_unit` (o, en estructuras instituto/departamento/centro, su propio nombre)
+       contra los nombres de unidades: coincidencia exacta normalizada y, si no, similitud >= FUZZY_THRESHOLD.
+    """
+    from .units import FUZZY_THRESHOLD, UNITS_DIR, normalize, read_csv, similarity
+
+    units_dir = units_dir or UNITS_DIR
+    files = sorted(units_dir.glob("*.csv")) if units_dir.exists() else []
+    report = {"csv": 0, "upserted": 0, "with_parent": 0, "groups_linked": 0}
+    for path in files:
+        code = path.stem.upper()
+        cur.execute("SELECT id FROM university WHERE code = %s", (code,))
+        row = cur.fetchone()
+        if not row:
+            continue
+        uid = row[0]
+        rows = read_csv(path)
+        report["csv"] += 1
+        cur.execute("SELECT id, name FROM organizational_unit WHERE university_id = %s", (uid,))
+        ids = {normalize(name): i for i, name in cur.fetchall()}
+        for r in rows:
+            key = normalize(r["name"])
+            if key in ids:
+                cur.execute(
+                    "UPDATE organizational_unit SET type = %s, source_url = %s, retrieved_at = %s WHERE id = %s",
+                    (r["type"], r["source_url"] or None, r["retrieved_at"], ids[key]),
+                )
+            else:
+                cur.execute(
+                    "INSERT INTO organizational_unit (university_id, name, type, source_url, retrieved_at) "
+                    "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (university_id, name) DO UPDATE SET type = EXCLUDED.type "
+                    "RETURNING id",
+                    (uid, r["name"], r["type"], r["source_url"] or None, r["retrieved_at"]),
+                )
+                ids[key] = cur.fetchone()[0]
+            report["upserted"] += 1
+        for r in rows:
+            parent = ids.get(normalize(r["parent_name"])) if r["parent_name"] else None
+            if parent == ids[normalize(r["name"])]:
+                parent = None
+            cur.execute(
+                "UPDATE organizational_unit SET parent_unit_id = %s WHERE id = %s AND parent_unit_id IS DISTINCT FROM %s",
+                (parent, ids[normalize(r["name"])], parent),
+            )
+            report["with_parent"] += parent is not None
+        # Vínculo de grupos
+        cur.execute("SELECT id, name, type FROM organizational_unit WHERE university_id = %s", (uid,))
+        units = [(i, n, normalize(n), t) for i, n, t in cur.fetchall()]
+        exact = {k: i for i, _, k, _ in units}
+        cur.execute(
+            "SELECT id, parent_unit, name, group_type FROM research_group WHERE university_id = %s", (uid,)
+        )
+        for gid, parent_unit, name, gtype in cur.fetchall():
+            target = parent_unit if parent_unit and parent_unit.strip() else None
+            if target is None and gtype in ("institute", "department", "centre"):
+                target = name
+            if not target:
+                continue
+            key = normalize(target)
+            unit = exact.get(key)
+            if unit is None:
+                best = max(units, key=lambda u: similarity(u[1], target), default=None)
+                if best and similarity(best[1], target) >= FUZZY_THRESHOLD:
+                    unit = best[0]
+            if unit is not None:
+                cur.execute(
+                    "UPDATE research_group SET unit_id = %s WHERE id = %s AND unit_id IS DISTINCT FROM %s",
+                    (unit, gid, unit),
+                )
+                report["groups_linked"] += 1
+    return report
+
+
 # Ficheros que pueden faltar en datasets antiguos (se omiten sin error).
 OPTIONAL = {"capabilities"}
 
@@ -210,6 +290,7 @@ def load(conn: psycopg.Connection, dataset: Path) -> dict:
                 cur.execute(UNITS_SQL)
                 cur.execute("SELECT count(*) FROM organizational_unit")
                 report["units"] = {"total_en_bd": cur.fetchone()[0]}
+                report["units"].update(load_units(cur))
             if kind == "lines":
                 cur.execute("SELECT DISTINCT university_code FROM stg_lines")
                 codes = [r[0] for r in cur.fetchall()]

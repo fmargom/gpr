@@ -5,7 +5,7 @@
     uv run python -m pipeline.etl --skip scrape openalex  # todo menos esas etapas
     uv run python -m pipeline.etl --list                  # etapas y conectores habilitados
 
-Etapas, en orden: scrape -> quality -> dataset -> load -> enrich -> openalex -> cordis ->
+Etapas, en orden: scrape -> quality -> dataset -> units -> load -> enrich -> openalex -> cordis ->
 opportunities -> affinity. Cada etapa ejecuta los módulos existentes (`python -m pipeline.…`) en un
 subproceso; si una falla se registra y se sigue con las demás. Al final se escribe un resumen JSON en
 `data/runs/<fecha>.json` (no se versiona). El código de salida es 1 solo si falla una etapa crítica
@@ -113,6 +113,7 @@ STAGES: list[Stage] = [
     ),
     Stage("quality", lambda a: [_py("pipeline.quality", "--date", a.date)]),
     Stage("dataset", lambda a: [_py("pipeline.build_dataset", "--date", a.date)], critical=True),
+    Stage("units", lambda a: [_py("pipeline.units")]),  # SCRUM-137: organigramas -> data/units/*.csv
     Stage("load", lambda a: [_py("pipeline.load", "--date", a.date, *_db(a))], critical=True, needs_db=True),
     Stage(
         "enrich",

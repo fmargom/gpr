@@ -1,0 +1,85 @@
+name,type,parent_name,source_url,retrieved_at,method
+Facultad de Ciencias,faculty,,https://ciencias.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Facultad de Ciencias Económicas y Empresariales,faculty,,https://economicas.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Facultad de Ciencias de la Salud,faculty,,https://fcsalud.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Facultad de Derecho,faculty,,https://derecho.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Facultad de Educación,faculty,,https://educacio.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Facultad de Filosofía y letras,faculty,,https://lletres.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Escuela Internacional de Doctorado,school,,https://eidua.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Escuela Politécnica Superior,school,,https://eps.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Escuela Universitaria de Relaciones Laborales de Elda,school,,https://web.ua.es/es/eurle/,2026-11-23T00:01:20+00:00,scraped
+Análisis Económico Aplicado,department,,https://daea.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Análisis Geográfico Regional y Geografía Física,department,,https://dagrygf.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Bioquímica y Biología Molecular y Edafología y Química Agrícola,department,,https://dab.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Biotecnología,department,,https://dbt.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Ciencia de la Computación e Inteligencia Artificial,department,,https://web.ua.es/es/dccia/,2026-11-23T00:01:20+00:00,scraped
+Ciencias Ambientales y Recursos Naturales,department,,https://dcarn.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Ciencias Histórico-Jurídicas,department,,https://dchj.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Ciencias de la Tierra y del Medio Ambiente,department,,https://dctma.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Ciencias del Mar y Biología Aplicada,department,,https://dcmba.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Comunicación y Psicología Social,department,,https://dcps.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Construcciones Arquitectónicas,department,,https://dca.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Derecho Civil,department,,https://ddc.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Derecho Internacional Público y Derecho Penal,department,,https://ddipdp.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Derecho Mercantil y Derecho Procesal,department,,https://ddmdp.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Derecho del Trabajo y de la Seguridad Social,department,,https://ddtss.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Didáctica General y Didácticas Específicas,department,,https://ddgde.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Disciplinas Económicas y Financieras,department,,https://derecho.ua.es/es/ddef/,2026-11-23T00:01:20+00:00,scraped
+Ecología,department,,https://deco.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Economía Aplicada y Política Económica,department,,https://deape.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Economía Financiera y Contabilidad,department,,http://defc.ua.es/,2026-11-23T00:01:20+00:00,scraped
+Edificación y Urbanismo,department,,https://deu.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Enfermería,department,,https://denfe.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Enfermería Comunitaria, Medicina Preventiva y Salud Pública e Historia de la Ciencia",department,,https://dsp.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Estudios Jurídicos del Estado,department,,https://deje.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Expresión Gráfica, Composición y Proyectos",department,,https://degraf.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Filología Catalana,department,,https://dfc.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Filología Española, Lingüística General y Teoría de la Literatura",department,,https://dfelg.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Filología Inglesa,department,,https://dfing.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Filologías Integradas,department,,https://dfint.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Filosofía del Derecho y Derecho Internacional Privado,department,,https://dfddip.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Fisiología, Genética y Microbiología",department,,https://dfgm.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Fundamentos del Análisis Económico,department,,https://dfae.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Física,department,,https://dfis.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Física, Ingeniería de Sistemas y Teoría de la Señal",department,,https://dfests.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Geografía Humana,department,,https://dghum.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Historia Medieval, Historia Moderna y Ciencias y Técnicas Historiográficas",department,,https://dhmmo.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Humanidades Contemporáneas,department,,https://dhcon.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Ingeniería Civil,department,,https://dic.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Ingeniería Química,department,,https://diq.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Innovación y Formación Didáctica,department,,https://difd.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Marketing,department,,https://dmk.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Matemática Aplicada e Ingeniería Aeroespacial,department,,https://dmaia.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Matemáticas,department,,https://dmat.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Organización de Empresas,department,,https://doe.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Prehistoria, Arqueología, Historia Antigua, Filología Griega y Filología Latina",department,,https://dprha.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Psicología Evolutiva y Didáctica,department,,https://dped.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Psicología de la Salud,department,,https://dps.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Química Analítica, Nutrición y Bromatología",department,,https://dqana.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Química Física,department,,https://dqf.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Química Inorgánica,department,,https://dqino.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Química Orgánica,department,,https://dqorg.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Sociología I,department,,https://web.ua.es/es/dsoc1/,2026-11-23T00:01:20+00:00,scraped
+Sociología II,department,,https://dsoc2.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Tecnología Informática y Computación,department,,https://web.ua.es/es/dtic/,2026-11-23T00:01:20+00:00,scraped
+Trabajo Social y Servicios Sociales,department,,https://dtsss.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+Traducción e Interpretación,department,,https://dti.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"Óptica, Farmacología y Anatomía",department,,https://dofa.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I. I. Desarrollo Social y Paz,institute,,http://www.iudesp.es/,2026-11-23T00:01:20+00:00,scraped
+I. I. Economía Internacional,institute,,https://iei.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I. I. Filología Valenciana,institute,,https://web.ua.es/es/iifv/,2026-11-23T00:01:20+00:00,scraped
+I. I. Geografía,institute,,https://iig.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I. I. Lenguas Modernas Aplicadas,institute,,https://iulma.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+"I. Multidisciplinar para el Estudio del Medio ""Ramón Margalef"" (IMEM)",institute,,https://imem.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Agua y Ciencias Ambientales,institute,,https://iuaca.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Biodiversidad CIBIO,institute,,https://carn.ua.es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Electroquímica,institute,,https://iue.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Estudios de Género,institute,,https://ieg.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Física Aplicada a las Ciencias y las Tecnologías,institute,,https://iufacyt.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Ingeniería de los Procesos Químicos,institute,,https://iipq.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Investigaciones Turísticas,institute,,https://iuit.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Investigación Informática,institute,,https://web.ua.es/es/iuii/,2026-11-23T00:01:20+00:00,scraped
+I.U. Materiales,institute,,https://iuma.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. Síntesis Orgánica,institute,,https://iso.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. de Estudios Sociales de América Latina,institute,,https://iuesal.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
+I.U. de Investigación en Arqueología y Patrimonio Histórico (INAPH),institute,,https://inaph.ua.es/es/,2026-11-23T00:01:20+00:00,scraped
