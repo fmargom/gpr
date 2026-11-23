@@ -20,7 +20,6 @@ entorno `ETL_DISABLED_CONNECTORS` (separados por comas) o en `--disable`.
 from __future__ import annotations
 
 import argparse
-import importlib.util
 import json
 import logging
 import os
@@ -98,11 +97,8 @@ def _db(a: argparse.Namespace) -> list[str]:
 
 
 def _affinity(a: argparse.Namespace) -> list[list[str]]:
-    # Aún no existe un precálculo de afinidad (se calcula al vuelo en backend/app/recommend.py).
-    # Cuando exista `pipeline/affinity.py`, esta etapa lo ejecutará sin más cambios.
-    if importlib.util.find_spec("pipeline.affinity") is None:
-        return []
-    return [_py("pipeline.affinity", *_db(a))]
+    # Afinidad oportunidad-grupo (embeddings + top-5 por encima del umbral, SCRUM-108).
+    return [_py("pipeline.opportunities.affinity", *_db(a))]
 
 
 STAGES: list[Stage] = [
