@@ -22,7 +22,7 @@ rectorado: ahí el padre queda vacío, no se inventa.
 | UNIRIOJA | `unirioja.es/facultades-escuelas-y-centros/`, `unirioja.es/departamentos/`, página de institutos del Servicio de Gestión de la Investigación | No |
 | UAH | `uah.es/es/conoce-la-uah/campus-centros-y-departamentos/` facultades-y-escuelas, departamentos (Crawl-delay 60 s) | No. Institutos: no hay listado en esa sección; no incluidos |
 | UBU | `ubu.es/la-universidad/organizacion/centros-y-departamentos/` facultades, departamentos, institutos | Solo los de Derecho, que la web publica dentro de la Facultad de Derecho |
-| ULE | — | **No posible**: el robots.txt de www.unileon.es excluye explícitamente a bots de IA (GPTBot, ClaudeBot, CCBot…). No se rastrea ni se cura a mano. |
+| ULE | Listado de departamentos de www.unileon.es | **Manual** (`method=manual`, 26 departamentos): el robots.txt excluye a bots de IA, así que no se rastrea; una persona del equipo copió el listado público desde el navegador (2026-11-23). Sin adscripción a centros. |
 
 **Modo manual:** un CSV con `method = manual` (curado desde un listado/PDF oficial, con su `source_url`) no se
 sobrescribe al re-ejecutar el extractor.
