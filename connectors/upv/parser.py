@@ -102,3 +102,22 @@ def parse_capabilities(html: str) -> list[dict]:
 def parse_service_page(html: str) -> str | None:
     """Ficha `ficha-servicio/capacidad/{ID}`: texto libre que describe el servicio."""
     return _text(_soup(html).select_one(".imc--text-lliure")) or None
+
+
+# --- Investigadores (SCRUM-138) ---------------------------------------------------------------------------------
+# Explora no tiene fichas de persona ni listado de investigadores: la ficha de estructura solo da el recuento.
+# Las únicas personas con nombre son los "Responsable científico" de las fichas de proyecto
+# (`ficha-proyecto/proyecto/{ID}`, ID = año + secuencia), enlazadas desde la ficha de estructura.
+_PROJECT_HREF = re.compile(r"/exploraupv/ficha-proyecto/proyecto/(\d+)$")
+
+
+def parse_project_ids(html: str) -> list[str]:
+    """Ficha de estructura: IDs de sus proyectos, del más reciente al más antiguo y sin duplicados."""
+    ids = {m.group(1) for a in _soup(html).select("a[href]") if (m := _PROJECT_HREF.search(a["href"].strip()))}
+    return sorted(ids, key=lambda i: (len(i), i), reverse=True)
+
+
+def parse_project_responsibles(html: str) -> list[str]:
+    """Ficha de proyecto: responsables científicos ("Apellidos Nombre", tal como los da el portal)."""
+    names = [_text(s) for s in _soup(html).select('[itemprop="accountablePerson"]')]
+    return [n for n in names if n]

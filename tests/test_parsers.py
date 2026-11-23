@@ -178,6 +178,23 @@ def test_upv_service_page_description_and_mapper():
     assert str(rec.capabilities[0].source_url).endswith("/capacidad/52229")
 
 
+# --- Investigadores (SCRUM-138) ----------------------------------------------------------------
+def test_upv_project_ids_most_recent_first():
+    ids = upv.parse_project_ids(fixture("upv/lineas_IIAMA.html"))
+    assert ids and len(ids) == len(set(ids)) and all(i.isdigit() for i in ids)
+    assert ids == sorted(ids, key=lambda i: (len(i), i), reverse=True)
+
+
+def test_upv_project_responsible_and_mapper():
+    names = upv.parse_project_responsibles(fixture("upv/proyecto_20060883.html"))
+    assert names == ["Ferrer Polo José"]
+    p = upv.parse_lines_page(fixture("upv/lineas_IIAMA.html"))
+    p["researchers"] = names
+    rec = upv_mapper.to_record("IIAMA", p, url="https://aplicat.upv.es/x", retrieved_at=NOW)
+    assert [r.full_name for r in rec.researchers] == ["Ferrer Polo José"]
+    assert rec.researchers[0].position == "Responsable científico de proyecto"
+
+
 def test_uv_capabilities_from_objectius_ct():
     p = uv.parse_group_page(fixture("uv/grupo_1286263401233.html"))
     assert len(p["capabilities"]) == 4 and {c["kind"] for c in p["capabilities"]} == {"capability"}

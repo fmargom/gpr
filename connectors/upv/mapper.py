@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..models import CapabilityRecord, GroupRecord, GroupType, LineRecord
+from ..models import CapabilityRecord, GroupRecord, GroupType, LineRecord, ResearcherRecord
 
 
 def group_type_from_name(name: str) -> GroupType:
@@ -47,7 +47,11 @@ def to_record(code: str, parsed: dict, *, url: str, retrieved_at: datetime) -> G
             )
             for line in parsed["lines"]
         ],
-        researchers=[],  # solo hay recuento, no nombres (ver política de nulos)
+        # SCRUM-138: Explora solo nombra a los responsables científicos de los proyectos de la estructura.
+        researchers=[
+            ResearcherRecord(full_name=name, role="member", position="Responsable científico de proyecto")
+            for name in parsed.get("researchers", [])
+        ],
         capabilities=[
             CapabilityRecord(
                 name=_title_case_category(c["name"]),  # muchas patentes vienen en MAYÚSCULAS

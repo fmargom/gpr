@@ -41,7 +41,7 @@ El rastreo de `/exploraupv/` está **permitido explícitamente**. No se ha encon
 | Universidad | ✅ | Implícita (UPV) |
 | Descripción | ❌ / ⚠️ | La estructura no tiene descripción propia. Se puede generar a partir de sus líneas (decidir en SCRUM-38) |
 | Líneas | ✅ | "Líneas I+D+i": **ámbito** (p.ej. "CALIDAD DE AGUAS"), **título** y **descripción** |
-| Investigadores | ⚠️ Solo recuento | La ficha muestra "investigadores: 18", sin nombres. **Pendiente** comprobar si hay otro tipo de ficha con personas |
+| Investigadores | ⚠️ Parcial | La ficha muestra "investigadores: 18", sin nombres. Comprobado (SCRUM-138, 2026-11-23): no hay fichas de persona ni `tipo=investigador` en el buscador ni API JSON. Las únicas personas nominales son los **responsables científicos** de las fichas de proyecto (`ficha-proyecto/proyecto/{ID}`, `itemprop="accountablePerson"`), enlazadas desde la ficha de estructura. El conector lee los 15 proyectos más recientes de cada estructura y carga sus responsables (`role=member`, `position="Responsable científico de proyecto"`) |
 | URL oficial | ✅ | URL de la ficha de la estructura + web propia (p.ej. `http://www.iiama.upv.es`) |
 
 **Campos extra:** importe de subvenciones y de contratación del último año, principales clientes, patentes, software, servicios de I+D, spin-offs/startups, proyectos, tesis, publicaciones.
