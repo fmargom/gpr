@@ -1,0 +1,17 @@
+{
+  "universities": {
+    "UPM": {
+      "finished_at": "2026-11-24T18:09:20+00:00",
+      "duration_s": 3.8,
+      "discovered": 265,
+      "groups": 265,
+      "lines": 1448,
+      "memberships": 235,
+      "errors": [],
+      "limit": null
+    }
+  },
+  "user_agent": "GPR-research-bot/0.1 (academic project; +https://github.com/fmargom/gpr)",
+  "date": "2026-11-24-s148",
+  "http_requests": 4
+}

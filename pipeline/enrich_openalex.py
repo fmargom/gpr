@@ -286,6 +286,13 @@ def institution_index(oa: OpenAlex, ror: str) -> dict[str, list[dict]]:
     return index
 
 
+def _same_person_fragments(normalized_name: str) -> bool:
+    """Nombre sin coma con >=3 tokens significativos: un candidato compatible debe contenerlos todos."""
+    if split_name(normalized_name) is not None:
+        return False
+    return len([t for t in normalized_name.split() if t not in PARTICLES]) >= 3
+
+
 def pick_author(r: dict, results: list[dict], base: dict | None = None) -> AuthorMatch | None:
     """Elige el único candidato compatible. Con 0 o >=2 compatibles no se casa (cero falsos positivos)."""
     base = base or {"university_code": r["university_code"], "researcher_key": r["researcher_key"]}
@@ -293,6 +300,11 @@ def pick_author(r: dict, results: list[dict], base: dict | None = None) -> Autho
         a for a in results
         if name_compatible(r["normalized_name"], [a["display_name"], *(a.get("display_name_alternatives") or [])])
     ]  # fmt: skip
+    if len(ok) > 1 and _same_person_fragments(r["normalized_name"]):
+        # SCRUM-148: OpenAlex parte a veces un mismo autor en varios perfiles. Si el nombre no lleva coma
+        # (p. ej. UPM, «Nombre Apellido1 Apellido2») todos los candidatos contienen ya *todos* sus tokens
+        # (>=3): son fragmentos de la misma persona y se toma el perfil con más trabajos.
+        ok = [max(ok, key=lambda a: a.get("works_count") or 0)]
     if len(ok) != 1:
         return None
     a = ok[0]

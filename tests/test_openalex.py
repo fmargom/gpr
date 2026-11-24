@@ -58,6 +58,28 @@ def test_pick_author_ambiguous_is_rejected():
     assert oa.pick_author(r, [*results, twin]) is None
 
 
+def test_pick_author_full_name_fragments_take_largest_profile():
+    """SCRUM-148: UPM da «Nombre Apellido1 Apellido2»; OpenAlex parte al autor en varios perfiles."""
+    r = {"university_code": "UPM", "researcher_key": "k", "normalized_name": "carlos del canizo nadal"}
+    results = [
+        {"id": "https://openalex.org/A1", "display_name": "Carlos del Cañizo", "works_count": 191},  # sin 2º apellido
+        {"id": "https://openalex.org/A2", "display_name": "CARLOS DEL CAÑIZO NADAL", "works_count": 11},
+        {"id": "https://openalex.org/A3", "display_name": "Carlos del Cañizo Nadal", "works_count": 18},
+        {"id": "https://openalex.org/A4", "display_name": "Carlos Nadal", "works_count": 500},  # otra persona
+    ]
+    m = oa.pick_author(r, results)
+    assert m and m.openalex_author_id == "A3"
+
+
+def test_pick_author_two_token_name_stays_ambiguous():
+    r = {"university_code": "UPM", "researcher_key": "k", "normalized_name": "ana soler"}
+    results = [
+        {"id": "https://openalex.org/A1", "display_name": "Ana Soler", "works_count": 5},
+        {"id": "https://openalex.org/A2", "display_name": "Ana Soler", "works_count": 9},
+    ]
+    assert oa.pick_author(r, results) is None
+
+
 def test_parse_work_and_position():
     works = _fx("works_A5009564208.json")["results"]
     p = oa.parse_work(works[1], NOW)
