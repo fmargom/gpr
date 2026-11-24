@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from ..models import CapabilityRecord, GroupRecord, GroupType, LineRecord, ResearcherRecord
+from . import openalex_people
 
 
 def group_type_from_name(name: str) -> GroupType:
@@ -51,6 +52,18 @@ def to_record(code: str, parsed: dict, *, url: str, retrieved_at: datetime) -> G
         researchers=[
             ResearcherRecord(full_name=name, role="member", position="Responsable científico de proyecto")
             for name in parsed.get("researchers", [])
+        ]
+        # SCRUM-149: autores OpenAlex con última afiliación en la unidad (solo unidades con ROR propio).
+        + [
+            ResearcherRecord(
+                full_name=p["full_name"],
+                role="member",
+                external_id=p["external_id"],
+                position=openalex_people.POSITION,
+                profile_url=p["profile_url"],
+                source_url=p["source_url"],
+            )
+            for p in parsed.get("openalex_people", [])
         ],
         capabilities=[
             CapabilityRecord(

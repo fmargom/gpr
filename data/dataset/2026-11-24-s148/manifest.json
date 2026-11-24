@@ -1,0 +1,51 @@
+{
+  "dataset_date": "2026-11-24-s148",
+  "counts": {
+    "groups": 265,
+    "lines": 1448,
+    "researchers": 228,
+    "memberships": 235,
+    "capabilities": 0
+  },
+  "counts_by_university": {
+    "UPM": {
+      "groups": 265,
+      "lines": 1448,
+      "researchers": 228,
+      "memberships": 235,
+      "capabilities": 0
+    }
+  },
+  "line_languages": {
+    "es": 1397,
+    "en": 45,
+    "ca": 4,
+    "None": 2
+  },
+  "records_with_html": 0,
+  "scrape": {
+    "universities": {
+      "UPM": {
+        "finished_at": "2026-11-24T18:09:20+00:00",
+        "duration_s": 3.8,
+        "discovered": 265,
+        "groups": 265,
+        "lines": 1448,
+        "memberships": 235,
+        "errors": [],
+        "limit": null
+      }
+    },
+    "user_agent": "GPR-research-bot/0.1 (academic project; +https://github.com/fmargom/gpr)",
+    "date": "2026-11-24-s148",
+    "http_requests": 4
+  },
+  "sha256": {
+    "universities.csv": "30cbb6230e60fdb9a67cb3671df243ffeb96ccee91150540fe7b27da6e0d715f",
+    "groups.csv": "b93882667d5ec71f61c4d758c8ab74eddf86f2f9d161047f0ce40eb77a595b18",
+    "lines.csv": "94ac901425f9bb45d70ce241d5e2c113bb21b7a5b1687062c1515085af8c9f04",
+    "researchers.csv": "660e2efbd66e97be29a814e43ee0815eea56f0a2e8d365c83c13ccb309e3d187",
+    "memberships.csv": "85da765760a52462d5e8588e5edf11e5f1c5fef416c88ea9c352bd6247dad4e0",
+    "capabilities.csv": "741ecda3f4ef844becd4f8cfa8ed841262a0decda7a0c710bf2c3dfe7429649b"
+  }
+}

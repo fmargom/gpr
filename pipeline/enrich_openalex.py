@@ -47,6 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ROOT / "data" / "dataset"
 API = "https://api.openalex.org"
 YEARS_BACK = 5
+MAX_FAILURES = 3  # fallos seguidos de OpenAlex antes de parar y escribir lo obtenido
 PARTICLES = {"de", "del", "la", "las", "los", "y", "i", "da", "dos", "van", "von", "der", "d", "l"}
 WORK_FIELDS = "id,doi,display_name,publication_year,type,cited_by_count,topics,primary_location,authorships"
 
@@ -121,9 +122,18 @@ ABBREV = {"ma": "maria", "mª": "maria", "fco": "francisco", "jm": "jose maria"}
 
 
 def split_name(normalized_name: str) -> tuple[list[str], list[str]] | None:
-    """'bergel sainz de baranda, yolanda' -> (apellidos, nombre) sin partículas. None si no hay coma."""
+    """'bergel sainz de baranda, yolanda' -> (apellidos, nombre) sin partículas.
+
+    Sin coma (p. ej. la UGR publica 'Nombre Apellidos', SCRUM-147) se toma el primer token como nombre de pila
+    y el resto como apellidos: 'angel gil hernandez' -> (['gil', 'hernandez'], ['angel']). Así se exige
+    nombre + primer token siguiente en vez de TODOS los tokens (que casi nunca aparecen en OpenAlex).
+    None si no se puede separar.
+    """
     if "," not in normalized_name:
-        return None
+        toks = [w for t in normalized_name.split() for w in ABBREV.get(t, t).split()]
+        toks = [t for t in toks if t not in PARTICLES]
+        rest = [t for t in toks[1:] if len(t) > 1]
+        return (rest, toks[:1]) if toks and len(toks[0]) > 1 and rest else None
     surn, given = normalized_name.split(",", 1)
     given = " ".join(ABBREV.get(t, t) for t in given.split())
     s = [t for t in surn.split() if t not in PARTICLES]
@@ -286,6 +296,13 @@ def institution_index(oa: OpenAlex, ror: str) -> dict[str, list[dict]]:
     return index
 
 
+def _same_person_fragments(normalized_name: str) -> bool:
+    """Nombre sin coma con >=3 tokens significativos: un candidato compatible debe contenerlos todos."""
+    if split_name(normalized_name) is not None:
+        return False
+    return len([t for t in normalized_name.split() if t not in PARTICLES]) >= 3
+
+
 def pick_author(r: dict, results: list[dict], base: dict | None = None) -> AuthorMatch | None:
     """Elige el único candidato compatible. Con 0 o >=2 compatibles no se casa (cero falsos positivos)."""
     base = base or {"university_code": r["university_code"], "researcher_key": r["researcher_key"]}
@@ -293,6 +310,11 @@ def pick_author(r: dict, results: list[dict], base: dict | None = None) -> Autho
         a for a in results
         if name_compatible(r["normalized_name"], [a["display_name"], *(a.get("display_name_alternatives") or [])])
     ]  # fmt: skip
+    if len(ok) > 1 and _same_person_fragments(r["normalized_name"]):
+        # SCRUM-148: OpenAlex parte a veces un mismo autor en varios perfiles. Si el nombre no lleva coma
+        # (p. ej. UPM, «Nombre Apellido1 Apellido2») todos los candidatos contienen ya *todos* sus tokens
+        # (>=3): son fragmentos de la misma persona y se toma el perfil con más trabajos.
+        ok = [max(ok, key=lambda a: a.get("works_count") or 0)]
     if len(ok) != 1:
         return None
     a = ok[0]
@@ -385,13 +407,28 @@ def enrich(
     rp: dict[tuple, ResearcherPublication] = {}
     gp: dict[tuple, GroupPublication] = {}
     years: dict[tuple, dict[str, int | None]] = defaultdict(dict)
+    failures, aborted = 0, None
     for i, r in enumerate(researchers, 1):
-        m = match_researcher(oa, r, rors[r["university_code"]])
+        # SCRUM-147: un fallo persistente de OpenAlex (cupo diario agotado) ya no tira toda la ejecución sin
+        # escribir nada: se salta el investigador y, tras MAX_FAILURES seguidos, se para y se escribe lo obtenido.
+        # Al relanzar, la caché en disco evita repetir lo ya consultado.
+        try:
+            m = match_researcher(oa, r, rors[r["university_code"]])
+            works = fetch_works(oa, m.openalex_author_id, since_year) if m else []
+            failures = 0
+        except (RuntimeError, httpx.HTTPError) as exc:
+            failures += 1
+            log(f"[{i}/{len(researchers)}] {r['full_name']}: ERROR {exc}")
+            if failures >= MAX_FAILURES:
+                aborted = f"parado en {i}/{len(researchers)} tras {failures} fallos seguidos de OpenAlex"
+                log(aborted)
+                break
+            continue
         log(f"[{i}/{len(researchers)}] {r['full_name']}: {m.display_name + ' ' + m.openalex_author_id if m else '-'}")
         if not m:
             continue
         matches.append(m)
-        for w in fetch_works(oa, m.openalex_author_id, since_year):
+        for w in works:
             p = parse_work(w, now)
             if not p:
                 continue
@@ -446,6 +483,8 @@ def enrich(
         "generated_at": now.isoformat(),
         "since_year": since_year,
         "researchers": len(researchers),
+        "complete": aborted is None,
+        "aborted": aborted,
         "matched": len(matches),
         "match_rate": round(len(matches) / len(researchers), 3) if researchers else 0,
         "match_methods": {k: sum(1 for m in matches if m.method == k) for k in ("orcid", "name+ror")},

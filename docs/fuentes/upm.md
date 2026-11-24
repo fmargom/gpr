@@ -52,3 +52,9 @@ Cada grupo, centro o instituto es un término de la taxonomía `donde`:
 ## Capacidades (SCRUM-128)
 
 No revisado en SCRUM-128: el conector no extrae capacidades. `capability_match` es `null` para la UPM.
+
+## Miembros y publicaciones (SCRUM-148)
+
+Revisado el 2026-11-24: la API del HUB (todos los campos del término `donde`) solo trae `responsable`; no hay campo de miembros. El Observatorio I+D+i sigue devolviendo error y el Portal Científico exige sesión de navegador. **La fuente no da más personas.**
+
+OpenAlex no sabe a qué grupo pertenece cada autor, así que no se inventan miembros desde OpenAlex. Lo que sí fallaba era el casamiento de los responsables: los nombres UPM llegan como «Nombre Apellido1 Apellido2» (sin coma) y OpenAlex suele tener al mismo autor partido en varios perfiles con ese nombre completo, lo que se descartaba por ambiguo. `pipeline/enrich_openalex.pick_author` toma ahora el perfil con más trabajos cuando el nombre sin coma tiene >=3 tokens y todos los candidatos los contienen todos.

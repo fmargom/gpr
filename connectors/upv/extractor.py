@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import logging
+import os
 from datetime import UTC, datetime
 from urllib.parse import quote
 
 from ..base import Connector
 from ..models import GroupRecord
-from . import mapper, parser
+from . import mapper, openalex_people, parser
+
+log = logging.getLogger(__name__)
 
 BASE = "https://aplicat.upv.es/exploraupv"
 LIST_URL = f"{BASE}/buscador.xhtml?tipo=linea_investigacion&reset_filters=S&search_query="
@@ -52,4 +56,36 @@ class UPVConnector(Connector):
             for name in parser.parse_project_responsibles(self.client.get_html(project_url(pid))):
                 names.setdefault(name)
         parsed["researchers"] = list(names)
+        # SCRUM-149: autores OpenAlex cuya última afiliación es la propia unidad (solo unidades con ROR propio).
+        parsed["openalex_people"] = self._openalex_people(ref, list(names))
         return mapper.to_record(ref, parsed, url=url, retrieved_at=datetime.now(UTC))
+
+    def _openalex_people(self, ref: str, responsibles: list[str]) -> list[dict]:
+        inst = openalex_people.UNIT_INSTITUTION.get(ref)
+        if not inst:
+            return []
+        from pipeline.enrich_openalex import _norm, name_compatible  # import diferido: evita ciclo conectores->pipeline
+
+        extra = {
+            k: v
+            for k, v in (("mailto", os.environ.get("OPENALEX_MAILTO")), ("api_key", os.environ.get("OPENALEX_API_KEY")))
+            if v
+        }
+        people: list[dict] = []
+        cursor: str | None = "*"
+        try:
+            while cursor:
+                page, cursor = openalex_people.parse_authors(
+                    self.client.get_html(openalex_people.page_url(inst, cursor, extra))
+                )
+                people.extend(page)
+        except Exception:  # OpenAlex caído o sin presupuesto: la estructura se extrae igual, sin estas personas
+            log.warning("[UPV] %s: OpenAlex no disponible; se omiten sus autores", ref, exc_info=True)
+            return []
+        # Si ya figura como responsable de proyecto, no se duplica con otra clave.
+        resp = [_norm(n) for n in responsibles]
+        kept = [p for p in people if not any(name_compatible(r, p["aliases"]) for r in resp)]
+        log.info("[UPV] %s: %d autores OpenAlex (%d ya eran responsables)", ref, len(kept), len(people) - len(kept))
+        for p in kept:
+            p["source_url"] = openalex_people.source_url(inst)
+        return kept

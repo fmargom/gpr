@@ -143,3 +143,91 @@ class _Alt:
 
     def __init__(self, data: dict):
         self.n, self.group_name, self.acronym = data["n"], data["group_name"], data["acronym"]
+
+
+# --- SCRUM-146: cada caída a plantilla deja el motivo en el log --------------------------------------
+def _narrative_alts():
+    from types import SimpleNamespace
+
+    from backend.app.report import Alternative
+
+    evidence = SimpleNamespace(lines=[], skills=[])
+    return [
+        Alternative.model_construct(
+            n=n,
+            group_name=name,
+            acronym=None,
+            university_name="UPV",
+            university_code="UPV",
+            city="Valencia",
+            affinity="alta",
+            score=0.7,
+            evidence=evidence,
+            n_lines=3,
+            n_researchers=None,
+            sdgs=[],
+            pros=[],
+            cons=[],
+            tradeoff="t",
+            papers=[],
+            people=[],
+        )  # fmt: skip
+        for n, name in ((1, "Grupo Alfa"), (2, "Grupo Beta"))
+    ]
+
+
+def _good_narrative():
+    good = "Te recomendamos **Grupo Alfa** [1], con una afinidad del 70 %."
+    return {
+        "title": "Tu orientación", "summary": good, **{k: good for k in SECTION_ORDER},
+        "tradeoffs": [{"n": 2, "text": "Ganas cercanía."}, {"n": 9, "text": "No existe."}],
+    }  # fmt: skip
+
+
+def test_narrative_logs_llm_error(caplog):
+    from backend.app.llm import LLMError
+    from backend.app.report import Profile, write_narrative
+
+    class Failing:
+        def generate(self, *a, **k):
+            raise LLMError("gemini-x: JSON inválido (finishReason=MAX_TOKENS)")
+
+    out = write_narrative(Failing(), Profile(), _narrative_alts(), "es")
+    assert all(author == "template" for _, author in out["sections"].values())
+    assert "MAX_TOKENS" in caplog.text and "plantilla completa" in caplog.text
+
+
+def test_narrative_accepts_cite_inside_bold_and_logs_rejections(caplog):
+    from backend.app.report import Profile, write_narrative
+
+    data = _good_narrative() | {"impact": "**Grupo Alfa [1]** trabaja en ODS.", "location": "Hay 987 sedes."}
+    llm = FakeLLM(narrative=data)
+    out = write_narrative(llm, Profile(), _narrative_alts(), "es")
+    authors = {k: a for k, (_, a) in out["sections"].items()}
+    assert authors["impact"] == "llm" and authors["location"] == "template"
+    assert out["tradeoffs"] == {2: "Ganas cercanía."}
+    assert "sección location descartada" in caplog.text and "987" in caplog.text
+    assert "trade-off 9 descartado" in caplog.text
+
+
+def test_gemini_reports_provider_error_and_finish_reason(monkeypatch):
+    import httpx
+
+    from backend.app.config import Settings
+    from backend.app.llm import GeminiProvider, LLMError
+
+    monkeypatch.setattr("backend.app.llm.time.sleep", lambda s: None)
+    responses = iter(
+        [
+            httpx.Response(400, json={"error": {"message": "Invalid JSON payload: responseSchema"}}),
+            httpx.Response(
+                200, json={"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": '{"a'}]}}]}
+            ),
+        ]
+    )  # fmt: skip
+    settings = Settings(gemini_api_key="k", gemini_model="m1", gemini_fallback_model="m2")
+    llm = GeminiProvider(settings, transport=httpx.MockTransport(lambda r: next(responses)))
+    with pytest.raises(LLMError) as exc:
+        llm.generate("s", [{"role": "user", "content": "x"}], schema={"type": "OBJECT"})
+    assert "HTTP 400 (Invalid JSON payload" in str(exc.value)
+    assert "JSON inválido (finishReason=MAX_TOKENS)" in str(exc.value)
