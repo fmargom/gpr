@@ -72,6 +72,9 @@ router = APIRouter()
 
 MAX_MESSAGES = 20
 MAX_CHARS = 2000
+# Las respuestas del asistente (con el bloque de oportunidades) pueden superar MAX_CHARS: vuelven en el historial
+# y no deben invalidar la petición, así que se recortan en vez de rechazarse.
+MAX_ASSISTANT_CHARS = 6000
 TOP_K = 5
 # Presupuesto del historial que se envía al LLM (~2.000 tokens): se conservan el primer mensaje del usuario
 # (suele fijar el tema) y los más recientes.
@@ -253,7 +256,7 @@ MISSING_QUESTION = {
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: Annotated[str, Field(min_length=1, max_length=MAX_CHARS)]
+    content: Annotated[str, Field(min_length=1, max_length=50_000)]
 
     @field_validator("content")
     @classmethod
@@ -261,6 +264,14 @@ class ChatMessage(BaseModel):
         if not v.strip():
             raise ValueError("el mensaje está vacío")
         return v.strip()
+
+    @model_validator(mode="after")
+    def _limit(self):
+        if self.role == "user" and len(self.content) > MAX_CHARS:
+            raise ValueError(f"el mensaje supera {MAX_CHARS} caracteres")
+        if self.role == "assistant":
+            self.content = self.content[:MAX_ASSISTANT_CHARS]
+        return self
 
 
 class ChatRequest(BaseModel):
@@ -815,11 +826,43 @@ def validate_conclusion(text: str, cmp: CompareResponse, topic: str | None) -> l
     return problems
 
 
+LEVEL_PATTERNS = {
+    "postdoc": r"\bpost-?doc|\bpostdoctoral",
+    "doctorado": r"\bdoctorad|\bdoctoral|\btesis\b|\bphd\b|\bdoctorand",
+    "master": r"\bm[aá]ster\b|\btfm\b",
+    "grado": r"\bgrado\b|\btfg\b",
+}
+# Niveles de convocatoria aceptables para cada objetivo (las que no indican nivel se conservan siempre).
+COMPATIBLE_LEVELS = {
+    "postdoc": {"postdoc", "doctorado"},
+    "doctorado": {"doctorado", "master", "predoctoral", "postdoc"},
+    "master": {"master", "grado"},
+    "grado": {"grado"},
+}
+
+
+def target_level(text: str | None) -> str | None:
+    """Nivel que busca el usuario según su perfil/mensaje (el más alto mencionado), o None si no lo dice."""
+    t = (text or "").lower()
+    return next((lvl for lvl, pat in LEVEL_PATTERNS.items() if re.search(pat, t)), None)
+
+
+def level_fits(level: str | None, target: str) -> bool:
+    norm = _norm(level or "")
+    return not norm or norm in COMPATIBLE_LEVELS[target]
+
+
 def find_opportunities(
-    request: Request, group_ids: list[int], profile_text: str | None, types: tuple[OpportunityType, ...] | None
+    request: Request,
+    group_ids: list[int],
+    profile_text: str | None,
+    types: tuple[OpportunityType, ...] | None,
+    goal_text: str | None = None,
 ) -> tuple[list[Opportunity], str | None]:
     """Oportunidades abiertas/próximas (nunca caducadas: el filtro por defecto de `/opportunities`) relacionadas
     con los grupos recomendados y, si el usuario las pide, con su perfil. Devuelve también la nota de incertidumbre."""
+
+    target = target_level(goal_text)
 
     def query(**kw) -> list[Opportunity]:
         args = dict(
@@ -849,6 +892,8 @@ def find_opportunities(
         found = {o.id: o for o in query()}
         if found:
             how.append("por tipo, ordenadas por plazo")
+    if target:  # quien busca doctorado no quiere becas de grado: se descartan niveles que no le corresponden
+        found = {k: o for k, o in found.items() if level_fits(o.level, target)}
     items = sorted(found.values(), key=lambda o: (-(o.score or 0), o.deadline or date.max))[:TOP_OPPORTUNITIES]
     if not items:
         return [], None
@@ -967,7 +1012,8 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse:
         profile_text = " ".join(
             x for x in (profile.interest_area, profile.goal, profile.education, *profile.skills) if x
         ) if profile else fallback_query  # fmt: skip
-        opps, opps_note = safe_opportunities(request, [r.group_id for r in recs], profile_text, asked)
+        goal_text = f"{profile.goal if profile and profile.goal else ''} {last}"  # objetivo declarado o pedido ahora
+        opps, opps_note = safe_opportunities(request, [r.group_id for r in recs], profile_text, asked, goal_text)
     if only_opportunities:
         status = "ok" if opps else "no_results"
     suggestions = (
@@ -1036,10 +1082,10 @@ def chat(request: Request, body: ChatRequest) -> ChatResponse:
     )
 
 
-def safe_opportunities(request: Request, group_ids, profile_text, asked):
+def safe_opportunities(request: Request, group_ids, profile_text, asked, goal_text=None):
     """Las oportunidades son un complemento: si su consulta falla, el chat responde igual sin ellas."""
     try:
-        return find_opportunities(request, group_ids, profile_text, asked)
+        return find_opportunities(request, group_ids, profile_text, asked, goal_text=goal_text)
     except Exception as exc:  # noqa: BLE001 - BD sin tabla, sin conexión…: no debe tumbar el chat
         log.warning("Oportunidades no disponibles: %s", exc)
         return [], None
