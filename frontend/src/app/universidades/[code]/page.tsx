@@ -62,9 +62,14 @@ export default async function UniversityPage({ params }: Props) {
 
   const [groups, opportunities, units] = await Promise.all([
     fetchGroupSpecimens(code, 8),
-    fetchOpportunities(code, 6),
+    fetchOpportunities(code, 12),
     fetchUniversityUnits(code),
   ]);
+  // Primero las que convoca la propia universidad; después las de otras entidades ligadas a sus grupos.
+  const ownOpp = (org: string | null) => !!org && fold(org).includes(fold(name));
+  const opps = [...opportunities]
+    .sort((a, b) => Number(ownOpp(b.organization)) - Number(ownOpp(a.organization)))
+    .slice(0, 6);
   const unitTree = buildUnitTree(units);
   const nUnits = unitTree.reduce((n, u) => n + 1 + u.children.length, 0);
   // Numeración de secciones: la de unidades solo aparece si hay unidades cargadas (SCRUM-136).
@@ -226,10 +231,10 @@ export default async function UniversityPage({ params }: Props) {
       </Section>
 
       <Section number={nextSec()} kicker="Oportunidades" title="Convocatorias abiertas" id="oportunidades"
-        intro="Becas, contratos y plazas vinculadas a grupos de esta universidad. Plazos vencidos excluidos.">
-        {opportunities.length ? (
+        intro={`Becas, contratos y plazas que convoca la ${name} o que convocan otras entidades y encajan con sus grupos. Plazos vencidos excluidos.`}>
+        {opps.length ? (
           <ul className="grid gap-6 md:grid-cols-2">
-            {opportunities.map((o) => (
+            {opps.map((o) => (
               <li key={o.id}>
                 <Plate interactive folio={<span className="flex justify-between gap-3"><span>{OPP_TYPE[o.type] ?? o.type}</span>{o.status === "upcoming" && <span>Próxima</span>}</span>} className="h-full">
                   <h3 className="leading-snug font-medium">
@@ -237,7 +242,11 @@ export default async function UniversityPage({ params }: Props) {
                       {o.title}
                     </a>
                   </h3>
-                  {o.organization && <p className="mt-2 text-sm text-ink-muted">{o.organization}</p>}
+                  {o.organization && (
+                    <p className="mt-2 text-sm text-ink-muted">
+                      {ownOpp(o.organization) ? "Convoca esta universidad" : `Convoca otra entidad: ${o.organization}`}
+                    </p>
+                  )}
                   <p className="tabular mt-3 text-sm text-ink-subtle">
                     {o.deadline ? `Plazo: ${dateFmt.format(new Date(o.deadline))}` : "Plazo sin fecha"}
                   </p>
@@ -330,4 +339,9 @@ function UnitRow({ unit, strong }: { unit: OrgUnit; strong?: boolean }) {
       </span>
     </div>
   );
+}
+
+/** Minúsculas y sin tildes, para comparar el nombre de la universidad con la entidad convocante. */
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
