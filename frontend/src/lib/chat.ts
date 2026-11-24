@@ -7,7 +7,14 @@ import type { ChatComparison, ChatIntent, Opportunity } from "@/types/domain";
 import { MATCHED_FIELD_LABEL } from "./labels";
 
 export type Affinity = "alta" | "media" | "baja";
-export type ComponentKey = "semantic" | "lexical" | "skills" | "location" | "activity" | "capability_match";
+export type ComponentKey =
+  | "semantic"
+  | "lexical"
+  | "skills"
+  | "location"
+  | "activity"
+  | "opportunity_available"
+  | "capability_match";
 
 /** Perfil estructurado que extrae el asistente (SCRUM-52). Lo que no se ha dicho es null o lista vacía. */
 export interface Profile {
