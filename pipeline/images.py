@@ -72,6 +72,13 @@ UNIVERSITY_QUERIES: dict[str, dict[str, list[str]]] = {
         ],
         "logo": ["Logo Universidad Politécnica de Madrid", "Escudo Universidad Politécnica de Madrid"],
     },
+    # Logos fijados a mano: la búsqueda libre devolvía logos de otras entidades (UNIR, tuna, seminarios).
+    "UGR": {"photo": ["Universidad de Granada"], "logo": ["File:GranadaUniversitas31.png"]},
+    "ULE": {"photo": ["Universidad de León"], "logo": ["File:Escudo de la Universidad de León.svg"]},
+    # UNIRIOJA y UBU no tienen logo con licencia libre en Commons ("Universidad_de_Burgos_logo.jpg"
+    # es la foto de una escultura): van sin logo.
+    "UNIRIOJA": {"photo": ["Universidad de La Rioja"], "logo": []},
+    "UBU": {"photo": ["Universidad de Burgos"], "logo": []},
 }
 
 AREAS: list[dict[str, object]] = [
