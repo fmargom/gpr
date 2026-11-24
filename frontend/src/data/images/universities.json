@@ -75,12 +75,12 @@
     "thumb": "/img/universities/ua-thumb.webp",
     "logo": {
       "src": "/img/universities/ua-logo.png",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Logo_Universidad_de_Alicante.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Logo_Universidad_de_Alicante.jpg/960px-Logo_Universidad_de_Alicante.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "author": "Universidad de Alicante",
-      "license": "Public domain",
+      "image_url": "",
+      "thumb_url": "",
+      "author": "Universidad de Alicante (logotipo institucional aportado por el equipo)",
+      "license": "Logotipo oficial: uso identificativo",
       "license_url": "",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Logo_Universidad_de_Alicante.jpg"
+      "source_page": "https://www.ua.es"
     }
   },
   {
@@ -135,7 +135,16 @@
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "source_page": "https://commons.wikimedia.org/wiki/File:Universidad_de_La_Rioja_(2024)_3.jpg",
     "hero": "/img/universities/unirioja-hero.webp",
-    "thumb": "/img/universities/unirioja-thumb.webp"
+    "thumb": "/img/universities/unirioja-thumb.webp",
+    "logo": {
+      "src": "/img/universities/unirioja-logo.png",
+      "image_url": "",
+      "thumb_url": "",
+      "author": "Universidad de La Rioja (logotipo institucional aportado por el equipo)",
+      "license": "Logotipo oficial: uso identificativo",
+      "license_url": "",
+      "source_page": "https://www.unirioja.es"
+    }
   },
   {
     "code": "UAH",
@@ -189,6 +198,15 @@
     "license_url": "https://creativecommons.org/licenses/by/3.0",
     "source_page": "https://commons.wikimedia.org/wiki/File:Universidad_de_burgos_-_Entrance_of_the_school_of_law.jpg",
     "hero": "/img/universities/ubu-hero.webp",
-    "thumb": "/img/universities/ubu-thumb.webp"
+    "thumb": "/img/universities/ubu-thumb.webp",
+    "logo": {
+      "src": "/img/universities/ubu-logo.png",
+      "image_url": "",
+      "thumb_url": "",
+      "author": "Universidad de Burgos (logotipo institucional aportado por el equipo)",
+      "license": "Logotipo oficial: uso identificativo",
+      "license_url": "",
+      "source_page": "https://www.ubu.es"
+    }
   }
 ]
