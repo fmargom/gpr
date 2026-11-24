@@ -1,19 +1,48 @@
 /**
- * Cliente tipado del backend FastAPI (búsqueda). URL por entorno: NEXT_PUBLIC_API_URL.
+ * Cliente tipado del backend FastAPI (búsqueda léxica, semántica e híbrida). URL por entorno: NEXT_PUBLIC_API_URL.
  * Los tipos reflejan backend/app/search.py (SearchResponse).
  */
 import type { GroupType } from "@/types/domain";
 import type { UniversityCode } from "./labels";
 
-export type MatchedField = "group.name" | "group.description" | "group.area" | "line.name" | "line.description";
+export type MatchedField =
+  | "group.name"
+  | "group.description"
+  | "group.area"
+  | "line.name"
+  | "line.description"
+  | "line.keywords"
+  | "semantic";
+
+/** Modo de búsqueda de GET /search (SCRUM-45). El backend degrada a "lexical" si no hay embeddings. */
+export type SearchMode = "lexical" | "semantic" | "hybrid";
 
 export interface MatchedLine {
   line_id: number;
   name: string;
   score: number;
+  match?: "lexical" | "semantic";
+  /** SCRUM-136: palabras clave de la línea que casan con la consulta. */
+  keywords?: string[];
 }
 
-export interface SearchResult {
+/** SCRUM-127: datos del grupo que /search añade a cada resultado (ausentes en backends anteriores). */
+export interface SearchFacts {
+  area?: string | null;
+  active?: boolean | null;
+  dominant_sdg?: number | null;
+  sdgs?: number[];
+  n_lines?: number | null;
+  n_researchers?: number | null;
+  n_publications?: number | null;
+  n_projects?: number | null;
+  /** SCRUM-136: unidad organizativa del grupo y la unidad de la que depende. */
+  unit_id?: number | null;
+  unit_name?: string | null;
+  parent_unit_name?: string | null;
+}
+
+export interface SearchResult extends SearchFacts {
   group_id: number;
   group_name: string;
   acronym: string | null;
@@ -29,7 +58,7 @@ export interface SearchResult {
 
 export interface SearchResponse {
   query: string;
-  mode: "lexical";
+  mode: SearchMode;
   total: number;
   limit: number;
   offset: number;
@@ -41,6 +70,13 @@ export interface SearchParams {
   university?: string[];
   city?: string[];
   groupType?: string[];
+  /** SCRUM-127: filtros que ahora resuelve el servidor. */
+  area?: string[];
+  sdg?: number[];
+  active?: boolean;
+  /** SCRUM-136: unidad organizativa (organizational_unit.id). */
+  unitId?: number[];
+  mode?: SearchMode;
   limit?: number;
   offset?: number;
 }
@@ -93,6 +129,11 @@ export function buildSearchQuery(p: SearchParams): URLSearchParams {
   p.university?.forEach((u) => qs.append("university", u));
   p.city?.forEach((c) => qs.append("city", c));
   p.groupType?.forEach((t) => qs.append("group_type", t));
+  p.area?.forEach((a) => qs.append("area", a));
+  p.sdg?.forEach((s) => qs.append("sdg", String(s)));
+  p.unitId?.forEach((u) => qs.append("unit_id", String(u)));
+  if (p.active !== undefined) qs.set("active", String(p.active));
+  if (p.mode) qs.set("mode", p.mode);
   if (p.limit) qs.set("limit", String(p.limit));
   if (p.offset) qs.set("offset", String(p.offset));
   return qs;

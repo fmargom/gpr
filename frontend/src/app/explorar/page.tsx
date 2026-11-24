@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Explorer } from "@/components/Explorer";
-import { ResultSkeleton } from "@/components/States";
+import { GerminatingPlate } from "@/components/ui";
 
-export const metadata: Metadata = { title: "Explorar resultados" };
+export const metadata: Metadata = { title: "Explorar grupos" };
 
-// SCRUM-64: explorador de resultados con filtros (universidad, ciudad y tipo), ordenado por relevancia.
+// SCRUM-117: explorador como colección del herbario (búsqueda, fichero de filtros, rejilla de especímenes).
 export default function ExplorarPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <Suspense fallback={<ResultSkeleton />}>
+    <div className="mx-auto max-w-[88rem] px-4 pt-10 pb-20 sm:px-8 sm:pt-16 sm:pb-28">
+      <Suspense fallback={<GerminatingPlate label="Cargando el explorador…" />}>
         <Explorer />
       </Suspense>
     </div>

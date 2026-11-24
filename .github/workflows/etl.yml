@@ -1,0 +1,116 @@
+name: ETL
+
+# SCRUM-113: refresco programado de datos contra Supabase (docs/desarrollo/etl.md).
+# Requiere el secreto de repositorio DATABASE_URL (Settings > Secrets and variables > Actions).
+# Opcional: variable de repositorio ETL_DISABLED_CONNECTORS (p. ej. "UGR,UPM").
+on:
+  schedule:
+    - cron: "0 3 * * 1" # lunes 03:00 UTC: ETL completo
+    - cron: "0 5 * * *" # diario 05:00 UTC: solo oportunidades (AEI + BDNS)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Etapas a ejecutar, separadas por espacios (vacío = todas)"
+        required: false
+        default: ""
+      skip:
+        description: "Etapas a omitir, separadas por espacios"
+        required: false
+        default: ""
+
+# Nunca dos ETL a la vez contra la misma base de datos (además del bloqueo del propio ETL).
+concurrency:
+  group: etl
+  cancel-in-progress: false
+
+# issues: write para abrir/comentar la issue `etl-fallo` si el job falla (REFRESH-12).
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ETL_DISABLED_CONNECTORS: ${{ vars.ETL_DISABLED_CONNECTORS }}
+      EVENT: ${{ github.event_name }}
+      CRON: ${{ github.event.schedule }}
+      IN_ONLY: ${{ inputs.only }}
+      IN_SKIP: ${{ inputs.skip }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked --python 3.11
+      - name: Comprueba el secreto
+        run: |
+          if [ -z "$DATABASE_URL" ]; then echo "::error::Falta el secreto DATABASE_URL"; exit 1; fi
+      - name: Elige etapas
+        id: args
+        run: |
+          if [ "$EVENT" = "schedule" ] && [ "$CRON" = "0 5 * * *" ]; then
+            a="--only opportunities"
+          else
+            a=""
+            [ -n "$IN_ONLY" ] && a="--only $IN_ONLY"
+            [ -n "$IN_SKIP" ] && a="$a --skip $IN_SKIP"
+          fi
+          case "$a" in *[!a-z\ -]*) echo "::error::etapas no válidas: $a"; exit 1;; esac
+          echo "args=$a" >> "$GITHUB_OUTPUT"
+          [ "$a" = "--only opportunities" ] && echo "model=false" >> "$GITHUB_OUTPUT" || echo "model=true" >> "$GITHUB_OUTPUT"
+      - name: Caché del modelo de embeddings
+        if: steps.args.outputs.model == 'true'
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: embeddings-fp32-${{ hashFiles('backend/app/embeddings.py') }}
+      - name: Descarga el modelo (si no está en caché)
+        if: steps.args.outputs.model == 'true'
+        run: |
+          if [ -z "$(ls -A models 2>/dev/null)" ]; then uv run python -m backend.app.embeddings --download fp32; fi
+      - name: ETL
+        run: uv run python -m pipeline.etl ${{ steps.args.outputs.args }}
+      - name: Sube el resumen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etl-summary-${{ github.run_id }}
+          path: data/runs/*.json
+          if-no-files-found: warn
+          retention-days: 30
+      # REFRESH-12: si algo falla, abre una issue con etiqueta `etl-fallo` (o comenta en la que ya esté abierta).
+      - name: Avisa del fallo (issue)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          STAGES: ${{ steps.args.outputs.args }}
+        run: |
+          {
+            echo "El ETL ha fallado en el run [${GITHUB_RUN_ID}](${RUN_URL}) (evento \`${EVENT}\`, cron \`${CRON:-manual}\`, etapas \`${STAGES:-todas}\`, commit \`${GITHUB_SHA::7}\`)."
+            echo
+            f=$(ls -t data/runs/*.json 2>/dev/null | grep -v latest | head -1 || true)
+            if [ -n "$f" ]; then
+              echo "Resumen (\`$f\`; completo en el artifact \`etl-summary-${GITHUB_RUN_ID}\`):"
+              echo
+              echo '```json'
+              head -c 6000 "$f"
+              echo
+              echo '```'
+            else
+              echo "No hay resumen: el job falló antes del ETL (secreto, instalación o modelo). Revisa el log del run."
+            fi
+            echo
+            echo "Qué hacer: docs/desarrollo/etl.md, sección «Si falla»."
+          } > body.md
+          gh label create etl-fallo --color B60205 --description "Fallo del ETL programado" 2>/dev/null || true
+          n=$(gh issue list --label etl-fallo --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then
+            gh issue comment "$n" --body-file body.md
+          else
+            gh issue create --title "ETL fallido ($(date -u +%F))" --label etl-fallo --body-file body.md
+          fi

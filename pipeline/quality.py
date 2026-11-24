@@ -28,6 +28,13 @@ EXPECTED_DOMAINS = {
     "UPV": ("aplicat.upv.es",),
     "UV": ("www.uv.es",),
     "UC3M": ("www.uc3m.es", "researchportal.uc3m.es"),
+    "UGR": ("ofertaimasd.ugr.es",),
+    "UPM": ("www.upm.es",),
+    "UA": ("cvnet.cpd.ua.es",),
+    "UAH": ("portalcientifico.uah.es",),
+    "UBU": ("investigacion.ubu.es",),
+    "ULE": ("portalcientifico.unileon.es",),
+    "UNIRIOJA": ("investigacion.unirioja.es",),
 }
 
 
@@ -66,7 +73,7 @@ def compute(dataset: Path) -> dict:
             g["external_id"]
             for g in gs
             for field in ("official_url", "source_url")
-            if not g[field] or urlsplit(g[field]).netloc not in EXPECTED_DOMAINS[code]
+            if not g[field] or urlsplit(g[field]).netloc not in EXPECTED_DOMAINS.get(code, (urlsplit(g[field]).netloc,))
         ]
         out[code] = {
             "groups": len(gs),

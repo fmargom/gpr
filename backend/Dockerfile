@@ -19,6 +19,13 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY backend ./backend
+# El backend reutiliza la validación de códigos de universidad de connectors/models.py, que lee data/universities.csv.
+COPY connectors ./connectors
+COPY data/universities.csv ./data/universities.csv
+
+# Modelo de embeddings de las consultas (SCRUM-45): ~125 MB, revisión fijada en backend/app/embeddings.py.
+# Se descarga al construir la imagen para que el arranque no dependa de Hugging Face.
+RUN python -m backend.app.embeddings --download quantized
 
 RUN useradd --create-home --uid 10001 app
 USER app

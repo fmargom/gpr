@@ -41,7 +41,7 @@ El rastreo de `/exploraupv/` está **permitido explícitamente**. No se ha encon
 | Universidad | ✅ | Implícita (UPV) |
 | Descripción | ❌ / ⚠️ | La estructura no tiene descripción propia. Se puede generar a partir de sus líneas (decidir en SCRUM-38) |
 | Líneas | ✅ | "Líneas I+D+i": **ámbito** (p.ej. "CALIDAD DE AGUAS"), **título** y **descripción** |
-| Investigadores | ⚠️ Solo recuento | La ficha muestra "investigadores: 18", sin nombres. **Pendiente** comprobar si hay otro tipo de ficha con personas |
+| Investigadores | ⚠️ Parcial | La ficha muestra "investigadores: 18", sin nombres. Comprobado (SCRUM-138, 2026-11-23): no hay fichas de persona ni `tipo=investigador` en el buscador ni API JSON. Las únicas personas nominales son los **responsables científicos** de las fichas de proyecto (`ficha-proyecto/proyecto/{ID}`, `itemprop="accountablePerson"`), enlazadas desde la ficha de estructura. El conector lee los 15 proyectos más recientes de cada estructura y carga sus responsables (`role=member`, `position="Responsable científico de proyecto"`) |
 | URL oficial | ✅ | URL de la ficha de la estructura + web propia (p.ej. `http://www.iiama.upv.es`) |
 
 **Campos extra:** importe de subvenciones y de contratación del último año, principales clientes, patentes, software, servicios de I+D, spin-offs/startups, proyectos, tesis, publicaciones.
@@ -66,3 +66,17 @@ El rastreo de `/exploraupv/` está **permitido explícitamente**. No se ha encon
 - Sin investigadores nominales, en UPV no se podrá cumplir "investigadores" como campo mínimo. Se acepta como nulo (ver política de nulos).
 - Nivel de grano distinto (estructura frente a grupo) del resto de universidades. Se refleja en `group_type`.
 - Pendiente: condiciones de uso generales de la UPV.
+
+## Capacidades (SCRUM-128)
+
+La ficha de estructura (`ficha-estructura/estructura/{COD}`) tiene un acordeón con la oferta de la estructura:
+
+| Sección | `kind` | Detalle |
+|---|---|---|
+| Servicios de I+D | `service` | Enlace a `ficha-servicio/capacidad/{ID}`; se descarga para tomar la descripción (`.imc--text-lliure`) |
+| Patentes | `technology` | Enlace a `ficha-tecnologia/patente_software/{ID}`; el código de solicitud ("K9103-2006 - ") se quita del nombre |
+| Software | `technology` | Igual que patentes; solo nombre |
+| Proyectos | — | No es una capacidad; se ignora |
+
+Coste: 1 petición más por estructura + 1 por servicio (IIAMA: 8 servicios), siempre con el `PoliteClient`
+(robots.txt permite `/exploraupv/*`). Fixtures: `tests/fixtures/upv/estructura_PRHLT.html` y `servicio_52229.html`.

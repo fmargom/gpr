@@ -68,3 +68,12 @@ Unas 490 peticiones en total; con 1 petición/s, unos 8 minutos.
 - Contenido mezclado en valenciano, castellano e inglés.
 - Datos personales (emails) en las fichas: se descartan en el parser.
 - Pendiente: aviso legal de la UV.
+
+## Capacidades (SCRUM-128)
+
+- La ficha de grupo trae la sección **"Objectius CT"** (objetivos de transferencia de conocimiento): una lista de
+  lo que el grupo ofrece hacer. Cada `<li>` se carga como capacidad `kind = capability`, sin descripción y con la
+  URL de la ficha del grupo como `source_url`. Coste: ninguna petición extra.
+- El portal tiene además un catálogo propio de **Capacitats** (`/ca/capacitats/{area}/{subarea}.html` →
+  `OCTCapacitat.html?id=…`), por subárea y no por grupo. Enlazarlo con los grupos exige descargar cada ficha de
+  capacidad (cientos de peticiones a 3 s/petición en uv.es) y no se ha hecho en SCRUM-128; queda como mejora.

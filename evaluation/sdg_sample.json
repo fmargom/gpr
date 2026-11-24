@@ -1,0 +1,462 @@
+{
+ "version": "2026-11-15",
+ "dataset": "2026-11-07",
+ "criteria": "docs/evaluacion/ods.md",
+ "method": "50 líneas elegidas al azar (semilla 92), 10 por cada franja de margen máximo; etiquetadas leyendo nombre, descripción y grupo, sin ver la predicción",
+ "lines": [
+  {
+   "university_code": "UV",
+   "group_external_id": "1286236949767",
+   "group": "Grup d'Investigació en Variació Lingüística en Català",
+   "name": "Lingüística i ensenyament-aprenentatge de la llengua catalana",
+   "sdg": [
+    4
+   ]
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "21",
+   "group": "Departamento De Ingeniería Hidráulica Y Medio Ambiente",
+   "name": "Gestión de servicios de agua. Indicadores de gestión, benchmarking, evaluación del desempeño de las empresas, normas ISO 24500a.",
+   "sdg": [
+    6,
+    11
+   ]
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "vrAIn",
+   "group": "Institut Universitari Valencià d'investigació en Intel·ligència Artificial",
+   "name": "IA en las Ciencias de la Salud",
+   "sdg": [
+    3
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418696945334",
+   "group": "Mobbing as a Labour Risk",
+   "name": "Social protection in extra-territorial labour relations",
+   "sdg": [
+    1,
+    8,
+    10
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286239504630",
+   "group": "Grup d'Investigació en Estratègia, Competitivitat i Innovació",
+   "name": "Pràctiques i innovacions organitzatives: l'empresa com una organització de coneixement, aprenentatge i innovació",
+   "sdg": [
+    8,
+    9
+   ]
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "17",
+   "group": "Departamento De Informática De Sistemas Y Computadores",
+   "name": "Planificación orientada al ahorro energético en smartphones",
+   "sdg": [
+    7,
+    9
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286158159560",
+   "group": "Grup d'Investigació en Imatge i Fotònica",
+   "name": "Microscòpia 3D",
+   "sdg": []
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286235141888",
+   "group": "Grup d'Investigació en Kant-València",
+   "name": "Epistemologia evolucionista",
+   "sdg": []
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "IIAMA",
+   "group": "Instituto Universitario de Ingeniería del Agua y del Medio Ambiente",
+   "name": "Modelación de la calidad de aguas superficiales",
+   "sdg": [
+    6,
+    14
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286236772844",
+   "group": "Grup d'Investigació en Història de la Ciència, Medicina i Tecnologia",
+   "name": "Ciència, tècnica i societat en l'Edat mitjana i moderna",
+   "sdg": []
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "IIAMA",
+   "group": "Instituto Universitario de Ingeniería del Agua y del Medio Ambiente",
+   "name": "Bioindicación y control de procesos biológicos en depuración de aguas residuales",
+   "sdg": [
+    6
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1371337954147",
+   "group": "Advanced materials for solar energy applications",
+   "name": "Integration of fluorescent materials in solar cells",
+   "sdg": [
+    7
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1371313239212",
+   "group": "Analytics, Media and Public Engagement: Communication, Journalism and Technology Laboratory (UC3M MediaLab)",
+   "name": "Public speech on social networks",
+   "sdg": []
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286220609106",
+   "group": "Grup d'Investigació en Desenvolupament i Assessorament en Trànsit i Seguretat Viària",
+   "name": "Transport i Mobilitat Sostenible",
+   "sdg": [
+    9,
+    11,
+    13
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1371257616785",
+   "group": "Sensors and Instrumentation Techniques (SIT)",
+   "name": "Novel optical sources and photonic architectures",
+   "sdg": []
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418697064074",
+   "group": "Research Group on Social Security and the Prevention of Labour Risks",
+   "name": "Liability in social security and prevention matters",
+   "sdg": [
+    1,
+    8,
+    16
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286219732482",
+   "group": "Grup d'Investigació en Laboratori de Microbiologia Enològica",
+   "name": "Fermentació malolàctica",
+   "sdg": []
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286220736671",
+   "group": "Grup d'Investigació en Climatologia des de Satèl·lits",
+   "name": "Optimització de la Gestió de Recursos Hídrics Per mitjà de Teledetecció",
+   "sdg": [
+    6,
+    11,
+    13
+   ]
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "I3M",
+   "group": "Instituto de Instrumentación para Imagen Molecular",
+   "name": "Tecnologías Cloud",
+   "sdg": [
+    9
+   ]
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "I3M",
+   "group": "Instituto de Instrumentación para Imagen Molecular",
+   "name": "TIC y e-Gobierno",
+   "sdg": [
+    9,
+    16
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422567708081",
+   "group": "University Technological Identification Group (GUTI)",
+   "name": "Security assessment and performance of identification systems",
+   "sdg": []
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1431850552120",
+   "group": "Sociology of Climate Change and Sustainable Development",
+   "name": "Efficiency, Saving Energy and Society",
+   "sdg": [
+    7,
+    12,
+    13
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286219837799",
+   "group": "Grup d'Investigació en Laboratori d'Electrònica Industrial i Instrumentació",
+   "name": "Convertidors de potència aeroespacial",
+   "sdg": [
+    9
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286229436189",
+   "group": "Grup d'Investigació en Laboratori de Simulació Computacional Multiescala",
+   "name": "Electrofisiologia cardíaca",
+   "sdg": [
+    3
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418697032288",
+   "group": "ACCURSIO",
+   "name": "International civil procedural law",
+   "sdg": [
+    16
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286240102589",
+   "group": "Grup d'Investigació en Innovació, i-Space i Emprenedoria",
+   "name": "Captació, organització i desplegament de recursos en l'i-space",
+   "sdg": [
+    8,
+    9
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286239834669",
+   "group": "Grup d'Investigació en Equips de Direcció, Estratègia d'Empresa i Govern Corporatiu",
+   "name": "Determinació dels factors explicatius de les orientacions i actituds estratègiques",
+   "sdg": []
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286238313499",
+   "group": "Grup d'Investigació en Activitat Física i Promoció de la Salut",
+   "name": "Mesurament i desenvolupament de la competència motriu en l'edat escolar",
+   "sdg": [
+    3,
+    4
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286230094648",
+   "group": "Grup d'Investigació en Electrofisiologia Cardíaca",
+   "name": "Desenvolupament d'un model animal de síndrome metabòlic i estudi del possible remodelat elèctric cardíac associat",
+   "sdg": [
+    3
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418664718682",
+   "group": "Aerospace Engineering Research Group",
+   "name": "Aviation Induced Environmental Impact",
+   "sdg": [
+    9,
+    11,
+    13
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422550438519",
+   "group": "Engineering Management Group",
+   "name": "Production planning, programing and control",
+   "sdg": [
+    9,
+    12
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1371367051885",
+   "group": "Ecological Technics and Humanities (ECOTH)",
+   "name": "Ecological Poli-Ethics",
+   "sdg": [
+    12,
+    13,
+    15,
+    16
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422569807498",
+   "group": "Radiofrequency, Electromagnetics, Microwaves and Antennas Group (GREMA)",
+   "name": "Computational electromagnetics technologies: in-house finite element-based software, development of high performance computing (HPC) applications, development of basis functions, hp adaptivity, domain decomposition methods.",
+   "sdg": []
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422556279834",
+   "group": "Appropriate Technologies for Sustainable Development Group",
+   "name": "Passive solar systems",
+   "sdg": [
+    7,
+    11,
+    13
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422569384931",
+   "group": "Communications Group",
+   "name": "Coordinated transmission and canceling interference in cellular systems",
+   "sdg": [
+    9
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418660187181",
+   "group": "OpenScienceLab",
+   "name": "Legal and Ethical Aspects of Research (IPR, Data Protection, etc.)",
+   "sdg": [
+    16
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1415534445987",
+   "group": "Analysis of Resource Contents for Information Organization and Policies in a Knowledge Society (ACROPOLIS)",
+   "name": "Technological Transfer and Innovation Systems",
+   "sdg": [
+    9,
+    17
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418691694480",
+   "group": "Justice in the social and democratic Rule of Law",
+   "name": "Rule of law and legal populism",
+   "sdg": [
+    16
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422573052050",
+   "group": "Microeconomics and Industrial Organization",
+   "name": "Auctions: budget restrictions and auto-financing, public and secret reserve prices",
+   "sdg": []
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286219143948",
+   "group": "Grup d'Investigació en Ecologia, Etologia i Evolució",
+   "name": "Genòmica de poblacions",
+   "sdg": [
+    14,
+    15
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422556279834",
+   "group": "Appropriate Technologies for Sustainable Development Group",
+   "name": "Photovoltaic and wind electrification",
+   "sdg": [
+    1,
+    7,
+    9,
+    13
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1422569807498",
+   "group": "Radiofrequency, Electromagnetics, Microwaves and Antennas Group (GREMA)",
+   "name": "Technologies for space and automotive applications: photonic radiometers, radiometry in SiGe, radio astronomy in LEO orbit, Ka-band satellite communications.",
+   "sdg": [
+    9
+   ]
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286238498242",
+   "group": "Grup d'Investigació en Continguts i Formats Audiovisuals",
+   "name": "Continguts i Formats Audiovisuals, Producció Audiovisual, Estructura de l'Audiovisual, Legislació Audiovisual",
+   "sdg": []
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418712057371",
+   "group": "Historiography and history of religions",
+   "name": "Ancient Greek Religion",
+   "sdg": []
+  },
+  {
+   "university_code": "UV",
+   "group_external_id": "1286238700358",
+   "group": "Grup d'Investigació en Ensenyament i Adquisició de Competències Solidàries i Interculturals a través de les Llengües i la Literatura",
+   "name": "Educació Intercultural",
+   "sdg": [
+    4,
+    10,
+    16
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418712160686",
+   "group": "Cultural/Literary History",
+   "name": "Religiousness, Church, culture and power in the Modern Age",
+   "sdg": []
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "CIIB",
+   "group": "Instituto Universitario de Investigación en Tecnología Centrada en el Ser Humano",
+   "name": "E-Salud mental",
+   "sdg": [
+    3
+   ]
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "24",
+   "group": "Departamento De Ingeniería Textil Y Papelera",
+   "name": "Tratamiento electroquímico de aguas residuales industriales",
+   "sdg": [
+    6,
+    9,
+    12
+   ]
+  },
+  {
+   "university_code": "UC3M",
+   "group_external_id": "uc3m-1418700266219",
+   "group": "Macroeconomics and Labour Economics",
+   "name": "Consumer spending and saving: the effect of preferences and market friction on savings and household portfolio",
+   "sdg": []
+  },
+  {
+   "university_code": "UPV",
+   "group_external_id": "CTF",
+   "group": "Centro de Tecnologías Físicas: Acústica, Materiales y Astrofísica",
+   "name": "Biofísica Molecular",
+   "sdg": []
+  }
+ ]
+}

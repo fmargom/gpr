@@ -1,0 +1,173 @@
+name,type,parent_name,source_url,retrieved_at,method
+Facultad de Bellas Artes,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-bellas-artes,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias Económicas y Empresariales,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-economicas-empresariales,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias Políticas y Sociología,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-politicas-sociologia,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias Sociales y Tecnologías Digitales de Melilla,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-sociales-juridicas-melilla,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Educación,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-educacion,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Educación y del Deporte de Melilla,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-educacion-deporte-melilla,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Salud,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-salud,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Salud de Ceuta,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-salud-ceuta,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Salud de Melilla,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-salud-melilla,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias del Deporte,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-ciencias-deporte,2026-11-23T13:51:24+00:00,scraped
+Facultad de Comunicación y Documentación,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-comunicacion-documentacion,2026-11-23T13:51:24+00:00,scraped
+Facultad de Derecho,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-derecho,2026-11-23T13:51:24+00:00,scraped
+"Facultad de Educación, Economía y Tecnología de Ceuta",faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-educacion-economia-tecnologia-ceuta,2026-11-23T13:51:24+00:00,scraped
+Facultad de Farmacia,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-farmacia,2026-11-23T13:51:24+00:00,scraped
+Facultad de Filosofía y Letras,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-filosofia-letras,2026-11-23T13:51:24+00:00,scraped
+Facultad de Medicina,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-medicina,2026-11-23T13:51:24+00:00,scraped
+Facultad de Odontología,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-odontologia,2026-11-23T13:51:24+00:00,scraped
+Facultad de Psicología,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-psicologia,2026-11-23T13:51:24+00:00,scraped
+Facultad de Relaciones Laborales y Recursos Humanos,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-relaciones-laborales-recursos-humanos,2026-11-23T13:51:24+00:00,scraped
+Facultad de Trabajo Social,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-trabajo-social,2026-11-23T13:51:24+00:00,scraped
+Facultad de Traducción e Interpretación,faculty,,https://www.ugr.es/universidad/organizacion/entidades/facultad-traduccion-interpretacion,2026-11-23T13:51:24+00:00,scraped
+Departamento de Anatomía Patológica e Historia de la Ciencia,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-anatomia-patologica-historia-ciencia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Anatomía y Embriología Humana,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-anatomia-embriologia-humana,2026-11-23T13:51:24+00:00,scraped
+Departamento de Antropología Social,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-antropologia-social,2026-11-23T13:51:24+00:00,scraped
+Departamento de Análisis Geográfico Regional y Geografía Física,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-analisis-geografico-regional-geografia-fisica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Análisis Matemático,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-analisis-matematico,2026-11-23T13:51:24+00:00,scraped
+Departamento de Biología Celular,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-biologia-celular,2026-11-23T13:51:24+00:00,scraped
+Departamento de Bioquímica y Biología Molecular I,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-bioquimica-biologia-molecular-i,2026-11-23T13:51:24+00:00,scraped
+Departamento de Bioquímica y Biología Molecular II,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-bioquimica-biologia-molecular-ii,2026-11-23T13:51:24+00:00,scraped
+Departamento de Bioquímica y Biología Molecular IIi e Inmunología,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-bioquimica-biologia-molecular-iii-inmunologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Botánica,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-botanica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ciencia Política y de la Administración,department,Facultad de Ciencias Políticas y Sociología,https://www.ugr.es/universidad/organizacion/entidades/departamento-ciencia-politica-administracion,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ciencias de la Computación e Inteligencia Artificial,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-ciencias-computacion-inteligencia-artificial,2026-11-23T13:51:24+00:00,scraped
+Departamento de Cirugía y Sus Especialidades,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-cirugia-sus-especialidades,2026-11-23T13:51:24+00:00,scraped
+Departamento de Comercialización e Investigación de Mercados,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-comercializacion-investigacion-mercados,2026-11-23T13:51:24+00:00,scraped
+Departamento de Construcciones Arquitectónicas,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-construcciones-arquitectonicas,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Administrativo,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-administrativo,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Civil,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-civil,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Constitucional,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-constitucional,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Financiero y Tributario,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-financiero-tributario,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Internacional Privado e Historia del Derecho,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-internacional-privado-historia-derecho,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Internacional Público y Relaciones Internacionales,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-internacional-publico-relaciones-internacionales,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Mercantil y Derecho Romano,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-mercantil-derecho-romano,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Penal,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-penal,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Procesal y Derecho Eclesiástico del Estado,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-procesal-derecho-eclesiastico-estado,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho del Trabajo y de la Seguridad Social,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-derecho-trabajo-seguridad-social,2026-11-23T13:51:24+00:00,scraped
+Departamento de Dibujo,department,Facultad de Bellas Artes,https://www.ugr.es/universidad/organizacion/entidades/departamento-dibujo,2026-11-23T13:51:24+00:00,scraped
+"Departamento de Didáctica de la Expresión Musical, Plástica y Corporal",department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-didactica-expresion-musical-plastica-corporal,2026-11-23T13:51:24+00:00,scraped
+Departamento de Didáctica de la Lengua y la Literatura,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-didactica-lengua-literatura,2026-11-23T13:51:24+00:00,scraped
+Departamento de Didáctica de la Matemática,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-didactica-matematica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Didáctica de las Ciencias Experimentales,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-didactica-ciencias-experimentales,2026-11-23T13:51:24+00:00,scraped
+Departamento de Didáctica de las Ciencias Sociales,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-didactica-ciencias-sociales,2026-11-23T13:51:24+00:00,scraped
+Departamento de Didáctica y Organización Escolar,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-didactica-organizacion-escolar,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ecología,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-ecologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Economía Aplicada,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-economia-aplicada,2026-11-23T13:51:24+00:00,scraped
+Departamento de Economía Financiera y Contabilidad,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-economia-financiera-contabilidad,2026-11-23T13:51:24+00:00,scraped
+Departamento de Economía Internacional y de España,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-economia-internacional-espana,2026-11-23T13:51:24+00:00,scraped
+Departamento de Edafología y Química Agrícola,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-edafologia-quimica-agricola,2026-11-23T13:51:24+00:00,scraped
+Departamento de Educación Física y Deportiva,department,Facultad de Ciencias del Deporte,https://www.ugr.es/universidad/organizacion/entidades/departamento-educacion-fisica-deportiva,2026-11-23T13:51:24+00:00,scraped
+Departamento de Electromagnetismo y Física de la Materia,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-electromagnetismo-fisica-materia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Electrónica y Tecnología de Computadores,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-electronica-tecnologia-computadores,2026-11-23T13:51:24+00:00,scraped
+Departamento de Enfermería,department,Facultad de Ciencias de la Salud,https://www.ugr.es/universidad/organizacion/entidades/departamento-enfermeria,2026-11-23T13:51:24+00:00,scraped
+Departamento de Escultura,department,Facultad de Bellas Artes,https://www.ugr.es/universidad/organizacion/entidades/departamento-escultura,2026-11-23T13:51:24+00:00,scraped
+Departamento de Estadística e Investigación Operativa,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-estadistica-investigacion-operativa,2026-11-23T13:51:24+00:00,scraped
+Departamento de Estomatología,department,Facultad de Odontología,https://www.ugr.es/universidad/organizacion/entidades/departamento-estomatologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Estratigrafía y Paleontología,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-estratigrafia-paleontologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Estudios Semíticos,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-estudios-semiticos,2026-11-23T13:51:24+00:00,scraped
+Departamento de Expresión Gráfica Arquitectónica y en la Ingeniería,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-expresion-grafica-arquitectonica-ingenieria,2026-11-23T13:51:24+00:00,scraped
+Departamento de Farmacia y Tecnología Farmacéutica,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-farmacia-tecnologia-farmaceutica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Farmacología,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-farmacologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filología Francesa,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-filologia-francesa,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filología Griega y Filología Eslava,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-filologia-griega-filologia-eslava,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filología Latina,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-filologia-latina,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filologías Inglesa y Alemana,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-filologias-inglesa-alemana,2026-11-23T13:51:24+00:00,scraped
+"Departamento de Filologías:Románica, Italiana, Gallego-Portuguesa y Catalana",department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-filologiasromanica-italiana-gallego-portuguesa-catalana,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filosofía I,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-filosofia-i,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filosofía II,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-filosofia-ii,2026-11-23T13:51:24+00:00,scraped
+Departamento de Filosofía del Derecho,department,Facultad de Derecho,https://www.ugr.es/universidad/organizacion/entidades/departamento-filosofia-derecho,2026-11-23T13:51:24+00:00,scraped
+Departamento de Fisicoquímica,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-fisicoquimica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Fisiología,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-fisiologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Fisiología Vegetal,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-fisiologia-vegetal,2026-11-23T13:51:24+00:00,scraped
+Departamento de Fisioterapia,department,Facultad de Ciencias de la Salud,https://www.ugr.es/universidad/organizacion/entidades/departamento-fisioterapia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Física Aplicada,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-fisica-aplicada,2026-11-23T13:51:24+00:00,scraped
+"Departamento de Física Atómica, Molecular y Nuclear",department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-fisica-atomica-molecular-nuclear,2026-11-23T13:51:24+00:00,scraped
+Departamento de Física Teórica y del Cosmos,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-fisica-teorica-cosmos,2026-11-23T13:51:24+00:00,scraped
+Departamento de Genética,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-genetica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Geodinámica,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-geodinamica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Geografía Humana,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-geografia-humana,2026-11-23T13:51:24+00:00,scraped
+Departamento de Geometría y Topología,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-geometria-topologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Histología,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-histologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Historia Antigua,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-historia-antigua,2026-11-23T13:51:24+00:00,scraped
+Departamento de Historia Contemporánea,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-historia-contemporanea,2026-11-23T13:51:24+00:00,scraped
+Departamento de Historia Medieval y Ciencias y Técnicas Historiográficas,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-historia-medieval-ciencias-tecnicas-historiograficas,2026-11-23T13:51:24+00:00,scraped
+Departamento de Historia Moderna y de América,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-historia-moderna-america,2026-11-23T13:51:24+00:00,scraped
+Departamento de Historia del Arte,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-historia-arte,2026-11-23T13:51:24+00:00,scraped
+Departamento de Historia y Ciencias de la Música,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-historia-ciencias-musica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Información y Comunicación,department,Facultad de Comunicación y Documentación,https://www.ugr.es/universidad/organizacion/entidades/departamento-informacion-comunicacion,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ingeniería Civil,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-ingenieria-civil,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ingeniería Química,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-ingenieria-quimica,2026-11-23T13:51:24+00:00,scraped
+"Departamento de Ingeniería de Computadores, Automática y Robótica",department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-ingenieria-computadores-automatica-robotica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Ingeniería de la Construcción y Proyectos de Ingeniería,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-ingenieria-construccion-proyectos-ingenieria,2026-11-23T13:51:24+00:00,scraped
+Departamento de Lengua Española,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-lengua-espanola,2026-11-23T13:51:24+00:00,scraped
+Departamento de Lenguajes y Sistemas Informáticos,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-lenguajes-sistemas-informaticos,2026-11-23T13:51:24+00:00,scraped
+Departamento de Lingüística General y Teoría de la Literatura,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-linguistica-general-teoria-literatura,2026-11-23T13:51:24+00:00,scraped
+Departamento de Literatura Española,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-literatura-espanola,2026-11-23T13:51:24+00:00,scraped
+Departamento de Matemática Aplicada,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-matematica-aplicada,2026-11-23T13:51:24+00:00,scraped
+Departamento de Mecánica de Estructuras e Ingeniería Hidráulica,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-mecanica-estructuras-ingenieria-hidraulica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Mecánica de Medios Continuos y Teoría de Estructuras,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-mecanica-medios-continuos-teoria-estructuras,2026-11-23T13:51:24+00:00,scraped
+Departamento de Medicina,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-medicina,2026-11-23T13:51:24+00:00,scraped
+"Departamento de Medicina Legal, Toxicología y Antropología Física",department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-medicina-legal-toxicologia-antropologia-fisica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Medicina Preventiva y Salud Pública,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-medicina-preventiva-salud-publica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Metodología de las Ciencias del Comportamiento,department,Facultad de Psicología,https://www.ugr.es/universidad/organizacion/entidades/departamento-metodologia-ciencias-comportamiento,2026-11-23T13:51:24+00:00,scraped
+Departamento de Microbiología,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-microbiologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Mineralogía y Petrología,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-mineralogia-petrologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Métodos Cuantitativos para la Economía y la Empresa,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-metodos-cuantitativos-economia-empresa,2026-11-23T13:51:24+00:00,scraped
+Departamento de Métodos de Investigación y Diagnóstico en Educación,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-metodos-investigacion-diagnostico-educacion,2026-11-23T13:51:24+00:00,scraped
+Departamento de Nutrición y Bromatología,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-nutricion-bromatologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Obstetricia y Ginecología,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-obstetricia-ginecologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Organización de Empresas I,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-organizacion-empresas-i,2026-11-23T13:51:24+00:00,scraped
+Departamento de Organización de Empresas II,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-organizacion-empresas-ii,2026-11-23T13:51:24+00:00,scraped
+Departamento de Parasitología,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-parasitologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Pedagogía,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-pedagogia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Pediatría,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-pediatria,2026-11-23T13:51:24+00:00,scraped
+"Departamento de Personalidad, Evaluación y Tratamiento Psicológico",department,Facultad de Psicología,https://www.ugr.es/universidad/organizacion/entidades/departamento-personalidad-evaluacion-tratamiento-psicologico,2026-11-23T13:51:24+00:00,scraped
+Departamento de Pintura,department,Facultad de Bellas Artes,https://www.ugr.es/universidad/organizacion/entidades/departamento-pintura,2026-11-23T13:51:24+00:00,scraped
+Departamento de Prehistoria y Arqueología,department,Facultad de Filosofía y Letras,https://www.ugr.es/universidad/organizacion/entidades/departamento-prehistoria-arqueologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Psicobiología,department,Facultad de Psicología,https://www.ugr.es/universidad/organizacion/entidades/departamento-psicobiologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Psicología Evolutiva y de la Educación,department,Facultad de Ciencias de la Educación,https://www.ugr.es/universidad/organizacion/entidades/departamento-psicologia-evolutiva-educacion,2026-11-23T13:51:24+00:00,scraped
+Departamento de Psicología Experimental,department,Facultad de Psicología,https://www.ugr.es/universidad/organizacion/entidades/departamento-psicologia-experimental,2026-11-23T13:51:24+00:00,scraped
+Departamento de Psicología Social,department,Facultad de Psicología,https://www.ugr.es/universidad/organizacion/entidades/departamento-psicologia-social,2026-11-23T13:51:24+00:00,scraped
+Departamento de Psiquiatría,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-psiquiatria,2026-11-23T13:51:24+00:00,scraped
+Departamento de Química Analítica,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-quimica-analitica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Química Farmacéutica y Orgánica,department,Facultad de Farmacia,https://www.ugr.es/universidad/organizacion/entidades/departamento-quimica-farmaceutica-organica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Química Física,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-quimica-fisica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Química Inorgánica,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-quimica-inorganica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Química Orgánica,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-quimica-organica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Radiología y Medicina Física,department,Facultad de Medicina,https://www.ugr.es/universidad/organizacion/entidades/departamento-radiologia-medicina-fisica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Sociología,department,Facultad de Ciencias Políticas y Sociología,https://www.ugr.es/universidad/organizacion/entidades/departamento-sociologia,2026-11-23T13:51:24+00:00,scraped
+"Departamento de Teoría de la Señal, Telemática y Comunicaciones",department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-teoria-senal-telematica-comunicaciones,2026-11-23T13:51:24+00:00,scraped
+Departamento de Teoría e Historia Económica,department,Facultad de Ciencias Económicas y Empresariales,https://www.ugr.es/universidad/organizacion/entidades/departamento-teoria-historia-economica,2026-11-23T13:51:24+00:00,scraped
+Departamento de Trabajo Social y Servicios Sociales,department,Facultad de Trabajo Social,https://www.ugr.es/universidad/organizacion/entidades/departamento-trabajo-social-servicios-sociales,2026-11-23T13:51:24+00:00,scraped
+Departamento de Traducción e Interpretación,department,Facultad de Traducción e Interpretación,https://www.ugr.es/universidad/organizacion/entidades/departamento-traduccion-interpretacion,2026-11-23T13:51:24+00:00,scraped
+Departamento de Urbanística y Ordenación del Territorio,department,,https://www.ugr.es/universidad/organizacion/entidades/departamento-urbanistica-ordenacion-territorio,2026-11-23T13:51:24+00:00,scraped
+Departamento de Zoología,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-zoologia,2026-11-23T13:51:24+00:00,scraped
+Departamento de Álgebra,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-algebra,2026-11-23T13:51:24+00:00,scraped
+Departamento de Óptica,department,Facultad de Ciencias,https://www.ugr.es/universidad/organizacion/entidades/departamento-optica,2026-11-23T13:51:24+00:00,scraped
+Instituto Andaluz Interuniversitario de Criminología,institute,,https://criminologia.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Andaluz Universitario en Data Science and Computacional Intelligence,institute,,https://dasci.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Andaluz de Ciencias de la Tierra,institute,,https://iact.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Andaluz de Investigación e Innovación en Turismo. (IATUR),institute,,https://iatur.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Europeo de Sostenibilidad en Gestión (iESG),institute,,https://www.iesg.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Interuniversitario Andaluz de Investigación Educativa. (IEdu),institute,,https://iedu.aljamir.com/el-instituto,2026-11-23T13:51:24+00:00,scraped
+Instituto Interuniversitario de Investigación del Sistema Tierra en Andalucía,institute,,https://www.iista.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Mixto de Deporte y Salud (iMUDS),institute,,https://imuds.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación Andaluz de Geofísica y Prevención de Desastres Sísmicos,institute,,https://iagpds.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación Carlos I de Física Teórica y Computacional,institute,,https://ic1.es/,2026-11-23T13:51:24+00:00,scraped
+"Instituto Universitario de Investigación Mente, Cerebro y Comportamiento",institute,,https://cimcyc.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de Biopatología y Medicina Regenerativa,institute,,https://cibm.ugr.es/investigacion/institutos/ibimer,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de Biotecnología,institute,,https://insbiot.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de Desarrollo Regional,institute,,https://idr.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de Estudios de las Mujeres y de Género,institute,,https://imujer.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de Matemáticas,institute,,http://imag.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de Migraciones,institute,,https://migraciones.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+"Instituto Universitario de Investigación de Neurociencias ""Federico Olóriz""",institute,,https://ineurociencias.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de Nutrición y Tecnología de Alimentos “José Mataix Verdú”,institute,,https://inyta.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación de la Paz y los Conflictos,institute,,http://ipaz.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto Universitario de Investigación del Agua,institute,,https://institutodelagua.ugr.es/,2026-11-23T13:51:24+00:00,scraped
+Instituto de Estudios Iberoamericanos y Culturas del Sur (IBERSURES),institute,,https://ibersures.es/,2026-11-23T13:51:24+00:00,scraped
+Institutos Universitarios y Centros de Investigación,institute,,https://www.ugr.es/universidad/organizacion/institutos-y-centros-de-investigacion,2026-11-23T13:51:24+00:00,scraped
+Centro de Investigación Biomédica,centre,,https://cibm.ugr.es,2026-11-23T13:51:24+00:00,scraped
+Centro de Investigación en Tecnologías de la Información y de las Comunicaciones de la Universidad de Granada,centre,,https://citic.ugr.es/,2026-11-23T13:51:24+00:00,scraped

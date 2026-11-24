@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "count": 2
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/A5015268258",
+   "display_name": "Lourdes Rubio",
+   "display_name_alternatives": [
+    "L. RUBIO",
+    "L. Rubio",
+    "Lourdes Rubio",
+    "Lourdes Rubio Ruiz de Aguirre",
+    "Rubio Ruiz de Aguirre, Lourdes",
+    "Rubio, L."
+   ],
+   "works_count": 59
+  },
+  {
+   "id": "https://openalex.org/A5020903905",
+   "display_name": "Lourdes Blanco Pérez-Rubio",
+   "display_name_alternatives": [
+    "Lourdes Blanco Perez-Rubio",
+    "Lourdes Blanco Pérez-Rubio"
+   ],
+   "works_count": 35
+  }
+ ],
+ "group_by": []
+}

@@ -1,5 +1,7 @@
 # Blueprint de Render (SCRUM-72): dos servicios del backend FastAPI.
 #   Dev  <- rama develop   ·   Prod <- rama main
+# La imagen incluye el modelo de embeddings (~125 MB, D-22); el servicio usa ~240 MB de los 512 MB del plan free.
+# Si hiciera falta, EMBEDDINGS_ENABLED=false deja la búsqueda y el recomendador en modo solo léxico.
 # Render -> New -> Blueprint -> repositorio fmargom/gpr. Los valores con `sync: false` los pide
 # Render al crear el Blueprint y NO se guardan en el repositorio. Guía: docs/desarrollo/despliegue-backend.md
 services:
@@ -14,7 +16,7 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     buildFilter:
-      paths: ["backend/**", "pyproject.toml", "uv.lock", "render.yaml"]
+      paths: ["backend/**", "connectors/**", "data/universities.csv", "pyproject.toml", "uv.lock", "render.yaml"]
     envVars:
       - key: APP_ENV
         value: dev
@@ -38,7 +40,7 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     buildFilter:
-      paths: ["backend/**", "pyproject.toml", "uv.lock", "render.yaml"]
+      paths: ["backend/**", "connectors/**", "data/universities.csv", "pyproject.toml", "uv.lock", "render.yaml"]
     envVars:
       - key: APP_ENV
         value: prod

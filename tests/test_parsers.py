@@ -152,3 +152,52 @@ def test_uc3m_numbered_text_lines():
     cats = {x["name"]: x["category"] for x in p["lines"]}
     assert cats["Atomization"] == "Special production and characterization techniques"
     assert cats["Nickel based alloys"] == "Materials"
+
+
+# --- Capacidades (SCRUM-128) -------------------------------------------------------------------
+def test_upv_capabilities_from_structure_page():
+    caps = upv.parse_capabilities(fixture("upv/estructura_PRHLT.html"))
+    kinds = {c["kind"] for c in caps}
+    assert caps and kinds <= {"service", "technology"} and "service" in kinds
+    assert all(c["url"].startswith("https://aplicat.upv.es/exploraupv/ficha-") for c in caps)
+    assert not any(c["url"].count("ficha-proyecto") for c in caps)  # los proyectos no son capacidades
+    assert not any(c["name"][:1].isupper() and "-20" in c["name"][:12] for c in caps)  # sin "K9103-2006 - "
+
+
+def test_upv_service_page_description_and_mapper():
+    desc = upv.parse_service_page(fixture("upv/servicio_52229.html"))
+    assert desc and desc.startswith("La detección rápida y fiable de microorganismos")
+    p = upv.parse_lines_page(fixture("upv/lineas_IIAMA.html"))
+    p["capabilities"] = [
+        {"name": "Detección rápida", "kind": "service", "description": desc,
+         "url": "https://aplicat.upv.es/exploraupv/ficha-servicio/capacidad/52229"},
+        {"name": "detección RÁPIDA", "kind": "service", "url": None},  # duplicado por nombre: se descarta
+    ]  # fmt: skip
+    rec = upv_mapper.to_record("IIAMA", p, url="https://aplicat.upv.es/x", retrieved_at=NOW)
+    assert len(rec.capabilities) == 1 and rec.capabilities[0].kind == "service"
+    assert str(rec.capabilities[0].source_url).endswith("/capacidad/52229")
+
+
+# --- Investigadores (SCRUM-138) ----------------------------------------------------------------
+def test_upv_project_ids_most_recent_first():
+    ids = upv.parse_project_ids(fixture("upv/lineas_IIAMA.html"))
+    assert ids and len(ids) == len(set(ids)) and all(i.isdigit() for i in ids)
+    assert ids == sorted(ids, key=lambda i: (len(i), i), reverse=True)
+
+
+def test_upv_project_responsible_and_mapper():
+    names = upv.parse_project_responsibles(fixture("upv/proyecto_20060883.html"))
+    assert names == ["Ferrer Polo José"]
+    p = upv.parse_lines_page(fixture("upv/lineas_IIAMA.html"))
+    p["researchers"] = names
+    rec = upv_mapper.to_record("IIAMA", p, url="https://aplicat.upv.es/x", retrieved_at=NOW)
+    assert [r.full_name for r in rec.researchers] == ["Ferrer Polo José"]
+    assert rec.researchers[0].position == "Responsable científico de proyecto"
+
+
+def test_uv_capabilities_from_objectius_ct():
+    p = uv.parse_group_page(fixture("uv/grupo_1286263401233.html"))
+    assert len(p["capabilities"]) == 4 and {c["kind"] for c in p["capabilities"]} == {"capability"}
+    assert p["capabilities"][2]["name"].startswith("Teleoperació assistida")
+    rec = uv_mapper.to_record("1286263401233", p, url="https://www.uv.es/x", retrieved_at=NOW)
+    assert len(rec.capabilities) == 4 and rec.capabilities[0].source_url is None  # hereda la del grupo

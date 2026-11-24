@@ -2,7 +2,7 @@
 
 - Juicios de relevancia: [`evaluation/benchmark.json`](../../evaluation/benchmark.json)
 - Métricas y ejecución: [`evaluation/metrics.py`](../../evaluation/metrics.py), [`evaluation/run.py`](../../evaluation/run.py)
-- Últimos resultados: [`resultados-lexica-2026-11-08.md`](resultados-lexica-2026-11-08.md)
+- Últimos resultados: [evaluación final](evaluacion-final-2026-11-16.md) y [comparativa léxica/semántica](comparativa-lexica-semantica.md)
 
 ```bash
 uv run python -m evaluation.run                                   # usa DATABASE_URL (.env)

@@ -1,0 +1,84 @@
+{
+  "source": "cordis",
+  "generated_at": "2026-11-21T18:40:19.573118+00:00",
+  "sources": {
+    "HORIZON": "https://cordis.europa.eu/data/cordis-HORIZONprojects-csv.zip",
+    "H2020": "https://cordis.europa.eu/data/cordis-h2020projects-csv.zip"
+  },
+  "link": {
+    "method": "semantic",
+    "model": "multilingual-e5-small",
+    "threshold": 0.03,
+    "margin": 0.005,
+    "min_cosine": 0.82,
+    "enabled": true
+  },
+  "by_university": {
+    "UA": {
+      "projects": 95,
+      "coordinator": 20,
+      "by_programme": {
+        "HORIZON": 46,
+        "H2020": 49
+      },
+      "linked_to_group": 0
+    },
+    "UC3M": {
+      "projects": 260,
+      "coordinator": 85,
+      "by_programme": {
+        "HORIZON": 125,
+        "H2020": 135
+      },
+      "linked_to_group": 109
+    },
+    "UGR": {
+      "projects": 286,
+      "coordinator": 117,
+      "by_programme": {
+        "HORIZON": 160,
+        "H2020": 126
+      },
+      "linked_to_group": 0
+    },
+    "UPM": {
+      "projects": 486,
+      "coordinator": 99,
+      "by_programme": {
+        "HORIZON": 215,
+        "H2020": 271
+      },
+      "linked_to_group": 0
+    },
+    "UPV": {
+      "projects": 409,
+      "coordinator": 94,
+      "by_programme": {
+        "HORIZON": 211,
+        "H2020": 198
+      },
+      "linked_to_group": 74
+    },
+    "UV": {
+      "projects": 235,
+      "coordinator": 85,
+      "by_programme": {
+        "HORIZON": 123,
+        "H2020": 112
+      },
+      "linked_to_group": 65
+    }
+  },
+  "counts": {
+    "projects": 1677,
+    "projects_universities": 1771,
+    "projects_groups": 248,
+    "projects_candidates": 2712
+  },
+  "sha256": {
+    "projects.csv": "bb047e8bbc73f7a3d1f5a9cce13bddcbd187c9f823e9e37032f7fa380c9962a9",
+    "projects_universities.csv": "4490a001ae3ddcf2615911d5a63e433f02ebf01f832b975a546d81242e80ec08",
+    "projects_groups.csv": "f7d58bd1d74a88afc08eddb63702229ac7f824aca4c0448cc13dbef365c810f4",
+    "projects_candidates.csv": "b260f4e72125f1531f01f94ef0282b428560bb8c70b15afca485fa2e53a278c1"
+  }
+}

@@ -66,3 +66,7 @@ El portal publica unas **"Special conditions of use of UC3M – Research Portal"
 - Sin descripción de grupo, lo que reduce la calidad de la búsqueda semántica en UC3M.
 - El contenido de VIVO está en inglés.
 - Pendiente: leer el PDF de condiciones especiales.
+
+## Capacidades (SCRUM-128)
+
+La ficha de grupo de uc3m.es usada por el conector no tiene una sección de servicios u oferta tecnológica separada de las líneas. No se cargan capacidades: `capability_match` es `null` para la UC3M y su peso se reparte (no penaliza). Pendiente revisar la oferta tecnológica de la OTRI/Parque Científico como fuente aparte.

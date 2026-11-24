@@ -3,7 +3,7 @@
     data/raw/<fecha>/*.jsonl  ->  limpieza + idioma  ->  data/dataset/<fecha>/*.csv + manifest.json
 
 Ficheros (UTF-8, separador coma, cabecera):
-  universities.csv  groups.csv  lines.csv  researchers.csv  memberships.csv
+  universities.csv  groups.csv  lines.csv  researchers.csv  memberships.csv  capabilities.csv (SCRUM-128)
 
     uv run python -m pipeline.build_dataset --date 2026-11-07
 """
@@ -38,6 +38,9 @@ COLUMNS = {
         "profile_url", "source_url", "retrieved_at",
     ],
     "memberships": ["university_code", "group_external_id", "researcher_key", "role", "source_url", "retrieved_at"],
+    "capabilities": [
+        "university_code", "group_external_id", "name", "description", "kind", "source_url", "retrieved_at",
+    ],
 }  # fmt: skip
 
 
@@ -104,6 +107,25 @@ def build(date: str, raw_dir: Path | None = None, out_dir: Path | None = None) -
                     "retrieved_at": ts,
                 }
             )
+
+            # SCRUM-128: capacidades; sin ficha propia heredan la URL de la ficha del grupo (regla 6).
+            seen_caps: set[str] = set()
+            for c in g.capabilities:
+                name = clean_text(c.name)
+                if not name or name in seen_caps:
+                    continue
+                seen_caps.add(name)
+                rows["capabilities"].append(
+                    {
+                        "university_code": g.university_code,
+                        "group_external_id": g.external_id,
+                        "name": name,
+                        "description": clean_text(c.description),
+                        "kind": c.kind,
+                        "source_url": str(c.source_url or g.source_url),
+                        "retrieved_at": ts,
+                    }
+                )
 
             for p in g.researchers:
                 full_name = pretty_name(p.full_name)

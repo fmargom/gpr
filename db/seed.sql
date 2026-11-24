@@ -1,7 +1,7 @@
 -- =============================================================================
 -- seed.sql — Datos SINTÉTICOS mínimos (SCRUM-29)
 --
--- 3 universidades, 10 grupos, 30 líneas, 15 investigadores (4 de ellos en
+-- 3 universidades, 10 grupos, 30 líneas, 4 capacidades, 15 investigadores (4 de ellos en
 -- varios grupos, para probar la relación N:M).
 --
 -- Los grupos, líneas e investigadores son FICTICIOS: external_id empieza por
@@ -28,6 +28,11 @@ INSERT INTO university (code, name, short_name, city, region, website, source_ur
   ('UC3M','Universidad Carlos III de Madrid',     'UC3M','Madrid',   'Comunidad de Madrid',
           'https://www.uc3m.es', 'https://researchportal.uc3m.es/')
 ON CONFLICT (code) DO NOTHING;
+
+-- Coordenadas (SCRUM-89): solo si faltan, para no pisar las del dataset real
+UPDATE university u SET latitude = c.lat, longitude = c.lon
+FROM (VALUES ('UPV', 39.4816, -0.3436), ('UV', 39.4783, -0.3619), ('UC3M', 40.3166, -3.7266)) AS c(code, lat, lon)
+WHERE u.code = c.code AND u.latitude IS NULL;
 
 -- -----------------------------------------------------------------------------
 -- Grupos (10)
@@ -168,5 +173,19 @@ FROM (VALUES
 JOIN research_group rg ON rg.external_id = m.group_ext
 JOIN researcher r      ON r.external_id  = m.researcher_ext
 ON CONFLICT (group_id, researcher_id) DO NOTHING;
+
+-- -----------------------------------------------------------------------------
+-- Capacidades (SCRUM-128): 4 en 2 grupos; el resto de grupos no tiene (la variable no aplica).
+-- -----------------------------------------------------------------------------
+INSERT INTO capability (group_id, name, description, kind, source_url)
+SELECT rg.id, c.name, c.description, c.kind, 'https://example.org/seed/capacidad/' || c.slug
+FROM (VALUES
+  ('SEED-UPV-02','Análisis de calidad de aguas','Laboratorio de análisis físico-químico de agua y sedimentos.','service','agua'),
+  ('SEED-UPV-02','Modelos hidrológicos de cuencas',NULL,'technology','hidro'),
+  ('SEED-UC3M-02','Consultoría en aprendizaje automático','Desarrollo de modelos de machine learning para empresas.','service','ml'),
+  ('SEED-UC3M-02','Clúster de cálculo con GPU',NULL,'infrastructure','gpu')
+) AS c(group_ext, name, description, kind, slug)
+JOIN research_group rg ON rg.external_id = c.group_ext
+ON CONFLICT (group_id, name) DO NOTHING;
 
 COMMIT;
