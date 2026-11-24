@@ -298,7 +298,7 @@ def institution_index(oa: OpenAlex, ror: str) -> dict[str, list[dict]]:
 
 def _same_person_fragments(normalized_name: str) -> bool:
     """Nombre sin coma con >=3 tokens significativos: un candidato compatible debe contenerlos todos."""
-    if split_name(normalized_name) is not None:
+    if "," in normalized_name:  # split_name ya interpreta nombres sin coma desde SCRUM-147
         return False
     return len([t for t in normalized_name.split() if t not in PARTICLES]) >= 3
 
@@ -314,7 +314,10 @@ def pick_author(r: dict, results: list[dict], base: dict | None = None) -> Autho
         # SCRUM-148: OpenAlex parte a veces un mismo autor en varios perfiles. Si el nombre no lleva coma
         # (p. ej. UPM, «Nombre Apellido1 Apellido2») todos los candidatos contienen ya *todos* sus tokens
         # (>=3): son fragmentos de la misma persona y se toma el perfil con más trabajos.
-        ok = [max(ok, key=lambda a: a.get("works_count") or 0)]
+        # Tras SCRUM-147 también casan perfiles sin el 2º apellido: se prefieren los que tienen el nombre completo.
+        tokens = {t for t in _norm(r["normalized_name"]).split() if t not in PARTICLES}
+        full = [a for a in ok if tokens <= set(_norm(a["display_name"]).split())]
+        ok = [max(full or ok, key=lambda a: a.get("works_count") or 0)]
     if len(ok) != 1:
         return None
     a = ok[0]
