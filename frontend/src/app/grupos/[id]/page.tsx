@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ButtonLink, catalogCode, HerbariumLabel, Section, SpecimenLoupe, Stat, StatRow, Tag } from "@/components/ui";
+import { UniversityLogo } from "@/components/UniversityLogo";
+import { ButtonLink, catalogCode, HerbariumLabel, Section, Stat, StatRow, Tag } from "@/components/ui";
 import { apiBaseUrl } from "@/lib/api";
 import { getGroupBundle, roleOf, sdgOf, sortedMembers } from "@/lib/groups";
 import { YearRings } from "@/components/dashboard/charts";
@@ -78,14 +79,6 @@ export default async function GroupPage({ params, searchParams }: Props) {
   const typeLabel = GROUP_TYPE_LABEL[group.group_type as GroupType] ?? group.group_type;
   const { sdg, sdgs } = sdgOf(lines.map((l) => ({ sdg: lineSdgs.get(l.id) })));
   const code = catalogCode(university?.code ?? "IES", group.area ?? typeLabel, group.id);
-  const specimen = {
-    id: group.id,
-    lines: lines.length,
-    researchers: members.length,
-    publications: publications.total,
-    sdg,
-    active: group.active,
-  };
 
   const renderLine = (l: (typeof lines)[number], i: number) => {
     const ls = lineSdgs.get(l.id) ?? [];
@@ -94,7 +87,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
       <li key={l.id} className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-rule py-5 sm:grid-cols-[4rem_1fr_auto]">
         <span className="tabular font-mono text-sm text-ink-subtle">{String(i + 1).padStart(2, "0")}</span>
         <div className="min-w-0">
-          <p className="font-display text-xl leading-snug text-ink">{l.name}</p>
+          <p className="leading-snug font-medium text-ink">{l.name}</p>
           {l.category && <p className="folio mt-1 text-ink-subtle">{l.category}</p>}
           {l.description && <p className="mt-2 max-w-[66ch] text-ink-muted">{l.description}</p>}
           {kws.length > 0 && (
@@ -124,46 +117,43 @@ export default async function GroupPage({ params, searchParams }: Props) {
   const next = () => ++n;
 
   return (
-    <article className="mx-auto max-w-[88rem] px-4 pt-8 sm:px-8 sm:pt-12">
-      <nav aria-label="Migas" className="folio flex flex-wrap gap-x-3 gap-y-1 text-ink-subtle">
-        <Link href={backHref} className="underline decoration-rule underline-offset-4 hover:text-ink">
-          ← Colección
+    <article className="mx-auto max-w-5xl px-4 pt-8 sm:px-8 sm:pt-10">
+      <nav aria-label="Migas" className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-ink-subtle">
+        <Link href={backHref} className="hover:text-ink">
+          ← Volver
         </Link>
-        <span aria-hidden>/</span>
-        <span className="tabular font-mono">{code}</span>
       </nav>
 
-      {/* Lámina: espécimen a un lado, etiqueta y datos al otro */}
-      <header className="mt-6 grid gap-10 pb-20 lg:grid-cols-12 lg:gap-6 sm:pb-28">
-        <div className="relative border border-rule bg-paper-deep p-6 sm:p-10 lg:col-span-6">
-          <span className="folio absolute left-4 top-3 text-ink-subtle">Lámina {group.id}</span>
+      <header className="mt-5 pb-10">
+        <div className="flex flex-col">
           {!group.active && (
-            <Tag className="absolute right-4 top-3" tone="oxide">
-              En reposo · no figura en la fuente
-            </Tag>
+            <p className="mb-3">
+              <Tag tone="oxide">Ya no figura en la fuente oficial</Tag>
+            </p>
           )}
-          <SpecimenLoupe data={specimen} figure={group.id} annotated className="mx-auto max-w-[22rem]" />
-        </div>
-
-        <div className="flex flex-col lg:col-span-6 lg:pl-6">
-          <p className="folio text-ink-subtle">
-            {typeLabel}
+          <div className="flex items-start gap-4">
+            {university && <UniversityLogo code={university.code} name={university.name} size="lg" />}
+            <div className="min-w-0">
+          <p className="text-sm text-ink-subtle">
+            {university ? `${university.name} · ` : ""}{typeLabel}
             {group.language ? ` · ${LANGUAGE_LABEL[group.language] ?? group.language}` : ""}
           </p>
-          <h1 className="mt-3 font-display text-[clamp(2.25rem,1.4rem+3vw,4.5rem)] leading-[0.98] font-light tracking-[-0.03em] text-balance text-ink [font-variation-settings:'opsz'_144,'SOFT'_50]">
+          <h1 className="mt-1 text-2xl leading-tight font-semibold tracking-tight text-balance text-ink sm:text-3xl">
             {group.name}
-            {group.acronym && <em className="block text-prussian">{group.acronym}</em>}
+            {group.acronym && <span className="ml-2 font-normal text-ink-subtle">{group.acronym}</span>}
           </h1>
+            </div>
+          </div>
 
           {unitText && (
             <p className="mt-4 max-w-[60ch] text-[0.9375rem] text-ink-muted">
-              <span className="folio mr-2 text-ink-subtle">{UNIT_TYPE_LABEL[unit!.type] ?? "Unidad"}</span>
+              <span className="mr-2 text-ink-subtle">{UNIT_TYPE_LABEL[unit!.type] ?? "Unidad"}:</span>
               {unitText}
             </p>
           )}
 
           <HerbariumLabel
-            className="mt-8 w-full max-w-md"
+            className="mt-6 w-full max-w-md"
             code={code}
             name={group.name}
             university={university ? `${university.name} · ${university.city}` : "—"}
@@ -174,8 +164,8 @@ export default async function GroupPage({ params, searchParams }: Props) {
           />
 
           {extras.coverageNotes.length > 0 && (
-            <aside aria-label="Limitaciones de los datos" className="mt-8 max-w-md border-l-2 border-oxide pl-4">
-              <p className="folio text-oxide">Sobre estos datos</p>
+            <aside aria-label="Limitaciones de los datos" className="mt-6 max-w-xl rounded-xl border border-rule bg-paper-deep p-4">
+              <p className="text-sm font-medium text-ink">Sobre estos datos</p>
               <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-muted">
                 {extras.coverageNotes.map((n) => (
                   <li key={n}>{n}</li>
@@ -184,15 +174,15 @@ export default async function GroupPage({ params, searchParams }: Props) {
             </aside>
           )}
 
-          <StatRow className="mt-10 sm:grid-cols-4">
+          <StatRow className="mt-6 sm:grid-cols-4">
             <Stat value={lines.length} label="Líneas" />
-            <Stat value={members.length || "—"} label="Investig." />
-            <Stat value={publications.total || "—"} label="Public." />
+            <Stat value={members.length || "—"} label="Investigadores" />
+            <Stat value={publications.total || "—"} label="Publicaciones" />
             <Stat value={projects.length || "—"} label="Proyectos" />
           </StatRow>
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <ButtonLink href={`/chat?${new URLSearchParams({ q: `Háblame del grupo ${group.name}${university ? ` (${university.code})` : ""}` })}`} arrow>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <ButtonLink href={`/?${new URLSearchParams({ q: `Háblame del grupo ${group.name}${university ? ` (${university.code})` : ""}` })}`} arrow>
               Preguntar al asistente
             </ButtonLink>
             <ButtonLink href={`/comparar?ids=${group.id}`} variant="ink">
@@ -249,7 +239,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
         number={next()}
         kicker="Raíces"
         id="investigadores"
-        title={<>Créditos del <em>grupo</em></>}
+        title="Investigadores"
         intro={
           members.length === 0
             ? `La fuente no publica los investigadores de este ${typeLabel.toLowerCase()}. Consulta la ficha oficial.`
@@ -493,7 +483,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
               </li>
             ))}
           </ul>
-          <p className="folio mt-4 text-ink-subtle">Clasificación automática de sus líneas · el dominante tiñe el espécimen</p>
+          <p className="folio mt-4 text-ink-subtle">Clasificación automática de sus líneas · el ODS dominante aparece primero</p>
         </Section>
       )}
     </article>

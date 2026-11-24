@@ -1,4 +1,5 @@
-import { Specimen, Tag } from "@/components/ui";
+import { Tag } from "@/components/ui";
+import { UniversityLogo } from "../UniversityLogo";
 import type { ChatComparison, CompareItem } from "@/types/domain";
 import { FieldNote } from "./FieldNote";
 
@@ -29,13 +30,13 @@ export function LightTable({ comparison: c }: { comparison: ChatComparison }) {
   const cols = { gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` };
 
   return (
-    <section aria-label="Comparación" className="rounded-[var(--radius-plate)] border border-ink bg-paper-deep">
-      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink px-4 py-3 sm:px-5">
-        <p className="folio text-ink">Mesa de luz · {items.length} {isGroup ? "especímenes" : "universidades"}</p>
+    <section aria-label="Comparación" className="rounded-[var(--radius-plate)] border border-rule bg-paper shadow-[var(--shadow-card)]">
+      <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-4 py-3 sm:px-5">
+        <p className="folio text-ink">Comparación · {items.length} {isGroup ? "grupos" : "universidades"}</p>
         {c.topic && <p className="folio text-ink-subtle">Tema: {c.topic}</p>}
       </header>
 
-      {/* Especímenes lado a lado (en móvil, desplazables) */}
+      {/* Elementos lado a lado (en móvil, desplazables) */}
       <div className="overflow-x-auto">
         <ol className="grid min-w-[32rem] divide-x divide-rule" style={cols}>
           {items.map((it, i) => (
@@ -44,20 +45,8 @@ export function LightTable({ comparison: c }: { comparison: ChatComparison }) {
                 <span>{String.fromCharCode(65 + i)}</span>
                 <span className="tabular">{it.university_code}</span>
               </p>
-              {isGroup && (
-                <Specimen
-                  className="mx-auto mt-1 max-h-40 w-auto max-w-[7rem]"
-                  data={{
-                    id: it.id,
-                    lines: kpi(it, "lines") ?? 1,
-                    researchers: kpi(it, "researchers") ?? 0,
-                    publications: kpi(it, "publications") ?? 0,
-                    sdg: it.sdg[0]?.sdg ?? null,
-                    active: (kpi(it, "publications") ?? 0) > 0 || (kpi(it, "projects") ?? 0) > 0,
-                  }}
-                />
-              )}
-              <p className="mt-2 font-display text-lg leading-tight italic text-balance [font-variation-settings:'opsz'_36]">
+              <UniversityLogo code={it.university_code} size="sm" className="mt-1" />
+              <p className="mt-2 leading-tight font-medium text-balance">
                 {it.name}
               </p>
               <p className="mt-0.5 text-xs text-ink-muted">{it.city}</p>
@@ -128,7 +117,7 @@ export function LightTable({ comparison: c }: { comparison: ChatComparison }) {
 
       {c.conclusion && (
         <div className="border-t border-ink px-4 py-4 sm:px-5">
-          <p className="folio mb-2 text-ink-subtle">Conclusión del conservador</p>
+          <p className="folio mb-2 text-ink-subtle">Conclusión</p>
           <FieldNote text={c.conclusion} />
         </div>
       )}

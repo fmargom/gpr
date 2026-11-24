@@ -1,20 +1,20 @@
+import { ChevronRight, ExternalLink } from "lucide-react";
 import Link from "next/link";
-import { catalogCode, HerbariumLabel, Specimen, Tag } from "@/components/ui";
+import { cn, Tag } from "@/components/ui";
 import type { Affinity, Recommendation } from "@/lib/chat";
 import { GROUP_TYPE_LABEL } from "@/lib/labels";
 import { AffinityBreakdown, applicableAxes } from "./chat/AffinityRadar";
+import { UniversityLogo } from "./UniversityLogo";
 
-const AFFINITY_TONE: Record<Affinity, "prussian" | "outline" | "ink"> = {
-  alta: "prussian",
-  media: "outline",
-  baja: "outline",
+const AFFINITY_STYLE: Record<Affinity, string> = {
+  alta: "bg-prussian-wash text-prussian-ink",
+  media: "bg-paper-deep text-ink-muted",
+  baja: "bg-paper-deep text-ink-subtle",
 };
 
 /**
- * Recomendación del asistente como espécimen del herbario (SCRUM-63 → SCRUM-116): lámina con la ilustración
- * del grupo, su etiqueta de herbario (fuente oficial) y el desglose de la afinidad por variable.
- * La ilustración usa lo que trae la recomendación: hojas = líneas que coinciden con la consulta; en flor si
- * la variable de actividad investigadora es > 0.
+ * Recomendación del asistente (SCRUM-142): tarjeta sobria con la universidad, por qué encaja,
+ * las líneas que coinciden, el desglose de la afinidad y el enlace a la fuente oficial.
  */
 export function RecommendationCard({
   rec: r,
@@ -29,105 +29,77 @@ export function RecommendationCard({
 }) {
   const href = `/grupos/${r.group_id}${from ? `?${new URLSearchParams({ volver: from })}` : ""}`;
   const typeLabel = GROUP_TYPE_LABEL[r.group_type] ?? r.group_type;
-  const leaves = Math.max(r.matched_lines.length, r.tags.length, 1);
-  const activity = r.components?.activity;
-  const active = activity == null ? undefined : activity > 0;
   const hasBreakdown = applicableAxes(r).length > 0;
   const headingId = `rec-${r.group_id}-${n ?? 0}`;
 
   return (
     <article
       aria-labelledby={headingId}
-      className="group/plate relative grid gap-0 rounded-[var(--radius-plate)] border border-rule bg-paper-deep transition-colors duration-200 hover:border-ink focus-within:border-ink md:grid-cols-[13rem_1fr]"
+      className="rounded-[var(--radius-plate)] border border-rule bg-paper p-4 shadow-[var(--shadow-card)] transition-[border-color,box-shadow] duration-200 hover:border-rule-strong sm:p-5"
     >
-      {/* Lámina: espécimen y etiqueta */}
-      <div className="relative border-b border-rule bg-paper p-4 md:border-r md:border-b-0">
-        <p className="folio flex justify-between text-ink-subtle">
-          <span>Fig. {n ?? "—"}</span>
-          <span className="tabular">{r.university_code}</span>
-        </p>
-        <Specimen
-          data={{ id: r.group_id, lines: leaves, researchers: 4, publications: 0, active }}
-          className="mx-auto max-h-56 w-auto max-w-[10rem]"
-          title={`Lámina ilustrada de ${r.group_name}: ${leaves} ${
-            leaves === 1 ? "línea coincide" : "líneas coinciden"
-          } con tu consulta (hojas)${active === undefined ? "" : active ? ", con actividad reciente (en flor)" : ", sin actividad reciente (en reposo)"}.`}
-        />
+      <div className="flex items-start gap-3">
+        <UniversityLogo code={r.university_code} name={r.university_name} />
+        <div className="min-w-0 flex-1">
+          <h3 id={headingId} className="text-[0.9375rem] leading-snug font-semibold text-balance">
+            {n !== undefined && <span className="tabular mr-1.5 text-ink-subtle">{n}.</span>}
+            <Link href={href} className="hover:text-prussian hover:underline hover:underline-offset-4">
+              {r.group_name}
+            </Link>
+            {r.acronym && <span className="ml-2 text-sm font-normal text-ink-subtle">{r.acronym}</span>}
+          </h3>
+          <p className="mt-0.5 text-sm text-ink-subtle">
+            {r.university_name} · {r.city} · {typeLabel}
+          </p>
+        </div>
+        <span
+          title="Afinidad con tu consulta"
+          className={cn("tabular shrink-0 rounded-full px-2.5 py-1 text-xs font-medium", AFFINITY_STYLE[r.affinity])}
+        >
+          {r.components ? `${Math.round(100 * r.score)} %` : `Afinidad ${r.affinity}`}
+        </span>
       </div>
 
-      <div className="min-w-0 p-5 sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <Tag tone={AFFINITY_TONE[r.affinity]} title="Nivel de afinidad con tu consulta">
-            Afinidad {r.affinity}
-            {r.components && <span className="tabular"> · {Math.round(100 * r.score)} %</span>}
-          </Tag>
-          <Tag>{typeLabel}</Tag>
-        </div>
+      <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink">{r.explanation}</p>
 
-        <h3 id={headingId} className="mt-3 font-display text-2xl leading-tight font-light text-balance italic [font-variation-settings:'opsz'_48]">
-          <Link
-            href={href}
-            className="decoration-prussian decoration-1 underline-offset-4 transition-colors duration-200 hover:text-prussian hover:underline"
-          >
-            {r.group_name}
-          </Link>
-          {r.acronym && <span className="ml-2 font-mono text-sm not-italic text-ink-subtle">{r.acronym}</span>}
-        </h3>
-        <p className="mt-1 text-sm text-ink-muted">
-          {r.university_name} · {r.city}
-        </p>
+      {r.tags.length > 0 && (
+        <ul aria-label="Líneas que coinciden" className="mt-3 flex flex-wrap gap-1.5">
+          {r.tags.map((t) => (
+            <li key={t}>
+              <Tag className="max-w-[18rem] truncate" title={t}>
+                {t}
+              </Tag>
+            </li>
+          ))}
+        </ul>
+      )}
 
-        <p className="mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed text-ink">
-          <span className="folio mr-2 text-ink-subtle">Nota</span>
-          {r.explanation}
-        </p>
+      {hasBreakdown && (
+        <details open={openBreakdown} className="group/d mt-4 rounded-lg bg-paper-deep px-3 py-2">
+          <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm text-ink-muted select-none hover:text-ink [&::-webkit-details-marker]:hidden">
+            <ChevronRight aria-hidden className="size-4 transition-transform duration-200 group-open/d:rotate-90" />
+            Por qué esta afinidad
+          </summary>
+          <div className="mt-3 pb-1">
+            <AffinityBreakdown rec={r} />
+          </div>
+        </details>
+      )}
 
-        {r.tags.length > 0 && (
-          <ul aria-label="Líneas que coinciden" className="mt-3 flex flex-wrap gap-1.5">
-            {r.tags.map((t) => (
-              <li key={t}>
-                <Tag className="max-w-[18rem] truncate normal-case tracking-normal" title={t}>
-                  {t}
-                </Tag>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {hasBreakdown && (
-          <details open={openBreakdown} className="group/d mt-5 border-t border-rule pt-3">
-            <summary className="folio flex cursor-pointer list-none items-center gap-2 text-ink-muted select-none hover:text-ink [&::-webkit-details-marker]:hidden">
-              <svg aria-hidden viewBox="0 0 12 12" className="size-3 transition-transform duration-200 group-open/d:rotate-90" fill="none" stroke="currentColor" strokeWidth="1.25">
-                <path d="M4 2l4 4-4 4" />
-              </svg>
-              ¿Por qué esta afinidad?
-            </summary>
-            <div className="mt-4">
-              <AffinityBreakdown rec={r} />
-            </div>
-          </details>
-        )}
-
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-          <Link
-            href={href}
-            className="group/btn relative inline-flex items-center gap-3 text-[0.9375rem] font-medium text-ink after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:bg-current"
-          >
-            Abrir la ficha
-            <svg aria-hidden viewBox="0 0 24 12" className="h-3 w-6 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.25">
-              <path d="M0 6h22M17 1l5 5-5 5" />
-            </svg>
-          </Link>
-          <HerbariumLabel
-            className="w-full max-w-[17rem] p-3 text-sm sm:w-auto"
-            code={catalogCode(r.university_code, r.tags[0] ?? typeLabel, r.group_id)}
-            name={r.acronym ?? r.group_name}
-            university={r.university_code}
-            area={r.tags[0]}
-            sourceUrl={r.official_url}
-            sourceLabel="Ficha oficial"
-          />
-        </div>
+      <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-rule pt-3 text-sm">
+        <Link href={href} className="inline-flex items-center gap-1 font-medium text-ink hover:text-prussian">
+          Ver ficha del grupo
+          <ChevronRight aria-hidden className="size-4" />
+        </Link>
+        <a
+          href={r.official_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-ink-subtle hover:text-ink"
+        >
+          Fuente oficial
+          <ExternalLink aria-hidden className="size-3.5" />
+          <span className="sr-only"> (se abre en una pestaña nueva)</span>
+        </a>
       </div>
     </article>
   );

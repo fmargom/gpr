@@ -11,13 +11,13 @@
     "hero": "/img/universities/upv-hero.webp",
     "thumb": "/img/universities/upv-thumb.webp",
     "logo": {
-      "src": "/img/universities/upv-logo.svg",
-      "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Marca_UPV_principal_color_vicere_%281%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
-      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Marca_UPV_principal_color_vicere_%281%29.svg/960px-Marca_UPV_principal_color_vicere_%281%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "author": "19Tarrestnom65",
+      "src": "/img/universities/upv-logo.png",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/71/LOGOUPV.png",
+      "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/7/71/LOGOUPV.png",
+      "author": "Jarmijo-upv (Universitat Politècnica de València); sello recortado",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source_page": "https://commons.wikimedia.org/wiki/File:Marca_UPV_principal_color_vicere_(1).svg"
+      "source_page": "https://commons.wikimedia.org/wiki/File:LOGOUPV.png"
     }
   },
   {

@@ -1,9 +1,11 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { UniversityLogo } from "./UniversityLogo";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Button, catalogCode, cn, GerminatingPlate, Plate, Reveal, RevealItem, Specimen, Tag } from "@/components/ui";
+import { Button, cn, GerminatingPlate, Plate, Reveal, RevealItem, Tag } from "@/components/ui";
 import { ApiError, type SearchMode, type SearchResult, searchGroups } from "@/lib/api";
 import { getSpecimenSummaries } from "@/lib/groups";
 import {
@@ -205,31 +207,31 @@ export function Explorer() {
   return (
     <div>
       {/* Cabecera: el buscador es el protagonista */}
-      <header className="grid gap-8 pb-12 lg:grid-cols-12 lg:gap-6 lg:pb-16">
-        <div className="flex items-baseline gap-4 lg:col-span-3 lg:flex-col lg:gap-2">
-          <span className="tabular font-mono text-sm text-ink">Colección</span>
-          <h1 className="folio text-ink-subtle">Explorador del herbario</h1>
-        </div>
-        <div className="lg:col-span-9">
+      <header className="max-w-3xl pb-8">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Explorar grupos</h1>
+        <p className="mt-2 text-[0.9375rem] text-ink-muted">
+          Busca entre todos los grupos, institutos y departamentos y filtra por universidad, ciudad, área u ODS.
+        </p>
+        <div className="mt-5">
           <SearchBox key={q} initialQuery={q} size="lg" keep={keep} autoFocus={!q} />
         </div>
       </header>
 
-      <div className="grid gap-10 border-t border-ink pt-6 lg:grid-cols-12 lg:gap-6">
+      <div className="grid gap-8 border-t border-rule pt-6 lg:grid-cols-12 lg:gap-8">
         {/* Fichero de cajones */}
         <aside aria-labelledby="fichero-titulo" className="lg:col-span-3">
           <div className="lg:sticky lg:top-24">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="fichero-titulo" className="folio text-ink">
-                Fichero
+              <h2 id="fichero-titulo" className="text-sm font-semibold text-ink">
+                Filtros
               </h2>
               {activeFilters > 0 && (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="folio text-prussian underline decoration-1 underline-offset-4 hover:text-prussian-ink"
+                  className="text-sm text-prussian hover:underline"
                 >
-                  Vaciar cajones ({activeFilters})
+                  Quitar filtros ({activeFilters})
                 </button>
               )}
             </div>
@@ -258,7 +260,7 @@ export function Explorer() {
                   onToggle={(v) => toggle("type", v)}
                 />
               </Drawer>
-              <Drawer letter="D" title="Área" selected={areas.length} note={areaOptions.length ? "opciones de lo recolectado" : undefined}>
+              <Drawer letter="D" title="Área" selected={areas.length} note={areaOptions.length ? "Según los resultados" : undefined}>
                 {areaOptions.length ? (
                   <Options
                     name="area"
@@ -270,7 +272,7 @@ export function Explorer() {
                   <EmptyDrawer />
                 )}
               </Drawer>
-              <Drawer letter="E" title="ODS" selected={sdgs.length} note={sdgOptions.length ? "opciones de lo recolectado" : undefined}>
+              <Drawer letter="E" title="ODS" selected={sdgs.length} note={sdgOptions.length ? "Según los resultados" : undefined}>
                 {sdgOptions.length ? (
                   <Options
                     name="sdg"
@@ -284,7 +286,7 @@ export function Explorer() {
                   <EmptyDrawer />
                 )}
               </Drawer>
-              <Drawer letter="F" title="Unidad" selected={units.length} note={unitOptions.length ? "opciones de lo recolectado" : undefined}>
+              <Drawer letter="F" title="Unidad" selected={units.length} note={unitOptions.length ? "Según los resultados" : undefined}>
                 {unitOptions.length ? (
                   <Options
                     name="unit"
@@ -305,7 +307,7 @@ export function Explorer() {
                     className="mt-1 size-4 shrink-0 accent-[var(--prussian)]"
                   />
                   <span>
-                    Solo en flor
+                    Solo con actividad reciente
                     <span className="block text-sm text-ink-muted">Grupos activos en su portal oficial</span>
                   </span>
                 </label>
@@ -346,22 +348,22 @@ export function Explorer() {
                   Buscando
                 </h2>
                 {load.slow && (
-                  <p role="status" className="mb-4 border border-oxide bg-oxide-wash p-4 text-[0.9375rem] text-ink">
+                  <p role="status" className="mb-4 rounded-xl border border-oxide/30 bg-oxide-wash p-4 text-sm text-ink">
                     El servidor de búsqueda está despertando; la primera consulta puede tardar hasta un minuto.
                   </p>
                 )}
                 <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {[0, 1, 2].map((i) => (
-                    <GerminatingPlate key={i} label={i === 0 ? "Recolectando especímenes…" : ""} />
+                    <GerminatingPlate key={i} label={i === 0 ? "Buscando grupos…" : ""} />
                   ))}
                 </div>
               </>
             )}
 
             {load.status === "error" && (
-              <div role="alert" className="border border-oxide bg-oxide-wash p-6">
-                <h2 id="resultados" className="font-display text-2xl font-light text-ink">
-                  La colección no responde
+              <div role="alert" className="rounded-xl border border-oxide/30 bg-oxide-wash p-5">
+                <h2 id="resultados" className="font-semibold text-ink">
+                  La búsqueda no responde
                 </h2>
                 <p className="mt-2 max-w-[60ch] text-ink-muted">{load.message}</p>
                 <Button variant="ink" size="sm" className="mt-4" onClick={() => setRetry((n) => n + 1)}>
@@ -378,13 +380,13 @@ export function Explorer() {
               <>
                 <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-4">
                   <div>
-                    <h2 id="resultados" className="font-display text-2xl font-light tracking-tight text-ink sm:text-3xl">
-                      <span className="tabular font-mono text-[0.8em]">{load.total.toLocaleString("es-ES")}</span>{" "}
-                      {load.total === 1 ? "espécimen" : "especímenes"} para <em>«{load.query}»</em>
+                    <h2 id="resultados" className="text-lg font-semibold text-ink">
+                      <span className="tabular">{load.total.toLocaleString("es-ES")}</span>{" "}
+                      {load.total === 1 ? "grupo" : "grupos"} para «{load.query}»
                     </h2>
-                    <p className="folio mt-2 text-ink-subtle">
+                    <p className="mt-1 text-sm text-ink-subtle">
                       Por relevancia · {SEARCH_MODES.find((m) => m.value === load.mode)?.label.toLowerCase()} ·{" "}
-                      {loaded.length} recolectados
+                      {loaded.length} cargados
                     </p>
                   </div>
                   <ViewToggle
@@ -394,7 +396,7 @@ export function Explorer() {
                 </div>
 
                 {view === "grid" ? (
-                  <Reveal as="ol" className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+                  <Reveal as="ol" className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {loaded.map((r, i) => (
                       <RevealItem as="li" key={r.group_id}>
                         <SpecimenCard result={r} summary={summaries.get(r.group_id)} index={i + 1} from={from} />
@@ -406,12 +408,12 @@ export function Explorer() {
                 )}
 
                 <div className="mt-12 flex flex-col items-center gap-3 border-t border-rule pt-8 text-center">
-                  <p className="folio text-ink-subtle">
-                    {loaded.length} de {load.total} pliegos recolectados
+                  <p className="text-sm text-ink-subtle">
+                    {loaded.length} de {load.total} grupos
                   </p>
                   {loaded.length < load.total && (
                     <Button variant="ink" onClick={loadMore} disabled={load.more === "loading"}>
-                      {load.more === "loading" ? "Recolectando…" : `Cargar ${Math.min(BATCH, load.total - loaded.length)} más`}
+                      {load.more === "loading" ? "Cargando…" : `Cargar ${Math.min(BATCH, load.total - loaded.length)} más`}
                     </Button>
                   )}
                   {load.more === "error" && (
@@ -447,7 +449,7 @@ function withSelected(options: [string, number][], selected: string[]): [string,
   return [...options, ...selected.filter((x) => !have.has(x)).map((x) => [x, 0] as [string, number])];
 }
 
-/* ---------- Fichero ---------- */
+/* ---------- Filtros ---------- */
 
 function Drawer({
   letter,
@@ -465,27 +467,19 @@ function Drawer({
   children: ReactNode;
 }) {
   return (
-    <details open={defaultOpen || selected > 0} className="group/drawer border border-rule bg-paper-deep open:border-ink">
-      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-3 [&::-webkit-details-marker]:hidden">
-        {/* Portaetiquetas del cajón */}
-        <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center border border-ink font-mono text-xs text-ink">
-          {letter}
-        </span>
-        <span className="flex-1 text-[0.9375rem] font-medium text-ink">{title}</span>
+    <details open={defaultOpen || selected > 0} className="group/drawer rounded-xl border border-rule bg-paper" data-letter={letter}>
+      <summary className="flex cursor-pointer list-none items-center gap-3 px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+        <span className="flex-1 text-sm font-medium text-ink">{title}</span>
         {selected > 0 && (
-          <span className="tabular bg-prussian-wash px-1.5 font-mono text-xs leading-5 text-prussian-ink">
+          <span className="tabular rounded-full bg-prussian-wash px-1.5 text-xs leading-5 text-prussian-ink">
             {selected}
             <span className="sr-only"> seleccionados</span>
           </span>
         )}
-        {/* Tirador */}
-        <span
-          aria-hidden
-          className="h-2 w-5 rounded-b-sm border border-t-0 border-ink-subtle transition-transform duration-200 group-open/drawer:translate-y-0.5"
-        />
+        <ChevronDown aria-hidden className="size-4 text-ink-subtle transition-transform duration-200 group-open/drawer:rotate-180" />
       </summary>
-      <div className="border-t border-dashed border-rule px-3 pb-3 pt-2">
-        {note && <p className="folio pb-1 text-ink-subtle">{note}</p>}
+      <div className="border-t border-rule px-3 pb-3 pt-2">
+        {note && <p className="pb-1 text-xs text-ink-subtle">{note}</p>}
         {children}
       </div>
     </details>
@@ -507,7 +501,7 @@ function Options({
     <ul className="divide-y divide-rule/60">
       {options.map((o) => (
         <li key={o.value}>
-          <label className="flex cursor-pointer items-start gap-3 py-1.5 text-[0.9375rem] leading-snug text-ink hover:text-prussian-ink">
+          <label className="flex cursor-pointer items-start gap-2.5 py-1.5 text-sm leading-snug text-ink hover:text-prussian-ink">
             <input
               type="checkbox"
               name={name}
@@ -517,10 +511,10 @@ function Options({
               className="mt-0.5 size-4 shrink-0 accent-[var(--prussian)]"
             />
             <span className="min-w-0 flex-1">
-              {o.code && <span className="tabular mr-2 font-mono text-xs text-ink-subtle">{o.code}</span>}
+              
               {o.label}
             </span>
-            {o.count !== undefined && <span className="tabular font-mono text-xs text-ink-subtle">{o.count}</span>}
+            {o.count !== undefined && <span className="tabular text-xs text-ink-subtle">{o.count}</span>}
           </label>
         </li>
       ))}
@@ -529,7 +523,7 @@ function Options({
 }
 
 function EmptyDrawer() {
-  return <p className="py-1.5 text-sm italic text-ink-muted">Se rellena al recolectar especímenes.</p>;
+  return <p className="py-1.5 text-sm text-ink-subtle">Aparece al buscar.</p>;
 }
 
 function ViewToggle({ view, onChange }: { view: "grid" | "list"; onChange: (v: "grid" | "list") => void }) {
@@ -539,8 +533,8 @@ function ViewToggle({ view, onChange }: { view: "grid" | "list"; onChange: (v: "
       aria-pressed={view === v}
       onClick={() => onChange(v)}
       className={cn(
-        "inline-flex h-9 items-center gap-2 px-3 text-sm transition-colors duration-200",
-        view === v ? "bg-ink text-paper" : "text-ink-muted hover:text-ink",
+        "inline-flex h-8 items-center gap-2 rounded-md px-3 text-sm transition-colors duration-200",
+        view === v ? "bg-paper text-ink shadow-[var(--shadow-card)]" : "text-ink-subtle hover:text-ink",
       )}
     >
       {icon}
@@ -548,10 +542,10 @@ function ViewToggle({ view, onChange }: { view: "grid" | "list"; onChange: (v: "
     </button>
   );
   return (
-    <div role="group" aria-label="Vista de resultados" className="inline-flex border border-ink">
+    <div role="group" aria-label="Vista de resultados" className="inline-flex rounded-lg bg-paper-deep p-1">
       {btn(
         "grid",
-        "Pliegos",
+        "Tarjetas",
         <svg aria-hidden viewBox="0 0 14 14" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.2">
           <rect x="1" y="1" width="5" height="5" />
           <rect x="8" y="1" width="5" height="5" />
@@ -561,7 +555,7 @@ function ViewToggle({ view, onChange }: { view: "grid" | "list"; onChange: (v: "
       )}
       {btn(
         "list",
-        "Índice",
+        "Lista",
         <svg aria-hidden viewBox="0 0 14 14" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.2">
           <path d="M1 2.5h12M1 7h12M1 11.5h12" />
         </svg>,
@@ -570,7 +564,7 @@ function ViewToggle({ view, onChange }: { view: "grid" | "list"; onChange: (v: "
   );
 }
 
-/* ---------- Especímenes ---------- */
+/* ---------- Resultados ---------- */
 
 function groupHref(id: number, from: string) {
   return `/grupos/${id}?${new URLSearchParams({ volver: from })}`;
@@ -581,77 +575,56 @@ function matchedKeywords(r: SearchResult): string[] {
   return [...new Set(r.matched_lines.flatMap((l) => l.keywords ?? []))].slice(0, 4);
 }
 
-function codeOf(r: SearchResult, s?: GroupSpecimenSummary) {
-  return catalogCode(r.university_code, s?.area ?? GROUP_TYPE_LABEL[r.group_type] ?? "XX", r.group_id);
-}
 
 function SpecimenCard({
   result: r,
   summary: s,
-  index,
   from,
 }: {
   result: SearchResult;
   summary?: GroupSpecimenSummary;
-  index: number;
+  index?: number;
   from: string;
 }) {
   const href = groupHref(r.group_id, from);
-  const data = {
-    id: r.group_id,
-    lines: s?.lines ?? Math.max(r.matched_lines.length, 3),
-    researchers: s?.researchers ?? 4,
-    publications: s?.publications ?? 0,
-    sdg: s?.sdg ?? null,
-    active: s?.active ?? true,
-  };
   return (
-    <Plate interactive className="flex h-full flex-col p-0! sm:p-0!">
-      <div className="relative px-6 pt-6">
-        <span className="folio absolute left-4 top-3 text-ink-subtle">Pl. {String(index).padStart(2, "0")}</span>
-        {s && !s.active && (
-          <Tag className="absolute right-3 top-3" tone="outline">
-            En reposo
-          </Tag>
-        )}
-        <Specimen data={data} className="mx-auto max-w-[11rem]" />
-      </div>
-      {/* Etiqueta de herbario compacta */}
-      <div className="mx-4 -mt-2 mb-4 flex flex-1 flex-col border border-ink bg-paper p-3 shadow-[3px_3px_0_0_var(--paper-edge)]">
-        <div className="flex items-baseline justify-between gap-3 border-b border-ink pb-1.5">
-          <span className="folio">{GROUP_TYPE_LABEL[r.group_type] ?? r.group_type}</span>
-          <span className="tabular font-mono text-[0.6875rem] tracking-wide text-ink">{codeOf(r, s)}</span>
+    <Plate interactive className="flex h-full flex-col p-4! sm:p-4!">
+      <div className="flex items-start gap-3">
+        <UniversityLogo code={r.university_code} name={r.university_name} size="sm" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-xs text-ink-subtle">
+            {r.university_name} · {GROUP_TYPE_LABEL[r.group_type] ?? r.group_type}
+          </p>
+          <h3 className="mt-0.5 leading-snug font-semibold text-ink">
+            <Link href={href} className="after:absolute after:inset-0 after:content-[''] hover:text-prussian focus-visible:outline-none">
+              {r.group_name}
+              {r.acronym && <span className="font-normal text-ink-subtle"> · {r.acronym}</span>}
+            </Link>
+          </h3>
         </div>
-        <h3 className="mt-2 font-display text-lg leading-snug italic text-ink [font-variation-settings:'opsz'_36]">
-          <Link
-            href={href}
-            className="after:absolute after:inset-0 after:content-[''] hover:text-prussian-ink focus-visible:outline-none"
-          >
-            {r.group_name}
-            {r.acronym && <span className="not-italic text-ink-muted"> · {r.acronym}</span>}
-          </Link>
-        </h3>
-        <p className="mt-1 text-sm text-ink-muted">{r.university_name}</p>
-        {r.unit_name && (
-          <p className="mt-0.5 line-clamp-2 text-sm text-ink-muted">{unitLabel(r.unit_name, r.parent_unit_name)}</p>
+      </div>
+      {r.unit_name && <p className="mt-2 line-clamp-1 text-sm text-ink-subtle">{unitLabel(r.unit_name, r.parent_unit_name)}</p>}
+      {r.matched_lines.length > 0 && (
+        <p className="mt-3 line-clamp-2 text-sm text-ink">
+          <span className="text-ink-subtle">Encaja en: </span>
+          {r.matched_lines.map((l) => l.name).join(" · ")}
+        </p>
+      )}
+      {matchedKeywords(r).length > 0 && (
+        <p className="mt-1 line-clamp-1 text-sm text-ink-muted">
+          <span className="text-ink-subtle">Palabras clave: </span>
+          {matchedKeywords(r).join(" · ")}
+        </p>
+      )}
+      <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+        {s && (
+          <span className="tabular text-xs text-ink-subtle">
+            {s.lines} líneas · {s.researchers} investigadores{s.publications ? ` · ${s.publications} publicaciones` : ""}
+          </span>
         )}
-        {r.matched_lines.length > 0 && (
-          <p className="mt-3 line-clamp-2 border-t border-dashed border-rule pt-2 text-sm text-ink">
-            <span className="folio mr-1.5 text-ink-subtle">Encaja en</span>
-            {r.matched_lines.map((l) => l.name).join(" · ")}
-          </p>
-        )}
-        {matchedKeywords(r).length > 0 && (
-          <p className="mt-1 line-clamp-1 text-sm text-ink-muted">
-            <span className="folio mr-1.5 text-ink-subtle">Palabra clave</span>
-            {matchedKeywords(r).join(" · ")}
-          </p>
-        )}
-        {s?.sdg && (
-          <p className="mt-auto pt-3">
-            <Tag tone="prussian">ODS {s.sdg}</Tag>
-          </p>
-        )}
+        <span className="flex-1" />
+        {s?.sdg && <Tag tone="prussian">ODS {s.sdg}</Tag>}
+        {s && !s.active && <Tag>Sin actividad reciente</Tag>}
       </div>
     </Plate>
   );
@@ -667,23 +640,22 @@ function SpecimenList({
   from: string;
 }) {
   return (
-    <ol className="mt-4">
-      {results.map((r, i) => {
+    <ol className="mt-4 overflow-hidden rounded-xl border border-rule [&>li:last-child]:border-b-0">
+      {results.map((r) => {
         const s = summaries.get(r.group_id);
         return (
           <li
             key={r.group_id}
-            className="group/row relative grid grid-cols-[2.5rem_1fr] gap-x-4 gap-y-1 border-b border-rule py-4 transition-colors duration-200 hover:bg-paper-deep sm:grid-cols-[2.5rem_10rem_1fr_auto] sm:items-baseline"
+            className="group/row relative grid grid-cols-[2rem_1fr] gap-x-3 gap-y-1 border-b border-rule px-2 py-3 transition-colors duration-200 hover:bg-paper-deep sm:grid-cols-[2rem_1fr_auto] sm:items-center"
           >
-            <span className="tabular font-mono text-xs text-ink-subtle">{String(i + 1).padStart(3, "0")}</span>
-            <span className="tabular hidden font-mono text-xs text-ink sm:block">{codeOf(r, s)}</span>
+            <UniversityLogo code={r.university_code} name={r.university_name} size="sm" />
             <div className="min-w-0">
               <Link
                 href={groupHref(r.group_id, from)}
-                className="font-display text-lg leading-snug italic text-ink after:absolute after:inset-0 after:content-[''] group-hover/row:text-prussian-ink"
+                className="font-medium leading-snug text-ink after:absolute after:inset-0 after:content-[''] group-hover/row:text-prussian"
               >
                 {r.group_name}
-                {r.acronym && <span className="not-italic text-ink-muted"> · {r.acronym}</span>}
+                {r.acronym && <span className="font-normal text-ink-subtle"> · {r.acronym}</span>}
               </Link>
               <p className="text-sm text-ink-muted">
                 {r.university_code} · {GROUP_TYPE_LABEL[r.group_type] ?? r.group_type}
@@ -696,7 +668,7 @@ function SpecimenList({
             </div>
             <span className="col-start-2 flex gap-2 sm:col-start-auto">
               {s?.sdg && <Tag tone="prussian">ODS {s.sdg}</Tag>}
-              {s && !s.active && <Tag>En reposo</Tag>}
+              {s && !s.active && <Tag>Sin actividad reciente</Tag>}
             </span>
           </li>
         );
@@ -709,43 +681,30 @@ function SpecimenList({
 
 function BlankSheet() {
   return (
-    <div className="grid items-center gap-10 border border-dashed border-rule p-6 sm:p-10 md:grid-cols-[14rem_1fr]">
-      <svg aria-hidden viewBox="0 0 160 220" className="mx-auto w-40 text-ink-subtle" fill="none" stroke="currentColor">
-        <rect x="8" y="6" width="144" height="208" strokeWidth="0.8" />
-        <path d="M40 168H120" strokeWidth="0.8" strokeDasharray="1 4" />
-        <rect x="58" y="40" width="22" height="7" transform="rotate(-8 69 43)" className="fill-paper-edge" stroke="none" />
-        <rect x="84" y="150" width="22" height="7" transform="rotate(6 95 153)" className="fill-paper-edge" stroke="none" />
-        <rect x="96" y="182" width="48" height="24" strokeWidth="0.8" />
-        <path d="M100 190h30M100 198h20" strokeWidth="0.6" />
-      </svg>
-      <div>
-        <p className="folio text-ink-subtle">Pliego en blanco</p>
-        <h2 id="resultados" className="mt-2 max-w-[20ch] font-display text-3xl font-light tracking-tight text-ink sm:text-4xl">
-          Escribe un tema y recolectaremos los <em className="text-minium">especímenes</em> que lo estudian.
-        </h2>
-        <p className="mt-4 max-w-[56ch] text-ink-muted">
-          Grupos, institutos y departamentos de la UPV, la UV y la UC3M, cada uno con su fuente oficial.
-        </p>
-        <Suggestions />
-      </div>
+    <div className="rounded-xl border border-dashed border-rule-strong p-6 sm:p-8">
+      <h2 id="resultados" className="text-lg font-semibold text-ink">
+        Escribe un tema para ver los grupos que lo investigan
+      </h2>
+      <p className="mt-2 max-w-[60ch] text-sm text-ink-muted">
+        Grupos, institutos y departamentos de 10 universidades españolas, cada uno con su fuente oficial.
+      </p>
+      <Suggestions />
     </div>
   );
 }
 
 function NoSpecimens({ query, hasFilters, onClear }: { query: string; hasFilters: boolean; onClear: () => void }) {
   return (
-    <div className="border border-dashed border-rule p-6 sm:p-10">
-      <p className="folio text-ink-subtle">Expedición sin hallazgos</p>
-      <h2 id="resultados" className="mt-2 max-w-[24ch] font-display text-3xl font-light tracking-tight text-ink sm:text-4xl">
-        Nadie en la colección investiga <em>«{query}»</em>… todavía.
+    <div className="rounded-xl border border-dashed border-rule-strong p-6 sm:p-8">
+      <h2 id="resultados" className="text-lg font-semibold text-ink">
+        No hay grupos para «{query}»
       </h2>
-      <p className="mt-4 max-w-[56ch] text-ink-muted">
-        Prueba con un término más general, con un sinónimo o en otro idioma
-        {hasFilters ? ", o vacía los cajones del fichero" : ""}.
+      <p className="mt-2 max-w-[60ch] text-sm text-ink-muted">
+        Prueba con un término más general, un sinónimo o en otro idioma{hasFilters ? ", o quita los filtros" : ""}.
       </p>
       {hasFilters && (
-        <Button variant="ink" size="sm" className="mt-5" onClick={onClear}>
-          Vaciar cajones
+        <Button variant="ink" size="sm" className="mt-4" onClick={onClear}>
+          Quitar filtros
         </Button>
       )}
       <Suggestions />
@@ -755,18 +714,16 @@ function NoSpecimens({ query, hasFilters, onClear }: { query: string; hasFilters
 
 function Suggestions() {
   return (
-    <div className="mt-6 flex flex-wrap items-baseline gap-x-1 gap-y-2">
-      <span className="folio mr-2 text-ink-subtle">Prueba con</span>
-      {EXAMPLE_QUERIES.map((s, i) => (
-        <span key={s}>
-          <Link
-            href={`/explorar?${new URLSearchParams({ q: s })}`}
-            className="text-[0.9375rem] text-ink-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-prussian"
-          >
-            {s}
-          </Link>
-          {i < EXAMPLE_QUERIES.length - 1 && <span className="text-ink-subtle">,&nbsp;</span>}
-        </span>
+    <div className="mt-5 flex flex-wrap items-center gap-2">
+      <span className="mr-1 text-sm text-ink-subtle">Prueba con</span>
+      {EXAMPLE_QUERIES.map((s) => (
+        <Link
+          key={s}
+          href={`/explorar?${new URLSearchParams({ q: s })}`}
+          className="rounded-full border border-rule px-3 py-1 text-sm text-ink-muted transition-colors hover:border-rule-strong hover:text-ink"
+        >
+          {s}
+        </Link>
       ))}
     </div>
   );

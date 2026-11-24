@@ -48,16 +48,16 @@ export function Tabs({ items, defaultId, label }: { items: TabItem[]; defaultId?
               onClick={() => setActive(t.id)}
               onKeyDown={(e) => onKey(e, i)}
               className={cn(
-                "relative -mb-px flex shrink-0 items-baseline gap-2 pb-3 pt-1 text-[0.9375rem] transition-colors",
+                "relative -mb-px flex shrink-0 items-baseline gap-2 pb-3 pt-1 text-sm font-medium transition-colors",
                 selected ? "text-ink" : "text-ink-subtle hover:text-ink",
               )}
             >
               {t.label}
-              {t.count !== undefined && <span className="tabular font-mono text-xs">{t.count}</span>}
+              {t.count !== undefined && <span className="tabular rounded-full bg-paper-deep px-1.5 text-xs text-ink-subtle">{t.count}</span>}
               {selected && (
                 <motion.span
                   layoutId={`${uid}-ink`}
-                  className="absolute inset-x-0 -bottom-px h-0.5 bg-prussian"
+                  className="absolute inset-x-0 -bottom-px h-0.5 bg-ink"
                   transition={{ type: "spring", stiffness: 420, damping: 38 }}
                 />
               )}

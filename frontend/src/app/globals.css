@@ -1,74 +1,71 @@
 @import "tailwindcss";
 
 /* =====================================================================
-   HERBARIO · edición cianotipia · design system de InvestigaES (SCRUM-96, SCRUM-139).
-   Fuente de verdad: /DESIGN.md. Papel + tinta azulada + azul de Prusia (marca)
-   + minio naranja (CTA y énfasis) + carmín para avisos.
-   Modo noche = "cianotipo nocturno" (azul tinta profundo, nunca negro puro).
+   InvestigaES · design system corporativo (SCRUM-141). Fuente de verdad: /DESIGN.md.
+   Neutros + un único acento azul. Tema claro por defecto y oscuro.
+   Los nombres de token se mantienen (paper, ink, prussian, minium…) para no romper
+   las vistas; su valor es ahora corporativo:
+     paper = fondo · paper-deep = superficie · paper-edge = borde/skeleton
+     ink = texto · prussian = acento (enlaces, foco, datos) · minium = botón principal
    ===================================================================== */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
-  /* Superficies: papel de cianotipo, blanco cálido */
-  --paper: #f4f1ea;
-  --paper-deep: #eae5da; /* lámina / superficie elevada */
-  --paper-edge: #dcd5c6; /* bordes de lámina, tape */
-  /* Tinta: negro azulado de imprenta */
-  --ink: #161b26;
-  --ink-muted: #454c5a;
-  --ink-subtle: #5f6674;
-  --rule: #cdc6b6; /* filetes de la retícula */
-  --rule-strong: #161b26;
-  /* Marca: azul de Prusia (cianotipia) */
-  --prussian: #1d4e89;
-  --prussian-ink: #163c6b; /* hover / pressed */
-  --prussian-wash: #dce3ec; /* fondo de tag/selección */
-  /* Acento cálido: minio (naranja de rúbrica) — CTA y énfasis */
-  --minium: #a63d0b;
-  --minium-ink: #8a3209;
-  --minium-wash: #f6e2d3;
-  /* Avisos */
-  --oxide: #a12c2b;
-  --oxide-wash: #f2dad6;
-  --ochre: #7d5e14;
-  /* Familias de espécimen (solo dentro de <Specimen>) */
-  --sp-prussian: #2a5c9a;
-  --sp-cobalt: #4e6e96;
-  --sp-ochre: #a27a22;
-  --sp-oxide: #c0571f;
-  --grain-opacity: 0.07;
+  --paper: #ffffff;
+  --paper-deep: #f7f7f8;
+  --paper-edge: #ececee;
+  --ink: #0e0e10;
+  --ink-muted: #4b4b55;
+  --ink-subtle: #6b6b76;
+  --rule: #e6e6ea;
+  --rule-strong: #d4d4da;
+  --prussian: #2b59c3;
+  --prussian-ink: #1f46a0;
+  --prussian-wash: #eef2fc;
+  --minium: #0e0e10;
+  --minium-ink: #2a2a30;
+  --minium-wash: #f1f1f3;
+  --oxide: #c2362f;
+  --oxide-wash: #fdeeed;
+  --ochre: #9a6a00;
+  --sp-prussian: #2b59c3;
+  --sp-cobalt: #5b7bd5;
+  --sp-ochre: #b58500;
+  --sp-oxide: #d0563a;
+  --shadow-card: 0 1px 2px rgb(16 16 24 / 0.04), 0 1px 1px rgb(16 16 24 / 0.03);
+  --shadow-pop: 0 8px 24px -8px rgb(16 16 24 / 0.12), 0 2px 6px rgb(16 16 24 / 0.05);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #10151d;
-  --paper-deep: #171e28;
-  --paper-edge: #232c38;
-  --ink: #e8e4da;
-  --ink-muted: #b8bcc4;
-  --ink-subtle: #8f95a0;
-  --rule: #2a3442;
-  --rule-strong: #e8e4da;
-  --prussian: #7fa8db;
-  --prussian-ink: #a3c1e6;
-  --prussian-wash: #1a2738;
-  --minium: #f08a4b;
-  --minium-ink: #f6a877;
-  --minium-wash: #3a2416;
-  --oxide: #f0877f;
+  --paper: #0f0f11;
+  --paper-deep: #17171a;
+  --paper-edge: #26262b;
+  --ink: #f4f4f5;
+  --ink-muted: #b4b4bc;
+  --ink-subtle: #8e8e98;
+  --rule: #26262b;
+  --rule-strong: #3a3a41;
+  --prussian: #7c9cf5;
+  --prussian-ink: #a3bbff;
+  --prussian-wash: #1a2140;
+  --minium: #f4f4f5;
+  --minium-ink: #d8d8dc;
+  --minium-wash: #1f1f23;
+  --oxide: #f2857e;
   --oxide-wash: #3a1d1c;
-  --ochre: #d4a94e;
-  --sp-prussian: #7fa8db;
-  --sp-cobalt: #9db3d1;
-  --sp-ochre: #d4a94e;
-  --sp-oxide: #f08a4b;
-  --grain-opacity: 0.1;
+  --ochre: #e0b44e;
+  --sp-prussian: #7c9cf5;
+  --sp-cobalt: #9fb3ec;
+  --sp-ochre: #e0b44e;
+  --sp-oxide: #f08a6b;
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / 0.6);
 }
 
 @theme inline {
-  /* Tokens Herbario */
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
   --color-paper-edge: var(--paper-edge);
@@ -87,7 +84,7 @@
   --color-oxide-wash: var(--oxide-wash);
   --color-ochre: var(--ochre);
 
-  /* Alias heredados del MVP (páginas aún no rediseñadas). No usar en código nuevo. */
+  /* Alias heredados. No usar en código nuevo. */
   --color-muted: var(--ink-muted);
   --color-subtle: var(--ink-subtle);
   --color-line: var(--rule);
@@ -96,26 +93,26 @@
   --color-brand-strong: var(--prussian-ink);
   --color-brand-soft: var(--prussian-wash);
   --color-accent: var(--prussian);
-  /* "white" del MVP = papel, para que las páginas antiguas funcionen en modo lámpara. */
   --color-white: var(--paper);
 
-  /* Tipografía (variables inyectadas por next/font en layout.tsx) */
-  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* Una sola familia (Geist) + mono para cifras e identificadores. */
+  --font-display: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Escala editorial (fluida). Ver DESIGN.md §4 */
-  --text-folio: 0.6875rem; /* 11px etiquetas mono */
-  --text-folio--letter-spacing: 0.08em;
-  --text-display-sm: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
-  --text-display-sm--line-height: 1;
-  --text-display: clamp(3rem, 1.9rem + 4.8vw, 6rem);
-  --text-display--line-height: 0.94;
-  --text-display-xl: clamp(3.5rem, 1.6rem + 8.4vw, 9.5rem);
-  --text-display-xl--line-height: 0.88;
+  --text-folio: 0.75rem;
+  --text-folio--letter-spacing: 0;
+  --text-display-sm: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+  --text-display-sm--line-height: 1.15;
+  --text-display: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  --text-display--line-height: 1.1;
+  --text-display-xl: clamp(2.375rem, 1.6rem + 3.2vw, 3.5rem);
+  --text-display-xl--line-height: 1.05;
 
-  --radius-plate: 2px;
-  --ease-ink: cubic-bezier(0.65, 0, 0.35, 1);
+  --radius-plate: 12px;
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-leaf: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -129,60 +126,41 @@
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Grano de papel: ruido SVG fijo, nunca intercepta el puntero. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    opacity: var(--grain-opacity);
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.11 0 0 0 0 0.15 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-  :root[data-theme="dark"] body::before {
-    mix-blend-mode: screen;
+  h1, h2, h3, h4 {
+    letter-spacing: -0.02em;
   }
 
   ::selection {
-    background: var(--prussian);
-    color: var(--paper);
+    background: var(--prussian-wash);
+    color: var(--ink);
   }
 
-  /* Foco de teclado diseñado: doble filete tinta + clorofila, sin glow. */
   :focus-visible {
-    outline: 1.5px solid var(--prussian);
-    outline-offset: 3px;
-    box-shadow: 0 0 0 6px var(--paper);
+    outline: 2px solid var(--prussian);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 
   .tabular {
     font-variant-numeric: tabular-nums lining-nums;
   }
 
-  /* Etiqueta tipo máquina de escribir */
+  /* Etiqueta pequeña (antes mono en mayúsculas): ahora texto corto y discreto. */
   .folio {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: var(--text-folio);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
-  /* Retícula editorial visible (12 columnas) — usar con .grid-lines en secciones hero/design. */
+  /* Retícula visible: retirada en el diseño corporativo. */
   .grid-lines {
-    background-image: repeating-linear-gradient(
-      to right,
-      transparent 0,
-      transparent calc((100% - 11 * 1.5rem) / 12),
-      color-mix(in oklab, var(--rule) 55%, transparent) calc((100% - 11 * 1.5rem) / 12),
-      color-mix(in oklab, var(--rule) 55%, transparent) calc((100% - 11 * 1.5rem) / 12 + 1px),
-      transparent calc((100% - 11 * 1.5rem) / 12 + 1px),
-      transparent calc((100% - 11 * 1.5rem) / 12 + 1.5rem)
-    );
+    background-image: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -223,21 +201,18 @@
   :root,
   :root[data-theme="dark"] {
     --paper: #fff;
-    --paper-deep: #f6f3ec;
-    --paper-edge: #dcd5c6;
+    --paper-deep: #f7f7f8;
+    --paper-edge: #ececee;
     --ink: #000;
-    --ink-muted: #2a303b;
-    --ink-subtle: #454c5a;
-    --rule: #b9b2a2;
-    --prussian: #1d4e89;
-    --prussian-wash: #e3e9f1;
-    --minium: #a63d0b;
-    --minium-wash: #f6e2d3;
+    --ink-muted: #3a3a42;
+    --ink-subtle: #55555e;
+    --rule: #d4d4da;
+    --prussian: #2b59c3;
+    --prussian-wash: #eef2fc;
+    --minium: #0e0e10;
+    --minium-wash: #f1f1f3;
     --oxide: #a12c2b;
     --oxide-wash: #f2dad6;
-  }
-  body::before {
-    display: none;
   }
   body:has(.report) > header,
   body:has(.report) > footer,
@@ -269,4 +244,54 @@
   .report-details > *:not(summary) {
     display: block;
   }
+}
+
+/* Mapa de la investigación (SCRUM-143): marcador de universidad con recuento. */
+.research-pin {
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--prussian) 88%, transparent);
+  color: #fff;
+  font: 600 12px/1 var(--font-sans);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  transition: transform 0.15s;
+  cursor: pointer;
+}
+.research-pin:hover,
+.research-pin.is-on {
+  transform: scale(1.12);
+  background: var(--ink);
+}
+.research-pin.is-empty {
+  background: var(--paper-edge);
+  cursor: default;
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--paper-deep);
+}
+.map-tiles {
+  filter: grayscale(1) contrast(0.9) brightness(1.04);
+  opacity: 0.85;
+}
+.map-tiles-dark {
+  filter: grayscale(1) invert(0.92) contrast(0.85);
+  opacity: 0.7;
+}
+
+/* SCRUM-141: restos del estilo editorial anterior → corporativo. Titulares en Geist seminegrita, sin cursiva. */
+.font-display.font-light,
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-style: normal;
+}
+h1 em,
+h2 em,
+h3 em,
+.font-display em,
+.font-display.italic {
+  font-style: normal;
 }

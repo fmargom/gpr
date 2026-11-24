@@ -80,7 +80,7 @@ export function AffinityChart({ data }: { data: AffinityChartData }) {
         <span>
           <span className="folio text-ink-subtle">Fig. 1 · Afinidad</span>
           <span className="mt-1 block font-display text-xl italic [font-variation-settings:'opsz'_36]">
-            De dónde sale la afinidad de cada espécimen
+            De dónde sale la afinidad de cada grupo
           </span>
         </span>
         <span role="group" aria-label="Vista de la figura" className="flex gap-4 print:hidden">
@@ -94,7 +94,7 @@ export function AffinityChart({ data }: { data: AffinityChartData }) {
                 view === v ? "border-prussian text-ink" : "border-transparent text-ink-subtle hover:text-ink"
               }`}
             >
-              {v === "plate" ? "Lámina" : "Datos"}
+              {v === "plate" ? "Gráfico" : "Datos"}
             </button>
           ))}
         </span>
@@ -115,7 +115,7 @@ export function AffinityChart({ data }: { data: AffinityChartData }) {
             <caption className="sr-only">Valor de cada variable del ranking y afinidad total por alternativa</caption>
             <thead>
               <tr className="border-b border-ink">
-                <th scope="col" className="folio py-2 pr-2 font-normal text-ink-subtle">Espécimen</th>
+                <th scope="col" className="folio py-2 pr-2 font-normal text-ink-subtle">Grupo</th>
                 {data.components.map((c) => (
                   <th key={c.key} scope="col" className="folio px-2 py-2 text-right font-normal text-ink-subtle">
                     {c.label}

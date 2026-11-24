@@ -21,12 +21,12 @@ export function Stat({
 }) {
   const shown = typeof value === "number" ? nf.format(value) : value;
   return (
-    <div className={cn("border-t border-ink pt-3", className)}>
-      <dt className="folio text-ink-subtle">{label}</dt>
+    <div className={cn("rounded-[var(--radius-plate)] border border-rule bg-paper p-4 shadow-[var(--shadow-card)]", className)}>
+      <dt className="text-sm text-ink-subtle">{label}</dt>
       <dd
         className={cn(
-          "tabular mt-2 font-mono leading-none tracking-tight text-ink",
-          size === "lg" ? "text-5xl sm:text-6xl" : "text-3xl sm:text-4xl",
+          "tabular mt-2 font-semibold leading-none tracking-tight text-ink",
+          size === "lg" ? "text-4xl" : "text-2xl sm:text-3xl",
         )}
       >
         {shown}
@@ -38,5 +38,5 @@ export function Stat({
 
 /** Contenedor semántico para varias Stat. */
 export function StatRow({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <dl className={cn("grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4", className)}>{children}</dl>;
+  return <dl className={cn("grid grid-cols-2 gap-3 sm:grid-cols-4", className)}>{children}</dl>;
 }

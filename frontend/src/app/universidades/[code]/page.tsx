@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ButtonLink, Plate, Section, Stat, StatRow, Tag } from "@/components/ui";
 import { SpecimenGrid } from "@/components/dashboard/Bouquet";
-import { CampusPlate } from "@/components/dashboard/CampusPlate";
+import { UniversityLogo } from "@/components/UniversityLogo";
 import { CoverageLedger, EmptyNote, LedgerBars, SdgSpectrum, YearRings } from "@/components/dashboard/charts";
 import { KPI_FIELDS, isPending } from "@/components/dashboard/KpiLedger";
 import {
@@ -14,11 +14,10 @@ import {
   fetchUniversityStats,
   fetchUniversityUnits,
 } from "@/components/dashboard/data";
-import { universityImage } from "@/lib/images";
 import { GROUP_TYPE_LABEL, UNIT_TYPE_LABEL, UNIVERSITIES } from "@/lib/labels";
 import type { GroupType, OpportunityType, OrgUnit } from "@/types/domain";
 
-// SCRUM-119: herbario (detalle) de una universidad.
+// SCRUM-119 / SCRUM-143: ficha de una universidad.
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ code: string }> };
@@ -52,7 +51,7 @@ const load = cache(async (raw: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load((await params).code);
   return data
-    ? { title: data.name, description: `Herbario de investigación de ${data.name}: grupos, áreas, ODS y oportunidades.` }
+    ? { title: data.name, description: `Investigación en ${data.name}: grupos, áreas, ODS y oportunidades.` }
     : { title: "Universidad no encontrada" };
 }
 
@@ -71,13 +70,12 @@ export default async function UniversityPage({ params }: Props) {
   // Numeración de secciones: la de unidades solo aparece si hay unidades cargadas (SCRUM-136).
   let sec = 3;
   const nextSec = () => ++sec;
-  const img = universityImage(code);
   const latest = groups.reduce<string | null>((m, g) => (!m || g.retrievedAt > m ? g.retrievedAt : m), null);
   const pendingKpis = KPI_FIELDS.filter(({ key }) => isPending(key, stats?.kpis[key]));
 
   return (
-    <article className="mx-auto max-w-[88rem] px-4 pt-8 pb-10 sm:px-8 sm:pt-12">
-      <nav aria-label="Migas" className="folio">
+    <article className="mx-auto max-w-6xl px-4 pt-8 pb-10 sm:px-8 sm:pt-10">
+      <nav aria-label="Migas" className="text-sm text-ink-subtle">
         <Link href="/universidades" className="hover:text-ink">
           Universidades
         </Link>
@@ -87,49 +85,51 @@ export default async function UniversityPage({ params }: Props) {
         </span>
       </nav>
 
-      {/* Cabecera editorial */}
-      <header className="mt-8 grid gap-10 pb-16 lg:grid-cols-12 lg:gap-6">
-        <div className="lg:col-span-7">
-          <p className="folio">
-            Herbario · {code}
-            {city ? ` · ${city}` : ""}
-            {summary?.region ? ` · ${summary.region}` : ""}
-          </p>
-          <h1 className="mt-4 font-display text-display font-light tracking-[-0.03em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50]">
-            {name}
-          </h1>
-          <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-muted">
+      <header className="mt-6 border-b border-rule pb-10">
+        <div className="flex items-start gap-4">
+          <UniversityLogo code={code} name={name} size="lg" />
+          <div className="min-w-0">
+            <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{name}</h1>
+            <p className="mt-1 text-[0.9375rem] text-ink-subtle">
+              {[city, summary?.region].filter(Boolean).join(" · ")}
+            </p>
+          </div>
+        </div>
+        <div>
+          <p className="mt-6 max-w-[65ch] text-[0.9375rem] leading-relaxed text-ink-muted">
             {stats ? (
               <>
-                Catalogamos <strong className="font-medium text-ink">{stats.kpis.groups.toLocaleString("es-ES")} grupos</strong> activos con{" "}
+                Incluye <strong className="font-medium text-ink">{stats.kpis.groups.toLocaleString("es-ES")} grupos</strong> activos con{" "}
                 {stats.kpis.lines.toLocaleString("es-ES")} líneas de investigación
                 {stats.top_areas[0] ? (
                   <>
-                    ; el área más poblada es <em className="font-display italic text-ink">{stats.top_areas[0].label}</em>.
+                    ; el área con más grupos es <strong className="font-medium text-ink">{stats.top_areas[0].label}</strong>.
                   </>
                 ) : (
                   "."
                 )}
               </>
             ) : (
-              "Las cifras de esta universidad no están disponibles ahora mismo. Los especímenes y las fuentes siguen accesibles."
+              "Las cifras de esta universidad no están disponibles ahora mismo. Los grupos y sus fuentes siguen accesibles."
             )}
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-6">
-            <ButtonLink href={`/comparar?u=${encodeURIComponent(code)}`} arrow size="lg">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <ButtonLink href={`/explorar?university=${encodeURIComponent(code)}`} arrow>
+              Ver sus grupos
+            </ButtonLink>
+            <ButtonLink href={`/comparar?u=${encodeURIComponent(code)}`} variant="ink">
               Comparar con otra universidad
             </ButtonLink>
             {summary?.website && (
-              <a href={summary.website} target="_blank" rel="noopener" className="text-sm text-ink underline decoration-rule underline-offset-4 hover:decoration-ink">
+              <a href={summary.website} target="_blank" rel="noopener" className="ml-2 text-sm text-prussian hover:underline">
                 Web oficial ↗
               </a>
             )}
           </div>
         </div>
-        <CampusPlate image={img.hero ?? img.thumb} fallbackCredit={summary?.image_credit} priority className="lg:col-span-5" sizes="(min-width: 1024px) 38vw, 100vw" />
       </header>
 
-      <Section number={1} kicker="Cifras" title="El herbario en números" id="cifras">
+      <Section number={1} kicker="Cifras" title="Cifras clave" id="cifras">
         <StatRow className="sm:grid-cols-3 lg:grid-cols-5">
           {KPI_FIELDS.map(({ key, label }) => {
             const v = stats?.kpis[key];
@@ -138,8 +138,8 @@ export default async function UniversityPage({ params }: Props) {
         </StatRow>
         {pendingKpis.length > 0 && stats && (
           <p className="mt-6 max-w-[60ch] text-sm text-ink-muted">
-            {pendingKpis.map((k) => k.label.toLowerCase()).join(" y ")}: los recuentos se están incorporando desde los portales; «—» no
-            significa cero.
+            «—» en {pendingKpis.map((k) => k.label.toLowerCase()).join(" y ")}: dato aún no disponible para esta universidad (no
+            significa cero).
           </p>
         )}
         {stats?.coverage && (
@@ -153,8 +153,8 @@ export default async function UniversityPage({ params }: Props) {
           </div>
         )}
         {stats?.notes && stats.notes.length > 0 && (
-          <aside aria-label="Limitaciones de los datos" className="mt-10 max-w-[68ch] border-l-2 border-oxide pl-4">
-            <p className="folio text-oxide">Sobre estos datos</p>
+          <aside aria-label="Limitaciones de los datos" className="mt-8 max-w-[70ch] rounded-xl border border-rule bg-paper-deep p-4">
+            <p className="text-sm font-medium text-ink">Sobre estos datos</p>
             <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-muted">
               {stats.notes.map((n) => (
                 <li key={n}>{n}</li>
@@ -164,7 +164,7 @@ export default async function UniversityPage({ params }: Props) {
         )}
       </Section>
 
-      <Section number={2} kicker="Distribución" title={<>Áreas y <em>objetivos</em></>} id="areas"
+      <Section number={2} kicker="Distribución" title="Áreas y ODS" id="areas"
         intro="Grupos por área de conocimiento y líneas de investigación por Objetivo de Desarrollo Sostenible.">
         <div className="grid gap-14 xl:grid-cols-2 xl:gap-10">
           {stats?.top_areas.length ? (
@@ -190,11 +190,11 @@ export default async function UniversityPage({ params }: Props) {
       </Section>
 
       {unitTree.length > 0 && (
-        <Section number={nextSec()} kicker="Unidades" title={<>Facultades, escuelas y <em>departamentos</em></>} id="unidades"
+        <Section number={nextSec()} kicker="Unidades" title="Facultades, escuelas y departamentos" id="unidades"
           intro={`${nUnits.toLocaleString("es-ES")} unidades organizativas con grupos catalogados, agrupadas por la unidad de la que dependen.`}>
           <ul className="columns-1 gap-x-10 md:columns-2 xl:columns-3">
             {unitTree.map((u) => (
-              <li key={u.id} className="mb-6 break-inside-avoid border-t border-ink pt-3">
+              <li key={u.id} className="mb-6 break-inside-avoid">
                 <UnitRow unit={u} strong />
                 {u.children.length > 0 && (
                   <ul className="mt-1 border-l border-rule pl-4">
@@ -211,10 +211,10 @@ export default async function UniversityPage({ params }: Props) {
         </Section>
       )}
 
-      <Section number={nextSec()} kicker="Especímenes" title={<>Los grupos más <em>activos</em></>} id="grupos"
-        intro="Ordenados por líneas e investigadores. Cada ilustración se dibuja con los datos del grupo: hojas = líneas, raíces = investigadores.">
+      <Section number={nextSec()} kicker="Grupos" title="Grupos con más actividad" id="grupos"
+        intro="Ordenados por número de líneas e investigadores.">
         {groups.length ? (
-          <SpecimenGrid groups={groups} university={code} />
+          <SpecimenGrid groups={groups} />
         ) : (
           <EmptyNote>No hemos podido cargar los grupos ahora mismo.</EmptyNote>
         )}
@@ -232,13 +232,13 @@ export default async function UniversityPage({ params }: Props) {
             {opportunities.map((o) => (
               <li key={o.id}>
                 <Plate interactive folio={<span className="flex justify-between gap-3"><span>{OPP_TYPE[o.type] ?? o.type}</span>{o.status === "upcoming" && <span>Próxima</span>}</span>} className="h-full">
-                  <h3 className="font-display text-xl leading-snug font-light">
+                  <h3 className="leading-snug font-medium">
                     <a href={o.url} target="_blank" rel="noopener" className="after:absolute after:inset-0 hover:text-prussian">
                       {o.title}
                     </a>
                   </h3>
                   {o.organization && <p className="mt-2 text-sm text-ink-muted">{o.organization}</p>}
-                  <p className="tabular mt-4 border-t border-dotted border-rule pt-2 font-mono text-xs text-ink">
+                  <p className="tabular mt-3 text-sm text-ink-subtle">
                     {o.deadline ? `Plazo: ${dateFmt.format(new Date(o.deadline))}` : "Plazo sin fecha"}
                   </p>
                 </Plate>
@@ -252,15 +252,15 @@ export default async function UniversityPage({ params }: Props) {
 
       <Section number={nextSec()} kicker="Procedencia" title="Fuentes y actualización" id="fuentes">
         <dl className="grid max-w-3xl gap-x-6 gap-y-4 sm:grid-cols-[12rem_1fr]">
-          <dt className="folio pt-0.5">Recolección más reciente</dt>
-          <dd className="tabular font-mono text-sm">{latest ? dateFmt.format(new Date(latest)) : "—"}</dd>
-          <dt className="folio pt-0.5">Grupos e investigadores</dt>
+          <dt className="text-sm text-ink-subtle">Última actualización</dt>
+          <dd className="tabular text-sm">{latest ? dateFmt.format(new Date(latest)) : "—"}</dd>
+          <dt className="text-sm text-ink-subtle">Grupos e investigadores</dt>
           <dd className="text-sm text-ink-muted">
             Portales oficiales de investigación de la universidad; cada ficha de grupo enlaza su fuente.
           </dd>
           {summary?.website && (
             <>
-              <dt className="folio pt-0.5">Web institucional</dt>
+              <dt className="text-sm text-ink-subtle">Web institucional</dt>
               <dd className="text-sm">
                 <a href={summary.website} target="_blank" rel="noopener" className="underline decoration-rule underline-offset-2 hover:decoration-ink">
                   {summary.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
@@ -270,7 +270,7 @@ export default async function UniversityPage({ params }: Props) {
           )}
           {summary?.ror_id && (
             <>
-              <dt className="folio pt-0.5">ROR</dt>
+              <dt className="text-sm text-ink-subtle">ROR</dt>
               <dd className="tabular font-mono text-sm">
                 <a href={summary.ror_id.startsWith("http") ? summary.ror_id : `https://ror.org/${summary.ror_id}`} target="_blank" rel="noopener" className="underline decoration-rule underline-offset-2 hover:decoration-ink">
                   {summary.ror_id.replace(/^https?:\/\/ror\.org\//, "")}
@@ -278,7 +278,7 @@ export default async function UniversityPage({ params }: Props) {
               </dd>
             </>
           )}
-          <dt className="folio pt-0.5">Método</dt>
+          <dt className="text-sm text-ink-subtle">Método</dt>
           <dd className="text-sm text-ink-muted">
             Solo grupos activos y no duplicados. Son recuentos de volumen, no indicadores de calidad.{" "}
             {!stats && <Tag tone="oxide" className="ml-1">Cifras no disponibles</Tag>}
@@ -320,12 +320,12 @@ function buildUnitTree(units: OrgUnit[]): UnitNode[] {
 
 function UnitRow({ unit, strong }: { unit: OrgUnit; strong?: boolean }) {
   return (
-    <div className="flex items-baseline gap-2 border-b border-dotted border-rule py-1.5">
+    <div className="flex items-baseline gap-2 border-b border-rule py-1.5">
       <span className="min-w-0 flex-1">
-        <span className="folio mr-2 text-ink-subtle">{UNIT_TYPE_LABEL[unit.type] ?? "Unidad"}</span>
-        <span className={strong ? "font-display text-lg leading-snug text-ink" : "text-[0.9375rem] text-ink"}>{unit.name}</span>
+        <span className="mr-2 text-xs text-ink-subtle">{UNIT_TYPE_LABEL[unit.type] ?? "Unidad"}</span>
+        <span className={strong ? "font-medium text-ink" : "text-sm text-ink"}>{unit.name}</span>
       </span>
-      <span className="tabular shrink-0 font-mono text-xs text-ink-subtle">
+      <span className="tabular shrink-0 text-xs text-ink-subtle">
         {unit.groups > 0 ? `${unit.groups.toLocaleString("es-ES")} ${unit.groups === 1 ? "grupo" : "grupos"}` : "—"}
       </span>
     </div>

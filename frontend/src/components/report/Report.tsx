@@ -20,11 +20,9 @@ import {
   GerminatingPlate,
   hashSeed,
   HerbariumLabel,
-  Plate,
   Reveal,
   RevealItem,
   Section,
-  Specimen,
   Stat,
   StatRow,
   Tag,
@@ -33,6 +31,7 @@ import { FeedbackButtons } from "../FeedbackButtons";
 import { AffinityBreakdown, AffinityChart } from "./AffinityChart";
 import { Opportunities } from "./Opportunities";
 import { ReportMap } from "./ReportMap";
+import { UniversityLogo } from "@/components/UniversityLogo";
 import { ReportText } from "./ReportText";
 import { SdgList } from "./SdgList";
 import { TradeoffChart } from "./TradeoffChart";
@@ -82,12 +81,12 @@ export function Report() {
   if (state.status === "loading") {
     return (
       <Shell>
-        <p className="folio text-ink-subtle">Cuaderno de expedición</p>
+        <p className="text-sm text-ink-subtle">Informe</p>
         <h1 className="mt-4 max-w-[16ch] font-display text-display font-light tracking-[-0.03em]">
-          Preparando tu <em className="text-minium">cuaderno</em>…
+          Preparando tu informe…
         </h1>
         <div className="mt-10 max-w-md">
-          <GerminatingPlate label="Recolectando especímenes y dibujando las láminas…" />
+          <GerminatingPlate label="Buscando grupos y preparando las gráficas…" />
         </div>
         {state.slow && (
           <p role="status" className="mt-6 max-w-[60ch] border-l-2 border-oxide bg-oxide-wash px-4 py-3 text-ink">
@@ -100,7 +99,7 @@ export function Report() {
   }
   if (state.status === "empty") {
     return (
-      <Notice kicker="Cuaderno en blanco" title={<>Todavía no hay ninguna <em className="text-minium">expedición</em></>}>
+      <Notice kicker="Sin informe" title="Todavía no hay ningún informe">
         <p>El informe se genera desde el asistente, cuando ya conoce tu tema y tu perfil.</p>
         <ButtonLink href="/chat" arrow className="mt-8">
           Ir al asistente
@@ -122,7 +121,7 @@ export function Report() {
   const { report } = state;
   if (report.status === "no_results") {
     return (
-      <Notice kicker="Sin especímenes" title={report.title}>
+      <Notice kicker="Sin resultados" title={report.title}>
         <p>{report.summary}</p>
         {report.suggestions.length > 0 && (
           <>
@@ -154,7 +153,7 @@ function Shell({ children }: { children: ReactNode }) {
 function Notice({ kicker, title, children }: { kicker: string; title: ReactNode; children: ReactNode }) {
   return (
     <Shell>
-      <p className="folio text-ink-subtle">Cuaderno de expedición · {kicker}</p>
+      <p className="folio text-ink-subtle">Informe · {kicker}</p>
       <h1 className="mt-4 max-w-[18ch] font-display text-display font-light tracking-[-0.03em] text-balance">{title}</h1>
       <div className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-muted">{children}</div>
     </Shell>
@@ -181,7 +180,7 @@ function Notebook({ report }: { report: ReportData }) {
 
   chapters.push({
     id: "perfil",
-    kicker: "Cuaderno de campo",
+    kicker: "Resumen",
     title: <>Lo que sabemos <em>de ti</em></>,
     content: (
       <>
@@ -193,8 +192,8 @@ function Notebook({ report }: { report: ReportData }) {
   if (alts.length > 0)
     chapters.push({
       id: "especimenes",
-      kicker: "Especímenes",
-      title: <>Tus especímenes, <em className="text-minium">y por qué</em></>,
+      kicker: "Recomendaciones",
+      title: "Grupos recomendados y por qué",
       content: (
         <>
           {body(sec("recommendation"))}
@@ -276,16 +275,16 @@ function Notebook({ report }: { report: ReportData }) {
   return (
     <article className="report mx-auto max-w-[88rem] px-4 sm:px-8">
       {/* Portada */}
-      <header className="report-cover grid-lines relative -mx-4 border-b border-ink px-4 pb-14 pt-10 sm:-mx-8 sm:px-8 sm:pb-20 sm:pt-14">
+      <header className="report-cover relative border-b border-rule pb-12 pt-10 sm:pt-12">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <p className="folio text-ink-subtle">InvestigaES · Cuaderno de expedición</p>
+          <p className="text-sm font-medium text-ink-subtle">InvestigaES · Informe de orientación</p>
           <p className="tabular font-mono text-xs text-ink-subtle">
             {folio} · <time dateTime={report.generated_at}>{date}</time>
           </p>
         </div>
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="folio text-prussian">Expedición a</p>
+            <p className="text-sm text-prussian">Informe sobre</p>
             <h1 className="mt-3 font-display text-display font-light tracking-[-0.035em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50]">
               {interest ? <em>{interest}</em> : report.title}
             </h1>
@@ -296,19 +295,14 @@ function Notebook({ report }: { report: ReportData }) {
               <Button variant="ink" onClick={() => window.print()}>
                 Imprimir o guardar en PDF
               </Button>
-              <ButtonLink href="/chat" variant="quiet">
+              <ButtonLink href="/" variant="quiet">
                 Volver a la conversación
               </ButtonLink>
             </div>
           </div>
-          {alts[0] && (
-            <div className="hidden lg:col-span-4 lg:block" aria-hidden>
-              <Specimen data={specimenData(alts[0])} figure="0" annotated className="mx-auto max-w-[15rem]" />
-            </div>
-          )}
         </div>
         <StatRow className="mt-14">
-          <Stat value={alts.length} label="Especímenes" />
+          <Stat value={alts.length} label="Grupos" />
           <Stat value={report.traceability.candidates} label="Grupos examinados" />
           <Stat value={alts[0] ? `${Math.round(100 * alts[0].score)} %` : "—"} label="Afinidad máxima" />
           <Stat value={new Set(alts.map((a) => a.university_code)).size} label="Universidades" />
@@ -388,34 +382,18 @@ function FieldNotes({ report }: { report: ReportData }) {
   );
 }
 
-/**
- * Datos de la ilustración de cada espécimen. El informe no trae publicaciones (anillos = 0) y «en flor» se toma de
- * la variable `activity` del ranking (≥ 0,35) cuando aplica.
- */
-function specimenData(a: Alternative) {
-  const act = a.components.activity;
-  return {
-    id: a.group_id,
-    lines: a.n_lines,
-    researchers: a.n_researchers ?? 0,
-    publications: 0,
-    sdg: a.sdgs[0]?.sdg ?? null,
-    active: act == null ? true : act >= 0.35,
-  };
-}
 
 function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: ReportData; lead: boolean }) {
   const href = `/grupos/${a.group_id}?${new URLSearchParams({ volver: "/informe" })}`;
   const area = GROUP_TYPE_LABEL[a.group_type] ?? a.group_type;
-  const ill = `Lámina del espécimen ${a.n}: ${a.n_lines} líneas de investigación (hojas)${
-    a.n_researchers != null ? `, ${a.n_researchers} investigadores (raíces)` : ""
-  }.`;
   return (
     <article className="report-avoid-break grid gap-8 lg:grid-cols-9" aria-labelledby={`esp-${a.group_id}`}>
       <div className="relative lg:col-span-4">
-        <Plate folio={`Fig. ${pad(a.n)}${lead ? " · Recomendación principal" : ""}`} className="pb-28 sm:pb-24">
-          <Specimen data={specimenData(a)} figure={a.n} annotated title={ill} className="mx-auto max-w-[14rem]" />
-        </Plate>
+        {lead && <p className="mb-2 text-sm font-medium text-prussian">Recomendación principal</p>}
+        <div className="mb-3 flex items-center gap-3">
+          <UniversityLogo code={a.university_code} name={a.university_name} size="lg" />
+          <p className="text-sm text-ink-muted">{a.university_name}</p>
+        </div>
         <HerbariumLabel
           code={catalogCode(a.university_code, area, a.group_id)}
           name={a.group_name}
@@ -423,7 +401,6 @@ function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: Rep
           area={a.city}
           retrievedAt={a.retrieved_at}
           sourceUrl={a.official_url}
-          className="relative -mt-24 ml-auto mr-2 w-[85%] sm:-mt-20"
         />
       </div>
       <div className="lg:col-span-5">
@@ -545,7 +522,7 @@ function Sources({ report }: { report: ReportData }) {
       <div className="mt-10 max-w-[64ch] border-l border-ink pl-4 text-sm text-ink-muted">
         <p className="folio text-ink-subtle">Método</p>
         <p className="mt-2">
-          El orden de los especímenes y todas las cifras salen del recomendador (pesos{" "}
+          El orden de los grupos y todas las cifras salen del recomendador (pesos{" "}
           <span className="tabular font-mono">{t.weights_version}</span>,{" "}
           <span className="tabular font-mono">{t.candidates}</span> grupos con evidencia), no del modelo de lenguaje.{" "}
           {t.narrative === "template"

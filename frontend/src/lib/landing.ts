@@ -35,6 +35,20 @@ export async function getUniversities(): Promise<UniversityWithStats[] | null> {
   return list.map((u, i) => ({ ...u, stats: stats[i] }));
 }
 
+/** Cifras de cobertura para la portada del asistente (SCRUM-142). */
+export async function getCoverage(): Promise<{ universities: number; groups: number; opportunities: number | null } | null> {
+  const [list, opps] = await Promise.all([
+    getJson<UniversitySummary[]>("/universities"),
+    getJson<OpportunitiesResponse>("/opportunities?status=open&limit=1"),
+  ]);
+  if (!list?.length) return null;
+  return {
+    universities: list.length,
+    groups: list.reduce((n, u) => n + (u.groups ?? 0), 0),
+    opportunities: opps ? opps.total : null,
+  };
+}
+
 export async function getOpenOpportunities(limit = 4): Promise<Opportunity[] | null> {
   const r = await getJson<OpportunitiesResponse>(`/opportunities?status=open&limit=${limit}`);
   return r ? r.items : null;

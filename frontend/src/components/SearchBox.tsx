@@ -1,18 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import { useId, useState } from "react";
 import { cn } from "@/components/ui";
 
-/**
- * Buscador del herbario (SCRUM-117). Frase en Fraunces: «Busco en la colección ___».
- * Envía al explorador con ?q= conservando los filtros que se le pasen en `keep`.
- */
+/** Buscador del explorador (SCRUM-143). Envía a /explorar?q= conservando los filtros de `keep`. */
 export function SearchBox({
   initialQuery = "",
   size = "lg",
   autoFocus = false,
-  prefix = "Busco en la colección",
+  prefix = "Buscar grupos",
   keep,
 }: {
   initialQuery?: string;
@@ -38,20 +36,18 @@ export function SearchBox({
     router.push(`/explorar?${next}`);
   }
 
-  const type =
-    size === "lg"
-      ? "text-[clamp(2rem,1.2rem+3.4vw,4rem)] leading-[1.04]"
-      : "text-[clamp(1.75rem,1.1rem+2.4vw,3rem)] leading-[1.06]";
-
   return (
     <form role="search" onSubmit={submit} className="w-full" noValidate>
-      <label
-        htmlFor={id}
-        className={cn("block font-display font-light tracking-[-0.02em] text-ink [font-variation-settings:'opsz'_144]", type)}
-      >
+      <label htmlFor={id} className={cn("sr-only")}>
         {prefix}
       </label>
-      <div className="relative mt-1 flex items-end gap-4">
+      <div
+        className={cn(
+          "flex items-center gap-2 rounded-xl border border-rule-strong bg-paper pl-4 pr-1.5 shadow-[var(--shadow-card)] transition-colors focus-within:border-ink-subtle",
+          size === "lg" ? "h-14" : "h-11",
+        )}
+      >
+        <Search aria-hidden className="size-5 shrink-0 text-ink-subtle" />
         <input
           id={id}
           name="q"
@@ -62,34 +58,28 @@ export function SearchBox({
           autoFocus={autoFocus}
           autoComplete="off"
           enterKeyHint="search"
-          placeholder="visión por computador"
+          placeholder="Busca un tema, técnica o área: visión por computador, agua, cáncer…"
           aria-invalid={tooShort}
           aria-describedby={hintId}
           className={cn(
-            "peer w-full min-w-0 bg-transparent pb-2 font-display font-light italic tracking-[-0.02em] text-prussian",
-            "placeholder:text-ink-subtle/70 focus:outline-none focus-visible:shadow-none focus-visible:outline-none",
-            "[font-variation-settings:'opsz'_144] [&::-webkit-search-cancel-button]:hidden",
-            type,
+            "h-full w-full min-w-0 bg-transparent text-ink outline-none placeholder:text-ink-subtle focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden",
+            size === "lg" ? "text-base" : "text-sm",
           )}
         />
         <button
           type="submit"
           disabled={trimmed.length < 2}
-          aria-label="Buscar en la colección"
-          className="mb-3 grid size-12 shrink-0 place-items-center rounded-full border border-ink text-ink transition-colors duration-200 hover:bg-ink hover:text-paper disabled:border-rule disabled:text-ink-subtle disabled:hover:bg-transparent"
+          aria-label="Buscar"
+          className={cn(
+            "inline-flex shrink-0 items-center justify-center rounded-lg bg-ink px-4 text-sm font-medium text-paper transition-opacity hover:bg-minium-ink disabled:opacity-30",
+            size === "lg" ? "h-10" : "h-8",
+          )}
         >
-          <svg aria-hidden viewBox="0 0 24 12" className="h-3 w-6" fill="none" stroke="currentColor" strokeWidth="1.25">
-            <path d="M0 6h22M17 1l5 5-5 5" />
-          </svg>
+          Buscar
         </button>
-        <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-ink" />
-        <span
-          aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-minium transition-transform duration-500 ease-[var(--ease-leaf)] peer-focus:scale-x-100"
-        />
       </div>
-      <p id={hintId} className={cn("folio mt-3", tooShort ? "text-oxide" : "text-ink-subtle")}>
-        {tooShort ? "Escribe al menos 2 caracteres" : "Tema, técnica o área · pulsa Intro"}
+      <p id={hintId} className={cn("mt-2 text-xs", tooShort ? "text-oxide" : "text-ink-subtle")}>
+        {tooShort ? "Escribe al menos 2 caracteres" : "Busca en grupos, líneas de investigación y palabras clave"}
       </p>
     </form>
   );

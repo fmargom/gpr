@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from connectors.ugr import mapper, parser
-from tests.conftest import fixture
+from tests.conftest import FIXTURES, fixture
 
 NOW = datetime(2026, 11, 21, tzinfo=UTC)
 
@@ -62,3 +62,20 @@ def test_group_without_code_maps_to_record():
     assert rec.description.startswith("El Laboratorio de Inteligencia Artificial Sostenible")
     assert rec.lines == [] and rec.researchers == []
     assert "@" not in rec.model_dump_json()  # sin emails
+
+
+def test_directors_from_open_data_csv():
+    raw = (FIXTURES / "ugr/grupos_paidi.csv").read_bytes()
+    directors = parser.parse_directors(parser.decode_csv(raw))
+    assert directors["TIC-216"] == "Francisco J Gamiz Perez"
+    assert directors["HUM-605"] == "Gloria Carballo García"
+    assert directors["AGR-139"] == "Carmen Lluch Pla"
+    assert len(directors) == 4
+
+
+def test_group_record_with_director():
+    url = "https://ofertaimasd.ugr.es/tic/grupos-de-investigacion/tic-216/"
+    p = parser.parse_group_page(fixture("ugr/grupo_tic216.html"))
+    rec = mapper.to_record("tic-216", p, url=url, retrieved_at=NOW, director="Francisco J Gamiz Perez")
+    assert [(r.full_name, r.role) for r in rec.researchers] == [("Francisco J Gamiz Perez", "director")]
+    assert mapper.to_record("tic-216", p, url=url, retrieved_at=NOW).researchers == []
