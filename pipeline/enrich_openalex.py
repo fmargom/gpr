@@ -230,10 +230,33 @@ def match_researcher(oa: OpenAlex, r: dict, ror: str) -> AuthorMatch | None:
                                display_name=a["display_name"], works_count=a.get("works_count") or 0)  # fmt: skip
     parts = split_name(r["normalized_name"])
     key = parts[0][0] if parts else _norm(r["normalized_name"]).replace(",", " ").split()[0]
-    return pick_author(r, institution_index(oa, ror).get(key, []), base)
+    if ror not in _INDEX_FAILED:
+        try:
+            return pick_author(r, institution_index(oa, ror).get(key, []), base)
+        except httpx.HTTPStatusError as exc:
+            # SCRUM-144: sin clave, OpenAlex corta el listado completo de autores de instituciones grandes
+            # (401/403 al agotar el cupo gratuito). Plan B: una búsqueda por nombre por investigador.
+            if exc.response.status_code not in (401, 403):
+                raise
+            _INDEX_FAILED.add(ror)
+    return pick_author(r, search_candidates(oa, r["normalized_name"], ror), base)
+
+
+def search_candidates(oa: OpenAlex, name: str, ror: str) -> list[dict]:
+    """Autores de la institución cuyo nombre se parece a `name` (una búsqueda por investigador)."""
+    query = " ".join(t for t in _norm(name).replace(",", " ").split() if len(t) > 1)
+    data = oa.get(
+        "/authors",
+        search=query,
+        filter=f"affiliations.institution.ror:{ror}",
+        select="id,display_name,display_name_alternatives,works_count",
+        per_page="25",
+    )
+    return data.get("results", [])
 
 
 _INDEX: dict[tuple[int, str], dict[str, list[dict]]] = {}
+_INDEX_FAILED: set[str] = set()
 
 
 def institution_index(oa: OpenAlex, ror: str) -> dict[str, list[dict]]:
