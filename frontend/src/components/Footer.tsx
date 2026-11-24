@@ -1,55 +1,27 @@
+"use client";
+
 import Link from "next/link";
-import { Mark, NAV, Wordmark } from "./Brand";
+import { usePathname } from "next/navigation";
 
-// SCRUM-115: pie Herbario, a modo de colofón de libro científico.
+// SCRUM-141: pie sobrio. No se muestra en el asistente, que ocupa toda la pantalla.
 export function Footer() {
+  const pathname = usePathname();
+  if (pathname === "/") return null;
   return (
-    <footer className="mt-auto border-t border-ink bg-paper-deep text-ink">
-      <div className="mx-auto max-w-[88rem] px-4 pt-12 pb-8 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
-          <div className="lg:col-span-5">
-            <Link href="/" className="inline-flex items-center gap-3" aria-label="InvestigaES, inicio">
-              <Mark className="h-10 w-8" />
-              <Wordmark className="text-3xl" />
-            </Link>
-            <p className="mt-4 max-w-[40ch] text-ink-muted">
-              El herbario de la investigación universitaria: cada grupo, un espécimen catalogado con su fuente oficial.
-            </p>
-          </div>
-
-          <nav aria-label="Pie" className="lg:col-span-3">
-            <p className="folio text-ink-subtle">Índice</p>
-            <ul className="mt-3 space-y-2">
-              <li>
-                <Link href="/" className="hover:text-prussian">Portada</Link>
-              </li>
-              {NAV.map((n) => (
-                <li key={n.href}>
-                  <Link href={n.href} className="hover:text-prussian">{n.label}</Link>
-                </li>
-              ))}
-              <li>
-                <Link href="/creditos" className="hover:text-prussian">Créditos de imágenes</Link>
-              </li>
-            </ul>
-          </nav>
-
-          <div className="lg:col-span-4">
-            <p className="folio text-ink-subtle">Procedencia de los datos</p>
-            <p className="mt-3 max-w-[44ch] text-ink-muted">
-              Portales públicos de investigación de las universidades y CRIS institucionales. Cada ficha enlaza a su
-              fuente oficial y muestra la fecha de recolección.
-            </p>
-            <Link href="/universidades" className="mt-3 inline-block text-sm underline decoration-rule underline-offset-4 hover:decoration-prussian">
-              Ver universidades incluidas
-            </Link>
-          </div>
-        </div>
-
-        <div className="mt-12 flex flex-col gap-2 border-t border-rule pt-4 sm:flex-row sm:justify-between">
-          <p className="folio text-ink-subtle">InvestigaES · Proyecto académico · Datos públicos</p>
-          <p className="folio text-ink-subtle">Compuesto en Fraunces, Hanken Grotesk e IBM Plex Mono</p>
-        </div>
+    <footer className="mt-16 border-t border-rule">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-ink-subtle sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <p>
+          InvestigaES · Proyecto académico. Datos de portales públicos de investigación y CRIS universitarios; cada ficha
+          enlaza a su fuente oficial.
+        </p>
+        <nav aria-label="Pie" className="flex shrink-0 gap-5">
+          <Link href="/universidades" className="hover:text-ink">
+            Cobertura
+          </Link>
+          <Link href="/creditos" className="hover:text-ink">
+            Créditos
+          </Link>
+        </nav>
       </div>
     </footer>
   );

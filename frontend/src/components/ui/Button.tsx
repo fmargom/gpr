@@ -6,23 +6,23 @@ type Variant = "primary" | "ink" | "quiet";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "group/btn relative inline-flex items-center justify-center gap-3 font-sans font-medium tracking-tight " +
+  "group/btn relative inline-flex items-center justify-center gap-2 font-sans font-medium " +
   "transition-[background-color,color,border-color] duration-200 ease-[var(--ease-ink)] " +
   "disabled:pointer-events-none disabled:opacity-45 select-none";
 
 const variants: Record<Variant, string> = {
   // Minio sólido (naranja de rúbrica): la ÚNICA acción principal por vista.
-  primary: "bg-minium text-paper hover:bg-minium-ink rounded-[var(--radius-plate)]",
+  primary: "bg-minium text-paper hover:bg-minium-ink rounded-lg shadow-[var(--shadow-card)]",
   // Contorno a tinta: acciones secundarias.
-  ink: "border border-ink text-ink hover:bg-ink hover:text-paper rounded-[var(--radius-plate)]",
+  ink: "border border-rule bg-paper text-ink hover:bg-paper-deep hover:border-rule-strong rounded-lg shadow-[var(--shadow-card)]",
   // Enlace editorial con filete que crece.
-  quiet: "text-ink px-0! after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-100 after:bg-current hover:after:scale-x-0 after:transition-transform after:duration-300",
+  quiet: "text-prussian px-0! hover:underline underline-offset-4",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3.5 text-sm",
-  md: "h-11 px-5 text-[0.9375rem]",
-  lg: "h-14 px-7 text-base",
+  sm: "h-8 px-3 text-sm",
+  md: "h-10 px-4 text-sm",
+  lg: "h-12 px-6 text-[0.9375rem]",
 };
 
 type Common = { variant?: Variant; size?: Size; arrow?: boolean; children: ReactNode };
@@ -30,17 +30,19 @@ type Common = { variant?: Variant; size?: Size; arrow?: boolean; children: React
 function Inner({ arrow, children }: { arrow?: boolean; children: ReactNode }) {
   return (
     <>
-      <span>{children}</span>
+      <span className="inline-flex items-center gap-2">{children}</span>
       {arrow && (
         <svg
           aria-hidden
-          viewBox="0 0 24 12"
-          className="h-3 w-6 transition-transform duration-300 ease-[var(--ease-leaf)] group-hover/btn:translate-x-1"
+          viewBox="0 0 16 16"
+          className="size-4 transition-transform duration-200 group-hover/btn:translate-x-0.5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.25"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          <path d="M0 6h22M17 1l5 5-5 5" />
+          <path d="M3 8h10M9 4l4 4-4 4" />
         </svg>
       )}
     </>

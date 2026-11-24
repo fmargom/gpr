@@ -1,14 +1,13 @@
+import { ExternalLink } from "lucide-react";
 import { cn } from "./cn";
 
-const fmt = new Intl.DateTimeFormat("es-ES", { day: "2-digit", month: "short", year: "numeric", timeZone: "Europe/Madrid" });
+const fmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/Madrid" });
 
 /**
- * Etiqueta de herbario: la ficha pegada en la esquina inferior derecha de cada lámina.
- * Campos fijos y en este orden: código de catálogo, nombre, universidad, área,
- * fecha de recolección (= retrieved_at) y fuente oficial (enlace obligatorio).
+ * Ficha de procedencia (SCRUM-141): universidad, área, fecha de actualización y fuente oficial.
+ * Mantiene el nombre del componente por compatibilidad.
  */
 export function HerbariumLabel({
-  code,
   name,
   university,
   area,
@@ -17,7 +16,7 @@ export function HerbariumLabel({
   sourceLabel = "Portal oficial",
   className,
 }: {
-  code: string;
+  code?: string;
   name: string;
   university: string;
   area?: string;
@@ -26,48 +25,30 @@ export function HerbariumLabel({
   sourceLabel?: string;
   className?: string;
 }) {
-  const date = retrievedAt ? fmt.format(new Date(retrievedAt)).replace(".", "") : "—";
+  const date = retrievedAt ? fmt.format(new Date(retrievedAt)) : "—";
   return (
-    <figure
-      className={cn(
-        "relative max-w-sm border border-ink bg-paper p-4 text-ink shadow-[3px_3px_0_0_var(--paper-edge)]",
-        className,
-      )}
-    >
-      <div className="flex items-baseline justify-between gap-4 border-b border-ink pb-2">
-        <span className="folio">InvestigaES</span>
-        <span className="tabular font-mono text-xs tracking-wide">{code}</span>
-      </div>
-      <figcaption className="pt-3">
-        <p className="font-display text-xl leading-tight italic [font-variation-settings:'opsz'_36]">{name}</p>
-        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt className="folio pt-0.5 text-ink-subtle">Univ.</dt>
-          <dd>{university}</dd>
-          {area && (
-            <>
-              <dt className="folio pt-0.5 text-ink-subtle">Área</dt>
-              <dd>{area}</dd>
-            </>
-          )}
-          <dt className="folio pt-0.5 text-ink-subtle">Recol.</dt>
-          <dd className="tabular font-mono text-[0.8125rem]">
-            {retrievedAt ? <time dateTime={new Date(retrievedAt).toISOString()}>{date}</time> : date}
-          </dd>
-          <dt className="folio pt-0.5 text-ink-subtle">Fuente</dt>
-          <dd>
-            <a
-              href={sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-prussian decoration-1 underline-offset-[3px] hover:text-prussian"
-            >
-              {sourceLabel}
-              <span className="sr-only"> (se abre en una pestaña nueva)</span>
-              <span aria-hidden> ↗</span>
-            </a>
-          </dd>
-        </dl>
-      </figcaption>
+    <figure className={cn("rounded-[var(--radius-plate)] border border-rule bg-paper p-4 text-sm shadow-[var(--shadow-card)]", className)}>
+      <figcaption className="font-medium text-ink">{name}</figcaption>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+        <dt className="text-ink-subtle">Universidad</dt>
+        <dd>{university}</dd>
+        {area && (
+          <>
+            <dt className="text-ink-subtle">Área</dt>
+            <dd>{area}</dd>
+          </>
+        )}
+        <dt className="text-ink-subtle">Actualizado</dt>
+        <dd className="tabular">{retrievedAt ? <time dateTime={new Date(retrievedAt).toISOString()}>{date}</time> : date}</dd>
+        <dt className="text-ink-subtle">Fuente</dt>
+        <dd>
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-prussian hover:underline">
+            {sourceLabel}
+            <ExternalLink aria-hidden className="size-3.5" />
+            <span className="sr-only"> (se abre en una pestaña nueva)</span>
+          </a>
+        </dd>
+      </dl>
     </figure>
   );
 }
