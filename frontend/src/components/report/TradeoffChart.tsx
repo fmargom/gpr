@@ -42,10 +42,10 @@ export function TradeoffChart({ data }: { data: TradeoffChartData }) {
       <figcaption>
         <span className="folio text-ink-subtle">Fig. 3 · Comparación</span>
         <span className="mt-1 block font-display text-xl italic [font-variation-settings:'opsz'_36]">
-          Qué ganas y qué cedes con cada espécimen
+          Qué ganas y qué cedes con cada grupo
         </span>
       </figcaption>
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 print:hidden" role="group" aria-label="Espécimen que se compara">
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 print:hidden" role="group" aria-label="Grupo que se compara">
         {data.series.map((s) => (
           <button
             key={s.group_id}
@@ -146,7 +146,7 @@ export function TradeoffChart({ data }: { data: TradeoffChartData }) {
       <TradeoffTable data={data} selected={current.n} />
       <p className="mt-3 max-w-[68ch] text-sm text-ink-subtle">
         Cada eje va de 0 (centro) a 1 (borde) y se calcula con los datos que publica cada universidad; «sin datos»
-        significa que la fuente no lo publica. Ningún espécimen gana en todo.
+        significa que la fuente no lo publica. Ningún grupo gana en todo.
       </p>
     </figure>
   );
@@ -156,13 +156,13 @@ function TradeoffTable({ data, selected, open }: { data: TradeoffChartData; sele
   return (
     <details className="report-details mt-6 text-sm" open={open}>
       <summary className="folio cursor-pointer select-none text-ink-muted hover:text-ink">
-        Tabla comparativa de todos los especímenes
+        Tabla comparativa de todos los grupos
       </summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[36rem] text-left">
           <thead>
             <tr className="border-b border-ink">
-              <th scope="col" className="folio py-2 pr-2 font-normal text-ink-subtle">Espécimen</th>
+              <th scope="col" className="folio py-2 pr-2 font-normal text-ink-subtle">Grupo</th>
               {data.criteria.map((c) => (
                 <th key={c.key} scope="col" className="folio px-2 py-2 font-normal text-ink-subtle" title={c.description}>
                   {c.label}

@@ -280,3 +280,18 @@
   filter: grayscale(1) invert(0.92) contrast(0.85);
   opacity: 0.7;
 }
+
+/* SCRUM-141: restos del estilo editorial anterior → corporativo. Titulares en Geist seminegrita, sin cursiva. */
+.font-display.font-light,
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-style: normal;
+}
+h1 em,
+h2 em,
+h3 em,
+.font-display em,
+.font-display.italic {
+  font-style: normal;
+}

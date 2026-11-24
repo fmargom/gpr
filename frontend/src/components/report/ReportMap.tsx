@@ -48,7 +48,7 @@ export function ReportMap({ data }: { data: MapChartData }) {
                   )}</a> <span style="font-family:var(--font-mono)">${Math.round(100 * g.score)} %</span></li>`,
               )
               .join("")}</ol>`
-          : `<p style="margin:6px 0 0">Sin especímenes recomendados</p>`;
+          : `<p style="margin:6px 0 0">Sin grupos recomendados</p>`;
         L.marker([u.latitude, u.longitude], { icon, title: `${u.name}: ${u.groups.length} alternativas`, alt: u.name })
           .addTo(map)
           .bindPopup(`<strong>${esc(u.name)}</strong><br>${esc(u.city)}${u.preferred ? " · tu ciudad preferida" : ""}${list}`);
@@ -67,7 +67,7 @@ export function ReportMap({ data }: { data: MapChartData }) {
       <figcaption>
         <span className="folio text-ink-subtle">Fig. 2 · Localidades</span>
         <span className="mt-1 block font-display text-xl italic [font-variation-settings:'opsz'_36]">
-          Dónde se recolectaron los especímenes
+          Dónde están los grupos recomendados
         </span>
       </figcaption>
       <div
@@ -85,7 +85,7 @@ export function ReportMap({ data }: { data: MapChartData }) {
             </p>
             <p className="mt-1 text-sm text-ink-muted">
               {u.groups.length === 0 ? (
-                <span className="text-ink-subtle">Sin especímenes</span>
+                <span className="text-ink-subtle">Sin grupos</span>
               ) : (
                 u.groups.map((g) => (
                   <span key={g.group_id} className="block">
