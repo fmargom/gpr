@@ -1,7 +1,7 @@
 import { cn } from "@/components/ui";
 import { universityImage } from "@/lib/images";
 
-const SIZES = { sm: "size-8 rounded-md p-1", md: "size-10 rounded-lg p-1.5", lg: "size-14 rounded-xl p-2" } as const;
+const SIZES = { sm: "size-11 rounded-lg p-0.5", md: "size-14 rounded-xl p-1", lg: "size-20 rounded-2xl p-1.5" } as const;
 
 /**
  * Logotipo de la universidad sobre una placa blanca (SCRUM-141). Si no hay un logo con licencia libre
@@ -32,7 +32,7 @@ export function UniversityLogo({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logo.src} alt={logo.alt} className="size-full object-contain" loading="lazy" />
       ) : (
-        <span aria-label={name ?? code} className="text-[0.625rem] font-semibold tracking-tight text-neutral-700">
+        <span aria-label={name ?? code} className="text-xs font-semibold tracking-tight text-neutral-700">
           {code.length > 4 ? code.slice(0, 3) : code}
         </span>
       )}
