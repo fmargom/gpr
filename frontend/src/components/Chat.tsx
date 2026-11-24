@@ -364,7 +364,7 @@ export function Chat({
             <div className="flex gap-3 sm:gap-4" role="status">
               <Mark className="mt-0.5 size-7 shrink-0 animate-pulse" />
               <div className="flex-1 space-y-3 pt-1">
-                <p className="text-sm text-ink-subtle">Buscando grupos que encajen contigo…</p>
+                <p className="text-sm text-ink-subtle">Preparando la respuesta…</p>
                 <Skeleton className="h-3 w-4/5" />
                 <Skeleton className="h-3 w-3/5" />
                 <Skeleton className="h-24 w-full rounded-xl" />

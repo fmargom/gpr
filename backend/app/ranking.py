@@ -114,6 +114,9 @@ RANKING = RankingWeights.from_env()
 WEIGHTS_VERSION = RANKING.version
 WEIGHTS: dict[str, float] = RANKING.weights()
 STRUCTURE_FACTOR = RANKING.structure_factor
+# Con varios conceptos ("IA" + "aeronáutica"), si algún grupo los cubre todos, los que cubren solo una parte
+# (p. ej. IA aplicada a educación) se penalizan para no colarse por la similitud semántica general.
+PARTIAL_COVERAGE_FACTOR = 0.8
 
 # El modelo E5 da cosenos comprimidos (~0,75–0,90): se reescalan a 0–1 con estos dos puntos, medidos en el
 # corpus (mediana de un grupo cualquiera ≈ 0,78; mejor grupo de las consultas del benchmark ≈ 0,85–0,88).
@@ -543,6 +546,8 @@ def rank(
                 lex_rows = conn.execute(LEXICAL_SQL, params | filters).fetchall()
             candidates: dict[int, dict] = {r["group_id"]: dict(r) for r in lex_rows}
             lex_score = {r["group_id"]: lexical_component(r["score"], n_concepts) for r in lex_rows}
+            coverage = {r["group_id"]: int(r["score"]) for r in lex_rows} if n_concepts else {}
+            full_coverage = n_concepts is not None and n_concepts >= 2 and max(coverage.values()) >= n_concepts
 
             # 2. Candidatos semánticos y similitud de todos los candidatos
             sem_raw: dict[int, float] = {}
@@ -629,7 +634,10 @@ def rank(
                     opportunity_available=opportunity.get(gid),
                     capability_match=cap_value.get(gid),
                 )
-                total, contrib = apply_structure(*combine(comp), structure_factor(row.get("group_type")))
+                factor = structure_factor(row.get("group_type"))
+                if full_coverage and coverage.get(gid, 0) < n_concepts:
+                    factor *= PARTIAL_COVERAGE_FACTOR
+                total, contrib = apply_structure(*combine(comp), factor)
                 scored.append((total, comp, contrib, row))
             scored.sort(key=lambda x: (-x[0], x[3]["group_name"]))
             total_count = len(scored)
