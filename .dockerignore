@@ -1,14 +1,14 @@
-# Entran backend/, connectors/, data/universities.csv, pyproject.toml y uv.lock; nada de secretos ni más datos.
+# Solo backend/, pyproject.toml y uv.lock entran en la imagen; nada de secretos ni datos.
 .env
 .env.*
 .git
 .venv
 **/__pycache__
-data/*
-!data/universities.csv
+data/
 frontend/
 docs/
 tests/
 evaluation/
+connectors/
 pipeline/
 db/
