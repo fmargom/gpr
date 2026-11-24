@@ -16,7 +16,7 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     buildFilter:
-      paths: ["backend/**", "pyproject.toml", "uv.lock", "render.yaml"]
+      paths: ["backend/**", "connectors/**", "data/universities.csv", "pyproject.toml", "uv.lock", "render.yaml"]
     envVars:
       - key: APP_ENV
         value: dev
@@ -40,7 +40,7 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     buildFilter:
-      paths: ["backend/**", "pyproject.toml", "uv.lock", "render.yaml"]
+      paths: ["backend/**", "connectors/**", "data/universities.csv", "pyproject.toml", "uv.lock", "render.yaml"]
     envVars:
       - key: APP_ENV
         value: prod
