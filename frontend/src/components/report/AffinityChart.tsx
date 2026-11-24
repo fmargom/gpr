@@ -17,8 +17,12 @@ const FILL: Record<ComponentKey, { kind: "solid" | "hatch" | "dots"; color: stri
   skills: { kind: "solid", color: "var(--ochre)" },
   location: { kind: "hatch", color: "var(--ink)" },
   activity: { kind: "dots", color: "var(--ink)" },
+  opportunity_available: { kind: "hatch", color: "var(--ochre)" },
   capability_match: { kind: "dots", color: "var(--ochre)" },
 };
+/** Variable que el backend añada sin entrada en FILL: contorno vacío en vez de romper el informe. */
+const FALLBACK = { kind: "solid", color: "var(--paper)" } as const;
+const fillSpec = (k: ComponentKey) => FILL[k] ?? FALLBACK;
 
 /** Definiciones SVG de las tramas; `uid` evita colisiones de id entre láminas. */
 function Patterns({ uid }: { uid: string }) {
@@ -41,7 +45,10 @@ function Patterns({ uid }: { uid: string }) {
   );
 }
 
-const fillFor = (uid: string, k: ComponentKey) => (FILL[k].kind === "solid" ? FILL[k].color : `url(#${uid}-${k})`);
+const fillFor = (uid: string, k: ComponentKey) => {
+  const f = fillSpec(k);
+  return f.kind === "solid" ? f.color : `url(#${uid}-${k})`;
+};
 
 /** Muestra de leyenda: un cuadrado con la misma trama que la barra. */
 export function Swatch({ k, uid }: { k: ComponentKey; uid: string }) {
