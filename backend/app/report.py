@@ -91,6 +91,24 @@ class SdgCount(BaseModel):
     lines: int
 
 
+class Paper(BaseModel):
+    title: str
+    year: int | None
+    venue: str | None
+    url: str | None = Field(description="DOI o ficha de OpenAlex")
+    cited_by_count: int | None
+    relevant: bool = Field(description="Coincide con los términos de la consulta (si no, es de las más recientes)")
+
+
+class Person(BaseModel):
+    name: str
+    role: str | None = Field(description="director · member · collaborator (null si solo consta como autor)")
+    position: str | None
+    profile_url: str | None
+    orcid: str | None
+    relevant_papers: int = Field(description="Publicaciones del grupo que firma y coinciden con la consulta")
+
+
 class Alternative(Recommendation):
     n: int = Field(description="Posición en el ranking; es el número de las citas [n] del relato")
     n_lines: int
@@ -102,6 +120,8 @@ class Alternative(Recommendation):
     cons: list[str]
     tradeoff: str = Field(description="Qué se gana y qué se cede al elegir esta alternativa")
     retrieved_at: str | None = Field(description="Fecha en que se leyó la ficha oficial")
+    papers: list[Paper] = Field(default=[], description="Publicaciones del grupo que pueden interesar (OpenAlex)")
+    people: list[Person] = Field(default=[], description="Personas a las que dirigirse, de más a menos afines")
 
 
 class Section(BaseModel):
@@ -239,6 +259,78 @@ SELECT g.id AS group_id, g.retrieved_at,
          WHERE g2.university_id = g.university_id) AS university_researchers
 FROM research_group g WHERE g.id = ANY(%s)
 """
+N_PAPERS = 3
+N_PEOPLE = 3
+# Publicaciones de cada grupo, puntuadas contra la consulta (texto completo sin diccionario: hay es/ca/en).
+# rank = nº de conceptos que cubre (IA *y* salud pesa más que solo salud) + ts_rank para desempatar.
+_PUBS_CTE = """
+WITH q AS (SELECT array_agg(websearch_to_tsquery('simple', c)) AS qs,
+                  websearch_to_tsquery('simple', array_to_string(%(qs)s::text[], ' or ')) AS q_any
+           FROM unnest(%(qs)s::text[]) c),
+docs AS (
+  SELECT gp.group_id, p.id, p.title, p.year, p.venue, p.cited_by_count, coalesce(p.url, p.source_url) AS url,
+         to_tsvector('simple', coalesce(p.title, '') || ' ' || coalesce(p.abstract, '') || ' '
+                     || coalesce(p.topics, '')) AS vec
+  FROM group_publication gp JOIN publication p ON p.id = gp.publication_id
+  WHERE gp.group_id = ANY(%(ids)s) AND p.title IS NOT NULL
+    AND p.pub_type IN ('article', 'conference-paper', 'book-chapter', 'review', 'preprint', 'dissertation')
+    AND p.title !~* '\\mproceedings\\M'  -- volúmenes de actas mal tipados en OpenAlex
+),
+pubs AS (
+  SELECT d.group_id, d.id, d.title, d.year, d.venue, d.cited_by_count, d.url,
+         (SELECT count(*) FROM unnest(q.qs) t WHERE d.vec @@ t) + ts_rank(d.vec, q.q_any) AS rank
+  FROM docs d, q
+)"""
+PAPERS_SQL = (
+    _PUBS_CTE
+    + """
+SELECT group_id, title, year, venue, url, cited_by_count, rank > 0 AS relevant FROM (
+  SELECT pubs.*, row_number() OVER (PARTITION BY group_id
+           ORDER BY rank DESC, year DESC NULLS LAST, cited_by_count DESC NULLS LAST) AS rn
+  FROM pubs) x
+WHERE rn <= %(n)s ORDER BY group_id, rn
+"""
+)
+# Personas: miembros del grupo (portal oficial) y autores de sus publicaciones (OpenAlex), por afinidad.
+PEOPLE_SQL = (
+    _PUBS_CTE
+    + """,
+cand AS (
+  SELECT gr.group_id, gr.researcher_id, gr.role FROM group_researcher gr WHERE gr.group_id = ANY(%(ids)s)
+  UNION
+  SELECT DISTINCT pubs.group_id, rp.researcher_id, NULL
+  FROM pubs JOIN researcher_publication rp ON rp.publication_id = pubs.id
+),
+scored AS (
+  SELECT c.group_id, r.full_name AS name,
+         CASE WHEN bool_or(c.role = 'director') THEN 'director' ELSE max(c.role) END AS role, r.position, r.profile_url, r.orcid,
+         count(DISTINCT pubs.id) FILTER (WHERE pubs.rank > 0) AS relevant_papers,
+         count(DISTINCT pubs.id) AS papers
+  FROM cand c
+  JOIN researcher r ON r.id = c.researcher_id AND r.duplicate_of IS NULL
+  LEFT JOIN researcher_publication rp ON rp.researcher_id = r.id
+  LEFT JOIN pubs ON pubs.id = rp.publication_id AND pubs.group_id = c.group_id
+  GROUP BY c.group_id, r.id
+)
+SELECT group_id, name, role, position, profile_url, orcid, relevant_papers FROM (
+  SELECT scored.*, row_number() OVER (PARTITION BY group_id
+           ORDER BY relevant_papers DESC, (role = 'director') DESC NULLS LAST, papers DESC, name) AS rn
+  FROM scored) x
+WHERE rn <= %(n)s ORDER BY group_id, rn
+"""
+)
+
+
+def text_queries(req: ReportRequest) -> list[str]:
+    """Una consulta websearch por concepto del chat (sus términos unidos por OR); sin conceptos, la consulta libre."""
+    concepts = req.concepts or [[req.query]]
+    out = []
+    for terms in concepts:
+        clean = [re.sub(r'["()]', " ", t).strip() for t in terms]
+        out.append(" or ".join(f'"{t}"' for t in clean if t))
+    return [q for q in out if q] or ['""']
+
+
 UNIVERSITIES_SQL = """
 SELECT code, name, city, latitude, longitude FROM university
 WHERE latitude IS NOT NULL AND longitude IS NOT NULL ORDER BY code
@@ -339,7 +431,7 @@ qué gana o cede con cada una. Escribe en el idioma indicado en IDIOMA ("es" cas
 inglés), en segunda persona y con tono claro y cercano.
 
 Reglas estrictas:
-- Usa ÚNICAMENTE los datos del JSON. No añadas grupos, personas, proyectos, cifras, fechas ni valoraciones \
+- Usa ÚNICAMENTE los datos del JSON. No añadas grupos, personas (solo las del campo "personas"), proyectos, cifras, fechas ni valoraciones \
 externas. Si un dato no está, no lo menciones.
 - El orden de ALTERNATIVAS es el ranking del recomendador (n = 1 es la recomendación principal). No lo cambies \
 ni digas que otra es mejor en conjunto; sí puedes decir en qué criterio destaca cada una.
@@ -358,7 +450,8 @@ Devuelve:
 - alternatives: 3–5 frases que comparan las demás alternativas con la primera.
 - location: 1–3 frases sobre dónde están los grupos y qué supone para la persona según su ubicación y movilidad.
 - impact: 1–3 frases sobre los ODS de las alternativas (campo "ods"); si ninguna tiene, dilo.
-- next_steps: 2–3 frases con pasos concretos: revisar la ficha oficial de los grupos citados y qué preparar.
+- next_steps: 3–4 frases con pasos concretos: a quién escribir (personas de la alternativa 1, por su nombre, \
+sin negrita), qué publicaciones leer antes (títulos entre «comillas») y qué preparar para el primer contacto.
 - tradeoffs: para cada alternativa, una frase con lo que se gana y lo que se cede al elegirla."""
 
 NARRATIVE_SCHEMA = {
@@ -402,6 +495,10 @@ def narrative_context(profile: Profile, alts: list[Alternative], language: str) 
                 "ods": [f"ODS {s.sdg} {s.name}" for s in a.sdgs[:4]],
                 "ventajas": a.pros,
                 "inconvenientes": a.cons,
+                "publicaciones": [{"titulo": p.title, "año": p.year} for p in a.papers if p.relevant],
+                "personas": [
+                    {"nombre": p.name, "rol": p.role, "publicaciones_afines": p.relevant_papers} for p in a.people
+                ],
             }
             for a in alts
         ],
@@ -433,6 +530,30 @@ def validate_text(text: str, alts: list[Alternative], context_json: str) -> list
 
 def _cite(a: Alternative) -> str:
     return f"**{a.group_name}** [{a.n}]"
+
+
+def next_steps_text(top: Alternative) -> str:
+    steps = []
+    reading = [p for p in top.papers if p.relevant][:2]
+    if reading:
+        steps.append(
+            "Antes de escribir, lee " + " y ".join(f"«{p.title}»" for p in reading)
+            + f": son publicaciones de {_cite(top)} cercanas a lo que buscas."
+        )  # fmt: skip
+    else:
+        steps.append(f"Abre la ficha oficial de {_cite(top)} y revisa sus líneas de investigación.")
+    if top.people:
+        lead = top.people[0]
+        rol = {"director": ", que dirige el grupo", "member": ", miembro del grupo"}.get(lead.role or "", "")
+        who = f"El primer contacto natural es {lead.name}{rol}"
+        if len(top.people) > 1:
+            who += "; también puedes dirigirte a " + " o ".join(p.name for p in top.people[1:])
+        steps.append(who + ".")
+    steps.append(
+        "Escribe un correo breve: quién eres, qué te interesa de sus líneas o publicaciones y qué buscas "
+        "(TFG/TFM, doctorado, colaboración). Si dudas entre opciones, compáralas con la gráfica de alternativas."
+    )
+    return " ".join(steps)
 
 
 def template_sections(profile: Profile, alts: list[Alternative]) -> dict[str, str]:
@@ -482,9 +603,7 @@ def template_sections(profile: Profile, alts: list[Alternative]) -> dict[str, st
         "alternatives": alt,
         "location": loc,
         "impact": impact,
-        "next_steps": f"Abre la ficha oficial de {_cite(top)} y revisa sus líneas e investigadores. "
-        "Prepara un resumen de tu perfil y de lo que quieres investigar antes de escribir al grupo. "
-        "Si dudas entre varias opciones, compara sus fichas oficiales con la gráfica de alternativas.",
+        "next_steps": next_steps_text(top),
     }  # fmt: skip
 
 
@@ -600,6 +719,13 @@ def build_report(pool, embedder, llm: LLMProvider | None, req: ReportRequest) ->
         with pool.connection() as conn:
             facts = {r["group_id"]: r for r in conn.execute(FACTS_SQL, ([r.group_id for r in recs],)).fetchall()}
             universities = conn.execute(UNIVERSITIES_SQL).fetchall()
+            params = {"qs": text_queries(req), "ids": [r.group_id for r in recs], "n": N_PAPERS}
+            papers: dict[int, list[Paper]] = {}
+            for row in conn.execute(PAPERS_SQL, params).fetchall():
+                papers.setdefault(row["group_id"], []).append(Paper(**{k: row[k] for k in Paper.model_fields}))
+            people: dict[int, list[Person]] = {}
+            for row in conn.execute(PEOPLE_SQL, {**params, "n": N_PEOPLE}).fetchall():
+                people.setdefault(row["group_id"], []).append(Person(**{k: row[k] for k in Person.model_fields}))
     except Exception as exc:
         raise DatabaseUnavailable(str(exc)) from exc
 
@@ -639,6 +765,7 @@ def build_report(pool, embedder, llm: LLMProvider | None, req: ReportRequest) ->
                 sdgs=[SdgCount(sdg=s["sdg"], name=SDG_NAMES.get(s["sdg"], ""), lines=s["lines"]) for s in f["sdgs"]],
                 criteria=values, criteria_display=display, pros=pros, cons=cons, tradeoff=tradeoff_text(pros, cons),
                 retrieved_at=f["retrieved_at"].date().isoformat() if f["retrieved_at"] else None,
+                papers=papers.get(r.group_id, []), people=people.get(r.group_id, []),
             )
         )  # fmt: skip
 
