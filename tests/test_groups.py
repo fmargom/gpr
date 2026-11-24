@@ -108,7 +108,8 @@ def grp_db(seeded_db):
         )
         pubs = [
             conn.execute(
-                "INSERT INTO publication (openalex_id, title, year, source_url) VALUES (%s, %s, %s, 'x') RETURNING id",
+                "INSERT INTO publication (openalex_id, title, year, cited_by_count, topics, source_url) "
+                "VALUES (%s, %s, %s, 5, 'Hidrologia; Riego', 'x') RETURNING id",
                 (f"WGRP{y}", f"Paper {y}", y),
             ).fetchone()[0]
             for y in (2020, 2024)
@@ -117,6 +118,15 @@ def grp_db(seeded_db):
             conn.execute(
                 "INSERT INTO group_publication (group_id, publication_id, source_url) VALUES (%s,%s,'x')", (a, p)
             )
+        conn.execute(
+            "INSERT INTO researcher_publication (researcher_id, publication_id, source_url) VALUES (%s,%s,'x')",
+            (r1, pubs[0]),
+        )
+        conn.execute(
+            "INSERT INTO capability (group_id, name, kind, source_url) "
+            "VALUES (%s, 'Ensayos de riego zz', 'service', 'x')",
+            (a,),
+        )
         proj = conn.execute(
             "INSERT INTO project (source, external_id, title, start_date, source_url) "
             "VALUES ('cordis', 'GRP-1', 'Proyecto agua', '2023-01-01', 'x') RETURNING id"
@@ -284,3 +294,34 @@ def test_unit_filter_detail_and_university_units(gc, grp_db):
     assert units["Departamento zz"]["groups"] == 1 and units["Departamento zz"]["parent_unit_id"] == grp_db["school"]
     assert units["Escuela zz"]["groups"] == 0 and units["Escuela zz"]["parent_unit_id"] is None
     assert gc.get("/universities/NOPE/units").status_code == 404
+
+
+@pytest.mark.db
+def test_group_detail_publication_stats_and_capabilities(gc, grp_db):
+    g = gc.get(f"/groups/{grp_db['a']}").json()
+    assert g["publications_by_year"] == [{"year": 2020, "count": 1}, {"year": 2024, "count": 1}]
+    assert {t["name"]: t["count"] for t in g["publication_topics"]} == {"Hidrologia": 2, "Riego": 2}
+    assert g["citations"] == 10 and g["publications"][0]["topics"] == ["Hidrologia", "Riego"]
+    assert g["capabilities"][0]["name"] == "Ensayos de riego zz" and g["capabilities"][0]["kind"] == "service"
+    assert {r["full_name"]: r["n_publications"] for r in g["researchers"]} == {"Bea Sanz": 0, "Ana Ruiz": 1}
+    assert any("OpenAlex" in n for n in g["coverage_notes"])
+    b = gc.get(f"/groups/{grp_db['b']}").json()
+    assert b["publications_by_year"] == [] and b["capabilities"] == [] and b["citations"] == 0
+
+
+@pytest.mark.db
+def test_university_stats_coverage(gc, grp_db):
+    s = gc.get("/universities/GRPU/stats").json()
+    cov = s["coverage"]
+    assert cov["groups_with_researchers"] == 1 and cov["groups_with_publications"] == 1
+    assert cov["researchers_with_publications"] == 1 and cov["capabilities"] == 1 and cov["opportunity_links"] == 1
+    assert [y["year"] for y in s["publications_by_year"]] == [2020, 2024]
+    assert any("50 %" in n for n in s["notes"])
+
+
+def test_coverage_notes_known_limits():
+    from backend.app.groups import coverage_notes
+
+    assert "Granada" in coverage_notes("UGR", 0, 0)[0]
+    assert "responsables" in coverage_notes("upv", 3, 0)[0]
+    assert coverage_notes("UV", 0, 0) == []

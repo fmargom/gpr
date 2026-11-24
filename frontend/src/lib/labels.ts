@@ -1,14 +1,30 @@
 import type { GroupType, MemberRole } from "@/types/domain";
 
-/** Universidades del MVP (D-09). Los códigos coinciden con los que acepta GET /search. */
+/** Universidades cargadas (SCRUM-140: las 10). Los códigos coinciden con los que acepta GET /search. */
 export const UNIVERSITIES = [
   { code: "UPV", name: "Universitat Politècnica de València", city: "Valencia" },
   { code: "UV", name: "Universitat de València", city: "Valencia" },
   { code: "UC3M", name: "Universidad Carlos III de Madrid", city: "Madrid" },
+  { code: "UPM", name: "Universidad Politécnica de Madrid", city: "Madrid" },
+  { code: "UGR", name: "Universidad de Granada", city: "Granada" },
+  { code: "UA", name: "Universidad de Alicante", city: "Alicante" },
+  { code: "UAH", name: "Universidad de Alcalá", city: "Alcalá de Henares" },
+  { code: "UBU", name: "Universidad de Burgos", city: "Burgos" },
+  { code: "ULE", name: "Universidad de León", city: "León" },
+  { code: "UNIRIOJA", name: "Universidad de La Rioja", city: "Logroño" },
 ] as const;
 export type UniversityCode = (typeof UNIVERSITIES)[number]["code"];
 
-export const CITIES = ["Valencia", "Madrid"] as const;
+export const CITIES = ["Valencia", "Madrid", "Granada", "Alicante", "Alcalá de Henares", "Burgos", "León", "Logroño"] as const;
+
+/** SCRUM-140: tipos de capacidad (capability.kind). */
+export const CAPABILITY_KIND_LABEL: Record<string, string> = {
+  capability: "Capacidad",
+  service: "Servicio",
+  technology: "Tecnología",
+  infrastructure: "Infraestructura",
+  other: "Oferta",
+};
 
 export const GROUP_TYPE_LABEL: Record<GroupType, string> = {
   group: "Grupo de investigación",

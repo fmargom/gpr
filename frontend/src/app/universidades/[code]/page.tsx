@@ -5,7 +5,7 @@ import { cache } from "react";
 import { ButtonLink, Plate, Section, Stat, StatRow, Tag } from "@/components/ui";
 import { SpecimenGrid } from "@/components/dashboard/Bouquet";
 import { CampusPlate } from "@/components/dashboard/CampusPlate";
-import { EmptyNote, LedgerBars, SdgSpectrum } from "@/components/dashboard/charts";
+import { CoverageLedger, EmptyNote, LedgerBars, SdgSpectrum, YearRings } from "@/components/dashboard/charts";
 import { KPI_FIELDS, isPending } from "@/components/dashboard/KpiLedger";
 import {
   fetchGroupSpecimens,
@@ -141,6 +141,26 @@ export default async function UniversityPage({ params }: Props) {
             {pendingKpis.map((k) => k.label.toLowerCase()).join(" y ")}: los recuentos se están incorporando desde los portales; «—» no
             significa cero.
           </p>
+        )}
+        {stats?.coverage && (
+          <div className="mt-14 grid gap-12 xl:grid-cols-2 xl:gap-10">
+            <CoverageLedger kpis={stats.kpis} coverage={stats.coverage} />
+            {stats.publications_by_year?.length ? (
+              <YearRings items={stats.publications_by_year} caption="Publicaciones de sus grupos por año · OpenAlex" />
+            ) : (
+              <EmptyNote>Todavía no hay publicaciones de OpenAlex enlazadas a grupos de esta universidad.</EmptyNote>
+            )}
+          </div>
+        )}
+        {stats?.notes && stats.notes.length > 0 && (
+          <aside aria-label="Limitaciones de los datos" className="mt-10 max-w-[68ch] border-l-2 border-oxide pl-4">
+            <p className="folio text-oxide">Sobre estos datos</p>
+            <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-muted">
+              {stats.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          </aside>
         )}
       </Section>
 

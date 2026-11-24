@@ -77,7 +77,13 @@ export default async function UniversitiesPage() {
                     {u.name}
                   </Link>
                 </h2>
-                <p className="folio mt-2">{u.city}</p>
+                <p className="folio mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span>{u.city}</span>
+                  {stats?.coverage && stats.kpis.researchers === 0 && <Tag tone="oxide">Sin miembros publicados</Tag>}
+                  {stats?.coverage && stats.kpis.researchers > 0 && stats.coverage.groups_with_publications === 0 && (
+                    <Tag tone="oxide">Sin publicaciones aún</Tag>
+                  )}
+                </p>
                 <div className="mt-6 grid grid-cols-[1fr_auto] items-end gap-6">
                   <KpiLedger kpis={stats?.kpis} />
                   <Bouquet groups={groups} className="w-36" />
@@ -92,8 +98,9 @@ export default async function UniversitiesPage() {
       </Reveal>
 
       <p className="folio mt-14 max-w-[68ch] leading-relaxed">
-        «—» = dato aún no cargado (publicaciones y proyectos se están incorporando). Recuentos de grupos activos y no
-        duplicados. Fotos con licencia libre: ver <Link href="/creditos" className="underline underline-offset-2 hover:text-ink">créditos</Link>.
+        «—» = dato no disponible en la fuente o aún no enlazado. Recuentos de grupos activos y no duplicados. La UGR no
+        publica los miembros de sus grupos y de la UPV solo constan los responsables de proyecto; las publicaciones
+        de OpenAlex se enlazan por nombre y ORCID (en torno a la mitad de los investigadores tiene coincidencia). Fotos con licencia libre: ver <Link href="/creditos" className="underline underline-offset-2 hover:text-ink">créditos</Link>.
       </p>
     </div>
   );

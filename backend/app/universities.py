@@ -49,6 +49,21 @@ class SdgCount(BaseModel):
     count: int = Field(ge=0)
 
 
+class Coverage(BaseModel):
+    """SCRUM-140: qué parte de lo catalogado tiene cada tipo de dato (para avisos honestos)."""
+
+    groups_with_researchers: int = Field(ge=0)
+    groups_with_publications: int = Field(ge=0)
+    researchers_with_publications: int = Field(ge=0, description="Investigadores con match en OpenAlex")
+    capabilities: int = Field(ge=0, description="Capacidades, servicios y tecnologías de sus grupos")
+    opportunity_links: int = Field(ge=0, description="Vínculos grupo-oportunidad (opportunity_group)")
+
+
+class YearCount(BaseModel):
+    year: int
+    count: int = Field(ge=0)
+
+
 class UniversityStats(BaseModel):
     code: str
     name: str
@@ -57,11 +72,27 @@ class UniversityStats(BaseModel):
     sdg: list[SdgCount]
     cities: list[Count]
     group_types: list[Count]
+    coverage: Coverage | None = None
+    publications_by_year: list[YearCount] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list, description="Limitaciones conocidas de los datos")
 
 
 TOP_AREAS = 8
 
 ACTIVE = "g.active AND g.duplicate_of IS NULL"
+
+# SCRUM-140: avisos honestos de cobertura por universidad (docs/fuentes).
+UNIVERSITY_NOTES: dict[str, str] = {
+    "UGR": "La Universidad de Granada no publica los miembros de sus grupos: no hay investigadores ni publicaciones "
+    "vinculadas.",
+    "UPV": "De la UPV solo se conocen los responsables de proyecto publicados en su portal (no la plantilla completa) "
+    "y sus publicaciones se limitan a las de esas personas.",
+    "UPM": "La UPM publica pocos miembros por grupo: la cobertura de investigadores y publicaciones es parcial.",
+}
+OPENALEX_NOTE = (
+    "Publicaciones de OpenAlex enlazadas por nombre y ORCID de los investigadores: cerca de la mitad (≈49 %) tiene "
+    "coincidencia, así que el recuento es un mínimo."
+)
 
 
 def get_pool(request: Request):
@@ -141,6 +172,35 @@ def fetch_stats(conn, code: str) -> UniversityStats:
         """,
         (row["id"],),
     ).fetchall()
+    cov = conn.execute(
+        """
+        SELECT
+          (SELECT count(DISTINCT gr.group_id) FROM group_researcher gr WHERE gr.group_id = ANY(%(ids)s)) AS gwr,
+          (SELECT count(DISTINCT gp.group_id) FROM group_publication gp WHERE gp.group_id = ANY(%(ids)s)) AS gwp,
+          (SELECT count(DISTINCT gr.researcher_id) FROM group_researcher gr
+            WHERE gr.group_id = ANY(%(ids)s)
+              AND EXISTS (SELECT 1 FROM researcher_publication rp WHERE rp.researcher_id = gr.researcher_id)) AS rwp,
+          (SELECT count(*) FROM capability c WHERE c.group_id = ANY(%(ids)s)) AS caps,
+          (SELECT count(*) FROM opportunity_group og WHERE og.group_id = ANY(%(ids)s)) AS opps
+        """,
+        {"ids": group_ids},
+    ).fetchone()
+    by_year = conn.execute(
+        """
+        SELECT p.year, count(DISTINCT p.id) AS count FROM group_publication gp
+        JOIN publication p ON p.id = gp.publication_id
+        WHERE gp.group_id = ANY(%s) AND p.year BETWEEN 1990 AND extract(year FROM now())::int
+        GROUP BY 1 ORDER BY 1
+        """,
+        (group_ids,),
+    ).fetchall()
+    coverage = Coverage(
+        groups_with_researchers=cov["gwr"],
+        groups_with_publications=cov["gwp"],
+        researchers_with_publications=cov["rwp"],
+        capabilities=cov["caps"],
+        opportunity_links=cov["opps"],
+    )
     # Los grupos no tienen campus propio: se asignan a la ciudad de su universidad.
     cities = [Count(label=row["city"], count=row["groups"])] if row["groups"] else []
     return UniversityStats(
@@ -151,7 +211,24 @@ def fetch_stats(conn, code: str) -> UniversityStats:
         sdg=sdg,
         cities=cities,
         group_types=_counts(group_types),
+        coverage=coverage,
+        publications_by_year=[YearCount(**r) for r in by_year],
+        notes=university_notes(row["code"], row["researchers"], coverage),
     )
+
+
+def university_notes(code: str, researchers: int, cov: Coverage) -> list[str]:
+    """Avisos honestos de cobertura (SCRUM-140)."""
+    notes = [UNIVERSITY_NOTES[code.upper()]] if code.upper() in UNIVERSITY_NOTES else []
+    if researchers and cov.researchers_with_publications:
+        pct = round(100 * cov.researchers_with_publications / researchers)
+        notes.append(
+            f"{pct} % de sus investigadores tiene publicaciones enlazadas en OpenAlex (por nombre y ORCID); el resto "
+            "no se ha podido identificar con seguridad."
+        )
+    elif researchers and not cov.groups_with_publications and code.upper() not in UNIVERSITY_NOTES:
+        notes.append(OPENALEX_NOTE)
+    return notes
 
 
 @router.get("/universities", response_model=list[University])
