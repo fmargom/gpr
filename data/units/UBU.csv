@@ -1,0 +1,30 @@
+name,type,parent_name,source_url,retrieved_at,method
+Facultad de Ciencias,faculty,,https://www.ubu.es/facultad-de-ciencias,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias Económicas y Empresariales,faculty,,https://www.ubu.es/facultad-de-ciencias-economicas-y-empresariales,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Salud,faculty,,https://www.ubu.es/facultad-de-ciencias-de-la-salud,2026-11-23T13:51:24+00:00,scraped
+Facultad de Derecho,faculty,,https://www.ubu.es/facultad-de-derecho,2026-11-23T13:51:24+00:00,scraped
+Facultad de Educación,faculty,,https://www.ubu.es/facultad-de-educacion,2026-11-23T13:51:24+00:00,scraped
+Facultad de Humanidades y Comunicación,faculty,,https://www.ubu.es/facultad-de-humanidades-y-comunicacion,2026-11-23T13:51:24+00:00,scraped
+Escuela Politécnica Superior,school,,https://www.ubu.es/escuela-politecnica-superior,2026-11-23T13:51:24+00:00,scraped
+Biotecnología y Ciencia de los Alimentos,department,,https://www.ubu.es/departamento-de-biotecnologia-y-ciencia-de-los-alimentos,2026-11-23T13:51:24+00:00,scraped
+Ciencias de la Educación,department,,https://www.ubu.es/departamento-de-ciencias-de-la-educacion,2026-11-23T13:51:24+00:00,scraped
+Ciencias de la Salud,department,,https://www.ubu.es/departamento-de-ciencias-de-la-salud,2026-11-23T13:51:24+00:00,scraped
+Construcciones Arquitectónicas e Ingeniería de la Construcción y del Terreno,department,,https://www.ubu.es/departamento-de-construcciones-arquitectonicas-e-ingenieria-de-la-construccion-y-del-terreno,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Privado,department,Facultad de Derecho,https://www.ubu.es/facultad-de-derecho/informacion-general/estructura-del-centro/departamentos-y-areas/departamento-de-derecho-privado-director,2026-11-23T13:51:24+00:00,scraped
+Departamento de Derecho Público,department,Facultad de Derecho,https://www.ubu.es/facultad-de-derecho/informacion-general/estructura-del-centro/departamentos-y-areas/departamento-de-derecho-publico-directora,2026-11-23T13:51:24+00:00,scraped
+Didácticas Específicas,department,,https://www.ubu.es/departamento-de-didacticas-especificas,2026-11-23T13:51:24+00:00,scraped
+Digitalización,department,,https://www.ubu.es/departamento-de-digitalizacion,2026-11-23T13:51:24+00:00,scraped
+Economía Aplicada,department,,https://www.ubu.es/departamento-de-economia-aplicada,2026-11-23T13:51:24+00:00,scraped
+Economía y Administración de Empresas,department,,https://www.ubu.es/departamento-de-economia-y-administracion-de-empresas,2026-11-23T13:51:24+00:00,scraped
+Expresión Gráfica,department,,https://www.ubu.es/departamento-de-expresion-grafica-graphic-expression-department,2026-11-23T13:51:24+00:00,scraped
+Filología,department,,https://www.ubu.es/departamento-de-filologia,2026-11-23T13:51:24+00:00,scraped
+Física,department,,https://www.ubu.es/departamento-de-fisica,2026-11-23T13:51:24+00:00,scraped
+"Historia, Geografía y Comunicación",department,,https://www.ubu.es/departamento-de-historia-geografia-y-comunicacion,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Civil,department,,https://www.ubu.es/departamento-de-ingenieria-civil,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Electromecánica,department,,https://www.ubu.es/departamento-de-ingenieria-electromecanica,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Informática,department,,https://www.ubu.es/departamento-de-ingenieria-informatica,2026-11-23T13:51:24+00:00,scraped
+Ingeniería de Organización,department,,https://www.ubu.es/departamento-de-ingenieria-de-organizacion,2026-11-23T13:51:24+00:00,scraped
+Matemáticas y Computación,department,,https://www.ubu.es/la-universidad/organizacion/centros-y-departamentos/departamentos/departamento-de-matematicas-y-computacion,2026-11-23T13:51:24+00:00,scraped
+Química,department,,https://www.ubu.es/departamento-de-quimica-chemistry-department,2026-11-23T13:51:24+00:00,scraped
+Instituto de Administración Pública,institute,,https://www.ubu.es/instituto-de-administracion-publica,2026-11-23T13:51:24+00:00,scraped
+Instituto de Formación e Innovación Educativa - IFIE,institute,,https://www.ubu.es/instituto-de-formacion-e-innovacion-educativa-ifie,2026-11-23T13:51:24+00:00,scraped

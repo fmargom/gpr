@@ -2,11 +2,12 @@
  * Cliente del asistente (POST /chat). Los tipos reflejan backend/app/chat.py y backend/app/recommend.py.
  * Si /chat no existe en el backend (404/405), se responde con GET /search sobre el último mensaje.
  */
-import { ApiError, apiBaseUrl, type MatchedLine, type SearchResult, searchGroups, withTimeout } from "./api";
+import { ApiError, apiBaseUrl, type MatchedLine, type SearchFacts, SearchResult, searchGroups, withTimeout } from "./api";
+import type { ChatComparison, ChatIntent, Opportunity } from "@/types/domain";
 import { MATCHED_FIELD_LABEL } from "./labels";
 
 export type Affinity = "alta" | "media" | "baja";
-export type ComponentKey = "semantic" | "lexical" | "skills" | "location";
+export type ComponentKey = "semantic" | "lexical" | "skills" | "location" | "activity" | "capability_match";
 
 /** Perfil estructurado que extrae el asistente (SCRUM-52). Lo que no se ha dicho es null o lista vacía. */
 export interface Profile {
@@ -19,15 +20,26 @@ export interface Profile {
   goal: string | null;
 }
 
+export interface CapabilityEvidence {
+  capability_id: number;
+  name: string;
+  kind: "capability" | "service" | "technology" | "infrastructure" | "other";
+  score: number;
+  match: "lexical" | "semantic";
+  source_url: string;
+}
+
 export interface Evidence {
   interest: string | null;
   lines: (MatchedLine & { match: "lexical" | "semantic" })[];
+  /** Capacidades, servicios u oferta tecnológica del grupo que encajan (SCRUM-128). Ausente en respuestas antiguas. */
+  capabilities?: CapabilityEvidence[];
   skills: { skill: string; matched: boolean; score: number; line: string | null }[];
   location: { city: string; preferred: boolean; mobility: boolean | null } | null;
   source_url: string;
 }
 
-export interface Recommendation extends Omit<SearchResult, "matched_fields"> {
+export interface Recommendation extends Omit<SearchResult, "matched_fields" | keyof SearchFacts> {
   affinity: Affinity;
   explanation: string;
   tags: string[];
@@ -63,6 +75,31 @@ export interface ReportRequest {
   language: "es" | "ca" | "en";
 }
 
+/** Estado efectivo de la conversación tras aplicar los refinamientos (SCRUM-54): tema, filtros y perfil. */
+export interface ConversationContext {
+  topic: string | null;
+  concepts: string[][];
+  universities: string[];
+  excluded_universities: string[];
+  cities: string[];
+  /** Universidades pedidas que no están en el catálogo (se ignoran). */
+  unsupported_universities: string[];
+  /** Se pidió un dato que no está en las fichas (p. ej. número de investigadores). */
+  unavailable_data: boolean;
+  profile: Profile | null;
+}
+
+/** Chips legibles del estado efectivo (tema, universidades, ciudades y exclusiones). */
+export function contextChips(ctx: ConversationContext | null | undefined): string[] {
+  if (!ctx) return [];
+  return [
+    ctx.topic && `Tema: ${ctx.topic}`,
+    ctx.universities.length > 0 && `Solo: ${ctx.universities.join(", ")}`,
+    ctx.excluded_universities.length > 0 && `Sin: ${ctx.excluded_universities.join(", ")}`,
+    ctx.cities.length > 0 && `Ciudad: ${ctx.cities.join(" o ")}`,
+  ].filter((c): c is string => Boolean(c));
+}
+
 export interface ChatResponse {
   reply: string;
   recommendations: Recommendation[];
@@ -77,6 +114,13 @@ export interface ChatResponse {
   missing_fields?: ProfileField[];
   report_ready?: boolean;
   report_request?: ReportRequest | null;
+  /** Estado efectivo de la conversación (SCRUM-54). Ausente en respuestas antiguas. */
+  context?: ConversationContext | null;
+  /** Qué ha hecho el asistente con el último mensaje (SCRUM-122). Ausente en respuestas antiguas. */
+  intent?: ChatIntent;
+  comparison?: ChatComparison | null;
+  opportunities?: Opportunity[];
+  opportunities_note?: string | null;
 }
 
 export const MAX_MESSAGES = 20;

@@ -69,6 +69,7 @@ def parse_group_page(html: str) -> dict:
 
     description = None
     lines: list[dict] = []
+    capabilities: list[dict] = []
     people: list[dict] = []
     ignored_people_sections: list[str] = []
 
@@ -78,6 +79,11 @@ def parse_group_page(html: str) -> dict:
             title_node = block.select_one(".titol")
             title_node.extract()
             description = "\n".join(_text(p) for p in block.find_all("p") if _text(p)) or _text(block)
+        elif titol == "objectius ct":
+            # SCRUM-128: objetivos de transferencia = lo que el grupo ofrece hacer (una capacidad por <li>).
+            for li in block.find_all("li"):
+                if _text(li):
+                    capabilities.append({"name": _text(li), "kind": "capability"})
         elif titol == "línies d'investigació":
             # Dos maquetaciones: <li><a>título</a><p>desc</p></li>  y  <p><a>título</a></p><p>desc</p>
             for a in block.find_all("a", href=True):
@@ -139,5 +145,6 @@ def parse_group_page(html: str) -> dict:
         "description": description,
         "lines": lines,
         "people": people,
+        "capabilities": capabilities,
         "ignored_people_sections": ignored_people_sections,
     }

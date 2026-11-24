@@ -15,17 +15,17 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import chat, recommend, report, search
+from . import chat, compare, feedback, groups, network, opportunities, ops, recommend, report, search, universities
 from .config import Settings, get_settings
 from .db import DatabaseUnavailable, make_pool
 from .embeddings import Embedder, EmbeddingService
-from .llm import GeminiClient, LLMError
+from .llm import LLMProvider, make_provider
 
 log = logging.getLogger("gpr")
 
 
 def create_app(
-    settings: Settings | None = None, llm: GeminiClient | None = None, embedder: Embedder | None = None
+    settings: Settings | None = None, llm: LLMProvider | None = None, embedder: Embedder | None = None
 ) -> FastAPI:
     settings = settings or get_settings()
 
@@ -36,11 +36,8 @@ def create_app(
             pool.open(wait=False)
         app.state.pool = pool
         client = llm
-        if client is None and settings.gemini_api_key:
-            try:
-                client = GeminiClient(settings)
-            except LLMError as exc:
-                log.warning("LLM desactivado: %s", exc)
+        if client is None:
+            client = make_provider(settings)
         app.state.llm = client
         app.state.embeddings.warm_up()
         yield
@@ -51,6 +48,7 @@ def create_app(
 
     app = FastAPI(title="GPR API", version="1.0.0", lifespan=lifespan)
     app.state.settings = settings
+    ops.install(app)
     app.state.embeddings = EmbeddingService(
         enabled=settings.embeddings_enabled, threads=settings.embedding_threads, embedder=embedder
     )
@@ -90,6 +88,13 @@ def create_app(
     app.include_router(recommend.router)
     app.include_router(chat.router)
     app.include_router(report.router)
+    app.include_router(ops.router)
+    app.include_router(universities.router)
+    app.include_router(compare.router)
+    app.include_router(opportunities.router)
+    app.include_router(network.router)
+    app.include_router(groups.router)
+    app.include_router(feedback.router)
     return app
 
 

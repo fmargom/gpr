@@ -1,0 +1,217 @@
+{
+ "meta": {
+  "count": 2,
+  "next_cursor": null
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W4407282754",
+   "doi": null,
+   "display_name": "Traduction en français du projet de code civil espagnol proposé par l'Association des professeurs de droit civil, Titre XIX",
+   "publication_year": 2022,
+   "type": "book-chapter",
+   "cited_by_count": 0,
+   "topics": [
+    {
+     "display_name": "Comparative International Legal Studies"
+    },
+    {
+     "display_name": "European and International Contract Law"
+    },
+    {
+     "display_name": "Legal principles and applications"
+    }
+   ],
+   "primary_location": {
+    "id": "pmh:oai:HAL:hal-04937044v1",
+    "doi": null,
+    "is_oa": false,
+    "landing_page_url": "https://hal.science/hal-04937044",
+    "pdf_url": null,
+    "source": {
+     "id": "https://openalex.org/S4306402512",
+     "display_name": "HAL",
+     "issn_l": null,
+     "issn": null,
+     "is_oa": false,
+     "is_in_doaj": false,
+     "is_core": false,
+     "listed_in": [],
+     "host_organization": "https://openalex.org/I4405252976",
+     "host_organization_name": "Centre pour la Communication Scientifique Directe",
+     "host_organization_lineage": [
+      "https://openalex.org/I4405252976"
+     ],
+     "host_organization_lineage_names": [],
+     "type": "repository"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "submittedVersion",
+    "is_accepted": false,
+    "is_published": false,
+    "raw_source_name": "Université de Montpellier. in La réforme du Droit de la responsabilité civile extracontractuelle, perspectives comparées franco-espagnoles, LGDJ, pp. 201-239, 2022, 979-10-91076-51-7",
+    "raw_type": "info:eu-repo/semantics/bookPart"
+   },
+   "authorships": [
+    {
+     "author": {
+      "id": "https://openalex.org/A5005190151",
+      "display_name": "Rémy Cabrillac",
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "author_position": "first"
+    },
+    {
+     "author": {
+      "id": "https://openalex.org/A5008261732",
+      "display_name": "Jean-Sébastien Borghetti",
+      "orcid": "https://orcid.org/0000-0001-6231-3158",
+      "observed_orcids": [
+       "https://orcid.org/0000-0001-6231-3158"
+      ]
+     },
+     "author_position": "middle"
+    },
+    {
+     "author": {
+      "id": "https://openalex.org/A5058550088",
+      "display_name": "Marie-Sophie Bondon",
+      "orcid": "https://orcid.org/0009-0003-5523-0209",
+      "observed_orcids": [
+       "https://orcid.org/0009-0003-5523-0209"
+      ]
+     },
+     "author_position": "middle"
+    },
+    {
+     "author": {
+      "id": "https://openalex.org/A5009564208",
+      "display_name": "Yolanda Bergel Sáinz de Baranda",
+      "orcid": "https://orcid.org/0000-0002-9900-7020",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9900-7020"
+      ]
+     },
+     "author_position": "middle"
+    },
+    {
+     "author": {
+      "id": "https://openalex.org/A5075630649",
+      "display_name": "Pedro Robles Latorre",
+      "orcid": "https://orcid.org/0000-0002-2950-7601",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-2950-7601"
+      ]
+     },
+     "author_position": "middle"
+    },
+    {
+     "author": {
+      "id": "https://openalex.org/A5112500083",
+      "display_name": "Elena Lauroba",
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "author_position": "middle"
+    },
+    {
+     "author": {
+      "id": null,
+      "display_name": "Henao, Juan-Carlos",
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "author_position": "middle"
+    },
+    {
+     "author": {
+      "id": "https://openalex.org/A5018664818",
+      "display_name": "Yura Jeanjean",
+      "orcid": null,
+      "observed_orcids": []
+     },
+     "author_position": "last"
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W4415591438",
+   "doi": "https://doi.org/10.20318/cdt.2025.9904",
+   "display_name": "El régimen jurídico de importación de bienes culturales a España tras la entrada en vigor del Reglamento 2019/880 y la puesta en marcha del sistema electrónico para su gestión el 28 de junio de 2025",
+   "publication_year": 2025,
+   "type": "article",
+   "cited_by_count": 0,
+   "topics": [
+    {
+     "display_name": "Law, logistics, and international trade"
+    },
+    {
+     "display_name": "Taxation and Legal Issues"
+    },
+    {
+     "display_name": "Border Security and International Relations"
+    }
+   ],
+   "primary_location": {
+    "id": "doi:10.20318/cdt.2025.9904",
+    "doi": "https://doi.org/10.20318/cdt.2025.9904",
+    "is_oa": true,
+    "landing_page_url": "https://doi.org/10.20318/cdt.2025.9904",
+    "pdf_url": "https://e-revistas.uc3m.es/index.php/CDT/article/download/9904/7423",
+    "source": {
+     "id": "https://openalex.org/S4306507249",
+     "display_name": "CUADERNOS DE DERECHO TRANSNACIONAL",
+     "issn_l": "1989-4570",
+     "issn": [
+      "1989-4570"
+     ],
+     "is_oa": true,
+     "is_in_doaj": false,
+     "is_core": false,
+     "listed_in": [
+      "anvur-class-a",
+      "anvur-scientific",
+      "erih-plus",
+      "fecyt-seal",
+      "latindex",
+      "poland-20",
+      "russia-white-list-4",
+      "vabb-shw"
+     ],
+     "host_organization": "https://openalex.org/P4310320821",
+     "host_organization_name": "Carlos III University of Madrid",
+     "host_organization_lineage": [
+      "https://openalex.org/P4310320821"
+     ],
+     "host_organization_lineage_names": [
+      "Carlos III University of Madrid"
+     ],
+     "type": "journal"
+    },
+    "license": null,
+    "license_id": null,
+    "version": "publishedVersion",
+    "is_accepted": true,
+    "is_published": true,
+    "raw_source_name": "CUADERNOS DE DERECHO TRANSNACIONAL",
+    "raw_type": "journal-article"
+   },
+   "authorships": [
+    {
+     "author": {
+      "id": "https://openalex.org/A5009564208",
+      "display_name": "Yolanda Bergel Sáinz de Baranda",
+      "orcid": "https://orcid.org/0000-0002-9900-7020",
+      "observed_orcids": [
+       "https://orcid.org/0000-0002-9900-7020"
+      ]
+     },
+     "author_position": "first"
+    }
+   ]
+  }
+ ],
+ "group_by": []
+}

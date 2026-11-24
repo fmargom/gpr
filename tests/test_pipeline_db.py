@@ -61,6 +61,11 @@ def test_build_dataset_cleans_and_counts(dataset):
     with (out / "researchers.csv").open(encoding="utf-8") as fh:
         names = {r["full_name"] for r in csv.DictReader(fh)}
     assert "Girbes Juan, Vicent" in names  # mayúsculas normalizadas
+    # SCRUM-128: las capacidades de UV (Objectius CT) heredan la URL de la ficha del grupo
+    with (out / "capabilities.csv").open(encoding="utf-8") as fh:
+        caps = list(csv.DictReader(fh))
+    assert manifest["counts"]["capabilities"] == len(caps) == 4
+    assert {c["university_code"] for c in caps} == {"UV"} and all("GrupsInves" in c["source_url"] for c in caps)
 
 
 @pytest.mark.db
@@ -72,6 +77,7 @@ def test_load_is_idempotent(seeded_db, dataset):
     assert first == second  # 2ª ejecución: mismos totales, sin duplicados
     assert first["groups"]["en_dataset"] == 3
     assert first["lines"]["en_dataset"] == manifest["counts"]["lines"]
+    assert first["capabilities"]["en_dataset"] == 4
     with psycopg.connect(seeded_db) as conn:
         ror, city = conn.execute("SELECT ror_id, city FROM university WHERE code = 'UC3M'").fetchone()
         director = conn.execute(
@@ -100,3 +106,106 @@ def test_anon_role_is_read_only_and_hides_embeddings(seeded_db):
         ):
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 conn.execute(stmt)
+
+
+@pytest.mark.db
+def test_schema_v3_is_idempotent_and_public_read_only(seeded_db):
+    """SCRUM-98: tablas nuevas; el esquema y la RLS se pueden reaplicar; anon lee pero no ve embeddings."""
+    from tests.conftest import ROOT
+
+    with psycopg.connect(seeded_db, autocommit=True) as conn:
+        for f in ("create_schema.sql", "rls.sql", "stats.sql"):  # 2ª aplicación sin errores
+            conn.execute((ROOT / "db" / f).read_text(encoding="utf-8"))
+        g = conn.execute("SELECT id FROM research_group LIMIT 1").fetchone()[0]
+        p = conn.execute(
+            """INSERT INTO project (source, external_id, title, source_url) VALUES ('test', 'P1', 'Proyecto', 'x')
+               ON CONFLICT (source, external_id) DO UPDATE SET title = EXCLUDED.title RETURNING id"""
+        ).fetchone()[0]
+        conn.execute("INSERT INTO group_project VALUES (%s, %s, 'coordinator', 'x') ON CONFLICT DO NOTHING", (g, p))
+        o = conn.execute(
+            """INSERT INTO opportunity (type, title, status, url, source, source_url)
+               VALUES ('phd', 'Contrato FPI', 'open', 'https://example.org/o', 'test', 'x')
+               ON CONFLICT (source, url) DO UPDATE SET title = EXCLUDED.title RETURNING id"""
+        ).fetchone()[0]
+        conn.execute("INSERT INTO opportunity_group VALUES (%s, %s, 0.8) ON CONFLICT DO NOTHING", (o, g))
+        conn.execute(
+            """INSERT INTO source_record (entity_type, entity_id, source_name, source_url, raw_hash)
+               VALUES ('project', %s, 'test', 'x', 'h') ON CONFLICT DO NOTHING""",
+            (p,),
+        )
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(
+                "INSERT INTO opportunity (status, title, url, source, source_url) VALUES ('x','t','u','s','x')"
+            )
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute("INSERT INTO publication (title, source_url) VALUES ('sin id', 'x')")
+
+        conn.execute("SET ROLE anon")
+        assert conn.execute("SELECT count(*) FROM group_project").fetchone()[0] >= 1
+        assert conn.execute("SELECT title, status FROM opportunity WHERE id = %s", (o,)).fetchone() == (
+            "Contrato FPI",
+            "open",
+        )
+        conn.execute("SELECT image_url, image_credit, logo_url, latitude FROM university LIMIT 1")
+        conn.execute("SELECT count(*) FROM source_record")
+        for stmt in (
+            "SELECT embedding FROM opportunity LIMIT 1",
+            "SELECT embedding FROM project LIMIT 1",
+            "INSERT INTO source_record (entity_type, entity_id, source_name, source_url) VALUES ('a', 1, 'b', 'c')",
+        ):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(stmt)
+        conn.execute("RESET ROLE")
+        conn.execute("DELETE FROM project WHERE source = 'test'")
+        conn.execute("DELETE FROM opportunity WHERE source = 'test'")
+        conn.execute("DELETE FROM source_record WHERE source_name = 'test'")
+
+
+@pytest.mark.db
+def test_load_marks_missing_groups_inactive(seeded_db, dataset):
+    """SCRUM-126: un grupo que desaparece de la fuente queda active=false (solo en universidades del dataset)."""
+    out, _ = dataset
+    with psycopg.connect(seeded_db) as conn:
+        conn.execute(
+            """INSERT INTO university (code, name, city, source_url)
+               VALUES ('ZZTEST', 'Universidad ausente', 'Nowhere', 'https://example.org')
+               ON CONFLICT (code) DO NOTHING"""
+        )
+        for code, ext in (("UV", "GONE-126"), ("ZZTEST", "KEEP-126")):
+            conn.execute(
+                """INSERT INTO research_group (university_id, external_id, name, official_url, source_url)
+                   SELECT id, %s, 'x', 'https://example.org', 'https://example.org' FROM university WHERE code = %s
+                   ON CONFLICT (university_id, external_id) DO UPDATE SET active = true""",
+                (ext, code),
+            )
+        conn.commit()
+        report = load(conn, out)
+        rows = dict(conn.execute("SELECT external_id, active FROM research_group WHERE external_id LIKE '%-126'"))
+        loaded = conn.execute(
+            "SELECT bool_and(active), bool_and(last_seen_at IS NOT NULL) FROM research_group "
+            "WHERE external_id = 'uc3m-1418666185270'"
+        ).fetchone()
+        conn.execute("DELETE FROM university WHERE code = 'ZZTEST'")
+        conn.execute("DELETE FROM research_group WHERE external_id = 'GONE-126'")
+        conn.commit()
+    assert rows == {"GONE-126": False, "KEEP-126": True}
+    assert loaded == (True, True)
+    assert report["groups"]["inactivos_en_bd"] >= 1
+
+
+@pytest.mark.db
+def test_load_replaces_capabilities_no_longer_published(seeded_db, dataset):
+    """SCRUM-128: una capacidad que la fuente deja de publicar desaparece del grupo al recargar."""
+    out, _ = dataset
+    with psycopg.connect(seeded_db) as conn:
+        load(conn, out)
+        rows = (out / "capabilities.csv").read_text(encoding="utf-8").splitlines()
+        (out / "capabilities.csv").write_text("\n".join(rows[:-1]) + "\n", encoding="utf-8")
+        load(conn, out)
+        n = conn.execute(
+            "SELECT count(*) FROM capability c JOIN research_group g ON g.id = c.group_id "
+            "WHERE g.external_id = '1286263401233'"
+        ).fetchone()[0]
+        seed = conn.execute("SELECT count(*) FROM capability c JOIN research_group g ON g.id = c.group_id "
+                            "WHERE g.external_id LIKE 'SEED-%'").fetchone()[0]  # fmt: skip
+    assert n == 3 and seed == 4  # los grupos que no vienen en el dataset no se tocan

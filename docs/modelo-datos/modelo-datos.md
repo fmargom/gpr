@@ -90,6 +90,7 @@ erDiagram
 | University → ResearchGroup | 1 : N | `research_group.university_id` NOT NULL | CASCADE |
 | University → Researcher | 1 : N | `researcher.university_id` NOT NULL | CASCADE |
 | ResearchGroup → ResearchLine | 1 : N (un grupo puede tener 0 líneas) | `research_line.group_id` NOT NULL | CASCADE |
+| ResearchGroup → Capability | 1 : N (0 si la fuente no las publica) | `capability.group_id` NOT NULL | CASCADE |
 | ResearchGroup ↔ Researcher | **N : M** con rol | tabla `group_researcher` | CASCADE en ambos lados |
 
 **Claves naturales (para cargas idempotentes con UPSERT):**
@@ -99,6 +100,7 @@ erDiagram
 | university | `code` |
 | research_group | `(university_id, external_id)` |
 | research_line | `(group_id, name)`. La mayoría de fuentes no dan id de línea |
+| capability | `(group_id, name)` (SCRUM-128) |
 | researcher | `(university_id, external_id)` si la fuente da id; si no, `(university_id, normalized_name)` (índices únicos parciales) |
 | group_researcher | `(group_id, researcher_id)` |
 
@@ -183,3 +185,86 @@ de `research_line` y `research_group.duplicate_of` son legibles por la Data API;
 
 Funciones nuevas en `db/search.sql`: `search_semantic_groups`, `gpr_semantic_scores` y `gpr_semantic_lines`
 (SCRUM-45). `search_lexical` y `search_concepts` no cambian.
+
+## Sprint 3: vigencia, proyectos, publicaciones y oportunidades (SCRUM-126, SCRUM-98)
+
+Todo aditivo en `db/create_schema.sql` (`CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`). RLS de solo
+lectura pública en todas las tablas nuevas (`db/rls.sql`); `embedding` de `project` y `opportunity` queda oculto.
+
+```mermaid
+erDiagram
+    RESEARCH_GROUP ||--o{ GROUP_PROJECT : ""
+    PROJECT ||--o{ GROUP_PROJECT : ""
+    RESEARCH_GROUP ||--o{ GROUP_PUBLICATION : ""
+    PUBLICATION ||--o{ GROUP_PUBLICATION : ""
+    RESEARCHER ||--o{ RESEARCHER_PUBLICATION : ""
+    PUBLICATION ||--o{ RESEARCHER_PUBLICATION : ""
+    OPPORTUNITY ||--o{ OPPORTUNITY_GROUP : ""
+    RESEARCH_GROUP ||--o{ OPPORTUNITY_GROUP : ""
+```
+
+| Tabla / columna | Clave natural | Notas |
+|---|---|---|
+| `university.image_url`, `image_credit`, `logo_url` | — | Solo imágenes con licencia libre; `image_credit` obligatorio si hay imagen. `latitude`/`longitude` ya existían (SCRUM-89) |
+| `research_group.active`, `last_seen_at` | — | `pipeline.load` marca `active = false` los grupos que ya no vienen en la fuente de su universidad (SCRUM-126) |
+| `project` | (`source`, `external_id`) | CORDIS, AEI… `programme`, fechas, `budget_eur`, `embedding vector(384)` |
+| `group_project` | (`group_id`, `project_id`) | `role`: `coordinator` \| `participant` \| `unknown` |
+| `publication` | `openalex_id` o `doi` (únicos; al menos uno) | OpenAlex: `year`, `venue`, `pub_type`, `cited_by_count` |
+| `group_publication` | (`group_id`, `publication_id`) | |
+| `researcher_publication` | (`researcher_id`, `publication_id`) | `author_position` (1 = primer autor) |
+| `opportunity` | (`source`, `url`) | `type`: `phd` \| `postdoc` \| `contract` \| `grant` \| `internship` \| `scholarship` \| `other`; `status`: `open` \| `upcoming` \| `closed`; `deadline`, `level`, `eligibility`, `embedding vector(384)` |
+| `opportunity_group` | (`opportunity_id`, `group_id`) | `score` de afinidad (0..1) |
+| `source_record` | (`entity_type`, `entity_id`, `source_name`, `source_url`) | Trazabilidad multi-fuente: `retrieved_at` y `raw_hash` (sha256 del registro crudo) |
+
+## Capacidades de los grupos (SCRUM-128)
+
+"Qué sabe hacer la universidad": capacidades de I+D, servicios científico-técnicos, oferta tecnológica (patentes,
+software) e infraestructuras de cada grupo. Es la entidad `Capability` del diseño original y alimenta la variable
+`capability_match` del ranking (`docs/desarrollo/ranking.md`).
+
+```mermaid
+erDiagram
+    RESEARCH_GROUP ||--o{ CAPABILITY : "ofrece"
+    CAPABILITY {
+        bigint id PK
+        bigint group_id FK
+        text name "UNIQUE(group_id, name)"
+        text description "nullable"
+        text kind "capability|service|technology|infrastructure|other"
+        text source_url "NOT NULL: ficha de la capacidad o, si no tiene, la del grupo"
+        timestamptz retrieved_at
+        vector embedding "384, oculta en la Data API"
+    }
+```
+
+| Columna | Notas |
+|---|---|
+| `kind` | `capability` (capacidad de I+D), `service` (servicio científico-técnico), `technology` (patente, software, oferta tecnológica), `infrastructure` (equipamiento), `other` |
+| `embedding`, `embedding_model`, `embedding_text_md5` | Como en `research_line`: `pipeline.embed` solo recalcula las nuevas o modificadas |
+| `search_tsv` | Generada: nombre (peso A) + descripción (B), sin acentos |
+
+- Índices: `capability_group_idx` (FK), `capability_tsv_idx` (GIN) y `capability_embedding_idx` (HNSW coseno).
+- Trigger `updated_at` y RLS de lectura pública sin `embedding` ni `search_tsv` (`db/rls.sql`).
+- Carga (`pipeline.load`): upsert por (grupo, nombre); en los grupos presentes en el dataset se borran las
+  capacidades que la fuente ya no publica (son atributos del grupo). Un dataset sin `capabilities.csv` (anterior a
+  SCRUM-128) no las toca.
+
+| Fuente | Qué se carga como capacidad |
+|---|---|
+| UPV (eXplora) | "Servicios de I+D" (`service`, con la descripción de su ficha), "Patentes" y "Software" (`technology`) de la ficha de estructura |
+| UV (OCT) | "Objectius CT" (objetivos de transferencia) de la ficha de grupo (`capability`, sin descripción) |
+| UC3M, UGR, UPM, UA, Dialnet CRIS | Sin capacidades por ahora (ver `docs/fuentes/*.md`) |
+
+## Huecos del diseño original (SCRUM-129)
+
+Todo aditivo e idempotente en `db/create_schema.sql` (+ `db/rls.sql`).
+
+| Cambio | Detalle |
+|---|---|
+| `opportunity.type` | El CHECK admite además `tfg`, `tfm` y `hosting_offer` (informe §18). Se recrea con `DROP CONSTRAINT IF EXISTS` + `ADD`. `pipeline/opportunities/model.py` clasifica por texto (AEI/BDNS): «TFG / trabajo fin de grado» → `tfg`, «TFM / trabajo fin de máster» → `tfm`, «grupo/centro/entidad de acogida», «hosting offer», «expression of interest» → `hosting_offer`. |
+| `organizational_unit` | (§11) `id`, `university_id` FK, `name`, `type` ∈ faculty/school/department/institute/centre/other, `parent_unit_id` FK a sí misma (NULL), `source_url`, `retrieved_at`, `UNIQUE(university_id, name)`. Lectura pública por RLS. |
+| `research_group.unit_id` | FK NULL a `organizational_unit`. `pipeline.load` crea las unidades a partir de `parent_unit` (nombre con espacios normalizados; tipo deducido del nombre: facultad/escuela/departamento/instituto/centro) y de las estructuras `group_type` institute/department/centre, y enlaza cada grupo con la unidad de su `parent_unit`. Sin tocar conectores. `parent_unit_id` queda NULL hasta que una fuente dé la jerarquía. |
+| `research_line.keywords` | `text[]`, máx. 8 términos por TF-IDF dentro de cada universidad (nombre ×2 + descripción, sin stopwords es/ca/en). `pipeline/keywords.py`, invocado por `pipeline.load`; también `uv run python -m pipeline.keywords` para recalcular todo. |
+| `research_line.keywords_tsv` | (SCRUM-136) `tsvector` = `setweight(to_tsvector('simple', f_unaccent(keywords unidas)), 'B')` (función `gpr_keywords_tsv`), mantenida por el trigger `research_line_keywords_tsv` (BEFORE INSERT OR UPDATE OF keywords) e índice GIN `research_line_keywords_tsv_idx`. **No** se recreó la columna generada `search_tsv` (reescribiría la tabla con bloqueo exclusivo). Las funciones de `db/search.sql` filtran con `search_tsv @@ q OR keywords_tsv @@ q` (usa ambos índices) y puntúan con `ts_rank(search_tsv \|\| keywords_tsv, q)`. Oculta a anon (permisos de columna). Peso elegido con el benchmark sobre el dataset 2026-11-07 (8 consultas): con **B** la léxica queda igual (P@5 0,375, MRR 0,766) y conceptos casi igual (nDCG@5 0,663 → 0,660); con **A** la léxica mejora MRR 0,766 → 0,813 y nDCG@5 0,387 → 0,450 pero baja P@5 0,375 → 0,325 (y conceptos P@5 0,575 → 0,55). Como las keywords salen del propio nombre y descripción, su aporte real es de recall (variantes y términos que solo estén en las keywords). |
+| `project.funder` | Financiador. CORDIS → `European Commission (<programa>)` en `pipeline.cordis_load` (y relleno de filas existentes en el propio SQL); `source = 'aei'` → «Agencia Estatal de Investigación». |
+| `recommendation_feedback` | (REC-10) `id`, `created_at`, `query`, `group_id` FK, `rating` ∈ {-1, 1}, `comment` NULL, `weights_version`, `session_hash`. **Sin datos personales** (ni IP ni usuario; `session_hash` es aleatorio por pestaña). RLS activado **sin políticas**: la Data API no puede leerla ni escribirla; solo el backend (`POST /feedback`). |

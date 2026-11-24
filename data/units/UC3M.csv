@@ -1,0 +1,34 @@
+name,type,parent_name,source_url,retrieved_at,method
+Facultad de Ciencias Sociales y Jurídicas,faculty,,https://www.uc3m.es/facultadcsj/inicio,2026-11-23T13:51:24+00:00,scraped
+Facultad de Ciencias de la Salud,faculty,,https://www.uc3m.es/conocenos/facultad-ciencias-salud,2026-11-23T13:51:24+00:00,scraped
+"Facultad de Humanidades, Comunicación y Documentación",faculty,,https://www.uc3m.es/facultad-humanidades-comunicacion-documentacion/inicio,2026-11-23T13:51:24+00:00,scraped
+Escuela Politécnica Superior,school,,https://www.uc3m.es/eps/inicio,2026-11-23T13:51:24+00:00,scraped
+Biblioteconomía y Documentación,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569480/1371206569261/Biblioteconomia_y_Documentacion,2026-11-23T13:51:24+00:00,scraped
+Bioingeniería,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569542/1371206569261/Bioingenieria,2026-11-23T13:51:24+00:00,scraped
+Ciencia e Ingeniería de Materiales e Ingeniería Química,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569575/1371206569261/Ciencia_e_Ingenieria_de_Materiales_e_Ingenieria_Quimica,2026-11-23T13:51:24+00:00,scraped
+Ciencias Sociales,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569607/1371206569261/Ciencias_Sociales,2026-11-23T13:51:24+00:00,scraped
+Ciencias de la Educación,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371486149465/1371206569261/Ciencias_de_la_Educacion,2026-11-23T13:51:24+00:00,scraped
+Comunicación,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570496/1371206569261/Comunicacion,2026-11-23T13:51:24+00:00,scraped
+"Derecho Internacional Público, Eclesiástico y Filosofía del Derecho",department,,"https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569708/1371206569261/Derecho_Internacional_Publico,_Eclesiastico_y_Filosofia_del_Derecho",2026-11-23T13:51:24+00:00,scraped
+"Derecho Penal, Procesal e Historia del Derecho",department,,"https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569765/1371206569261/Derecho_Penal,_Procesal_e_Historia_del_Derecho",2026-11-23T13:51:24+00:00,scraped
+Derecho Privado,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569798/1371206569261/Derecho_Privado,2026-11-23T13:51:24+00:00,scraped
+Derecho Público del Estado,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569831/1371206569261/Derecho_Publico_del_Estado,2026-11-23T13:51:24+00:00,scraped
+Derecho Social e Internacional Privado,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569866/1371206569261/Derecho_Social_e_Internacional_Privado,2026-11-23T13:51:24+00:00,scraped
+Economía,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569899/1371206569261/Economia,2026-11-23T13:51:24+00:00,scraped
+Economía de la Empresa,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569935/1371206569261/Economia_de_la_Empresa,2026-11-23T13:51:24+00:00,scraped
+Estadística,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206569975/1371206569261/Estadistica,2026-11-23T13:51:24+00:00,scraped
+Física,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570017/1371206569261/Fisica,2026-11-23T13:51:24+00:00,scraped
+"Humanidades: Filosofía, Lenguaje y Literatura",department,,"https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570074/1371206569261/Humanidades:_Filosofia,_Lenguaje_y_Literatura",2026-11-23T13:51:24+00:00,scraped
+"Humanidades: Historia, Geografía y Arte",department,,"https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570127/1371206569261/Humanidades:_Historia,_Geografia_y_Arte",2026-11-23T13:51:24+00:00,scraped
+Informática,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570184/1371206569261/Informatica,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Aeroespacial,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371345310415/1371206569261/Ingenieria_Aeroespacial,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Eléctrica,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570271/1371206569261/Ingenieria_Electrica,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Mecánica,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570302/1371206569261/Ingenieria_Mecanica,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Telemática,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570334/1371206569261/Ingenieria_Telematica,2026-11-23T13:51:24+00:00,scraped
+Ingeniería Térmica y de Fluidos,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570388/1371206569261/Ingenieria_Termica_y_de_Fluidos,2026-11-23T13:51:24+00:00,scraped
+Ingeniería de Sistemas y Automática,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570241/1371206569261/Ingenieria_de_Sistemas_y_Automatica,2026-11-23T13:51:24+00:00,scraped
+Matemáticas,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570421/1371206569261/Matematicas,2026-11-23T13:51:24+00:00,scraped
+Mecánica de Medios Continuos y Teoría de Estructuras,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570461/1371206569261/Mecanica_de_Medios_Continuos_y_Teoria_de_Estructuras,2026-11-23T13:51:24+00:00,scraped
+Neurociencia y Ciencias Biomédicas,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371397140787/1371206569261/Neurociencia_y_Ciencias_Biomedicas,2026-11-23T13:51:24+00:00,scraped
+Tecnología Electrónica,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570618/1371206569261/Tecnologia_Electronica,2026-11-23T13:51:24+00:00,scraped
+Teoría de la Señal y Comunicaciones,department,,https://www.uc3m.es/ss/Satellite/UC3MInstitucional/es/Detalle/Organismo_C/1371206570678/1371206569261/Teoria_de_la_Senal_y_Comunicaciones,2026-11-23T13:51:24+00:00,scraped

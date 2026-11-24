@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..models import GroupRecord, LineRecord, ResearcherRecord
+from ..models import CapabilityRecord, GroupRecord, LineRecord, ResearcherRecord
 
 
 def to_record(group_id: str, parsed: dict, *, url: str, retrieved_at: datetime) -> GroupRecord:
@@ -21,4 +21,5 @@ def to_record(group_id: str, parsed: dict, *, url: str, retrieved_at: datetime) 
         retrieved_at=retrieved_at,
         lines=[LineRecord(**line) for line in parsed["lines"] if line["name"]],
         researchers=[ResearcherRecord(**p) for p in parsed["people"]],
+        capabilities=[CapabilityRecord(**c) for c in parsed.get("capabilities", []) if (c.get("name") or "").strip()],
     )

@@ -3,11 +3,7 @@ import { Report } from "@/components/report/Report";
 
 export const metadata: Metadata = { title: "Informe" };
 
-// SCRUM-86: informe narrativo con gráficas. Se llega desde el botón «Ver sugerencia completa» del asistente.
+// SCRUM-86 / SCRUM-118: informe narrativo («cuaderno de expedición»). Se llega desde «Ver sugerencia completa».
 export default function ReportPage() {
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <Report />
-    </div>
-  );
+  return <Report />;
 }

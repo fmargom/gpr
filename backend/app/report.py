@@ -36,7 +36,7 @@ from .chat import (
     describe,
 )
 from .db import DatabaseUnavailable
-from .llm import GeminiClient, LLMError
+from .llm import LLMError, LLMProvider
 from .ranking import WEIGHTS, WEIGHTS_VERSION, Components, Profile, rank
 from .recommend import Recommendation, to_recommendations
 from .sdg import SDG_NAMES
@@ -69,6 +69,10 @@ COMPONENT_LABEL = {
     "lexical": "Coincidencia en líneas",
     "skills": "Skills del perfil",
     "location": "Ubicación",
+    "completeness": "Completitud de la ficha",
+    "activity": "Actividad (publicaciones y proyectos)",
+    "opportunity_available": "Oportunidades abiertas vinculadas",
+    "capability_match": "Capacidades y servicios del grupo",
 }
 CRITERIA = {
     "topic": ("Afinidad temática", "Similitud semántica y coincidencia de términos con las líneas del grupo"),
@@ -484,7 +488,7 @@ def template_sections(profile: Profile, alts: list[Alternative]) -> dict[str, st
     }  # fmt: skip
 
 
-def write_narrative(llm: GeminiClient | None, profile: Profile, alts: list[Alternative], language: str) -> dict:
+def write_narrative(llm: LLMProvider | None, profile: Profile, alts: list[Alternative], language: str) -> dict:
     """Devuelve {title, summary, sections: {id: (texto, 'llm'|'template')}, tradeoffs: {n: texto}}."""
     fallback = template_sections(profile, alts)
     topic = profile.interest_area or "tu consulta"
@@ -531,7 +535,7 @@ def write_narrative(llm: GeminiClient | None, profile: Profile, alts: list[Alter
 
 # --- Construcción del informe ----------------------------------------------------------------------
 def build_charts(alts: list[Alternative], universities: list[dict], profile: Profile) -> Charts:
-    used = [k for k in WEIGHTS if any(getattr(a.components, k) is not None for a in alts)]
+    used = [k for k in WEIGHTS if WEIGHTS[k] > 0 and any(getattr(a.components, k) is not None for a in alts)]
     total_w = sum(WEIGHTS[k] for k in used) or 1.0
     criteria = [k for k in CRITERIA if any(a.criteria.get(k) is not None for a in alts)]
     by_sdg: dict[int, list[SdgGroup]] = {}
@@ -586,7 +590,7 @@ def build_charts(alts: list[Alternative], universities: list[dict], profile: Pro
     )  # fmt: skip
 
 
-def build_report(pool, embedder, llm: GeminiClient | None, req: ReportRequest) -> Report:
+def build_report(pool, embedder, llm: LLMProvider | None, req: ReportRequest) -> Report:
     result = rank(
         pool, embedder, query=req.query, concepts=req.concepts or None, profile=req.profile,
         universities=req.universities, limit=N_ALTERNATIVES,

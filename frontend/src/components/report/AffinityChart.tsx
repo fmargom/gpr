@@ -1,152 +1,283 @@
 "use client";
 
-import { useState } from "react";
-import { COMPONENT_COLOR } from "@/lib/labels";
+import { motion, useReducedMotion } from "framer-motion";
+import { useId, useState } from "react";
+import type { ComponentKey } from "@/lib/chat";
 import type { AffinityChartData } from "@/lib/report";
-import { RADAR_MIN_AXES, RankingRadar } from "./RankingRadar";
-
-type View = "bars" | "radar" | "table";
 
 const pct = (v: number) => `${Math.round(100 * v)} %`;
 
 /**
- * Afinidad por grupo (SCRUM-87): una barra horizontal por alternativa, apilada por la aportación de cada
- * variable del ranking. La longitud total es el score (0–100 %). Al pasar por un tramo se ve el valor de la
- * variable y cuánto aporta. La vista «Araña» (SCRUM-90) compara las alternativas variable a variable y «Datos»
- * muestra la misma información en una tabla.
+ * Relleno de cada variable del ranking con la paleta de lámina: un solo acento (azul de Prusia), tinta y ocre,
+ * distinguidos además por trama (lleno, rayado, punteado) para que se lean en blanco y negro y sin color.
+ */
+const FILL: Record<ComponentKey, { kind: "solid" | "hatch" | "dots"; color: string }> = {
+  semantic: { kind: "solid", color: "var(--prussian)" },
+  lexical: { kind: "hatch", color: "var(--prussian)" },
+  skills: { kind: "solid", color: "var(--ochre)" },
+  location: { kind: "hatch", color: "var(--ink)" },
+  activity: { kind: "dots", color: "var(--ink)" },
+  capability_match: { kind: "dots", color: "var(--ochre)" },
+};
+
+/** Definiciones SVG de las tramas; `uid` evita colisiones de id entre láminas. */
+function Patterns({ uid }: { uid: string }) {
+  return (
+    <defs>
+      {(Object.keys(FILL) as ComponentKey[]).map((k) => {
+        const f = FILL[k];
+        if (f.kind === "solid") return null;
+        return (
+          <pattern key={k} id={`${uid}-${k}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform={f.kind === "hatch" ? "rotate(45)" : undefined}>
+            {f.kind === "hatch" ? (
+              <line x1="0" y1="0" x2="0" y2="5" stroke={f.color} strokeWidth="1.6" />
+            ) : (
+              <circle cx="2.5" cy="2.5" r="0.95" fill={f.color} />
+            )}
+          </pattern>
+        );
+      })}
+    </defs>
+  );
+}
+
+const fillFor = (uid: string, k: ComponentKey) => (FILL[k].kind === "solid" ? FILL[k].color : `url(#${uid}-${k})`);
+
+/** Muestra de leyenda: un cuadrado con la misma trama que la barra. */
+export function Swatch({ k, uid }: { k: ComponentKey; uid: string }) {
+  return (
+    <svg aria-hidden width="14" height="10" className="shrink-0">
+      <Patterns uid={uid} />
+      <rect x="0.5" y="0.5" width="13" height="9" fill={fillFor(uid, k)} stroke="var(--ink)" strokeWidth="0.75" />
+    </svg>
+  );
+}
+
+const ROW = 46;
+const LEFT = 0;
+const WIDTH = 640;
+const BAR_H = 14;
+
+/**
+ * Lámina «Fig. 1» (SCRUM-87, restilizada en SCRUM-118): una barra por alternativa apilada por la aportación de
+ * cada variable del ranking; la longitud total es la afinidad (0–100 %). Retícula fina cada 25 %, cifras en mono y
+ * dibujado de izquierda a derecha al entrar (sin animación con prefers-reduced-motion). La vista «Datos» da la
+ * misma información en tabla.
  */
 export function AffinityChart({ data }: { data: AffinityChartData }) {
-  const [hover, setHover] = useState<{ n: number; key: string } | null>(null);
-  const [view, setView] = useState<View>("bars");
+  const uid = useId().replace(/:/g, "");
+  const reduce = useReducedMotion();
+  const [view, setView] = useState<"plate" | "table">("plate");
+  const [hover, setHover] = useState<{ n: number; key: ComponentKey } | null>(null);
   if (data.groups.length === 0) return null;
-  const views: { id: View; label: string }[] = [
-    { id: "bars", label: "Barras" },
-    // Con menos de tres variables aplicables (perfil sin skills ni ubicación) no hay radar que dibujar.
-    ...(data.components.length >= RADAR_MIN_AXES ? [{ id: "radar" as const, label: "Araña" }] : []),
-    { id: "table", label: "Datos" },
-  ];
+  const height = data.groups.length * ROW + 28;
+  const active = hover ? data.groups.find((g) => g.n === hover.n) : undefined;
+  const activeComp = hover ? data.components.find((c) => c.key === hover.key) : undefined;
+
   return (
-    <figure className="rounded-xl border border-line bg-white p-4">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-medium text-ink">Afinidad de cada alternativa y de dónde sale</span>
-        <span className="flex gap-1 print:hidden" role="group" aria-label="Vista de la gráfica">
-          {views.map((v) => (
+    <figure className="report-figure border-t border-ink pt-3">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-3">
+        <span>
+          <span className="folio text-ink-subtle">Fig. 1 · Afinidad</span>
+          <span className="mt-1 block font-display text-xl italic [font-variation-settings:'opsz'_36]">
+            De dónde sale la afinidad de cada espécimen
+          </span>
+        </span>
+        <span role="group" aria-label="Vista de la figura" className="flex gap-4 print:hidden">
+          {(["plate", "table"] as const).map((v) => (
             <button
-              key={v.id}
+              key={v}
               type="button"
-              aria-pressed={view === v.id}
-              onClick={() => setView(v.id)}
-              className={`rounded-full border px-3 py-0.5 text-sm ${
-                view === v.id ? "border-ink bg-ink text-white" : "border-line text-muted hover:border-ink"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={`folio border-b pb-0.5 transition-colors duration-200 ${
+                view === v ? "border-prussian text-ink" : "border-transparent text-ink-subtle hover:text-ink"
               }`}
             >
-              {v.label}
+              {v === "plate" ? "Lámina" : "Datos"}
             </button>
           ))}
         </span>
       </figcaption>
-      {view !== "radar" && (
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-label="Leyenda">
-          {data.components.map((c) => (
-            <li key={c.key} className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2.5 rounded-sm" style={{ background: COMPONENT_COLOR[c.key] }} />
-              {c.label} <span className="text-subtle">(peso {pct(c.weight)})</span>
-            </li>
-          ))}
-        </ul>
-      )}
 
-      {view === "radar" ? (
-        <RankingRadar data={data} />
-      ) : view === "table" ? (
-        <div className="mt-3 overflow-x-auto">
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-muted" aria-label="Leyenda">
+        {data.components.map((c) => (
+          <li key={c.key} className="flex items-center gap-2">
+            <Swatch k={c.key} uid={`${uid}l`} />
+            {c.label} <span className="tabular font-mono text-xs text-ink-subtle">×{c.weight.toFixed(2)}</span>
+          </li>
+        ))}
+      </ul>
+
+      {view === "table" ? (
+        <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[32rem] text-left text-sm">
-            <thead className="text-xs text-subtle">
-              <tr>
-                <th className="py-1 pr-2 font-medium">Alternativa</th>
+            <caption className="sr-only">Valor de cada variable del ranking y afinidad total por alternativa</caption>
+            <thead>
+              <tr className="border-b border-ink">
+                <th scope="col" className="folio py-2 pr-2 font-normal text-ink-subtle">Espécimen</th>
                 {data.components.map((c) => (
-                  <th key={c.key} className="px-2 py-1 text-right font-medium">
+                  <th key={c.key} scope="col" className="folio px-2 py-2 text-right font-normal text-ink-subtle">
                     {c.label}
                   </th>
                 ))}
-                <th className="py-1 pl-2 text-right font-medium">Afinidad</th>
+                <th scope="col" className="folio py-2 pl-2 text-right font-normal text-ink-subtle">Afinidad</th>
               </tr>
             </thead>
             <tbody>
               {data.groups.map((g) => (
-                <tr key={g.group_id} className="border-t border-line">
-                  <td className="py-1.5 pr-2 text-ink">
-                    {g.n}. {g.label} <span className="text-subtle">({g.university_code})</span>
-                  </td>
+                <tr key={g.group_id} className="border-b border-rule">
+                  <th scope="row" className="py-2 pr-2 font-normal text-ink">
+                    <span className="tabular mr-2 font-mono text-ink-subtle">{String(g.n).padStart(2, "0")}</span>
+                    {g.label}
+                  </th>
                   {data.components.map((c) => (
-                    <td key={c.key} className="px-2 py-1.5 text-right tabular-nums text-muted">
+                    <td key={c.key} className="tabular px-2 py-2 text-right font-mono text-ink-muted">
                       {g.components[c.key] == null ? "—" : pct(g.components[c.key]!)}
                     </td>
                   ))}
-                  <td className="py-1.5 pl-2 text-right font-medium tabular-nums text-ink">{pct(g.score)}</td>
+                  <td className="tabular py-2 pl-2 text-right font-mono text-ink">{pct(g.score)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : (
-        <ol className="mt-4 space-y-3">
-          {data.groups.map((g) => {
-            const active = hover?.n === g.n ? data.components.find((c) => c.key === hover.key) : undefined;
-            return (
-              <li key={g.group_id}>
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="min-w-0 truncate text-ink" title={g.label}>
-                    <span className="mr-1.5 inline-grid size-5 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
-                      {g.n}
-                    </span>
-                    {g.label} <span className="text-subtle">· {g.university_code}</span>
-                  </span>
-                  <span className="shrink-0 font-semibold tabular-nums text-ink">{pct(g.score)}</span>
-                </div>
-                <div
-                  className="mt-1 flex h-4 gap-0.5 rounded bg-surface"
-                  role="img"
-                  aria-label={`${g.label}: afinidad ${pct(g.score)}. ${data.components
-                    .map((c) => `${c.label} aporta ${Math.round(100 * (g.contributions[c.key] ?? 0))} puntos`)
-                    .join(", ")}`}
-                >
-                  {data.components.map((c, i) => {
+        <div className="mt-5">
+          <svg viewBox={`0 0 ${WIDTH} ${height}`} className="block h-auto w-full overflow-visible" role="group" aria-label="Barras de afinidad por alternativa">
+            <Patterns uid={uid} />
+            {/* Retícula fina: 0, 25, 50, 75 y 100 % */}
+            {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+              <g key={t}>
+                <line x1={LEFT + t * WIDTH} x2={LEFT + t * WIDTH} y1={0} y2={height - 20} stroke={t === 0 ? "var(--ink)" : "var(--rule)"} strokeWidth={t === 0 ? 1 : 0.75} strokeDasharray={t === 0 ? undefined : "2 3"} />
+                <text x={LEFT + t * WIDTH} y={height - 4} textAnchor={t === 0 ? "start" : t === 1 ? "end" : "middle"} className="tabular fill-ink-subtle font-mono" fontSize={11}>
+                  {Math.round(t * 100)}
+                </text>
+              </g>
+            ))}
+            {data.groups.map((g, gi) => {
+              const y = gi * ROW;
+              let x = LEFT;
+              const label = `${g.n}. ${g.label}: afinidad ${pct(g.score)}. ${data.components
+                .map((c) => `${c.label} aporta ${Math.round(100 * (g.contributions[c.key] ?? 0))} puntos`)
+                .join(", ")}.`;
+              return (
+                <g key={g.group_id}>
+                  <title>{label}</title>
+                  <text x={LEFT + 4} y={y + 12} className="fill-ink" fontSize={13}>
+                    <tspan className="tabular fill-ink-subtle font-mono" fontSize={11}>
+                      {String(g.n).padStart(2, "0")}{"  "}
+                    </tspan>
+                    {g.label.length > 70 ? `${g.label.slice(0, 68)}…` : g.label}
+                  </text>
+                  {data.components.map((c, ci) => {
                     const v = g.contributions[c.key] ?? 0;
                     if (v <= 0) return null;
+                    const w = v * WIDTH;
+                    const x0 = x;
+                    x += w;
+                    const dim = hover && !(hover.n === g.n && hover.key === c.key);
                     return (
-                      <span
+                      <motion.rect
                         key={c.key}
+                        x={x0}
+                        y={y + 20}
+                        height={BAR_H}
+                        fill={fillFor(uid, c.key)}
+                        stroke="var(--ink)"
+                        strokeWidth={0.6}
+                        tabIndex={0}
+                        aria-label={`${c.label}: ${pct(g.components[c.key] ?? 0)}, aporta ${Math.round(100 * v)} puntos`}
                         onMouseEnter={() => setHover({ n: g.n, key: c.key })}
                         onMouseLeave={() => setHover(null)}
                         onFocus={() => setHover({ n: g.n, key: c.key })}
                         onBlur={() => setHover(null)}
-                        tabIndex={0}
-                        className={`h-full outline-offset-2 transition-opacity ${i === 0 ? "rounded-l" : ""} ${
-                          hover && !(hover.n === g.n && hover.key === c.key) ? "opacity-60" : ""
-                        }`}
-                        style={{ width: `${100 * v}%`, background: COMPONENT_COLOR[c.key] }}
+                        style={{ opacity: dim ? 0.45 : 1, transition: "opacity 200ms var(--ease-ink)" }}
+                        {...(reduce
+                          ? { width: w }
+                          : {
+                              initial: { width: 0 },
+                              whileInView: { width: w },
+                              viewport: { once: true, margin: "-10% 0px" },
+                              transition: { delay: 0.15 + gi * 0.12 + ci * 0.18, duration: 0.5, ease: [0.65, 0, 0.35, 1] },
+                            })}
                       />
                     );
                   })}
-                </div>
-                <p className="mt-1 h-4 text-xs text-muted" aria-live="polite">
-                  {active &&
-                    `${active.label}: ${pct(g.components[active.key] ?? 0)} · aporta ${Math.round(
-                      100 * (g.contributions[active.key] ?? 0),
-                    )} de ${Math.round(100 * g.score)} puntos`}
-                </p>
-              </li>
-            );
-          })}
-        </ol>
+                  <text x={Math.min(LEFT + g.score * WIDTH + 8, WIDTH - 2)} y={y + 31} textAnchor={g.score > 0.9 ? "end" : "start"} className="tabular fill-ink font-mono" fontSize={12}>
+                    {pct(g.score)}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          <p className="tabular mt-2 h-5 font-mono text-xs text-ink-muted" aria-live="polite">
+            {active && activeComp
+              ? `${String(active.n).padStart(2, "0")} · ${activeComp.label}: ${pct(active.components[activeComp.key] ?? 0)} → aporta ${Math.round(
+                  100 * (active.contributions[activeComp.key] ?? 0),
+                )} de ${Math.round(100 * active.score)} puntos`
+              : ""}
+          </p>
+        </div>
       )}
-      <p className="mt-2 text-xs text-subtle">
-        Afinidad = media ponderada de las variables del recomendador (versión de pesos {data.weights_version}).{" "}
-        {view === "radar"
-          ? "Cada eje es una variable y va de 0 (centro) a 100 % (borde); cuanto mayor es el área, mejor encaja."
-          : "La longitud de cada color es lo que aporta esa variable."}
+      <p className="mt-2 max-w-[68ch] text-sm text-ink-subtle">
+        Afinidad = media ponderada de las variables del recomendador (pesos {data.weights_version}). Cada tramo mide lo
+        que aporta su variable; la longitud total es la afinidad.
       </p>
     </figure>
+  );
+}
+
+/**
+ * Desglose del porqué de un espécimen (SCRUM-118): una fila por variable del ranking con su valor (0–100 %) como
+ * regleta fina y su aportación en puntos. Incluye «Actividad» cuando el recomendador la usa.
+ */
+export function AffinityBreakdown({
+  components,
+  values,
+  contributions,
+}: {
+  components: AffinityChartData["components"];
+  values: Partial<Record<ComponentKey, number | null>>;
+  contributions: Partial<Record<ComponentKey, number>>;
+}) {
+  const uid = useId().replace(/:/g, "");
+  const reduce = useReducedMotion();
+  return (
+    <dl className="space-y-2.5">
+      {components.map((c, i) => {
+        const v = values[c.key];
+        return (
+          <div key={c.key} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm">
+            <dt className="flex items-center gap-2 text-ink-muted">
+              <Swatch k={c.key} uid={`${uid}${i}`} />
+              <span className="truncate">{c.label}</span>
+            </dt>
+            <dd className="relative h-2 border-l border-ink" aria-hidden>
+              <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-rule" />
+              {v != null && (
+                <motion.span
+                  className="absolute inset-y-0 left-0 bg-ink"
+                  style={{ originX: 0, width: `${100 * v}%` }}
+                  initial={reduce ? false : { scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.1 + i * 0.08, duration: 0.5, ease: [0.65, 0, 0.35, 1] }}
+                />
+              )}
+            </dd>
+            <dd className="tabular w-24 text-right font-mono text-xs text-ink">
+              {v == null ? (
+                <span className="text-ink-subtle">no aplica</span>
+              ) : (
+                <>
+                  {pct(v)} <span className="text-ink-subtle">+{Math.round(100 * (contributions[c.key] ?? 0))}</span>
+                </>
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

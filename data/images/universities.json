@@ -1,0 +1,194 @@
+[
+  {
+    "code": "UPV",
+    "name": "Universitat Politècnica de València",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Universitat_Polit%C3%A8cnica_de_Val%C3%A8ncia%2C_jard%C3%AD_central.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Universitat_Polit%C3%A8cnica_de_Val%C3%A8ncia%2C_jard%C3%AD_central.JPG/1920px-Universitat_Polit%C3%A8cnica_de_Val%C3%A8ncia%2C_jard%C3%AD_central.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Joanbanjo",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Universitat_Polit%C3%A8cnica_de_Val%C3%A8ncia,_jard%C3%AD_central.JPG",
+    "hero": "/img/universities/upv-hero.webp",
+    "thumb": "/img/universities/upv-thumb.webp",
+    "logo": {
+      "src": "/img/universities/upv-logo.svg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Marca_UPV_principal_color_vicere_%281%29.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Marca_UPV_principal_color_vicere_%281%29.svg/960px-Marca_UPV_principal_color_vicere_%281%29.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "19Tarrestnom65",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Marca_UPV_principal_color_vicere_(1).svg"
+    }
+  },
+  {
+    "code": "UV",
+    "name": "Universitat de València",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Edifici_de_La_Nau_des_de_la_Pla%C3%A7a_del_Patriarca_Val%C3%A8ncia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Edifici_de_La_Nau_des_de_la_Pla%C3%A7a_del_Patriarca_Val%C3%A8ncia.JPG/1920px-Edifici_de_La_Nau_des_de_la_Pla%C3%A7a_del_Patriarca_Val%C3%A8ncia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Joanbanjo",
+    "license": "Public domain",
+    "license_url": "",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Edifici_de_La_Nau_des_de_la_Pla%C3%A7a_del_Patriarca_Val%C3%A8ncia.JPG",
+    "hero": "/img/universities/uv-hero.webp",
+    "thumb": "/img/universities/uv-thumb.webp",
+    "logo": {
+      "src": "/img/universities/uv-logo.svg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Universitat_de_Val%C3%A8ncia_logo.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Universitat_de_Val%C3%A8ncia_logo.svg/960px-Universitat_de_Val%C3%A8ncia_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "Andreuvv",
+      "license": "Public domain",
+      "license_url": "",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Universitat_de_Val%C3%A8ncia_logo.svg"
+    }
+  },
+  {
+    "code": "UC3M",
+    "name": "Universidad Carlos III de Madrid",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Universidad_Carlos_III_Getafe_Campus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Universidad_Carlos_III_Getafe_Campus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "author": "uc3m",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Universidad_Carlos_III_Getafe_Campus.jpg",
+    "hero": "/img/universities/uc3m-hero.webp",
+    "thumb": "/img/universities/uc3m-thumb.webp",
+    "logo": {
+      "src": "/img/universities/uc3m-logo.svg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Logo_UC3M.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Logo_UC3M.svg/960px-Logo_UC3M.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "Manolin160",
+      "license": "Public domain",
+      "license_url": "",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Logo_UC3M.svg"
+    }
+  },
+  {
+    "code": "UA",
+    "name": "Universidad de Alicante",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Campus_universit%C3%A0_di_Alicante.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Campus_universit%C3%A0_di_Alicante.jpg/1920px-Campus_universit%C3%A0_di_Alicante.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "User:Luca83",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Campus_universit%C3%A0_di_Alicante.jpg",
+    "hero": "/img/universities/ua-hero.webp",
+    "thumb": "/img/universities/ua-thumb.webp",
+    "logo": {
+      "src": "/img/universities/ua-logo.png",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f6/Logo_Universidad_de_Alicante.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Logo_Universidad_de_Alicante.jpg/960px-Logo_Universidad_de_Alicante.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "Universidad de Alicante",
+      "license": "Public domain",
+      "license_url": "",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Logo_Universidad_de_Alicante.jpg"
+    }
+  },
+  {
+    "code": "UPM",
+    "name": "Universidad Politécnica de Madrid",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Rectorado_de_la_Universidad_Polit%C3%A9cnica_de_Madrid_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Rectorado_de_la_Universidad_Polit%C3%A9cnica_de_Madrid_01.jpg/1920px-Rectorado_de_la_Universidad_Polit%C3%A9cnica_de_Madrid_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Luis García (Zaqarbal)",
+    "license": "CC BY-SA 3.0 es",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0/es/deed.en",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Rectorado_de_la_Universidad_Polit%C3%A9cnica_de_Madrid_01.jpg",
+    "hero": "/img/universities/upm-hero.webp",
+    "thumb": "/img/universities/upm-thumb.webp",
+    "logo": {
+      "src": "/img/universities/upm-logo.svg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Logo_Universidad_Polit%C3%A9cnica_de_Madrid.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Logo_Universidad_Polit%C3%A9cnica_de_Madrid.svg/960px-Logo_Universidad_Polit%C3%A9cnica_de_Madrid.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "Marion Moseby",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Logo_Universidad_Polit%C3%A9cnica_de_Madrid.svg"
+    }
+  },
+  {
+    "code": "UGR",
+    "name": "Universidad de Granada",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Facultad_de_Ciencias_de_Granada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Facultad_de_Ciencias_de_Granada.jpg/1920px-Facultad_de_Ciencias_de_Granada.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "[[User:Pattiz[1]|Pattiz]]",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Facultad_de_Ciencias_de_Granada.jpg",
+    "hero": "/img/universities/ugr-hero.webp",
+    "thumb": "/img/universities/ugr-thumb.webp",
+    "logo": {
+      "src": "/img/universities/ugr-logo.png",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0c/GranadaUniversitas31.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/GranadaUniversitas31.png/960px-GranadaUniversitas31.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "CarterNewmann",
+      "license": "CC0",
+      "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source_page": "https://commons.wikimedia.org/wiki/File:GranadaUniversitas31.png"
+    }
+  },
+  {
+    "code": "UNIRIOJA",
+    "name": "Universidad de La Rioja",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Universidad_de_La_Rioja_%282024%29_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Universidad_de_La_Rioja_%282024%29_3.jpg/1920px-Universidad_de_La_Rioja_%282024%29_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Artistosteles",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Universidad_de_La_Rioja_(2024)_3.jpg",
+    "hero": "/img/universities/unirioja-hero.webp",
+    "thumb": "/img/universities/unirioja-thumb.webp"
+  },
+  {
+    "code": "UAH",
+    "name": "Universidad de Alcalá",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Universidad_de_Alcal%C3%A1_%28RPS_11-01-2014%29_Paraninfo%2C_vista_sur.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Universidad_de_Alcal%C3%A1_%28RPS_11-01-2014%29_Paraninfo%2C_vista_sur.png/1920px-Universidad_de_Alcal%C3%A1_%28RPS_11-01-2014%29_Paraninfo%2C_vista_sur.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Raimundo Pastor",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Universidad_de_Alcal%C3%A1_(RPS_11-01-2014)_Paraninfo,_vista_sur.png",
+    "hero": "/img/universities/uah-hero.webp",
+    "thumb": "/img/universities/uah-thumb.webp",
+    "logo": {
+      "src": "/img/universities/uah-logo.svg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Universidad_de_Alcal%C3%A1_%282021%29_escudo_azul.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Universidad_de_Alcal%C3%A1_%282021%29_escudo_azul.svg/960px-Universidad_de_Alcal%C3%A1_%282021%29_escudo_azul.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "Universidad de Alcalá",
+      "license": "Public domain",
+      "license_url": "",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Universidad_de_Alcal%C3%A1_(2021)_escudo_azul.svg"
+    }
+  },
+  {
+    "code": "ULE",
+    "name": "Universidad de León",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Rectorado_unileon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Rectorado_unileon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "author": "Rodelar",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Rectorado_unileon.jpg",
+    "hero": "/img/universities/ule-hero.webp",
+    "thumb": "/img/universities/ule-thumb.webp",
+    "logo": {
+      "src": "/img/universities/ule-logo.svg",
+      "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Escudo_de_la_Universidad_de_Le%C3%B3n.svg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Escudo_de_la_Universidad_de_Le%C3%B3n.svg/960px-Escudo_de_la_Universidad_de_Le%C3%B3n.svg.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "author": "Asqueladd",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Escudo_de_la_Universidad_de_Le%C3%B3n.svg"
+    }
+  },
+  {
+    "code": "UBU",
+    "name": "Universidad de Burgos",
+    "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Universidad_de_burgos_-_Entrance_of_the_school_of_law.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Universidad_de_burgos_-_Entrance_of_the_school_of_law.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "author": "Creator: Jared L. Stahl",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Universidad_de_burgos_-_Entrance_of_the_school_of_law.jpg",
+    "hero": "/img/universities/ubu-hero.webp",
+    "thumb": "/img/universities/ubu-thumb.webp"
+  }
+]

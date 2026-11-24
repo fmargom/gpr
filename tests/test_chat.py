@@ -19,7 +19,7 @@ class FakeLLM:
 
     def __init__(
         self, concepts=None, universities=None, on_topic=True, fail=False, reply="Te recomiendo estos.",
-        profile=None, wants_report=False, suggestions=None, language="es", narrative=None,
+        profile=None, wants_report=False, suggestions=None, language="es", narrative=None, **extra,
     ):  # fmt: skip
         self.interpretation = {
             "concepts": concepts or [],
@@ -29,6 +29,7 @@ class FakeLLM:
             "wants_report": wants_report,
             "language": language,
             "suggestions": suggestions or [],
+            **extra,  # campos de seguimiento (SCRUM-54): cities, excluded_universities, asks_unavailable
         }
         self.fail, self.reply, self.narrative, self.calls = fail, reply, narrative, []
 
@@ -81,7 +82,7 @@ def test_chat_validation_errors(body):
 
 @pytest.mark.parametrize(
     "body",
-    [{}, {"q": "a"}, {"q": "x" * 501}, {"q": "robótica", "university": ["UGR"]}, {"q": "robótica", "limit": 0}],
+    [{}, {"q": "a"}, {"q": "x" * 501}, {"q": "robótica", "university": ["UCM"]}, {"q": "robótica", "limit": 0}],
 )
 def test_recommend_validation_errors(body):
     with client_for(None) as c:
@@ -334,5 +335,253 @@ def test_chat_report_ready_when_profile_is_sufficient(seeded_db):
     assert out["full"]["report_request"]["concepts"] == [["visión por computador"]]
     assert json.loads(full.calls[1]["messages"][-1]["content"])["ESTADO"] == {
         "fuera_de_tema": False, "falta": [], "informe_listo": True,
+        "fuera_de_catalogo": [], "dato_no_disponible": False,
     }  # fmt: skip
     assert out["asked"]["report_ready"] is True  # petición expresa del informe
+
+
+# --- SCRUM-54: follow-up y estado de la conversación (LLM simulado, sin red ni base de datos) -----------
+def _fake_rec(n=1, university="UPV", city="Valencia"):
+    from backend.app.ranking import Components, Evidence
+    from backend.app.recommend import Recommendation
+
+    return Recommendation(
+        group_id=n, group_name=f"Grupo de Visión {n}", acronym=None, group_type="group", university_code=university,
+        university_name=university, city=city, official_url=f"https://example.org/g/{n}", score=0.7, affinity="alta",
+        components=Components(lexical=0.7), contributions={"lexical": 0.7}, explanation="x", tags=[],
+        matched_fields=[], matched_lines=[], evidence=Evidence(source_url=f"https://example.org/g/{n}"),
+    )  # fmt: skip
+
+
+@pytest.fixture
+def fake_rank(monkeypatch):
+    """Sustituye al recomendador: registra los filtros con los que se llama y devuelve un grupo."""
+    calls = []
+
+    def rank(pool, embedder, **kwargs):
+        calls.append(kwargs)
+        return type("R", (), {"total": 1})()
+
+    monkeypatch.setattr("backend.app.chat.rank", rank)
+    monkeypatch.setattr("backend.app.chat.to_recommendations", lambda result: [_fake_rec()])
+    return calls
+
+
+VISION = [{"terms": ["visión por computador", "computer vision"]}]
+HISTORY = [
+    {"role": "user", "content": "Me interesa la visión por computador, sé Python"},
+    {"role": "assistant", "content": "Te recomiendo el **Grupo de Visión 1** [1]."},
+]
+
+
+def _follow_up(text, fake_rank, **interp):
+    llm = FakeLLM(**({"concepts": VISION, "profile": {"interest_area": "visión por computador"}} | interp))
+    with client_for(None, llm=llm) as c:
+        r = c.post("/chat", json={"messages": [*HISTORY, {"role": "user", "content": text}]})
+    assert r.status_code == 200
+    return r.json(), fake_rank[-1], llm
+
+
+def test_follow_up_city_keeps_topic_and_filters_by_city(fake_rank):
+    body, call, llm = _follow_up("¿y en Madrid?", fake_rank, cities=["Madrid"])
+    assert call["cities"] == ["Madrid"] and call["concepts"] == [VISION[0]["terms"]]
+    assert body["context"]["cities"] == ["Madrid"]
+    assert body["context"]["topic"] == "visión por computador"
+    # el LLM recibe el historial completo para combinar el refinamiento con la consulta previa
+    assert [m["content"] for m in llm.calls[0]["messages"]][-1] == "¿y en Madrid?"
+    assert len(llm.calls[0]["messages"]) == 3
+
+
+def test_follow_up_restrict_and_exclude_universities(fake_rank):
+    body, call, _ = _follow_up("solo de la UPV", fake_rank, universities=["UPV"])
+    assert call["universities"] == ["UPV"] and body["context"]["universities"] == ["UPV"]
+    body, call, _ = _follow_up("quita la UV", fake_rank, excluded_universities=["UV"])
+    assert call["universities"] == ["UPV", "UC3M"] and body["context"]["excluded_universities"] == ["UV"]
+
+
+def test_follow_up_ignores_filters_the_user_did_not_say(fake_rank):
+    body, call, _ = _follow_up("más centrado en visión artificial", fake_rank, universities=["UC3M"], cities=["Madrid"])
+    assert call["universities"] is None and call["cities"] is None
+    assert body["context"]["universities"] == [] and body["context"]["cities"] == []
+
+
+def test_follow_up_university_outside_catalog_is_not_invented(fake_rank):
+    body, call, llm = _follow_up("solo de la UCM", fake_rank, reply="La UCM no está en el catálogo.")
+    assert body["context"]["unsupported_universities"] == ["UCM"]
+    assert call["concepts"] == [VISION[0]["terms"]]  # se mantiene la búsqueda anterior
+    assert json.loads(llm.calls[1]["messages"][-1]["content"])["ESTADO"]["fuera_de_catalogo"] == ["UCM"]
+
+
+def test_follow_up_unavailable_data_is_flagged(fake_rank):
+    body, _, llm = _follow_up("¿cuál tiene más investigadores?", fake_rank, asks_unavailable=True)
+    assert body["context"]["unavailable_data"] is True
+    assert json.loads(llm.calls[1]["messages"][-1]["content"])["ESTADO"]["dato_no_disponible"] is True
+    # sin LLM la plantilla tampoco inventa el dato
+    with client_for(None, llm=FakeLLM(fail=True)) as c:
+        msgs = [*HISTORY, {"role": "user", "content": "solo de la UCM"}]
+        body = c.post("/chat", json={"messages": msgs}).json()
+    assert body["mode"] == "lexical" and "UCM no está en el catálogo" in body["reply"]
+    assert "visión por computador" in fake_rank[-1]["query"]  # refinamiento corto: se apoya en el tema anterior
+
+
+def test_trim_history_keeps_first_user_message_and_recent_ones():
+    from backend.app.chat import trim_history
+
+    msgs = [{"role": "user", "content": "tema inicial"}]
+    for i in range(9):
+        msgs += [{"role": "assistant", "content": "a" * 1500}, {"role": "user", "content": f"refinamiento {i}"}]
+    out = trim_history(msgs, max_chars=5000)
+    assert out[0]["content"] == "tema inicial" and out[-1]["content"] == "refinamiento 8"
+    assert sum(len(m["content"]) for m in out) <= 5000 and len(out) < len(msgs)
+
+
+# --- SCRUM-122: comparar y sugerir oportunidades (sin red ni base de datos) ---------------------------------
+def _cmp_item(i, name, uni="UPV", pubs=10):
+    from backend.app.compare import CompareItem, GroupKpis
+
+    return CompareItem(
+        id=str(i), name=name, university_code=uni, city="Valencia",
+        kpis=GroupKpis(lines=3, researchers=8, publications=pubs, projects=2),
+    )  # fmt: skip
+
+
+def _opp(i, deadline="2099-01-31", score=0.8):
+    from backend.app.opportunities import Opportunity
+
+    return Opportunity(
+        id=i, type="phd", title=f"Contrato predoctoral {i}", organization="AEI", deadline=deadline, status="open",
+        url=f"https://example.org/o/{i}", source="aei", group_ids=[1], score=score,
+    )  # fmt: skip
+
+
+@pytest.fixture
+def fake_data(monkeypatch, fake_rank):
+    """Sustituye la resolución de grupos, /compare y /opportunities; registra con qué se llaman."""
+    calls = {"compare": [], "opps": [], "resolve": []}
+
+    def resolve(pool, names, text):
+        calls["resolve"].append(names)
+        return [i for i, n in enumerate(["Grupo de Visión 1", "Grupo de Visión 2"], 1) if n in names]
+
+    def compare(pool, kind, ids):
+        from backend.app.compare import CompareResponse
+        from backend.app.universities import Kpis
+
+        calls["compare"].append((kind, ids))
+        if kind == "university":
+            kpis = Kpis(groups=5, lines=1, researchers=1, publications=1, projects=1)
+            return CompareResponse(
+                kind=kind, items=[_cmp_item(c, c, uni=c).model_copy(update={"kpis": kpis}) for c in ids]
+            )
+        return CompareResponse(kind=kind, items=[_cmp_item(i, f"Grupo de Visión {i}", pubs=10 * i) for i in ids])
+
+    def opps(request, group_ids, profile_text, types):
+        calls["opps"].append((group_ids, profile_text, types))
+        return [_opp(1)], "Oportunidades abiertas relacionadas por afinidad. La afinidad es orientativa."
+
+    monkeypatch.setattr("backend.app.chat.resolve_group_ids", resolve)
+    monkeypatch.setattr("backend.app.chat.fetch_comparison", compare)
+    monkeypatch.setattr("backend.app.chat.find_opportunities", opps)
+    return calls
+
+
+PREVIOUS = {"role": "assistant", "content": "Te recomiendo **Grupo de Visión 1** [1] y **Grupo de Visión 2** [2]."}
+
+
+def _chat(llm, *msgs):
+    with client_for(None, llm=llm) as c:
+        r = c.post("/chat", json={"messages": list(msgs)})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_detects_compare_and_opportunity_intents():
+    from backend.app.chat import opportunity_request, referenced_groups, residual_topic, wants_comparison
+
+    assert wants_comparison("Compara el PRHLT con el VRAIN")
+    assert wants_comparison("UPV vs UC3M en robótica")
+    assert wants_comparison("¿Cuál es mejor para IA, el grupo A o el B?")
+    assert not wants_comparison("grupos de visión por computador")
+    assert opportunity_request("¿hay becas de doctorado?") == ("scholarship", "grant", "phd")
+    assert opportunity_request("busco un TFG") == ("tfg", "internship", "scholarship")
+    assert opportunity_request("visión por computador") is None
+    cited = {1: "Grupo A", 2: "Grupo B", 3: "Grupo C"}
+    assert referenced_groups("compara el primero y el tercero", cited) == ["Grupo A", "Grupo C"]
+    assert referenced_groups("¿cuál es mejor, [2] o [3]?", cited) == ["Grupo B", "Grupo C"]
+    assert referenced_groups("compara grupo b con grupo a", cited) == ["Grupo A", "Grupo B"]
+    assert referenced_groups("compara estos", cited) == ["Grupo A", "Grupo B", "Grupo C"]
+    assert residual_topic("UPV vs UC3M en robótica") == "robotica"
+    assert residual_topic("Compara la UPV y la UV") is None
+
+
+def test_chat_compares_previous_results_without_llm(fake_data):
+    body = _chat(None, HISTORY[0], PREVIOUS, {"role": "user", "content": "compara el primero y el segundo"})
+    assert body["intent"] == "compare" and body["status"] == "ok" and body["mode"] == "lexical"
+    assert fake_data["compare"] == [("group", [1, 2])]
+    cmp = body["comparison"]
+    assert cmp["kind"] == "group" and [it["id"] for it in cmp["items"]] == ["1", "2"]
+    # tabla con los datos reales y conclusión honesta que no juzga calidad
+    assert "| Publicaciones | 10 | 20 |" in body["reply"]
+    assert "**Grupo de Visión 2** tiene más publicaciones (20 frente a 10)" in cmp["conclusion"]
+    assert "no calidad" in cmp["conclusion"]
+    assert body["opportunities"][0]["url"] == "https://example.org/o/1"
+
+
+def test_chat_compare_llm_conclusion_is_discarded_if_it_invents(fake_data):
+    llm = FakeLLM(reply="**Grupo de Visión 2** es el mejor: tiene 99 publicaciones y está en el top 3 mundial.")
+    body = _chat(llm, HISTORY[0], PREVIOUS, {"role": "user", "content": "¿cuál es mejor, [1] o [2]?"})
+    assert "99 publicaciones" not in body["reply"] and "tiene más publicaciones (20 frente a 10)" in body["reply"]
+    ok = FakeLLM(reply="**Grupo de Visión 2** publica más (20 frente a 10), aunque eso mide volumen, no calidad.")
+    body = _chat(ok, HISTORY[0], PREVIOUS, {"role": "user", "content": "¿cuál es mejor, [1] o [2]?"})
+    assert body["mode"] == "llm" and body["comparison"]["conclusion"].startswith("**Grupo de Visión 2** publica")
+
+
+def test_chat_compares_universities_by_topic(fake_data, monkeypatch):
+    recs = [_fake_rec(7, "UPV"), _fake_rec(8, "UC3M", "Madrid")]
+    monkeypatch.setattr("backend.app.chat.to_recommendations", lambda result: recs)
+    body = _chat(None, {"role": "user", "content": "UPV vs UC3M en robótica"})
+    assert fake_data["compare"][-1] == ("group", [7, 8])
+    assert body["comparison"]["topic"] == "robotica"
+    assert body["comparison"]["topic_affinity"] == {"7": "alta", "8": "alta"}
+    assert [s["group_id"] for s in body["sources"]] == [7, 8]
+    assert "más afín a **Grupo de Visión 7**" in body["comparison"]["conclusion"]
+
+
+def test_chat_compares_universities_globally(fake_data):
+    _chat(None, {"role": "user", "content": "Compara la UPV y la UV"})
+    assert fake_data["compare"][-1] == ("university", ["UPV", "UV"])
+
+
+def test_chat_compare_unresolved_asks_instead_of_inventing(fake_data):
+    body = _chat(None, {"role": "user", "content": "compara el grupo Foo con el Bar"})
+    assert body["intent"] == "compare" and body["status"] == "no_results" and body["comparison"] is None
+    assert "al menos dos grupos" in body["reply"] and fake_data["compare"] == []
+
+
+def test_chat_suggests_opportunities_after_recommending(fake_data):
+    body = _chat(None, USER)
+    assert body["intent"] == "recommend" and fake_data["opps"][-1][0] == [1]
+    assert body["opportunities"][0]["deadline"] == "2099-01-31"
+    assert "[Contrato predoctoral 1](https://example.org/o/1)" in body["reply"] and "31/01/2099" in body["reply"]
+    assert body["opportunities_note"] and "orientativa" in body["reply"]
+    # pregunta directa sin tema (el LLM la marca fuera de tema): solo oportunidades, por perfil y tipo
+    body = _chat(FakeLLM(on_topic=False), {"role": "user", "content": "¿hay becas de doctorado?"})
+    assert body["intent"] == "opportunities" and body["status"] == "ok" and body["recommendations"] == []
+    assert fake_data["opps"][-1][0] == [] and fake_data["opps"][-1][2] == ("scholarship", "grant", "phd")
+
+
+def test_find_opportunities_never_requests_expired(monkeypatch):
+    from backend.app.chat import find_opportunities
+    from backend.app.opportunities import OpportunitiesResponse
+
+    seen = []
+
+    def fake_list(request, **kw):
+        seen.append(kw)
+        return OpportunitiesResponse(total=1, limit=5, offset=0, items=[_opp(kw.get("group_id") or 9)])
+
+    monkeypatch.setattr("backend.app.chat.list_opportunities", fake_list)
+    items, note = find_opportunities(None, [1, 2], "visión artificial doctorado", ("phd",))
+    assert all(kw["include_expired"] is False and kw["status"] is None for kw in seen)
+    assert [kw.get("group_id") for kw in seen][:2] == [1, 2] and seen[-1]["profile"]
+    assert {o.id for o in items} == {1, 2, 9} and "orientativa" in note

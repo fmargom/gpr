@@ -6,7 +6,11 @@ Cada conector produce `GroupRecord`s. Su estructura sigue el modelo de datos MVP
 
 from __future__ import annotations
 
+import csv
+import re
 from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field, HttpUrl, field_validator
@@ -14,6 +18,21 @@ from pydantic import BaseModel, Field, HttpUrl, field_validator
 GroupType = Literal["group", "institute", "department", "centre", "other"]
 Role = Literal["director", "member", "collaborator", "unknown"]
 Language = Literal["es", "ca", "en"]
+# Capacidades (SCRUM-128): "qué sabe hacer" el grupo. `technology` = patentes, software u oferta tecnológica.
+CapabilityKind = Literal["capability", "service", "technology", "infrastructure", "other"]
+
+UNIVERSITIES_CSV = Path(__file__).resolve().parents[1] / "data" / "universities.csv"
+_CODE_RE = re.compile(r"^[A-Z0-9]{2,10}$")
+
+
+@lru_cache(maxsize=1)
+def known_universities() -> frozenset[str]:
+    """Códigos de universidad válidos: los de `data/universities.csv` (fuente única, SCRUM-126).
+
+    Añadir una universidad = añadir su fila al CSV; no hace falta tocar este módulo.
+    """
+    with UNIVERSITIES_CSV.open(encoding="utf-8", newline="") as fh:
+        return frozenset(row["code"].strip().upper() for row in csv.DictReader(fh) if row.get("code"))
 
 
 def _blank_to_none(v: str | None) -> str | None:
@@ -48,8 +67,23 @@ class ResearcherRecord(_Base):
     _nulls = field_validator("external_id", "position", mode="before")(_blank_to_none)
 
 
+class CapabilityRecord(_Base):
+    """Capacidad, servicio científico-técnico, tecnología o infraestructura que ofrece el grupo (SCRUM-128).
+
+    Clave natural (grupo, nombre). `source_url` es la ficha propia de la capacidad si la hay; si no, se usa la
+    del grupo al construir el dataset.
+    """
+
+    name: str = Field(min_length=1)
+    description: str | None = None
+    kind: CapabilityKind = "capability"
+    source_url: HttpUrl | None = None
+
+    _nulls = field_validator("description", mode="before")(_blank_to_none)
+
+
 class GroupRecord(_Base):
-    university_code: Literal["UPV", "UV", "UC3M"]
+    university_code: str
     external_id: str = Field(min_length=1)
     name: str = Field(min_length=1)
     acronym: str | None = None
@@ -64,8 +98,20 @@ class GroupRecord(_Base):
     retrieved_at: datetime
     lines: list[LineRecord] = Field(default_factory=list)
     researchers: list[ResearcherRecord] = Field(default_factory=list)
+    capabilities: list[CapabilityRecord] = Field(default_factory=list)
 
     _nulls = field_validator("acronym", "description", "area", "parent_unit", mode="before")(_blank_to_none)
+
+    @field_validator("university_code", mode="before")
+    @classmethod
+    def _known_university(cls, v: str) -> str:
+        """Mayúsculas, 2-10 caracteres alfanuméricos y presente en data/universities.csv."""
+        code = str(v).strip().upper()
+        if not _CODE_RE.match(code):
+            raise ValueError(f"university_code inválido: {v!r} (2-10 letras/dígitos)")
+        if code not in known_universities():
+            raise ValueError(f"university_code {code!r} no está en data/universities.csv")
+        return code
 
     @field_validator("lines")
     @classmethod
@@ -78,6 +124,19 @@ class GroupRecord(_Base):
             if key not in seen:
                 seen.add(key)
                 out.append(line)
+        return out
+
+    @field_validator("capabilities")
+    @classmethod
+    def _unique_capabilities(cls, caps: list[CapabilityRecord]) -> list[CapabilityRecord]:
+        """Clave natural de capacidad = (grupo, nombre): se descartan duplicados por nombre."""
+        seen: set[str] = set()
+        out = []
+        for c in caps:
+            key = c.name.casefold()
+            if key not in seen:
+                seen.add(key)
+                out.append(c)
         return out
 
     @field_validator("researchers")
