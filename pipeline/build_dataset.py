@@ -141,7 +141,7 @@ def build(date: str, raw_dir: Path | None = None, out_dir: Path | None = None) -
                         "normalized_name": norm,
                         "position": clean_text(p.position),
                         "profile_url": _s(p.profile_url),
-                        "source_url": str(g.source_url),
+                        "source_url": str(p.source_url or g.source_url),
                         "retrieved_at": ts,
                     },
                 )
@@ -151,7 +151,7 @@ def build(date: str, raw_dir: Path | None = None, out_dir: Path | None = None) -
                         "group_external_id": g.external_id,
                         "researcher_key": key,
                         "role": p.role,
-                        "source_url": str(g.source_url),
+                        "source_url": str(p.source_url or g.source_url),
                         "retrieved_at": ts,
                     }
                 )
