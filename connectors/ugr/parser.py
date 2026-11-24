@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import csv
+import io
 import re
 from urllib.parse import urljoin, urlsplit
 
@@ -103,3 +105,38 @@ def parse_group_page(html: str) -> dict:
         "description": "\n".join(p for p in desc_parts if p) or None,
         "lines": lines,
     }
+
+
+# Responsables de los grupos PAIDI: datos abiertos de la UGR (ODC-By), ver docs/fuentes/ugr.md (SCRUM-144).
+DIRECTORS_CSV_URL = (
+    "https://opendata.ugr.es/dataset/e1975e32-6bdc-4341-9c1c-b7701cf41f84/resource/"
+    "e63845da-0f5d-424e-90db-27b090f37cf6/download/listadodegruposdeinvestigacionugrpertenecientesalpaidi.csv"
+)
+CSV_CODE = re.compile(r"^\s*([A-Z]{2,4})\s*-?\s*(\d{1,4})\s*$")
+
+
+def decode_csv(raw: bytes) -> str:
+    """El CSV no declara charset: UTF-8 si es válido, si no Latin-1 (el caso real)."""
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("latin-1")
+
+
+def _person_name(*parts: str) -> str:
+    """'FRANCISCO J', 'GAMIZ', 'PEREZ' -> 'Francisco J Gamiz Perez' (las partículas en minúscula)."""
+    words = " ".join(p for p in parts if p).split()
+    return " ".join(w.lower() if w.lower() in {"de", "del", "la", "las", "los", "y", "e"} else w.capitalize()
+                    for w in words)  # fmt: skip
+
+
+def parse_directors(csv_text: str) -> dict[str, str]:
+    """CSV de grupos PAIDI -> {código normalizado (TIC-216): nombre del responsable}. No se guarda el email."""
+    out: dict[str, str] = {}
+    for row in csv.DictReader(io.StringIO(csv_text)):
+        row = {(k or "").strip().upper(): (v or "").strip() for k, v in row.items()}
+        m = CSV_CODE.match(row.get("CODIGO", ""))
+        name = _person_name(row.get("NOMBRE", ""), row.get("APELLIDO1", ""), row.get("APELLIDO2", ""))
+        if m and name:
+            out.setdefault(f"{m.group(1)}-{int(m.group(2)):03d}", name)
+    return out
