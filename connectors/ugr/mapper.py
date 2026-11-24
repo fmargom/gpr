@@ -4,10 +4,13 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from ..models import GroupRecord, LineRecord
+from ..models import GroupRecord, LineRecord, ResearcherRecord
 
 
-def to_record(group_id: str, parsed: dict, *, url: str, retrieved_at: datetime) -> GroupRecord:
+def to_record(
+    group_id: str, parsed: dict, *, url: str, retrieved_at: datetime, director: str | None = None
+) -> GroupRecord:
+    """`director`: responsable del grupo según los datos abiertos de la UGR (el portal no publica miembros)."""
     return GroupRecord(
         university_code="UGR",
         external_id=group_id,
@@ -21,5 +24,5 @@ def to_record(group_id: str, parsed: dict, *, url: str, retrieved_at: datetime) 
         source_url=url,
         retrieved_at=retrieved_at,
         lines=[LineRecord(**line, language="es") for line in parsed["lines"] if line["name"]],
-        researchers=[],  # el portal no publica los miembros del grupo
+        researchers=[ResearcherRecord(full_name=director, role="director")] if director else [],
     )
