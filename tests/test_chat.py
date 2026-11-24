@@ -589,17 +589,17 @@ def test_find_opportunities_never_requests_expired(monkeypatch):
     assert {o.id for o in items} == {1, 2, 9} and "orientativa" in note
 
 
-def test_long_assistant_message_in_history_is_truncated_not_rejected():
-    from backend.app.chat import MAX_ASSISTANT_CHARS, ChatRequest
+def test_long_assistant_message_in_history_is_accepted_whole():
+    from backend.app.chat import ChatRequest
 
     req = ChatRequest(
         messages=[
             {"role": "user", "content": "hola"},
-            {"role": "assistant", "content": "x" * 5000},
+            {"role": "assistant", "content": "x" * 20000},
             {"role": "user", "content": "sigue"},
         ]
     )
-    assert len(req.messages[1].content) == 5000 <= MAX_ASSISTANT_CHARS
+    assert len(req.messages[1].content) == 20000
     with pytest.raises(ValueError):
         ChatRequest(messages=[{"role": "user", "content": "x" * 2001}])
 

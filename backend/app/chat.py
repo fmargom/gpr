@@ -72,9 +72,8 @@ router = APIRouter()
 
 MAX_MESSAGES = 20
 MAX_CHARS = 2000
-# Las respuestas del asistente (con el bloque de oportunidades) pueden superar MAX_CHARS: vuelven en el historial
-# y no deben invalidar la petición, así que se recortan en vez de rechazarse.
-MAX_ASSISTANT_CHARS = 6000
+# Las respuestas del asistente no tienen límite: vuelven en el historial y no deben invalidar la petición
+# (el presupuesto que llega al LLM lo controla trim_history).
 TOP_K = 5
 # Presupuesto del historial que se envía al LLM (~2.000 tokens): se conservan el primer mensaje del usuario
 # (suele fijar el tema) y los más recientes.
@@ -256,7 +255,7 @@ MISSING_QUESTION = {
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: Annotated[str, Field(min_length=1, max_length=50_000)]
+    content: Annotated[str, Field(min_length=1)]
 
     @field_validator("content")
     @classmethod
@@ -269,8 +268,6 @@ class ChatMessage(BaseModel):
     def _limit(self):
         if self.role == "user" and len(self.content) > MAX_CHARS:
             raise ValueError(f"el mensaje supera {MAX_CHARS} caracteres")
-        if self.role == "assistant":
-            self.content = self.content[:MAX_ASSISTANT_CHARS]
         return self
 
 
