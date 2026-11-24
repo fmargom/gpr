@@ -24,7 +24,7 @@ export function ReportText({ text, sources = [] }: { text: string; sources?: Sou
           target="_blank"
           rel="noopener noreferrer"
           title={`Fuente oficial: ${source.group_name} (${source.university_code})`}
-          className="tabular mx-0.5 font-mono text-[0.8em] text-chlorophyll underline decoration-1 underline-offset-2 transition-colors duration-200 hover:text-chlorophyll-ink"
+          className="tabular mx-0.5 font-mono text-[0.8em] text-prussian underline decoration-1 underline-offset-2 transition-colors duration-200 hover:text-prussian-ink"
         >
           [{source.n}]
           <span className="sr-only"> Fuente oficial: {source.group_name} (se abre en una pestaña nueva)</span>

@@ -15,7 +15,7 @@ function point(i: number, n: number, v: number): [number, number] {
 
 /**
  * Lámina «Fig. 3» (SCRUM-88, restilizada en SCRUM-118): araña de criterios. El espécimen que se mira va en
- * clorofila (el único acento) y la recomendación principal, como referencia, en tinta discontinua. Retícula fina,
+ * azul de Prusia (el único acento) y la recomendación principal, como referencia, en tinta discontinua. Retícula fina,
  * cifras en mono y el contorno se dibuja al entrar. La tabla de debajo compara todas las alternativas.
  */
 export function TradeoffChart({ data }: { data: TradeoffChartData }) {
@@ -53,7 +53,7 @@ export function TradeoffChart({ data }: { data: TradeoffChartData }) {
             aria-pressed={s.n === current.n}
             onClick={() => setSelected(s.n)}
             className={`max-w-full truncate border-b pb-0.5 text-left text-sm transition-colors duration-200 ${
-              s.n === current.n ? "border-chlorophyll text-ink" : "border-transparent text-ink-muted hover:text-ink"
+              s.n === current.n ? "border-prussian text-ink" : "border-transparent text-ink-muted hover:text-ink"
             }`}
           >
             <span className="tabular mr-1.5 font-mono text-xs text-ink-subtle">{String(s.n).padStart(2, "0")}</span>
@@ -106,9 +106,9 @@ export function TradeoffChart({ data }: { data: TradeoffChartData }) {
           <motion.polygon
             key={current.n}
             points={shape(current)}
-            fill="var(--chlorophyll)"
+            fill="var(--prussian)"
             fillOpacity={0.14}
-            stroke="var(--chlorophyll)"
+            stroke="var(--prussian)"
             strokeWidth={1.6}
             strokeLinejoin="round"
             {...draw}
@@ -117,13 +117,13 @@ export function TradeoffChart({ data }: { data: TradeoffChartData }) {
             const v = current.values[c.key];
             if (v == null) return null;
             const [x, y] = point(i, n, v);
-            return <circle key={c.key} cx={x} cy={y} r={2.6} fill="var(--paper)" stroke="var(--chlorophyll)" strokeWidth={1.4} />;
+            return <circle key={c.key} cx={x} cy={y} r={2.6} fill="var(--paper)" stroke="var(--prussian)" strokeWidth={1.4} />;
           })}
         </svg>
         <div>
           <ul className="flex flex-col gap-1.5 text-sm text-ink-muted" aria-label="Leyenda">
             <li className="flex items-center gap-2">
-              <span aria-hidden className="w-6 border-t-2 border-chlorophyll" />
+              <span aria-hidden className="w-6 border-t-2 border-prussian" />
               {current.label}
             </li>
             {current.n !== reference.n && (
@@ -181,7 +181,7 @@ function TradeoffTable({ data, selected, open }: { data: TradeoffChartData; sele
                   const v = s.values[c.key];
                   const best = v != null && v > 0 && v === Math.max(...data.series.map((x) => x.values[c.key] ?? -1));
                   return (
-                    <td key={c.key} className={`tabular px-2 py-2 font-mono ${best ? "text-chlorophyll" : "text-ink-muted"}`}>
+                    <td key={c.key} className={`tabular px-2 py-2 font-mono ${best ? "text-prussian" : "text-ink-muted"}`}>
                       {v == null ? "sin datos" : s.display[c.key]}
                       {best && <span className="sr-only"> (el mejor)</span>}
                     </td>

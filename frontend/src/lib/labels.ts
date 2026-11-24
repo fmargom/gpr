@@ -102,13 +102,13 @@ export const COMPONENT_LABEL: Record<string, string> = {
   capability_match: "Capacidades y servicios",
 };
 export const COMPONENT_COLOR: Record<string, string> = {
-  semantic: "#2a78d6",
-  lexical: "#eb6834",
-  skills: "#1baf7a",
-  location: "#eda100",
-  activity: "#8a5cd6",
+  semantic: "#1d4e89",
+  lexical: "#d0601f",
+  skills: "#5f8fc9",
+  location: "#c99a2e",
+  activity: "#5f6674",
   opportunity_available: "#7d5e14",
-  capability_match: "#9e3d1b",
+  capability_match: "#a12c2b",
 };
 /** Nombre corto de cada variable, para los ejes de los radares pequeños (SCRUM-90). */
 export const COMPONENT_LABEL_SHORT: Record<string, string> = {
@@ -121,7 +121,7 @@ export const COMPONENT_LABEL_SHORT: Record<string, string> = {
   capability_match: "Capacidades",
 };
 /** Gráficos de araña: la alternativa que se mira frente a la recomendación principal (línea discontinua). */
-export const COMPARE_COLOR = { selected: "#2a78d6", reference: "#eb6834" } as const;
+export const COMPARE_COLOR = { selected: "#1d4e89", reference: "#d0601f" } as const;
 
 /** Consultas de ejemplo para los chips de la página de inicio. */
 export const EXAMPLE_QUERIES = [

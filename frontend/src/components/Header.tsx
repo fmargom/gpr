@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn, ThemeToggle } from "@/components/ui";
-import { Mark, NAV } from "./Brand";
+import { Mark, NAV, Wordmark } from "./Brand";
 
 // SCRUM-115: cabecera Herbario.
 
@@ -14,12 +14,10 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink bg-paper">
       <div className="mx-auto flex h-16 max-w-[88rem] items-center justify-between gap-6 px-4 sm:px-8">
-        <Link href="/" className="group/logo flex items-center gap-3 text-ink" aria-label="GPR, inicio">
+        <Link href="/" className="group/logo flex items-center gap-3 text-ink" aria-label="InvestigaES, inicio">
           <Mark className="h-8 w-6 transition-transform duration-500 ease-[var(--ease-leaf)] group-hover/logo:-rotate-3" />
           <span className="flex items-baseline gap-3">
-            <span className="font-display text-2xl leading-none font-light tracking-[-0.02em] [font-variation-settings:'opsz'_72,'SOFT'_50]">
-              GPR
-            </span>
+            <Wordmark className="text-2xl leading-none" />
             <span className="folio hidden text-ink-subtle md:inline">Herbario de la investigación</span>
           </span>
         </Link>
@@ -52,7 +50,7 @@ function NavList({ isActive, compact }: { isActive: (href: string) => boolean; c
               aria-current={on ? "page" : undefined}
               className={cn(
                 "group/nav relative inline-flex items-baseline gap-1.5 py-2 text-[0.9375rem] transition-colors duration-200",
-                on ? "text-chlorophyll" : "text-ink-muted hover:text-ink",
+                on ? "text-prussian" : "text-ink-muted hover:text-ink",
               )}
             >
               <span aria-hidden className="tabular font-mono text-[0.625rem] tracking-wider text-ink-subtle">

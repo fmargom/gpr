@@ -39,7 +39,7 @@ export const KIND_LABEL: Record<CompareKind, { one: string; many: string }> = {
 /** Estilo de cada capa: tinta + acentos de gráfico (DESIGN §9) y trazo distinto para no depender del color. */
 export const LAYERS = [
   { color: "var(--ink)", dash: undefined, mark: "I" },
-  { color: "var(--chlorophyll)", dash: "6 3", mark: "II" },
+  { color: "var(--prussian)", dash: "6 3", mark: "II" },
   { color: "var(--ochre)", dash: "2 3", mark: "III" },
   { color: "var(--oxide)", dash: "8 3 2 3", mark: "IV" },
 ] as const;

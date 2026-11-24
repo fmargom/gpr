@@ -73,7 +73,7 @@ export function FeedbackButtons({
       title={label}
       className={cn(
         "inline-flex h-7 min-w-7 items-center justify-center rounded-[var(--radius-plate)] border px-1.5 text-sm transition-colors duration-200",
-        rating === value ? "border-chlorophyll bg-chlorophyll-wash" : "border-rule hover:border-ink",
+        rating === value ? "border-prussian bg-prussian-wash" : "border-rule hover:border-ink",
         "disabled:cursor-default",
       )}
     >

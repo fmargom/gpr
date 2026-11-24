@@ -29,7 +29,7 @@ export function applicableAxes(r: Recommendation): { key: ComponentKey; value: n
 }
 
 /**
- * Desglose de la afinidad (SCRUM-47/90) a la manera del herbario: gráfico de araña a tinta con lavado clorofila
+ * Desglose de la afinidad (SCRUM-47/90) a la manera del herbario: gráfico de araña a tinta con lavado azul de Prusia
  * (si hay ≥ 3 variables) y, al lado, la tabla mono de valor y aportación de cada variable, incluida la
  * actividad investigadora. El radar es decorativo para lectores de pantalla: la tabla lleva los datos.
  */
@@ -79,7 +79,7 @@ export function AffinityBreakdown({ rec: r }: { rec: Recommendation }) {
           })}
           <motion.polygon
             points={shape}
-            fill="var(--chlorophyll)"
+            fill="var(--prussian)"
             fillOpacity={0.16}
             stroke="var(--ink)"
             strokeWidth={1.1}
@@ -129,7 +129,7 @@ export function AffinityBreakdown({ rec: r }: { rec: Recommendation }) {
               <th scope="row" className="py-1.5 pr-3 text-left font-normal text-ink">
                 <span className="block">{COMPONENT_LABEL[a.key] ?? a.key}</span>
                 <span aria-hidden className="mt-1 block h-px w-full bg-rule">
-                  <span className="block h-px bg-chlorophyll" style={{ width: `${100 * a.value}%` }} />
+                  <span className="block h-px bg-prussian" style={{ width: `${100 * a.value}%` }} />
                 </span>
               </th>
               <td className="tabular px-2 py-1.5 text-right font-mono text-[0.8125rem] text-ink">{pct(a.value)}</td>

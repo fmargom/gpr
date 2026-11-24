@@ -170,7 +170,7 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
                   <button
                     type="button"
                     onClick={() => send(q)}
-                    className="group/q flex w-full items-center justify-between gap-4 py-3 text-left text-ink transition-colors duration-200 hover:text-chlorophyll"
+                    className="group/q flex w-full items-center justify-between gap-4 py-3 text-left text-ink transition-colors duration-200 hover:text-prussian"
                   >
                     <span>{q}</span>
                     <span aria-hidden className="font-mono text-sm transition-transform duration-200 group-hover/q:translate-x-1">
@@ -347,7 +347,7 @@ export function Chat({ initialQuery = "" }: { initialQuery?: string }) {
             )}
           </span>
         </div>
-        <div className="mt-1 flex items-end gap-3 border-b border-rule transition-colors duration-200 focus-within:border-chlorophyll">
+        <div className="mt-1 flex items-end gap-3 border-b border-rule transition-colors duration-200 focus-within:border-prussian">
           <textarea
             id="chat-input"
             rows={1}
@@ -388,7 +388,7 @@ function ReportCta({ profile, top, onOpen }: { profile: Profile; top?: string; o
   ].filter(Boolean) as [string, string][];
   return (
     <section aria-label="Informe completo" className="border border-ink bg-paper p-5 sm:p-6">
-      <p className="folio text-chlorophyll">Ficha completa disponible</p>
+      <p className="folio text-prussian">Ficha completa disponible</p>
       <h3 className="mt-2 font-display text-2xl leading-tight font-light text-balance">
         Ya tengo información suficiente para tu <em className="italic">informe</em>
       </h3>

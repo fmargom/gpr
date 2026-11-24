@@ -165,7 +165,7 @@ export function Comparator() {
         </div>
       ) : (
         <div className={cn("transition-opacity duration-300", state === "loading" && "opacity-60")}>
-          <Section number={1} kicker="Mesa de luz" title={<>Uno <em className="text-chlorophyll">encima</em> del otro</>}
+          <Section number={1} kicker="Mesa de luz" title={<>Uno <em className="text-minium">encima</em> del otro</>}
             intro="Los especímenes se dibujan con sus datos y se apilan sobre el mismo papel. Apaga capas para aislar diferencias.">
             <LightTable items={items} />
           </Section>

@@ -84,7 +84,7 @@ export function Report() {
       <Shell>
         <p className="folio text-ink-subtle">Cuaderno de expedición</p>
         <h1 className="mt-4 max-w-[16ch] font-display text-display font-light tracking-[-0.03em]">
-          Preparando tu <em className="text-chlorophyll">cuaderno</em>…
+          Preparando tu <em className="text-minium">cuaderno</em>…
         </h1>
         <div className="mt-10 max-w-md">
           <GerminatingPlate label="Recolectando especímenes y dibujando las láminas…" />
@@ -100,7 +100,7 @@ export function Report() {
   }
   if (state.status === "empty") {
     return (
-      <Notice kicker="Cuaderno en blanco" title={<>Todavía no hay ninguna <em className="text-chlorophyll">expedición</em></>}>
+      <Notice kicker="Cuaderno en blanco" title={<>Todavía no hay ninguna <em className="text-minium">expedición</em></>}>
         <p>El informe se genera desde el asistente, cuando ya conoce tu tema y tu perfil.</p>
         <ButtonLink href="/chat" arrow className="mt-8">
           Ir al asistente
@@ -132,7 +132,7 @@ export function Report() {
                 <li key={s}>
                   <Link
                     href={`/chat?${new URLSearchParams({ q: s })}`}
-                    className="font-display text-xl italic underline decoration-rule decoration-1 underline-offset-4 hover:decoration-chlorophyll"
+                    className="font-display text-xl italic underline decoration-rule decoration-1 underline-offset-4 hover:decoration-prussian"
                   >
                     {s}
                   </Link>
@@ -194,7 +194,7 @@ function Notebook({ report }: { report: ReportData }) {
     chapters.push({
       id: "especimenes",
       kicker: "Especímenes",
-      title: <>Tus especímenes, <em className="text-chlorophyll">y por qué</em></>,
+      title: <>Tus especímenes, <em className="text-minium">y por qué</em></>,
       content: (
         <>
           {body(sec("recommendation"))}
@@ -250,7 +250,7 @@ function Notebook({ report }: { report: ReportData }) {
   chapters.push({
     id: "oportunidades",
     kicker: "Convocatorias",
-    title: <>Puertas <em className="text-chlorophyll">abiertas</em></>,
+    title: <>Puertas <em className="text-minium">abiertas</em></>,
     content: (
       <>
         <p className="mb-8 max-w-[60ch] text-lg leading-relaxed text-ink-muted">
@@ -278,14 +278,14 @@ function Notebook({ report }: { report: ReportData }) {
       {/* Portada */}
       <header className="report-cover grid-lines relative -mx-4 border-b border-ink px-4 pb-14 pt-10 sm:-mx-8 sm:px-8 sm:pb-20 sm:pt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <p className="folio text-ink-subtle">Herbarium GPR · Cuaderno de expedición</p>
+          <p className="folio text-ink-subtle">InvestigaES · Cuaderno de expedición</p>
           <p className="tabular font-mono text-xs text-ink-subtle">
             {folio} · <time dateTime={report.generated_at}>{date}</time>
           </p>
         </div>
         <div className="mt-12 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="folio text-chlorophyll">Expedición a</p>
+            <p className="folio text-prussian">Expedición a</p>
             <h1 className="mt-3 font-display text-display font-light tracking-[-0.035em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50]">
               {interest ? <em>{interest}</em> : report.title}
             </h1>
@@ -351,7 +351,7 @@ function ChapterIndex({ chapters }: { chapters: Chapter[] }) {
               href={`#${c.id}`}
               aria-current={current === c.id ? "true" : undefined}
               className={`folio inline-flex gap-2 border-b pb-0.5 transition-colors duration-200 ${
-                current === c.id ? "border-chlorophyll text-ink" : "border-transparent text-ink-subtle hover:text-ink"
+                current === c.id ? "border-prussian text-ink" : "border-transparent text-ink-subtle hover:text-ink"
               }`}
             >
               <span className="tabular">§ {pad(i + 1)}</span>
@@ -428,7 +428,7 @@ function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: Rep
       </div>
       <div className="lg:col-span-5">
         <div className="flex flex-wrap items-center gap-2">
-          <Tag tone={a.affinity === "alta" ? "chlorophyll" : "outline"}>Afinidad {a.affinity}</Tag>
+          <Tag tone={a.affinity === "alta" ? "prussian" : "outline"}>Afinidad {a.affinity}</Tag>
           <Tag>{a.university_code}</Tag>
           <Tag>{area}</Tag>
         </div>
@@ -456,7 +456,7 @@ function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: Rep
             <ul className="mt-2 space-y-1">
               {a.evidence.lines.map((l) => (
                 <li key={l.line_id} className="flex gap-3 text-ink">
-                  <span aria-hidden className="text-chlorophyll">—</span>
+                  <span aria-hidden className="text-prussian">—</span>
                   {l.name}
                 </li>
               ))}
@@ -469,7 +469,7 @@ function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: Rep
             <ul className="mt-2 space-y-1">
               {a.evidence.capabilities?.map((c) => (
                 <li key={c.capability_id} className="flex gap-3 text-ink">
-                  <span aria-hidden className="text-chlorophyll">—</span>
+                  <span aria-hidden className="text-prussian">—</span>
                   <a href={c.source_url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
                     {c.name}
                   </a>
@@ -531,7 +531,7 @@ function Sources({ report }: { report: ReportData }) {
                 href={s.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-chlorophyll"
+                className="text-ink underline decoration-rule decoration-1 underline-offset-4 hover:decoration-prussian"
               >
                 {s.group_name}
                 <span className="sr-only"> (se abre en una pestaña nueva)</span>

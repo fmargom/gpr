@@ -5,7 +5,7 @@ import { cn } from "./cn";
 
 /**
  * Buscador-frase: "Quiero investigar sobre ____". El input es parte de la oración,
- * en serif grande, subrayado a tinta que se vuelve clorofila al enfocar.
+ * en serif grande, subrayado a tinta que se vuelve minio al enfocar.
  * Las sugerencias rellenan la frase al pulsarlas.
  */
 export function PhraseSearch({
@@ -61,7 +61,7 @@ export function PhraseSearch({
           onChange={(e) => update(e.target.value)}
           placeholder={placeholder}
           autoComplete="off"
-          className="peer w-full min-w-0 bg-transparent pb-2 font-display text-[clamp(1.75rem,1.1rem+2.8vw,3.25rem)] leading-[1.08] font-light italic tracking-[-0.015em] text-chlorophyll placeholder:text-ink-subtle/70 focus:outline-none focus-visible:shadow-none focus-visible:outline-none [font-variation-settings:'opsz'_144]"
+          className="peer w-full min-w-0 bg-transparent pb-2 font-display text-[clamp(1.75rem,1.1rem+2.8vw,3.25rem)] leading-[1.08] font-light italic tracking-[-0.015em] text-prussian placeholder:text-ink-subtle/70 focus:outline-none focus-visible:shadow-none focus-visible:outline-none [font-variation-settings:'opsz'_144]"
         />
         <button
           type="submit"
@@ -75,7 +75,7 @@ export function PhraseSearch({
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-ink" />
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-chlorophyll transition-transform duration-500 ease-[var(--ease-leaf)] peer-focus:scale-x-100"
+          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-minium transition-transform duration-500 ease-[var(--ease-leaf)] peer-focus:scale-x-100"
         />
       </div>
       {suggestions.length > 0 && (
@@ -86,7 +86,7 @@ export function PhraseSearch({
               key={s}
               type="button"
               onClick={() => update(s)}
-              className="text-[0.9375rem] text-ink-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-chlorophyll"
+              className="text-[0.9375rem] text-ink-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-prussian"
             >
               {s}
               {i < suggestions.length - 1 && <span className="text-ink-subtle no-underline">,&nbsp;</span>}

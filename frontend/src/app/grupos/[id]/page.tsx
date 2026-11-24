@@ -71,7 +71,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
   const university = group.university;
   const typeLabel = GROUP_TYPE_LABEL[group.group_type as GroupType] ?? group.group_type;
   const { sdg, sdgs } = sdgOf(lines.map((l) => ({ sdg: lineSdgs.get(l.id) })));
-  const code = catalogCode(university?.code ?? "GPR", group.area ?? typeLabel, group.id);
+  const code = catalogCode(university?.code ?? "IES", group.area ?? typeLabel, group.id);
   const specimen = {
     id: group.id,
     lines: lines.length,
@@ -113,7 +113,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
           </p>
           <h1 className="mt-3 font-display text-[clamp(2.25rem,1.4rem+3vw,4.5rem)] leading-[0.98] font-light tracking-[-0.03em] text-balance text-ink [font-variation-settings:'opsz'_144,'SOFT'_50]">
             {group.name}
-            {group.acronym && <em className="block text-chlorophyll">{group.acronym}</em>}
+            {group.acronym && <em className="block text-prussian">{group.acronym}</em>}
           </h1>
 
           {unitText && (
@@ -153,7 +153,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
                 href={group.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[0.9375rem] underline decoration-chlorophyll underline-offset-4 hover:text-chlorophyll"
+                className="text-[0.9375rem] underline decoration-prussian underline-offset-4 hover:text-prussian"
               >
                 Web del grupo<span className="sr-only"> (se abre en una pestaña nueva)</span>
                 <span aria-hidden> ↗</span>
@@ -238,7 +238,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
                   <span aria-hidden className="flex-1" />
                   <dd className="text-right text-ink">
                     {r!.profile_url ? (
-                      <a href={r!.profile_url} target="_blank" rel="noopener noreferrer" className="hover:text-chlorophyll hover:underline">
+                      <a href={r!.profile_url} target="_blank" rel="noopener noreferrer" className="hover:text-prussian hover:underline">
                         {r!.full_name}
                       </a>
                     ) : (
@@ -249,7 +249,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
                         href={`https://orcid.org/${r!.orcid.replace(/^https?:\/\/orcid\.org\//, "")}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ml-2 font-mono text-xs text-chlorophyll underline underline-offset-2"
+                        className="ml-2 font-mono text-xs text-prussian underline underline-offset-2"
                       >
                         ORCID<span className="sr-only"> de {r!.full_name}</span>
                       </a>
@@ -278,7 +278,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
                   <span className="tabular font-mono text-sm text-ink">{p.year ?? "s. f."}</span>
                   <div className="min-w-0">
                     {href ? (
-                      <a href={href} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-chlorophyll">
+                      <a href={href} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-prussian">
                         {p.title}
                         <span className="sr-only"> (se abre en una pestaña nueva)</span>
                       </a>
@@ -315,7 +315,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
                 </p>
                 <p className="mt-2 text-ink">
                   {p.url ? (
-                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="underline decoration-rule underline-offset-4 hover:decoration-chlorophyll">
+                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="underline decoration-rule underline-offset-4 hover:decoration-prussian">
                       {p.title}
                       <span className="sr-only"> (se abre en una pestaña nueva)</span>
                     </a>
@@ -348,7 +348,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
             {opportunities.map((o) => (
               <li key={o.id} className="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[1fr_auto] sm:items-baseline">
                 <div className="min-w-0">
-                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-chlorophyll">
+                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-rule underline-offset-4 hover:decoration-prussian">
                     {o.title}
                     <span className="sr-only"> (se abre en una pestaña nueva)</span>
                   </a>
@@ -356,7 +356,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
                   {o.eligibility_summary && <p className="mt-1 max-w-[66ch] text-sm text-ink-muted">{o.eligibility_summary}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Tag tone={o.status === "open" ? "chlorophyll" : "outline"}>{OPPORTUNITY_TYPE_LABEL[o.type] ?? o.type}</Tag>
+                  <Tag tone={o.status === "open" ? "prussian" : "outline"}>{OPPORTUNITY_TYPE_LABEL[o.type] ?? o.type}</Tag>
                   {o.uncertainty && (
                     <Tag tone={o.uncertainty === "alta" ? "oxide" : "outline"}>Incertidumbre {o.uncertainty}</Tag>
                   )}
@@ -375,7 +375,7 @@ export default async function GroupPage({ params, searchParams }: Props) {
           <ul className="flex flex-wrap gap-2">
             {sdgs.map((s) => (
               <li key={s}>
-                <Tag tone={s === sdg ? "chlorophyll" : "outline"}>
+                <Tag tone={s === sdg ? "prussian" : "outline"}>
                   ODS {s} · {SDG_LABEL[s]}
                 </Tag>
               </li>

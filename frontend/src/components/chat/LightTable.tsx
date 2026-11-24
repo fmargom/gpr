@@ -62,7 +62,7 @@ export function LightTable({ comparison: c }: { comparison: ChatComparison }) {
               </p>
               <p className="mt-0.5 text-xs text-ink-muted">{it.city}</p>
               {hasAffinity && c.topic_affinity[it.id] && (
-                <Tag tone={c.topic_affinity[it.id] === "alta" ? "chlorophyll" : "outline"} className="mt-2">
+                <Tag tone={c.topic_affinity[it.id] === "alta" ? "prussian" : "outline"} className="mt-2">
                   Afinidad {c.topic_affinity[it.id]}
                 </Tag>
               )}
@@ -102,7 +102,7 @@ export function LightTable({ comparison: c }: { comparison: ChatComparison }) {
                     const top = unique && v === max;
                     return (
                       <td key={items[i].id} className="tabular px-3 py-2 text-right font-mono text-[0.875rem] text-ink">
-                        <span className={top ? "font-medium underline decoration-chlorophyll decoration-2 underline-offset-4" : undefined}>
+                        <span className={top ? "font-medium underline decoration-prussian decoration-2 underline-offset-4" : undefined}>
                           {v === null ? "—" : nf.format(v)}
                         </span>
                         {top && <span className="sr-only"> (el mayor)</span>}

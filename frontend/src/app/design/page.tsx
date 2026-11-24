@@ -37,14 +37,15 @@ const SAMPLES: Sample[] = [
 ];
 
 const COLORS = [
-  { token: "paper", light: "#F2EDE3", dark: "#1E1913", use: "Fondo de página" },
-  { token: "paper-deep", light: "#E9E2D3", dark: "#29221A", use: "Lámina / superficie" },
-  { token: "ink", light: "#1C1A16", dark: "#EDE4D3", use: "Texto, trazo", ratio: "14.9 · 13.8" },
-  { token: "ink-muted", light: "#4F493F", dark: "#C2B59D", use: "Texto secundario", ratio: "7.6 · 8.6" },
-  { token: "ink-subtle", light: "#6B6356", dark: "#9D917B", use: "Folios, metadatos", ratio: "5.1 · 5.6" },
-  { token: "rule", light: "#CFC5B1", dark: "#43382C", use: "Filetes, bordes" },
-  { token: "chlorophyll", light: "#1F6B33", dark: "#86C46F", use: "Acento único", ratio: "5.6 · 8.4" },
-  { token: "oxide", light: "#9E3D1B", dark: "#E3906A", use: "Avisos, errores", ratio: "5.7 · 7.0" },
+  { token: "paper", light: "#F4F1EA", dark: "#10151D", use: "Fondo de página" },
+  { token: "paper-deep", light: "#EAE5DA", dark: "#171E28", use: "Lámina / superficie" },
+  { token: "ink", light: "#161B26", dark: "#E8E4DA", use: "Texto, trazo", ratio: "15.3 · 14.4" },
+  { token: "ink-muted", light: "#454C5A", dark: "#B8BCC4", use: "Texto secundario", ratio: "7.6 · 9.6" },
+  { token: "ink-subtle", light: "#5F6674", dark: "#8F95A0", use: "Folios, metadatos", ratio: "5.1 · 6.1" },
+  { token: "rule", light: "#CDC6B6", dark: "#2A3442", use: "Filetes, bordes" },
+  { token: "prussian", light: "#1D4E89", dark: "#7FA8DB", use: "Marca: enlaces, foco, datos", ratio: "7.4 · 7.4" },
+  { token: "minium", light: "#A63D0B", dark: "#F08A4B", use: "CTA y énfasis", ratio: "5.7 · 7.4" },
+  { token: "oxide", light: "#A12C2B", dark: "#F0877F", use: "Avisos, errores", ratio: "6.4 · 7.4" },
 ];
 
 const nums = "0123456789";
@@ -55,28 +56,28 @@ export default function DesignPage() {
       {/* ---------- Portada ---------- */}
       <header className="grid-lines relative -mx-4 border-b border-ink px-4 pb-14 pt-10 sm:-mx-8 sm:px-8 sm:pb-20 sm:pt-14">
         <div className="flex items-center justify-between gap-4">
-          <p className="folio text-ink-subtle">Herbarium GPR · Design system · v1.0 · nov 2026</p>
+          <p className="folio text-ink-subtle">InvestigaES · Design system · v1.0 · nov 2026</p>
           <ThemeToggle />
         </div>
         <div className="mt-16 grid gap-10 lg:grid-cols-12 lg:items-end">
           <h1 className="font-display text-display-xl font-light tracking-[-0.035em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50,'WONK'_1] lg:col-span-8">
             Cada grupo,
             <br />
-            <em className="text-chlorophyll">un espécimen.</em>
+            <em className="text-minium">un espécimen.</em>
           </h1>
           <div className="lg:col-span-4">
             <SpecimenLoupe data={SAMPLES[2]} figure="0" annotated className="mx-auto max-w-[18rem]" />
           </div>
         </div>
         <p className="mt-10 max-w-[56ch] text-lg leading-relaxed text-ink-muted">
-          El herbario de la investigación española. Papel hueso, tinta casi negra y un único verde clorofila.
+          El herbario de la investigación española. Papel de cianotipo, tinta azulada, azul de Prusia como marca y minio naranja para lo que hay que hacer.
           Esta página es el catálogo vivo del sistema; las reglas completas están en <code className="font-mono text-[0.9em]">DESIGN.md</code>.
         </p>
       </header>
 
       <div className="pt-16">
         {/* ---------- 01 Color ---------- */}
-        <Section number={1} kicker="Color" id="color" title="Papel, tinta y una sola hoja verde." intro="Contrastes WCAG medidos contra el papel en claro · lámpara. Ningún degradado decorativo; la profundidad es un filete.">
+        <Section number={1} kicker="Color" id="color" title="Papel, tinta, azul de Prusia y un trazo de minio." intro="Contrastes WCAG medidos contra el papel en claro · lámpara. Ningún degradado decorativo; la profundidad es un filete.">
           <Reveal as="ul" className="grid grid-cols-2 gap-px border border-rule bg-rule sm:grid-cols-4">
             {COLORS.map((c) => (
               <RevealItem as="li" key={c.token} className="bg-paper p-4">
@@ -89,7 +90,7 @@ export default function DesignPage() {
                   {c.light} / {c.dark}
                 </p>
                 <p className="mt-1 text-sm text-ink-muted">{c.use}</p>
-                {c.ratio && <p className="folio mt-2 text-chlorophyll">AA {c.ratio}</p>}
+                {c.ratio && <p className="folio mt-2 text-prussian">AA {c.ratio}</p>}
               </RevealItem>
             ))}
           </Reveal>
@@ -107,7 +108,7 @@ export default function DesignPage() {
             <div className="grid gap-4 border-b border-rule pb-10 md:grid-cols-12">
               <p className="folio text-ink-subtle md:col-span-3">Hanken Grotesk · texto · 400</p>
               <p className="max-w-[62ch] text-lg leading-relaxed md:col-span-9">
-                Cada ficha enlaza a su fuente oficial. GPR no inventa grupos ni cifras: recolecta, cataloga y cita. El texto corrido nunca supera 68 caracteres por línea ni baja de 16 px.
+                Cada ficha enlaza a su fuente oficial. InvestigaES no inventa grupos ni cifras: recolecta, cataloga y cita. El texto corrido nunca supera 68 caracteres por línea ni baja de 16 px.
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-12">
@@ -158,7 +159,7 @@ export default function DesignPage() {
             <div>
               <p className="folio mb-5 text-ink-subtle">4.2 Etiquetas</p>
               <div className="flex flex-wrap gap-2">
-                <Tag tone="chlorophyll">ODS 15 · Vida terrestre</Tag>
+                <Tag tone="prussian">ODS 15 · Vida terrestre</Tag>
                 <Tag>Inteligencia artificial</Tag>
                 <Tag tone="ink">Convocatoria abierta</Tag>
                 <Tag tone="oxide">Dato no verificado</Tag>
@@ -195,7 +196,7 @@ export default function DesignPage() {
                   <h3 className="font-display text-2xl leading-tight">Ecología de Humedales Mediterráneos</h3>
                   <p className="mt-2 text-ink-muted">Universitat de València · Biología Ambiental</p>
                   <div className="mt-4 flex gap-2">
-                    <Tag tone="chlorophyll">ODS 15</Tag>
+                    <Tag tone="prussian">ODS 15</Tag>
                     <Tag>4 líneas</Tag>
                   </div>
                 </Plate>

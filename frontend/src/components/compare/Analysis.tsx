@@ -11,7 +11,7 @@ export function kpiKeys(items: CompareItem[]): string[] {
 }
 const val = (it: CompareItem, k: string) => (it.kpis as Record<string, number>)[k] ?? 0;
 
-/** Tabla comparativa: cifras en mono tabular; la mayor de cada fila, con filete clorofila y «máx.». */
+/** Tabla comparativa: cifras en mono tabular; la mayor de cada fila, con filete azul de Prusia y «máx.». */
 export function CompareTable({ items }: { items: CompareItem[] }) {
   const keys = kpiKeys(items);
   return (
@@ -47,13 +47,13 @@ export function CompareTable({ items }: { items: CompareItem[] }) {
                       <span
                         className={
                           best
-                            ? "tabular border-b-2 border-chlorophyll font-mono text-2xl text-ink"
+                            ? "tabular border-b-2 border-prussian font-mono text-2xl text-ink"
                             : "tabular font-mono text-2xl text-ink-muted"
                         }
                       >
                         {nf.format(val(it, k))}
                       </span>
-                      {best && <span className="folio ml-2 text-chlorophyll">máx.</span>}
+                      {best && <span className="folio ml-2 text-prussian">máx.</span>}
                     </td>
                   );
                 })}
@@ -135,7 +135,7 @@ export function SharedLines({ items, kind }: { items: CompareItem[]; kind: Compa
         {common.length ? (
           <ul className="mt-4 flex flex-wrap gap-2">
             {common.map((l) => (
-              <li key={l}><Tag tone="chlorophyll">{l}</Tag></li>
+              <li key={l}><Tag tone="prussian">{l}</Tag></li>
             ))}
           </ul>
         ) : (
@@ -208,7 +208,7 @@ export function SdgMatrix({ items }: { items: CompareItem[] }) {
                     <span className="flex items-center gap-2">
                       <span aria-hidden className="grid size-5 place-items-center">
                         {c ? (
-                          <span className="rounded-full border border-ink bg-chlorophyll-wash" style={{ width: d, height: d }} />
+                          <span className="rounded-full border border-ink bg-prussian-wash" style={{ width: d, height: d }} />
                         ) : (
                           <span className="h-px w-2 bg-rule" />
                         )}

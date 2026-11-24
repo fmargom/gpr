@@ -100,7 +100,7 @@ export function SpecimenField({ specimens, suggestions }: { specimens: FieldSpec
           ¿Prefieres contarlo con tus palabras?{" "}
           <Link
             href={query.trim() ? `/chat?${new URLSearchParams({ q: query.trim() })}` : "/chat"}
-            className="text-ink underline decoration-chlorophyll decoration-1 underline-offset-4 transition-colors hover:text-chlorophyll"
+            className="text-ink underline decoration-prussian decoration-1 underline-offset-4 transition-colors hover:text-prussian"
           >
             Habla con el asistente
           </Link>
@@ -158,7 +158,7 @@ export function SpecimenField({ specimens, suggestions }: { specimens: FieldSpec
                     <p
                       className={cn(
                         "mt-1 line-clamp-2 min-h-[2.5em] text-center font-display text-[0.9375rem] leading-tight italic text-ink-muted transition-colors duration-200 group-hover/sp:text-ink [font-variation-settings:'opsz'_24]",
-                        active && lit && "text-chlorophyll group-hover/sp:text-chlorophyll-ink",
+                        active && lit && "text-prussian group-hover/sp:text-prussian-ink",
                       )}
                     >
                       {s.name}

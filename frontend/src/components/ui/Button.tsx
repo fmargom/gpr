@@ -11,8 +11,8 @@ const base =
   "disabled:pointer-events-none disabled:opacity-45 select-none";
 
 const variants: Record<Variant, string> = {
-  // Clorofila sólida: la ÚNICA acción principal por vista.
-  primary: "bg-chlorophyll text-paper hover:bg-chlorophyll-ink rounded-[var(--radius-plate)]",
+  // Minio sólido (naranja de rúbrica): la ÚNICA acción principal por vista.
+  primary: "bg-minium text-paper hover:bg-minium-ink rounded-[var(--radius-plate)]",
   // Contorno a tinta: acciones secundarias.
   ink: "border border-ink text-ink hover:bg-ink hover:text-paper rounded-[var(--radius-plate)]",
   // Enlace editorial con filete que crece.

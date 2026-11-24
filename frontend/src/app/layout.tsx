@@ -22,17 +22,26 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "GPR · Grupos y líneas de investigación", template: "%s · GPR" },
+  title: { default: "InvestigaES · Grupos y líneas de investigación", template: "%s · InvestigaES" },
   description:
-    "Descubre grupos y líneas de investigación de la UPV, la Universitat de València y la UC3M, con enlace a la fuente oficial.",
+    "InvestigaES: encuentra el grupo de investigación universitario que encaja con tu tema, con enlace a la fuente oficial.",
+  applicationName: "InvestigaES",
+  openGraph: {
+    title: "InvestigaES · Grupos y líneas de investigación",
+    description: "Encuentra el grupo de investigación universitario que encaja con tu tema, con su fuente oficial.",
+    siteName: "InvestigaES",
+    locale: "es_ES",
+    type: "website",
+  },
+  twitter: { card: "summary", title: "InvestigaES", description: "Orientador de investigación universitaria." },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2ede3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1e1913" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f1ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#10151d" },
   ],
 };
 

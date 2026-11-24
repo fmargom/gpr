@@ -86,7 +86,7 @@ export function Opportunities({ interest, alternatives }: { interest: string; al
                 {o.status === "upcoming" && <Tag>Próxima</Tag>}
                 {left != null && left <= 14 && <Tag tone="oxide">Plazo cercano</Tag>}
                 {related.map((a) => (
-                  <Tag key={a.group_id} tone="chlorophyll">
+                  <Tag key={a.group_id} tone="prussian">
                     Espécimen {String(a.n).padStart(2, "0")}
                   </Tag>
                 ))}
@@ -96,7 +96,7 @@ export function Opportunities({ interest, alternatives }: { interest: string; al
                   href={o.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline decoration-rule decoration-1 underline-offset-4 transition-colors duration-200 hover:decoration-chlorophyll"
+                  className="underline decoration-rule decoration-1 underline-offset-4 transition-colors duration-200 hover:decoration-prussian"
                 >
                   {o.title}
                   <span className="sr-only"> (se abre en una pestaña nueva)</span>

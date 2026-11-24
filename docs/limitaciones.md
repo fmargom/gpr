@@ -1,11 +1,11 @@
-# Limitaciones conocidas de GPR v1.0 (SCRUM-124)
+# Limitaciones conocidas de InvestigaES v1.0 (SCRUM-124)
 
-Qué **no** hace bien GPR, por qué y qué se ha hecho al respecto. Complementa la
+Qué **no** hace bien InvestigaES, por qué y qué se ha hecho al respecto. Complementa la
 [arquitectura](arquitectura.md) y el [registro de riesgos y decisiones](gestion/registro-riesgos-decisiones.md).
 
 ## 1. Alcance de universidades
 
-GPR cubre **10 universidades** (`data/universities.csv`):
+InvestigaES cubre **10 universidades** (`data/universities.csv`):
 
 | Vía | Universidades | Ficha |
 |---|---|---|

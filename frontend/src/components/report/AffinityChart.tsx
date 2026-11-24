@@ -8,12 +8,12 @@ import type { AffinityChartData } from "@/lib/report";
 const pct = (v: number) => `${Math.round(100 * v)} %`;
 
 /**
- * Relleno de cada variable del ranking con la paleta de lámina: un solo acento (clorofila), tinta y ocre,
+ * Relleno de cada variable del ranking con la paleta de lámina: un solo acento (azul de Prusia), tinta y ocre,
  * distinguidos además por trama (lleno, rayado, punteado) para que se lean en blanco y negro y sin color.
  */
 const FILL: Record<ComponentKey, { kind: "solid" | "hatch" | "dots"; color: string }> = {
-  semantic: { kind: "solid", color: "var(--chlorophyll)" },
-  lexical: { kind: "hatch", color: "var(--chlorophyll)" },
+  semantic: { kind: "solid", color: "var(--prussian)" },
+  lexical: { kind: "hatch", color: "var(--prussian)" },
   skills: { kind: "solid", color: "var(--ochre)" },
   location: { kind: "hatch", color: "var(--ink)" },
   activity: { kind: "dots", color: "var(--ink)" },
@@ -91,7 +91,7 @@ export function AffinityChart({ data }: { data: AffinityChartData }) {
               aria-pressed={view === v}
               onClick={() => setView(v)}
               className={`folio border-b pb-0.5 transition-colors duration-200 ${
-                view === v ? "border-chlorophyll text-ink" : "border-transparent text-ink-subtle hover:text-ink"
+                view === v ? "border-prussian text-ink" : "border-transparent text-ink-subtle hover:text-ink"
               }`}
             >
               {v === "plate" ? "Lámina" : "Datos"}

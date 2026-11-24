@@ -35,7 +35,7 @@ export function HerbariumLabel({
       )}
     >
       <div className="flex items-baseline justify-between gap-4 border-b border-ink pb-2">
-        <span className="folio">Herbarium GPR</span>
+        <span className="folio">InvestigaES</span>
         <span className="tabular font-mono text-xs tracking-wide">{code}</span>
       </div>
       <figcaption className="pt-3">
@@ -59,7 +59,7 @@ export function HerbariumLabel({
               href={sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline decoration-chlorophyll decoration-1 underline-offset-[3px] hover:text-chlorophyll"
+              className="underline decoration-prussian decoration-1 underline-offset-[3px] hover:text-prussian"
             >
               {sourceLabel}
               <span className="sr-only"> (se abre en una pestaña nueva)</span>

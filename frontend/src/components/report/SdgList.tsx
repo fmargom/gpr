@@ -30,7 +30,7 @@ export function SdgList({ data }: { data: SdgChartData }) {
               </span>
               <span className="relative h-2 border-l border-ink" aria-hidden>
                 <motion.span
-                  className="absolute inset-y-0 left-0 bg-chlorophyll"
+                  className="absolute inset-y-0 left-0 bg-prussian"
                   style={{ originX: 0, width: `${Math.max(3, (100 * total) / max)}%` }}
                   initial={reduce ? false : { scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
