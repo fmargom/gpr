@@ -137,7 +137,7 @@ export function Picker({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKey}
-        className="mt-2 block h-12 w-full border-0 border-b border-ink bg-transparent font-display text-xl italic text-chlorophyll placeholder:text-ink-subtle placeholder:not-italic placeholder:font-sans placeholder:text-base focus-visible:border-chlorophyll disabled:opacity-50"
+        className="mt-2 block h-12 w-full border-0 border-b border-ink bg-transparent font-display text-xl italic text-prussian placeholder:text-ink-subtle placeholder:not-italic placeholder:font-sans placeholder:text-base focus-visible:border-prussian disabled:opacity-50"
       />
       {showList && (
         <ul
@@ -162,7 +162,7 @@ export function Picker({
               onMouseEnter={() => setActive(i)}
               className={cn(
                 "flex cursor-pointer items-baseline justify-between gap-4 border-b border-rule px-4 py-3 last:border-b-0",
-                i === active && "bg-chlorophyll-wash",
+                i === active && "bg-prussian-wash",
               )}
             >
               <span className="text-ink">{o.name}</span>

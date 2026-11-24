@@ -138,7 +138,7 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline decoration-chlorophyll decoration-1 underline-offset-[3px] transition-colors duration-200 hover:text-chlorophyll"
+      className="underline decoration-prussian decoration-1 underline-offset-[3px] transition-colors duration-200 hover:text-prussian"
     >
       {children}
       <span className="sr-only"> (se abre en una pestaña nueva)</span>

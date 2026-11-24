@@ -15,7 +15,7 @@ export default function CompararPage() {
       <header className="pb-12">
         <p className="folio text-ink-subtle">Herbario · Comparador</p>
         <h1 className="mt-4 max-w-[16ch] font-display text-display font-light tracking-[-0.03em] [font-variation-settings:'opsz'_144,'SOFT'_50]">
-          A <em className="text-chlorophyll">contraluz</em>
+          A <em className="text-minium">contraluz</em>
         </h1>
         <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-muted">
           Pon de dos a cuatro grupos o universidades sobre la mesa de luz: lo que comparten se superpone, lo que

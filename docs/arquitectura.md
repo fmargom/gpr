@@ -1,6 +1,6 @@
-# Arquitectura de GPR v1.0 (SCRUM-124)
+# Arquitectura de InvestigaES v1.0 (SCRUM-124)
 
-GPR es un orientador de grupos y líneas de investigación universitaria. Este documento describe la arquitectura
+InvestigaES (nombre interno: GPR) es un orientador de grupos y líneas de investigación universitaria. Este documento describe la arquitectura
 **tal como está implementada** en la v1.0-gpr y las decisiones que la explican. El detalle de cada decisión está
 en el [registro de riesgos y decisiones](gestion/registro-riesgos-decisiones.md); las limitaciones, en
 [limitaciones.md](limitaciones.md).

@@ -20,17 +20,17 @@ export type SpecimenData = {
   active?: boolean;
 };
 
-export type Family = "chlorophyll" | "moss" | "ochre" | "oxide";
+export type Family = "prussian" | "cobalt" | "ochre" | "oxide";
 
 export const SDG_FAMILY: Record<number, Family> = {
-  6: "chlorophyll", 7: "chlorophyll", 13: "chlorophyll", 14: "chlorophyll", 15: "chlorophyll",
-  2: "moss", 11: "moss", 12: "moss", 17: "moss",
+  6: "prussian", 7: "prussian", 13: "prussian", 14: "prussian", 15: "prussian",
+  2: "cobalt", 11: "cobalt", 12: "cobalt", 17: "cobalt",
   4: "ochre", 8: "ochre", 9: "ochre",
   1: "oxide", 3: "oxide", 5: "oxide", 10: "oxide", 16: "oxide",
 };
 
 export function familyOf(sdg?: number | null): Family {
-  return (sdg && SDG_FAMILY[sdg]) || "chlorophyll";
+  return (sdg && SDG_FAMILY[sdg]) || "prussian";
 }
 
 export const W = 240;

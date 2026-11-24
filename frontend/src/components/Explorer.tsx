@@ -227,7 +227,7 @@ export function Explorer() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="folio text-chlorophyll underline decoration-1 underline-offset-4 hover:text-chlorophyll-ink"
+                  className="folio text-prussian underline decoration-1 underline-offset-4 hover:text-prussian-ink"
                 >
                   Vaciar cajones ({activeFilters})
                 </button>
@@ -302,7 +302,7 @@ export function Explorer() {
                     type="checkbox"
                     checked={onlyActive}
                     onChange={() => updateParams((p) => (onlyActive ? p.delete("active") : p.set("active", "1")))}
-                    className="mt-1 size-4 shrink-0 accent-[var(--chlorophyll)]"
+                    className="mt-1 size-4 shrink-0 accent-[var(--prussian)]"
                   />
                   <span>
                     Solo en flor
@@ -321,7 +321,7 @@ export function Explorer() {
                         value={m.value}
                         checked={mode === m.value}
                         onChange={() => updateParams((p) => (m.value === "hybrid" ? p.delete("mode") : p.set("mode", m.value)))}
-                        className="mt-1 size-4 shrink-0 accent-[var(--chlorophyll)]"
+                        className="mt-1 size-4 shrink-0 accent-[var(--prussian)]"
                       />
                       <span>
                         {m.label}
@@ -473,7 +473,7 @@ function Drawer({
         </span>
         <span className="flex-1 text-[0.9375rem] font-medium text-ink">{title}</span>
         {selected > 0 && (
-          <span className="tabular bg-chlorophyll-wash px-1.5 font-mono text-xs leading-5 text-chlorophyll-ink">
+          <span className="tabular bg-prussian-wash px-1.5 font-mono text-xs leading-5 text-prussian-ink">
             {selected}
             <span className="sr-only"> seleccionados</span>
           </span>
@@ -507,14 +507,14 @@ function Options({
     <ul className="divide-y divide-rule/60">
       {options.map((o) => (
         <li key={o.value}>
-          <label className="flex cursor-pointer items-start gap-3 py-1.5 text-[0.9375rem] leading-snug text-ink hover:text-chlorophyll-ink">
+          <label className="flex cursor-pointer items-start gap-3 py-1.5 text-[0.9375rem] leading-snug text-ink hover:text-prussian-ink">
             <input
               type="checkbox"
               name={name}
               value={o.value}
               checked={selected.includes(o.value)}
               onChange={() => onToggle(o.value)}
-              className="mt-0.5 size-4 shrink-0 accent-[var(--chlorophyll)]"
+              className="mt-0.5 size-4 shrink-0 accent-[var(--prussian)]"
             />
             <span className="min-w-0 flex-1">
               {o.code && <span className="tabular mr-2 font-mono text-xs text-ink-subtle">{o.code}</span>}
@@ -625,7 +625,7 @@ function SpecimenCard({
         <h3 className="mt-2 font-display text-lg leading-snug italic text-ink [font-variation-settings:'opsz'_36]">
           <Link
             href={href}
-            className="after:absolute after:inset-0 after:content-[''] hover:text-chlorophyll-ink focus-visible:outline-none"
+            className="after:absolute after:inset-0 after:content-[''] hover:text-prussian-ink focus-visible:outline-none"
           >
             {r.group_name}
             {r.acronym && <span className="not-italic text-ink-muted"> · {r.acronym}</span>}
@@ -649,7 +649,7 @@ function SpecimenCard({
         )}
         {s?.sdg && (
           <p className="mt-auto pt-3">
-            <Tag tone="chlorophyll">ODS {s.sdg}</Tag>
+            <Tag tone="prussian">ODS {s.sdg}</Tag>
           </p>
         )}
       </div>
@@ -680,7 +680,7 @@ function SpecimenList({
             <div className="min-w-0">
               <Link
                 href={groupHref(r.group_id, from)}
-                className="font-display text-lg leading-snug italic text-ink after:absolute after:inset-0 after:content-[''] group-hover/row:text-chlorophyll-ink"
+                className="font-display text-lg leading-snug italic text-ink after:absolute after:inset-0 after:content-[''] group-hover/row:text-prussian-ink"
               >
                 {r.group_name}
                 {r.acronym && <span className="not-italic text-ink-muted"> · {r.acronym}</span>}
@@ -695,7 +695,7 @@ function SpecimenList({
               )}
             </div>
             <span className="col-start-2 flex gap-2 sm:col-start-auto">
-              {s?.sdg && <Tag tone="chlorophyll">ODS {s.sdg}</Tag>}
+              {s?.sdg && <Tag tone="prussian">ODS {s.sdg}</Tag>}
               {s && !s.active && <Tag>En reposo</Tag>}
             </span>
           </li>
@@ -721,7 +721,7 @@ function BlankSheet() {
       <div>
         <p className="folio text-ink-subtle">Pliego en blanco</p>
         <h2 id="resultados" className="mt-2 max-w-[20ch] font-display text-3xl font-light tracking-tight text-ink sm:text-4xl">
-          Escribe un tema y recolectaremos los <em className="text-chlorophyll">especímenes</em> que lo estudian.
+          Escribe un tema y recolectaremos los <em className="text-minium">especímenes</em> que lo estudian.
         </h2>
         <p className="mt-4 max-w-[56ch] text-ink-muted">
           Grupos, institutos y departamentos de la UPV, la UV y la UC3M, cada uno con su fuente oficial.
@@ -761,7 +761,7 @@ function Suggestions() {
         <span key={s}>
           <Link
             href={`/explorar?${new URLSearchParams({ q: s })}`}
-            className="text-[0.9375rem] text-ink-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-chlorophyll"
+            className="text-[0.9375rem] text-ink-muted underline decoration-rule underline-offset-4 transition-colors hover:text-ink hover:decoration-prussian"
           >
             {s}
           </Link>

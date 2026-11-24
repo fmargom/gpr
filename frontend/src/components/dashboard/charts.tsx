@@ -23,14 +23,14 @@ export function LedgerBars({
 }: {
   items: LabelCount[];
   caption: string;
-  tone?: "ink" | "chlorophyll" | "ochre";
+  tone?: "ink" | "prussian" | "ochre";
   max?: number;
   formatLabel?: (label: string) => string;
 }) {
   const shown = items.slice(0, max);
   const total = items.reduce((s, i) => s + i.count, 0);
   const top = Math.max(1, ...shown.map((i) => i.count));
-  const bar = { ink: "bg-ink", chlorophyll: "bg-chlorophyll", ochre: "bg-ochre" }[tone];
+  const bar = { ink: "bg-ink", prussian: "bg-prussian", ochre: "bg-ochre" }[tone];
   return (
     <figure className="m-0">
       <figcaption className="folio mb-4 flex justify-between gap-4">
@@ -81,7 +81,7 @@ export function SdgSpectrum({ items }: { items: SdgCount[] }) {
             <div key={n} className="flex h-full flex-col justify-end">
               {c > 0 ? (
                 <span
-                  className={cn("block w-full", ranked.some((r) => r.sdg === n) ? "bg-chlorophyll" : "bg-ink/80")}
+                  className={cn("block w-full", ranked.some((r) => r.sdg === n) ? "bg-prussian" : "bg-ink/80")}
                   style={{ height: `${Math.max(3, (c / top) * 100)}%` }}
                 />
               ) : (
@@ -120,7 +120,7 @@ export function SdgSpectrum({ items }: { items: SdgCount[] }) {
       {ranked.length > 0 && (
         <dl className="mt-6 grid gap-3 sm:grid-cols-3">
           {ranked.map((s) => (
-            <div key={s.sdg} className="border-t border-chlorophyll pt-2">
+            <div key={s.sdg} className="border-t border-prussian pt-2">
               <dt className="folio">ODS {s.sdg}</dt>
               <dd className="mt-1 text-sm text-ink">
                 {SDG_SHORT[s.sdg]} <span className="tabular ml-1 font-mono text-ink-muted">{nf.format(s.count)}</span>

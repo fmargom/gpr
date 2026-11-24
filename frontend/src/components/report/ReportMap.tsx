@@ -81,7 +81,7 @@ export function ReportMap({ data }: { data: MapChartData }) {
             <p className="flex flex-wrap items-baseline gap-x-2">
               <span className="tabular font-mono text-sm text-ink">{u.code}</span>
               <span className="text-ink-muted">{u.city}</span>
-              {u.preferred && <span className="folio text-chlorophyll">tu preferencia</span>}
+              {u.preferred && <span className="folio text-prussian">tu preferencia</span>}
             </p>
             <p className="mt-1 text-sm text-ink-muted">
               {u.groups.length === 0 ? (

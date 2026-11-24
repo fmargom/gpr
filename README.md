@@ -1,9 +1,12 @@
-# GPR — Orientador de grupos y líneas de investigación (v1.0-gpr)
+# InvestigaES — Orientador de grupos y líneas de investigación (v1.0-gpr)
 
-GPR ayuda a estudiantes e investigadores a encontrar **el grupo de investigación universitario que mejor encaja**
+InvestigaES ayuda a estudiantes e investigadores a encontrar **el grupo de investigación universitario que mejor encaja**
 con sus intereses y su perfil. Combina búsqueda léxica y semántica, un **recomendador explicable** (cada score se
 desglosa por variable), un asistente conversacional, un informe con alternativas y gráficas, comparación de grupos y
 universidades, oportunidades (becas y contratos) y un mapa. Cada recomendación enlaza a su **ficha oficial**.
+
+> **Nombre:** el producto se llama **InvestigaES** (antes «GPR»). Los identificadores internos (repositorio `gpr`,
+> servicios de Render, proyecto de Supabase, paquetes y variables `GPR_*`) conservan el nombre original.
 
 - **Prod:** <https://gpr-plum.vercel.app> · **Dev:** <https://gpr-git-develop-ordantis-8590s-projects.vercel.app>
 - **API:** <https://gpr-api-prod.onrender.com/docs> (OpenAPI) · **Jira:** proyecto SCRUM

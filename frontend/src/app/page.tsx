@@ -66,7 +66,7 @@ export default async function HomePage() {
       {/* ---------- Portada ---------- */}
       <section aria-labelledby="portada" className="grid-lines relative -mx-4 px-4 pt-10 pb-20 sm:-mx-8 sm:px-8 sm:pt-14 sm:pb-28">
         <p className="folio text-ink-subtle">
-          Herbarium GPR · Orientador de investigación universitaria
+          InvestigaES · Orientador de investigación universitaria
           {totals ? (
             <span className="tabular"> · {universities!.length} universidades · {totals.groups.toLocaleString("es-ES")} grupos</span>
           ) : null}
@@ -75,7 +75,7 @@ export default async function HomePage() {
           id="portada"
           className="mt-10 max-w-[13ch] font-display text-display-xl font-light tracking-[-0.035em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50,'WONK'_1] sm:mt-14"
         >
-          Encuentra dónde <em className="text-chlorophyll">crece</em> lo que quieres investigar.
+          Encuentra dónde <em className="text-minium">crece</em> lo que quieres investigar.
         </h1>
         <div className="mt-12 sm:mt-16">
           <SpecimenField specimens={specimens} suggestions={EXAMPLE_QUERIES.slice(0, 4)} />
@@ -88,12 +88,12 @@ export default async function HomePage() {
         id="como-funciona"
         kicker="Cómo funciona"
         title={<>De una frase a <em>un grupo</em> con nombre y apellidos.</>}
-        intro="GPR lee los portales de investigación de las universidades y los ordena por lo que de verdad investigan."
+        intro="InvestigaES lee los portales de investigación de las universidades y los ordena por lo que de verdad investigan."
       >
         <Reveal as="ol" className="grid gap-px border border-rule bg-rule md:grid-cols-3">
           {STEPS.map((s) => (
             <RevealItem as="li" key={s.n} className="bg-paper p-6 sm:p-8">
-              <span className="tabular font-mono text-sm text-chlorophyll">{s.n}.</span>
+              <span className="tabular font-mono text-sm text-prussian">{s.n}.</span>
               <h3 className="mt-6 font-display text-2xl leading-tight font-light [font-variation-settings:'opsz'_48]">{s.title}</h3>
               <p className="mt-3 max-w-[38ch] text-ink-muted">{s.text}</p>
             </RevealItem>
@@ -129,7 +129,7 @@ export default async function HomePage() {
                 <RevealItem as="li" key={u.code} className="border-b border-rule">
                   <Link
                     href={`/universidades/${u.code.toLowerCase()}`}
-                    className="group/u grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-4 py-4 transition-colors hover:text-chlorophyll sm:grid-cols-[6rem_1fr_8rem_8rem_auto]"
+                    className="group/u grid grid-cols-[4.5rem_1fr_auto] items-baseline gap-4 py-4 transition-colors hover:text-prussian sm:grid-cols-[6rem_1fr_8rem_8rem_auto]"
                   >
                     <span className="tabular font-mono text-sm">{u.code}</span>
                     <span className="font-display text-xl leading-tight font-light [font-variation-settings:'opsz'_36]">
@@ -192,7 +192,7 @@ export default async function HomePage() {
                         href={o.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="after:absolute after:inset-0 hover:text-chlorophyll"
+                        className="after:absolute after:inset-0 hover:text-prussian"
                       >
                         {o.title}
                         <span className="sr-only"> (se abre en una pestaña nueva)</span>
@@ -207,7 +207,7 @@ export default async function HomePage() {
                             {dateFmt.format(new Date(`${o.deadline}T12:00:00`))}
                           </time>
                           {left !== null && left >= 0 && (
-                            <Tag tone={left <= 7 ? "oxide" : "chlorophyll"}>
+                            <Tag tone={left <= 7 ? "oxide" : "prussian"}>
                               {left === 0 ? "Cierra hoy" : `${left} ${left === 1 ? "día" : "días"}`}
                             </Tag>
                           )}
@@ -260,7 +260,7 @@ export default async function HomePage() {
           id="cta"
           className="mt-6 max-w-[16ch] font-display text-display font-light tracking-[-0.03em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50]"
         >
-          Tu tema ya tiene <em className="text-chlorophyll">un lugar</em> donde crecer.
+          Tu tema ya tiene <em className="text-minium">un lugar</em> donde crecer.
         </h2>
         <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
           <ButtonLink href="/chat" size="lg" arrow>

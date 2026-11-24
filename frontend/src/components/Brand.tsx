@@ -7,14 +7,33 @@ export const NAV = [
   { href: "/comparar", label: "Comparar", n: "IV" },
 ] as const;
 
-/** Marca: brote a tinta con una sola hoja clorofila. */
+/**
+ * Isotipo InvestigaES (SCRUM-139): una lámina de cianotipia. Placa azul de Prusia con un brote en
+ * negativo (papel) y un punto de minio en el ápice: la pregunta que germina.
+ */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 24 32" className={className} fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 30V9" stroke="currentColor" strokeWidth="1.25" />
-      <path d="M12 18c-6-.5-9-5-9-10 5.5 0 9 4 9 10Z" stroke="currentColor" strokeWidth="1" />
-      <path d="M12 13c4.5-.5 7.5-4 7.5-8-4.5 0-7.5 3.2-7.5 8Z" className="fill-chlorophyll/25 stroke-chlorophyll" strokeWidth="1" />
-      <path d="M5 30h14" stroke="currentColor" strokeWidth=".8" strokeDasharray="1 2.5" />
+      <rect x=".5" y=".5" width="23" height="31" rx="1" className="fill-prussian" />
+      <path d="M12 27V12" className="stroke-paper" strokeWidth="1.3" />
+      <path d="M12 20.5c-4.6-.4-6.9-3.8-6.9-7.6 4.2 0 6.9 3 6.9 7.6Z" className="stroke-paper" strokeWidth="1.1" />
+      <path d="M12 16.2c3.4-.4 5.6-3 5.6-6-3.4 0-5.6 2.4-5.6 6Z" className="stroke-paper" strokeWidth="1.1" />
+      <circle cx="12" cy="7" r="2.1" className="fill-minium" />
+      <path d="M5 27h14" className="stroke-paper" strokeWidth=".8" strokeDasharray="1 2.2" />
     </svg>
+  );
+}
+
+/** Logotipo: «Investiga» en Fraunces ligera + «ES» en mono, como un código de catálogo en minio. */
+export function Wordmark({ className }: { className?: string }) {
+  return (
+    <span className={className}>
+      <span className="font-display font-light tracking-[-0.025em] [font-variation-settings:'opsz'_72,'SOFT'_50]">
+        Investiga
+      </span>
+      <span className="ml-[0.08em] align-[0.42em] font-mono text-[0.42em] font-medium tracking-[0.06em] text-minium">
+        ES
+      </span>
+    </span>
   );
 }

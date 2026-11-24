@@ -1,11 +1,11 @@
 import type { ComponentProps } from "react";
 import { cn } from "./cn";
 
-type Tone = "ink" | "chlorophyll" | "oxide" | "outline";
+type Tone = "ink" | "prussian" | "oxide" | "outline";
 
 const tones: Record<Tone, string> = {
   ink: "bg-ink text-paper",
-  chlorophyll: "bg-chlorophyll-wash text-chlorophyll-ink",
+  prussian: "bg-prussian-wash text-prussian-ink",
   oxide: "bg-oxide-wash text-oxide",
   outline: "border border-rule text-ink-muted",
 };

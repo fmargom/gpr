@@ -213,7 +213,7 @@ export default async function UniversityPage({ params }: Props) {
               <li key={o.id}>
                 <Plate interactive folio={<span className="flex justify-between gap-3"><span>{OPP_TYPE[o.type] ?? o.type}</span>{o.status === "upcoming" && <span>Próxima</span>}</span>} className="h-full">
                   <h3 className="font-display text-xl leading-snug font-light">
-                    <a href={o.url} target="_blank" rel="noopener" className="after:absolute after:inset-0 hover:text-chlorophyll">
+                    <a href={o.url} target="_blank" rel="noopener" className="after:absolute after:inset-0 hover:text-prussian">
                       {o.title}
                     </a>
                   </h3>

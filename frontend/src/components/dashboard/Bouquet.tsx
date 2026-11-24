@@ -43,7 +43,7 @@ export function SpecimenGrid({ groups, university }: { groups: GroupSpecimen[]; 
             <h3 className="mt-1 font-display text-lg leading-tight font-light italic">
               <Link
                 href={`/grupos/${g.id}`}
-                className="after:absolute after:inset-0 hover:text-chlorophyll focus-visible:text-chlorophyll"
+                className="after:absolute after:inset-0 hover:text-prussian focus-visible:text-prussian"
               >
                 {g.acronym ? `${g.acronym} — ` : ""}
                 {g.name}

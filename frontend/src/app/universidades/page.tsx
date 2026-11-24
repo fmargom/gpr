@@ -38,7 +38,7 @@ export default async function UniversitiesPage() {
         <p className="folio lg:col-span-3">Colección · {String(universities.length).padStart(2, "0")} herbarios</p>
         <div className="lg:col-span-9">
           <h1 className="font-display text-display font-light tracking-[-0.03em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50]">
-            Un herbario por <em className="text-chlorophyll">universidad</em>
+            Un herbario por <em className="text-minium">universidad</em>
           </h1>
           <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-muted">
             Cada lámina reúne lo que hemos catalogado de una universidad: sus grupos, líneas e investigadores, y un
@@ -72,7 +72,7 @@ export default async function UniversitiesPage() {
                 <h2 className="mt-6 font-display text-3xl leading-[1.05] font-light tracking-[-0.02em] text-balance">
                   <Link
                     href={`/universidades/${u.code.toLowerCase()}`}
-                    className="after:absolute after:inset-0 hover:text-chlorophyll focus-visible:text-chlorophyll"
+                    className="after:absolute after:inset-0 hover:text-prussian focus-visible:text-prussian"
                   >
                     {u.name}
                   </Link>

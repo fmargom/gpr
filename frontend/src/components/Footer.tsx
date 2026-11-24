@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mark, NAV } from "./Brand";
+import { Mark, NAV, Wordmark } from "./Brand";
 
 // SCRUM-115: pie Herbario, a modo de colofón de libro científico.
 export function Footer() {
@@ -8,11 +8,9 @@ export function Footer() {
       <div className="mx-auto max-w-[88rem] px-4 pt-12 pb-8 sm:px-8">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-6">
           <div className="lg:col-span-5">
-            <Link href="/" className="inline-flex items-center gap-3" aria-label="GPR, inicio">
+            <Link href="/" className="inline-flex items-center gap-3" aria-label="InvestigaES, inicio">
               <Mark className="h-10 w-8" />
-              <span className="font-display text-3xl font-light tracking-[-0.02em] [font-variation-settings:'opsz'_72,'SOFT'_50]">
-                GPR
-              </span>
+              <Wordmark className="text-3xl" />
             </Link>
             <p className="mt-4 max-w-[40ch] text-ink-muted">
               El herbario de la investigación universitaria: cada grupo, un espécimen catalogado con su fuente oficial.
@@ -23,15 +21,15 @@ export function Footer() {
             <p className="folio text-ink-subtle">Índice</p>
             <ul className="mt-3 space-y-2">
               <li>
-                <Link href="/" className="hover:text-chlorophyll">Portada</Link>
+                <Link href="/" className="hover:text-prussian">Portada</Link>
               </li>
               {NAV.map((n) => (
                 <li key={n.href}>
-                  <Link href={n.href} className="hover:text-chlorophyll">{n.label}</Link>
+                  <Link href={n.href} className="hover:text-prussian">{n.label}</Link>
                 </li>
               ))}
               <li>
-                <Link href="/creditos" className="hover:text-chlorophyll">Créditos de imágenes</Link>
+                <Link href="/creditos" className="hover:text-prussian">Créditos de imágenes</Link>
               </li>
             </ul>
           </nav>
@@ -42,14 +40,14 @@ export function Footer() {
               Portales públicos de investigación de las universidades y CRIS institucionales. Cada ficha enlaza a su
               fuente oficial y muestra la fecha de recolección.
             </p>
-            <Link href="/universidades" className="mt-3 inline-block text-sm underline decoration-rule underline-offset-4 hover:decoration-chlorophyll">
+            <Link href="/universidades" className="mt-3 inline-block text-sm underline decoration-rule underline-offset-4 hover:decoration-prussian">
               Ver universidades incluidas
             </Link>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-rule pt-4 sm:flex-row sm:justify-between">
-          <p className="folio text-ink-subtle">Herbarium GPR · Proyecto académico · Datos públicos</p>
+          <p className="folio text-ink-subtle">InvestigaES · Proyecto académico · Datos públicos</p>
           <p className="folio text-ink-subtle">Compuesto en Fraunces, Hanken Grotesk e IBM Plex Mono</p>
         </div>
       </div>

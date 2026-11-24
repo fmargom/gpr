@@ -8,7 +8,7 @@ export type TabItem = { id: string; label: string; count?: number; content: Reac
 
 /**
  * Pestañas ARIA (roving tabindex, flechas/Inicio/Fin). El indicador es un filete
- * clorofila que se desliza bajo la pestaña activa (layoutId).
+ * azul de Prusia que se desliza bajo la pestaña activa (layoutId).
  */
 export function Tabs({ items, defaultId, label }: { items: TabItem[]; defaultId?: string; label: string }) {
   const [active, setActive] = useState(defaultId ?? items[0]?.id);
@@ -57,7 +57,7 @@ export function Tabs({ items, defaultId, label }: { items: TabItem[]; defaultId?
               {selected && (
                 <motion.span
                   layoutId={`${uid}-ink`}
-                  className="absolute inset-x-0 -bottom-px h-0.5 bg-chlorophyll"
+                  className="absolute inset-x-0 -bottom-px h-0.5 bg-prussian"
                   transition={{ type: "spring", stiffness: 420, damping: 38 }}
                 />
               )}

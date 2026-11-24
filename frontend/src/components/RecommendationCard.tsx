@@ -4,8 +4,8 @@ import type { Affinity, Recommendation } from "@/lib/chat";
 import { GROUP_TYPE_LABEL } from "@/lib/labels";
 import { AffinityBreakdown, applicableAxes } from "./chat/AffinityRadar";
 
-const AFFINITY_TONE: Record<Affinity, "chlorophyll" | "outline" | "ink"> = {
-  alta: "chlorophyll",
+const AFFINITY_TONE: Record<Affinity, "prussian" | "outline" | "ink"> = {
+  alta: "prussian",
   media: "outline",
   baja: "outline",
 };
@@ -67,7 +67,7 @@ export function RecommendationCard({
         <h3 id={headingId} className="mt-3 font-display text-2xl leading-tight font-light text-balance italic [font-variation-settings:'opsz'_48]">
           <Link
             href={href}
-            className="decoration-chlorophyll decoration-1 underline-offset-4 transition-colors duration-200 hover:text-chlorophyll hover:underline"
+            className="decoration-prussian decoration-1 underline-offset-4 transition-colors duration-200 hover:text-prussian hover:underline"
           >
             {r.group_name}
           </Link>

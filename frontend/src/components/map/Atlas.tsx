@@ -85,7 +85,7 @@ function MiniSpecimen({
             key={l.key}
             transform={b.transform}
             d={b.d}
-            fill={active ? "var(--chlorophyll)" : `var(--sp-${g.family})`}
+            fill={active ? "var(--prussian)" : `var(--sp-${g.family})`}
             fillOpacity={active ? 0.9 : 0.35}
             stroke="var(--ink)"
             strokeWidth={2.5}
@@ -425,7 +425,7 @@ export function Atlas() {
                         <motion.path
                           key={`${e.source}-${e.target}`}
                           d={hypha(a, b, `${e.source}-${e.target}`)}
-                          stroke={hot ? "var(--chlorophyll)" : "var(--ink-muted)"}
+                          stroke={hot ? "var(--prussian)" : "var(--ink-muted)"}
                           strokeWidth={(hot ? 1.2 : 0.35 + 0.9 * Math.sqrt(e.weight / maxW)) * u}
                           strokeOpacity={selGroup != null && !hot ? 0.18 : 0.6}
                           initial={reduce ? false : { pathLength: 0 }}
@@ -449,7 +449,7 @@ export function Atlas() {
                       fontFamily="var(--font-display)"
                       fontStyle="italic"
                       fontSize={9 * u}
-                      fill={selArea === a.area ? "var(--chlorophyll)" : "var(--ink-muted)"}
+                      fill={selArea === a.area ? "var(--prussian)" : "var(--ink-muted)"}
                       opacity={dim ? 0.35 : 1}
                       className="cursor-pointer"
                       onClick={() => setSelArea(selArea === a.area ? null : a.area)}
@@ -478,7 +478,7 @@ export function Atlas() {
                           cy={p.y}
                           r={3.6}
                           fill="none"
-                          stroke="var(--chlorophyll)"
+                          stroke="var(--prussian)"
                           strokeWidth={0.8 * u}
                         />
                       )}
@@ -505,7 +505,7 @@ export function Atlas() {
                       cx={x.pt[0]}
                       cy={x.pt[1]}
                       r={r * u}
-                      fill={on ? "var(--chlorophyll)" : "var(--paper)"}
+                      fill={on ? "var(--prussian)" : "var(--paper)"}
                       stroke="var(--ink)"
                       strokeWidth={0.9 * u}
                     />
@@ -631,7 +631,7 @@ export function Atlas() {
                             className={cn(
                               "folio inline-flex h-7 items-center gap-2 border px-2.5 transition-colors duration-200",
                               selArea === a.area
-                                ? "border-chlorophyll bg-chlorophyll-wash text-chlorophyll-ink"
+                                ? "border-prussian bg-prussian-wash text-prussian-ink"
                                 : "border-rule text-ink-muted hover:border-ink",
                             )}
                           >
@@ -658,7 +658,7 @@ export function Atlas() {
               <div>
                 <p className="folio text-ink-subtle">Vista general</p>
                 <h2 id="atlas-panel" className="mt-2 font-display text-3xl leading-tight font-light">
-                  España, <em className="text-chlorophyll">en sellos</em>
+                  España, <em className="text-minium">en sellos</em>
                 </h2>
                 <StatRow className="mt-6 grid-cols-2! sm:grid-cols-2!">
                   <Stat value={unis.length + unplaced.length} label="Universidades" />
@@ -692,7 +692,7 @@ export function Atlas() {
                   aria-controls={on ? "atlas-grupos" : undefined}
                   onClick={() => openUni(on ? null : x.code)}
                   disabled={!("pt" in x)}
-                  className="flex w-full items-baseline justify-between gap-4 py-3 text-left transition-colors duration-200 hover:text-chlorophyll disabled:opacity-60"
+                  className="flex w-full items-baseline justify-between gap-4 py-3 text-left transition-colors duration-200 hover:text-prussian disabled:opacity-60"
                 >
                   <span>
                     <span className="tabular mr-3 font-mono text-xs text-ink-subtle">{x.code}</span>
@@ -710,8 +710,8 @@ export function Atlas() {
                           aria-current={n.id === selGroup ? "true" : undefined}
                           onClick={() => setSelGroup(n.id)}
                           className={cn(
-                            "w-full py-1.5 pl-4 text-left text-sm transition-colors duration-200 hover:text-chlorophyll",
-                            n.id === selGroup ? "text-chlorophyll" : "text-ink-muted",
+                            "w-full py-1.5 pl-4 text-left text-sm transition-colors duration-200 hover:text-prussian",
+                            n.id === selGroup ? "text-prussian" : "text-ink-muted",
                           )}
                         >
                           {n.name}
@@ -775,7 +775,7 @@ function GroupPanel({
                 <button
                   type="button"
                   onClick={() => onPick(node)}
-                  className="flex w-full items-baseline justify-between gap-3 py-2 text-left text-sm hover:text-chlorophyll"
+                  className="flex w-full items-baseline justify-between gap-3 py-2 text-left text-sm hover:text-prussian"
                 >
                   <span>
                     {node.name} <span className="text-ink-subtle">· {node.university_code}</span>

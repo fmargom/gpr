@@ -66,7 +66,7 @@ export function SearchBox({
           aria-invalid={tooShort}
           aria-describedby={hintId}
           className={cn(
-            "peer w-full min-w-0 bg-transparent pb-2 font-display font-light italic tracking-[-0.02em] text-chlorophyll",
+            "peer w-full min-w-0 bg-transparent pb-2 font-display font-light italic tracking-[-0.02em] text-prussian",
             "placeholder:text-ink-subtle/70 focus:outline-none focus-visible:shadow-none focus-visible:outline-none",
             "[font-variation-settings:'opsz'_144] [&::-webkit-search-cancel-button]:hidden",
             type,
@@ -85,7 +85,7 @@ export function SearchBox({
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-ink" />
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-chlorophyll transition-transform duration-500 ease-[var(--ease-leaf)] peer-focus:scale-x-100"
+          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-minium transition-transform duration-500 ease-[var(--ease-leaf)] peer-focus:scale-x-100"
         />
       </div>
       <p id={hintId} className={cn("folio mt-3", tooShort ? "text-oxide" : "text-ink-subtle")}>

@@ -68,7 +68,7 @@ export function OpportunitySlips({ items, note }: { items: Opportunity[]; note?:
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="decoration-chlorophyll decoration-1 underline-offset-4 hover:text-chlorophyll hover:underline"
+                    className="decoration-prussian decoration-1 underline-offset-4 hover:text-prussian hover:underline"
                   >
                     {o.title}
                     <span className="sr-only"> (se abre en una pestaña nueva)</span>

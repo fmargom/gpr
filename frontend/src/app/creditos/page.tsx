@@ -3,7 +3,7 @@ import { allImageCredits, type CreditEntry } from "@/lib/images";
 
 export const metadata: Metadata = {
   title: "Créditos de imágenes",
-  description: "Autoría y licencia de las imágenes usadas en GPR, todas de Wikimedia Commons con licencia libre.",
+  description: "Autoría y licencia de las imágenes usadas en InvestigaES, todas de Wikimedia Commons con licencia libre.",
 };
 
 function CreditList({ items }: { items: CreditEntry[] }) {
