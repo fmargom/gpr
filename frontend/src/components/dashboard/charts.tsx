@@ -5,6 +5,14 @@ import { SDG_SHORT } from "./types";
 const nf = new Intl.NumberFormat("es-ES");
 const pct = new Intl.NumberFormat("es-ES", { style: "percent", maximumFractionDigits: 0 });
 
+/** Unidad de un gráfico: [singular, plural]. */
+export type Unit = [string, string];
+
+/** «Total: 6.773 publicaciones» — total legible con su unidad (no es un tamaño de muestra). */
+function totalLabel(total: number, [one, many]: Unit) {
+  return `Total: ${nf.format(total)} ${total === 1 ? one : many}`;
+}
+
 /** Aviso sobrio cuando una serie no tiene datos todavía. */
 export function EmptyNote({ children }: { children: React.ReactNode }) {
   return <p className="border-t border-dashed border-rule pt-3 text-sm text-ink-muted">{children}</p>;
@@ -20,12 +28,14 @@ export function LedgerBars({
   tone = "ink",
   max = 8,
   formatLabel = (s) => s,
+  unit = ["registro", "registros"],
 }: {
   items: LabelCount[];
   caption: string;
   tone?: "ink" | "prussian" | "ochre";
   max?: number;
   formatLabel?: (label: string) => string;
+  unit?: Unit;
 }) {
   const shown = items.slice(0, max);
   const total = items.reduce((s, i) => s + i.count, 0);
@@ -35,7 +45,7 @@ export function LedgerBars({
     <figure className="relative m-0 min-w-0 overflow-hidden">
       <figcaption className="folio mb-4 flex justify-between gap-4">
         <span>{caption}</span>
-        <span className="tabular">n = {nf.format(total)}</span>
+        <span className="tabular">{totalLabel(total, unit)}</span>
       </figcaption>
       <ol className="space-y-3">
         {shown.map((item, i) => (
@@ -47,13 +57,18 @@ export function LedgerBars({
               <span className="ml-2 text-ink-subtle">{total ? pct.format(item.count / total) : ""}</span>
             </span>
             <span aria-hidden className="col-start-2 col-end-4 block h-px bg-rule">
-              <span className={cn("block h-[3px] -translate-y-px", bar)} style={{ width: `${(item.count / top) * 100}%` }} />
+              <span
+                className={cn("block h-[3px] -translate-y-px", bar)}
+                style={{ width: `${(item.count / top) * 100}%` }}
+              />
             </span>
           </li>
         ))}
       </ol>
       {items.length > max && (
-        <p className="folio mt-4">+ {items.length - max} categorías más</p>
+        <p className="folio mt-4">
+          Se muestran las {max} principales de {items.length}
+        </p>
       )}
     </figure>
   );
@@ -72,7 +87,7 @@ export function SdgSpectrum({ items }: { items: SdgCount[] }) {
     <figure className="relative m-0 min-w-0 overflow-hidden">
       <figcaption className="folio mb-4 flex justify-between gap-4">
         <span>Líneas por ODS · Agenda 2030</span>
-        <span className="tabular">n = {nf.format(total)}</span>
+        <span className="tabular">{totalLabel(total, ["asignación línea–ODS", "asignaciones línea–ODS"])}</span>
       </figcaption>
       <div aria-hidden className="grid h-44 grid-cols-17 items-end gap-1 border-b border-ink sm:gap-1.5">
         {Array.from({ length: 17 }, (_, i) => i + 1).map((n) => {
@@ -187,9 +202,11 @@ export function CoverageLedger({
 export function YearRings({
   items,
   caption = "Publicaciones por año · OpenAlex",
+  unit = ["publicación", "publicaciones"],
 }: {
   items: { year: number; count: number }[];
   caption?: string;
+  unit?: Unit;
 }) {
   if (items.length === 0) return null;
   const last = Math.max(...items.map((i) => i.year));
@@ -203,7 +220,7 @@ export function YearRings({
     <figure className="relative m-0 min-w-0 overflow-hidden">
       <figcaption className="folio mb-4 flex justify-between gap-4">
         <span>{caption}</span>
-        <span className="tabular">n = {nf.format(total)}</span>
+        <span className="tabular">{totalLabel(total, unit)}</span>
       </figcaption>
       <div
         aria-hidden

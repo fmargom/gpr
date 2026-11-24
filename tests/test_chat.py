@@ -9,6 +9,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.app.chat import UNIVERSITIES
 from backend.app.config import Settings
 from backend.app.llm import GeminiClient, LLMError
 from backend.app.main import create_app
@@ -396,7 +397,8 @@ def test_follow_up_restrict_and_exclude_universities(fake_rank):
     body, call, _ = _follow_up("solo de la UPV", fake_rank, universities=["UPV"])
     assert call["universities"] == ["UPV"] and body["context"]["universities"] == ["UPV"]
     body, call, _ = _follow_up("quita la UV", fake_rank, excluded_universities=["UV"])
-    assert call["universities"] == ["UPV", "UC3M"] and body["context"]["excluded_universities"] == ["UV"]
+    assert call["universities"] == [u for u in UNIVERSITIES if u != "UV"]
+    assert body["context"]["excluded_universities"] == ["UV"]
 
 
 def test_follow_up_ignores_filters_the_user_did_not_say(fake_rank):
