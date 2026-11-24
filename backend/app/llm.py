@@ -37,6 +37,8 @@ class LLMProvider(ABC):
     name: str = "llm"
     models: list[str]
     _http: httpx.Client
+    # Detalle de la última llamada (mensaje de error del proveedor o finishReason anómalo) para el log.
+    _detail: str | None = None
 
     def close(self) -> None:
         self._http.close()
@@ -68,23 +70,25 @@ class LLMProvider(ABC):
         # Como mucho 2 intentos por modelo y 2 modelos (principal y alternativo).
         for model in self.models:
             for attempt in range(2):
+                self._detail = None
                 try:
                     status, text = self._call(model, system, messages, schema, temperature, max_tokens)
                 except httpx.HTTPError as exc:
                     errors.append(f"{model}: {type(exc).__name__}")
                     break  # timeout o red: pasar al modelo alternativo, sin repetir la espera
+                why = f" ({self._detail})" if self._detail else ""
                 if status == 200:
                     if text is None:
-                        errors.append(f"{model}: respuesta sin texto")
+                        errors.append(f"{model}: respuesta sin texto{why}")
                         break
                     if schema is None:
                         return text.strip()
                     try:
                         return json.loads(text)
                     except json.JSONDecodeError:
-                        errors.append(f"{model}: JSON inválido")
+                        errors.append(f"{model}: JSON inválido{why}")
                         break
-                errors.append(f"{model}: HTTP {status}")
+                errors.append(f"{model}: HTTP {status}{why}")
                 if status not in RETRY_STATUS:
                     break  # 400/403/404: no tiene sentido repetir con el mismo modelo
                 if attempt == 0:
@@ -124,7 +128,17 @@ class GeminiProvider(LLMProvider):
         if schema:
             body["generationConfig"] |= {"responseMimeType": "application/json", "responseSchema": schema}
         r = self._http.post(API.format(model=model), json=body)
-        return r.status_code, (_extract_text(r.json()) if r.status_code == 200 else None)
+        try:
+            payload = r.json()
+        except ValueError:
+            payload = {}
+        if r.status_code != 200:
+            self._detail = _error_message(payload)
+            return r.status_code, None
+        reason = _finish_reason(payload)
+        if reason and reason != "STOP":
+            self._detail = f"finishReason={reason}"  # p. ej. MAX_TOKENS: el JSON llega cortado
+        return 200, _extract_text(payload)
 
 
 class OllamaProvider(LLMProvider):
@@ -185,6 +199,21 @@ def make_provider(settings: Settings, transport: httpx.BaseTransport | None = No
     except LLMError as exc:
         log.warning("LLM desactivado: %s", exc)
     return None
+
+
+def _error_message(payload: Any) -> str | None:
+    try:
+        msg = str(payload["error"]["message"])
+    except (KeyError, TypeError):
+        return None
+    return " ".join(msg.split())[:200] or None
+
+
+def _finish_reason(payload: Any) -> str | None:
+    try:
+        return payload["candidates"][0].get("finishReason")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return None
 
 
 def _extract_text(payload: dict) -> str | None:

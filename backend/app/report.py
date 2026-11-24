@@ -472,6 +472,10 @@ NARRATIVE_SCHEMA = {
     "required": ["title", "summary", *SECTION_ORDER, "tradeoffs"],
 }
 
+# En Gemini 3 el "razonamiento" también consume maxOutputTokens: con 2500 el JSON del relato (8 campos + un
+# trade-off por alternativa) podía llegar cortado (finishReason=MAX_TOKENS) y todo el informe caía a plantilla.
+NARRATIVE_MAX_TOKENS = 8192
+
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
 
 
@@ -517,7 +521,8 @@ def validate_text(text: str, alts: list[Alternative], context_json: str) -> list
         problems.append(f"cita inexistente: {bad}")
     known = [_norm(x) for a in alts for x in (a.group_name, a.acronym or "") if x] + KNOWN_NAMES
     for span in BOLD_RE.findall(text):
-        s = _norm(span).strip(" .,:;«»\"'")
+        # "**Grupo [1]**": la cita dentro de la negrita no forma parte del nombre.
+        s = _norm(CITE_RE.sub("", span)).strip(" .,:;«»\"'")
         if len(s) >= 4 and not any(s in k or k in s for k in known):
             problems.append(f"nombre que no es una alternativa: {span[:60]}")
     allowed = {x.replace(",", ".") for x in NUMBER_RE.findall(context_json)} | {str(i) for i in range(len(alts) + 1)}
@@ -624,31 +629,44 @@ def write_narrative(llm: LLMProvider | None, profile: Profile, alts: list[Altern
     try:
         data = llm.generate(
             NARRATIVE_SYSTEM, [{"role": "user", "content": context}], schema=NARRATIVE_SCHEMA, temperature=0.3,
-            max_tokens=2500,
+            max_tokens=NARRATIVE_MAX_TOKENS,
         )  # fmt: skip
         if not isinstance(data, dict):
             raise LLMError("relato con forma inesperada")
     except LLMError as exc:
-        log.warning("Informe sin LLM: %s", exc)
+        log.warning("Informe con plantilla completa: el LLM falló (%s)", exc)
         return out
     for key in ("title", "summary"):
         text = " ".join(str(data.get(key, "")).split())
-        if text and not validate_text(text, alts, context):
+        problems = validate_text(text, alts, context)
+        if problems:
+            log.warning("Informe: %s del LLM descartado: %s", key, "; ".join(problems))
+        else:
             out[key] = text[:300]
+    rejected = []
     for key in SECTION_ORDER:
         text = str(data.get(key, "")).strip()
         problems = validate_text(text, alts, context)
         if problems:
-            log.warning("Sección %s del informe descartada: %s", key, "; ".join(problems))
+            rejected.append(key)
+            log.warning("Informe: sección %s descartada (plantilla): %s", key, "; ".join(problems))
         else:
             out["sections"][key] = (text, "llm")
     for item in data.get("tradeoffs") or []:
         try:
             n, text = int(item["n"]), str(item["text"]).strip()
         except (KeyError, TypeError, ValueError):
+            log.warning("Informe: trade-off con forma inesperada descartado")
             continue
-        if any(a.n == n for a in alts) and not validate_text(text, alts, context):
+        problems = (
+            validate_text(text, alts, context) if any(a.n == n for a in alts) else [f"alternativa {n} inexistente"]
+        )
+        if problems:
+            log.warning("Informe: trade-off %s descartado: %s", n, "; ".join(problems))
+        else:
             out["tradeoffs"][n] = text
+    if len(rejected) == len(SECTION_ORDER):
+        log.warning("Informe con plantilla completa: el LLM respondió pero ninguna sección pasó la validación")
     return out
 
 
