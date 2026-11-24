@@ -1,20 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plate, Reveal, RevealItem, Tag } from "@/components/ui";
-import { Bouquet } from "@/components/dashboard/Bouquet";
-import { CampusPlate } from "@/components/dashboard/CampusPlate";
+import { Tag } from "@/components/ui";
 import { KpiLedger } from "@/components/dashboard/KpiLedger";
-import { fetchGroupSpecimens, fetchUniversities, fetchUniversityStats } from "@/components/dashboard/data";
-import { universityImage } from "@/lib/images";
+import { fetchUniversities, fetchUniversityStats } from "@/components/dashboard/data";
+import { UniversityLogo } from "@/components/UniversityLogo";
 import { UNIVERSITIES } from "@/lib/labels";
 import type { UniversitySummary } from "@/types/domain";
 
-// SCRUM-119: índice de universidades como herbarios. Datos de la API (/universities + /stats) y Supabase.
+// SCRUM-119 / SCRUM-143: universidades incluidas, con foto, logo y cifras. Datos de /universities + /stats.
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Universidades",
-  description: "Los herbarios de investigación de cada universidad: grupos, líneas, investigadores y especímenes.",
+  description: "Universidades incluidas en InvestigaES: grupos, líneas, investigadores, publicaciones y proyectos.",
 };
 
 export default async function UniversitiesPage() {
@@ -24,83 +22,61 @@ export default async function UniversitiesPage() {
       ? fromApi
       : UNIVERSITIES.map((u) => ({ code: u.code, name: u.name, city: u.city, image_credit: null }));
 
-  const details = await Promise.all(
-    universities.map(async (u) => {
-      const [stats, groups] = await Promise.all([fetchUniversityStats(u.code), fetchGroupSpecimens(u.code, 3)]);
-      return { u, stats, groups };
-    }),
-  );
+  const details = await Promise.all(universities.map(async (u) => ({ u, stats: await fetchUniversityStats(u.code) })));
   const apiDown = fromApi === null;
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 pt-10 pb-20 sm:px-8 sm:pt-16">
-      <header className="grid gap-6 border-b border-ink pb-10 lg:grid-cols-12">
-        <p className="folio lg:col-span-3">Colección · {String(universities.length).padStart(2, "0")} herbarios</p>
-        <div className="lg:col-span-9">
-          <h1 className="font-display text-display font-light tracking-[-0.03em] text-balance [font-variation-settings:'opsz'_144,'SOFT'_50]">
-            Un herbario por <em className="text-minium">universidad</em>
-          </h1>
-          <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-muted">
-            Cada lámina reúne lo que hemos catalogado de una universidad: sus grupos, líneas e investigadores, y un
-            ramillete con los especímenes de sus grupos más activos. Los recuentos salen de los portales oficiales.
+    <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-8 sm:pt-14">
+      <header className="max-w-3xl">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Universidades</h1>
+        <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-muted">
+          Las {universities.length} universidades cuyos grupos de investigación puedes consultar. Las cifras salen de
+          sus portales oficiales de investigación y de OpenAlex (publicaciones).
+        </p>
+        {apiDown && (
+          <p className="mt-4 flex flex-wrap items-center gap-3">
+            <Tag tone="oxide">Cifras no disponibles ahora mismo</Tag>
+            <span className="text-sm text-ink-muted">El servicio de datos está despertando; recarga en un minuto.</span>
           </p>
-          {apiDown && (
-            <p className="mt-6">
-              <Tag tone="oxide">Cifras no disponibles ahora mismo</Tag>
-              <span className="ml-3 text-sm text-ink-muted">El servicio de datos está despertando; recarga en un minuto.</span>
-            </p>
-          )}
-        </div>
+        )}
       </header>
 
-      <Reveal as="ol" className="mt-12 grid gap-x-6 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
-        {details.map(({ u, stats, groups }, i) => {
-          const img = universityImage(u.code);
+      <ol className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {details.map(({ u, stats }) => {
+          const noMembers = stats?.coverage && stats.kpis.researchers === 0;
+          const noPubs = stats?.coverage && stats.kpis.researchers > 0 && stats.coverage.groups_with_publications === 0;
           return (
-            <RevealItem as="li" key={u.code}>
-              <Plate
-                interactive
-                folio={
-                  <span className="flex justify-between gap-4">
-                    <span>Lámina {String(i + 1).padStart(2, "0")}</span>
-                    <span className="tabular">{u.code}</span>
-                  </span>
-                }
-                className="flex h-full flex-col"
-              >
-                <CampusPlate image={img.thumb ?? img.hero} fallbackCredit={u.image_credit} sizes="(min-width: 1280px) 28vw, (min-width: 768px) 45vw, 100vw" />
-                <h2 className="mt-6 font-display text-3xl leading-[1.05] font-light tracking-[-0.02em] text-balance">
-                  <Link
-                    href={`/universidades/${u.code.toLowerCase()}`}
-                    className="after:absolute after:inset-0 hover:text-prussian focus-visible:text-prussian"
-                  >
-                    {u.name}
-                  </Link>
-                </h2>
-                <p className="folio mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <span>{u.city}</span>
-                  {stats?.coverage && stats.kpis.researchers === 0 && <Tag tone="oxide">Sin miembros publicados</Tag>}
-                  {stats?.coverage && stats.kpis.researchers > 0 && stats.coverage.groups_with_publications === 0 && (
-                    <Tag tone="oxide">Sin publicaciones aún</Tag>
+            <li key={u.code}>
+              <article className="group relative flex h-full flex-col rounded-[var(--radius-plate)] border border-rule bg-paper p-5 shadow-[var(--shadow-card)] transition-[border-color,box-shadow] hover:border-rule-strong hover:shadow-[var(--shadow-pop)]">
+                <div className="flex flex-1 flex-col">
+                  <div className="flex items-center gap-4">
+                    <UniversityLogo code={u.code} name={u.name} size="lg" />
+                    <div className="min-w-0">
+                      <h2 className="leading-snug font-semibold text-balance">
+                        <Link href={`/universidades/${u.code.toLowerCase()}`} className="after:absolute after:inset-0 hover:text-prussian">
+                          {u.name}
+                        </Link>
+                      </h2>
+                      <p className="text-sm text-ink-subtle">{u.city}</p>
+                    </div>
+                  </div>
+                  <KpiLedger kpis={stats?.kpis} className="mt-4 border-t border-rule pt-3" />
+                  {(noMembers || noPubs) && (
+                    <p className="mt-3">
+                      <Tag tone="oxide">{noMembers ? "Sin investigadores publicados" : "Sin publicaciones enlazadas aún"}</Tag>
+                    </p>
                   )}
-                </p>
-                <div className="mt-6 grid grid-cols-[1fr_auto] items-end gap-6">
-                  <KpiLedger kpis={stats?.kpis} />
-                  <Bouquet groups={groups} className="w-36" />
                 </div>
-                <p className="mt-auto pt-6 text-sm text-ink-muted">
-                  <span aria-hidden>→ </span>Abrir el herbario
-                </p>
-              </Plate>
-            </RevealItem>
+              </article>
+            </li>
           );
         })}
-      </Reveal>
+      </ol>
 
-      <p className="folio mt-14 max-w-[68ch] leading-relaxed">
-        «—» = dato no disponible en la fuente o aún no enlazado. Recuentos de grupos activos y no duplicados. La UGR no
-        publica los miembros de sus grupos y de la UPV solo constan los responsables de proyecto; las publicaciones
-        de OpenAlex se enlazan por nombre y ORCID (en torno a la mitad de los investigadores tiene coincidencia). Fotos con licencia libre: ver <Link href="/creditos" className="underline underline-offset-2 hover:text-ink">créditos</Link>.
+      <p className="mt-10 max-w-[75ch] text-sm leading-relaxed text-ink-subtle">
+        «—» = dato no disponible en la fuente o aún no enlazado. Recuentos de grupos activos y sin duplicados. Las
+        publicaciones de OpenAlex se enlazan a cada grupo a través de sus investigadores (por ORCID o por nombre).
+        Logotipos con licencia libre: ver <Link href="/creditos" className="underline underline-offset-2 hover:text-ink">créditos</Link>.
       </p>
     </div>
   );

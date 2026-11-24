@@ -42,7 +42,8 @@ AREA_WIDTH = 1200
 UNIVERSITY_QUERIES: dict[str, dict[str, list[str]]] = {
     "UPV": {
         "photo": ["Universitat Politècnica de València campus", "Universidad Politécnica de Valencia"],
-        "logo": ["File:Marca UPV principal color vicere (1).svg", "File:UPV logotip simplificat.svg"],
+        # Marca oficial; en la web se usa solo el sello recortado (las otras eran de un vicerrectorado y de un partido).
+        "logo": ["File:LOGOUPV.png"],
     },
     "UV": {
         "photo": [

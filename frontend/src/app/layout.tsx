@@ -2,24 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Header } from "@/components/Header";
 import { WarmUp } from "@/components/WarmUp";
 import { Footer } from "@/components/Footer";
-import { Fraunces, Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { THEME_INIT_SCRIPT } from "@/components/ui/theme";
 import "./globals.css";
 
-// Herbario (DESIGN.md §4): serif editorial, grotesca sobria y mono de máquina de escribir.
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  axes: ["opsz", "SOFT", "WONK"],
-  display: "swap",
-});
-const hanken = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
+// SCRUM-141: una sola familia (Geist) y su mono para cifras e identificadores.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "InvestigaES · Grupos y líneas de investigación", template: "%s · InvestigaES" },
@@ -40,8 +29,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f1ea" },
-    { media: "(prefers-color-scheme: dark)", color: "#10151d" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0f11" },
   ],
 };
 
@@ -50,24 +39,28 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="es"
       suppressHydrationWarning
-      className={`${fraunces.variable} ${hanken.variable} ${plexMono.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-dvh flex-col antialiased">
+      <body className="antialiased">
         <a
           href="#contenido"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-paper focus:px-3 focus:py-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-paper focus:px-3 focus:py-2"
         >
           Saltar al contenido
         </a>
         <WarmUp />
-        <Header />
-        <main id="contenido" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <div className="flex min-h-dvh flex-col lg:flex-row">
+          <Header />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <main id="contenido" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </div>
+        </div>
       </body>
     </html>
   );

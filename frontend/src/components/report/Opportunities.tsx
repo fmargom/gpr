@@ -87,7 +87,7 @@ export function Opportunities({ interest, alternatives }: { interest: string; al
                 {left != null && left <= 14 && <Tag tone="oxide">Plazo cercano</Tag>}
                 {related.map((a) => (
                   <Tag key={a.group_id} tone="prussian">
-                    Espécimen {String(a.n).padStart(2, "0")}
+                    Grupo {a.n}
                   </Tag>
                 ))}
               </div>

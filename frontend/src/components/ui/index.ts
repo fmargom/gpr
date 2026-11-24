@@ -1,4 +1,4 @@
-// Design system Herbario (SCRUM-96). Reglas de uso: /DESIGN.md
+// Design system de InvestigaES (SCRUM-141). Reglas de uso: /DESIGN.md
 export { Button, ButtonLink } from "./Button";
 export { Plate, Card } from "./Plate";
 export { Tag, Badge } from "./Tag";

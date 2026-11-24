@@ -114,7 +114,7 @@ export function Picker({
 
   return (
     <div className="relative">
-      <label htmlFor={`${id}-input`} className="folio text-ink-subtle">
+      <label htmlFor={`${id}-input`} className="text-sm text-ink-subtle">
         Añadir {KIND_LABEL[kind].one} · {selected.length}/4
       </label>
       <input
@@ -137,18 +137,18 @@ export function Picker({
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKey}
-        className="mt-2 block h-12 w-full border-0 border-b border-ink bg-transparent font-display text-xl italic text-prussian placeholder:text-ink-subtle placeholder:not-italic placeholder:font-sans placeholder:text-base focus-visible:border-prussian disabled:opacity-50"
+        className="mt-2 block h-11 w-full rounded-xl border border-rule-strong bg-paper px-4 text-sm text-ink shadow-[var(--shadow-card)] outline-none placeholder:text-ink-subtle focus-visible:border-ink-subtle focus-visible:outline-none disabled:opacity-50"
       />
       {showList && (
         <ul
           id={listId}
           role="listbox"
           aria-label={`Sugerencias de ${KIND_LABEL[kind].many}`}
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-auto border border-ink bg-paper"
+          className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-auto rounded-xl border border-rule bg-paper shadow-[var(--shadow-pop)]"
         >
           {options.length === 0 && (
             <li className="px-4 py-3 text-sm text-ink-muted" role="option" aria-selected={false} aria-disabled>
-              {loading ? "Buscando en el herbario…" : "Sin coincidencias"}
+              {loading ? "Buscando…" : "Sin coincidencias"}
             </li>
           )}
           {options.map((o, i) => (
@@ -166,7 +166,7 @@ export function Picker({
               )}
             >
               <span className="text-ink">{o.name}</span>
-              {o.hint && <span className="folio shrink-0 text-ink-subtle">{o.hint}</span>}
+              {o.hint && <span className="shrink-0 text-xs text-ink-subtle">{o.hint}</span>}
             </li>
           ))}
         </ul>
