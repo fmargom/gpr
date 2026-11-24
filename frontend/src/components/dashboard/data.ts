@@ -48,7 +48,7 @@ export async function fetchGroupSpecimens(code: string, limit = 8): Promise<Grou
   try {
     const { data, error } = await getSupabase()
       .from("research_group")
-      .select("id, name, acronym, area, group_type, official_url, retrieved_at, university!inner(code), research_line(count), group_researcher(count)")
+      .select("id, name, acronym, area, group_type, official_url, retrieved_at, university!inner(code), research_line(id), group_researcher(count)")
       .eq("active", true)
       .eq("university.code", code.toUpperCase());
     if (error || !data) return [];
@@ -62,7 +62,7 @@ export async function fetchGroupSpecimens(code: string, limit = 8): Promise<Grou
         groupType: g.group_type,
         officialUrl: g.official_url,
         retrievedAt: g.retrieved_at,
-        lines: g.research_line?.[0]?.count ?? 0,
+        lines: g.research_line?.length ?? 0,
         researchers: g.group_researcher?.[0]?.count ?? 0,
       }))
       .sort((a, b) => b.lines + b.researchers - (a.lines + a.researchers) || a.name.localeCompare(b.name, "es"))
@@ -80,7 +80,8 @@ type RawGroupRow = {
   group_type: string;
   official_url: string;
   retrieved_at: string;
-  research_line: { count: number }[] | null;
+  // Se piden los ids: anon solo tiene permisos por columna en research_line y count(*) exige la tabla entera.
+  research_line: { id: number }[] | null;
   group_researcher: { count: number }[] | null;
 };
 
