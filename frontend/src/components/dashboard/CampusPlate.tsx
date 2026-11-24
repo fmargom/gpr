@@ -2,11 +2,7 @@ import Image from "next/image";
 import { cn } from "@/components/ui";
 import type { CreditedImage } from "@/lib/images";
 
-/**
- * Foto de campus tratada como grabado en duotono tinta/papel (DESIGN.md §9): escala de grises fundida
- * con el papel (multiply de día, luminosity en modo lámpara). Nunca a sangre ni con overlays de color.
- * El crédito (autor, licencia y fuente) va siempre visible en un folio debajo.
- */
+/** Foto de campus a color con su crédito (autor, licencia y fuente) siempre visible debajo (SCRUM-141). */
 export function CampusPlate({
   image,
   fallbackCredit,
@@ -24,7 +20,7 @@ export function CampusPlate({
 }) {
   return (
     <figure className={cn("m-0", className)}>
-      <div className={cn("relative overflow-hidden border border-rule bg-paper-deep", ratio)}>
+      <div className={cn("relative overflow-hidden rounded-[var(--radius-plate)] bg-paper-deep", ratio)}>
         {image ? (
           <Image
             src={image.src}
@@ -32,16 +28,16 @@ export function CampusPlate({
             fill
             sizes={sizes}
             priority={priority}
-            className="object-cover contrast-[1.15] grayscale mix-blend-multiply dark:opacity-75 dark:mix-blend-luminosity"
+            className="object-cover"
           />
         ) : (
           <div aria-hidden className="grid size-full place-items-center">
-            <span className="folio">Sin lámina fotográfica</span>
+            <span className="text-sm text-ink-subtle">Sin foto</span>
           </div>
         )}
       </div>
       {(image || fallbackCredit) && (
-        <figcaption className="folio relative z-10 mt-2 leading-relaxed">
+        <figcaption className="relative z-10 mt-2 text-xs leading-relaxed text-ink-subtle">
           {image ? (
             <>
               Foto: {image.credit.author} ·{" "}

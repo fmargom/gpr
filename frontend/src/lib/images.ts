@@ -27,8 +27,13 @@ type RawArea = RawCredit & { slug: string; label: string; src: string };
 const universities = universitiesData as RawUniversity[];
 const areas = areasData as RawArea[];
 
+/** Quita el marcado wiki del autor: «[[User:X|X]]» → «X». */
+function cleanAuthor(author: string): string {
+  return author.replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, "$1").trim();
+}
+
 function toCredit(raw: RawCredit): ImageCredit {
-  return { author: raw.author, license: raw.license, licenseUrl: raw.license_url, sourcePage: raw.source_page };
+  return { author: cleanAuthor(raw.author), license: raw.license, licenseUrl: raw.license_url, sourcePage: raw.source_page };
 }
 
 export type UniversityImages = { hero?: CreditedImage; thumb?: CreditedImage; logo?: CreditedImage };

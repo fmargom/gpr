@@ -16,20 +16,17 @@ export function isPending(key: keyof UniversityKpis, value: number | undefined):
   return value === undefined || ((key === "publications" || key === "projects") && value === 0);
 }
 
-/**
- * Libro de cifras compacto (índice): cinco filas mono tabulares con filete punteado.
- * Las cifras no disponibles se muestran como «—» con una nota, nunca como 0.
- */
+/** Cifras clave de una universidad. Las no disponibles se muestran como «—», nunca como 0. */
 export function KpiLedger({ kpis, className }: { kpis?: UniversityKpis | null; className?: string }) {
   return (
-    <dl className={cn("divide-y divide-dotted divide-rule border-y border-ink", className)}>
+    <dl className={cn("grid grid-cols-5 gap-2", className)}>
       {KPI_FIELDS.map(({ key, label }) => {
         const v = kpis?.[key];
         const pending = isPending(key, v);
         return (
-          <div key={key} className="flex items-baseline justify-between gap-4 py-1.5">
-            <dt className="folio">{label}</dt>
-            <dd className="tabular font-mono text-sm text-ink">
+          <div key={key} className="min-w-0">
+            <dt className="truncate text-xs text-ink-subtle">{label}</dt>
+            <dd className="tabular mt-0.5 text-[0.9375rem] font-semibold text-ink">
               {pending ? (
                 <span className="text-ink-subtle" title="Dato aún no cargado">
                   —<span className="sr-only"> dato aún no cargado</span>
