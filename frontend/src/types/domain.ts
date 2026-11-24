@@ -40,6 +40,16 @@ export type UniversityStats = {
   sdg: SdgCount[];
   cities: LabelCount[];
   group_types: LabelCount[];
+  /** SCRUM-140: cobertura por tipo de dato, publicaciones por año y avisos de limitaciones. */
+  coverage?: {
+    groups_with_researchers: number;
+    groups_with_publications: number;
+    researchers_with_publications: number;
+    capabilities: number;
+    opportunity_links: number;
+  } | null;
+  publications_by_year?: { year: number; count: number }[];
+  notes?: string[];
 };
 
 export type GroupKpis = Omit<UniversityKpis, "groups">;
@@ -120,6 +130,8 @@ export type GroupPublicationItem = {
   doi: string | null;
   url: string | null;
   cited_by_count: number;
+  /** SCRUM-140: temas OpenAlex (solo desde la API). */
+  topics?: string[];
 };
 
 export type GroupProjectItem = {

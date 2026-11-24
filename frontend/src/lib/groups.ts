@@ -249,11 +249,47 @@ type ApiGroupDetail = {
     position: string | null;
     orcid: string | null;
     profile_url: string | null;
+    n_publications?: number;
   }[];
-  publications: GroupPublicationItem[];
+  publications: (GroupPublicationItem & { topics?: string[] })[];
   n_publications: number;
   projects: GroupProjectItem[];
   projects_note: string | null;
+  /** SCRUM-140 (ausentes en backends anteriores). */
+  publications_by_year?: YearCount[];
+  publication_topics?: { name: string; count: number }[];
+  citations?: number;
+  capabilities?: GroupCapability[];
+  coverage_notes?: string[];
+};
+
+export type YearCount = { year: number; count: number };
+export type GroupCapability = {
+  id: number;
+  name: string;
+  description: string | null;
+  kind: "capability" | "service" | "technology" | "infrastructure" | "other";
+  source_url: string;
+};
+
+/** SCRUM-140: estadísticas de publicaciones, capacidades y avisos (solo con la API; vacíos con Supabase). */
+export type GroupExtras = {
+  publicationsByYear: YearCount[];
+  publicationTopics: { name: string; count: number }[];
+  citations: number;
+  capabilities: GroupCapability[];
+  coverageNotes: string[];
+  /** Publicaciones OpenAlex por investigador (id → nº). */
+  researcherPublications: Map<number, number>;
+};
+
+const EMPTY_EXTRAS: GroupExtras = {
+  publicationsByYear: [],
+  publicationTopics: [],
+  citations: 0,
+  capabilities: [],
+  coverageNotes: [],
+  researcherPublications: new Map(),
 };
 
 export type GroupBundle = {
@@ -267,6 +303,7 @@ export type GroupBundle = {
   unit: GroupUnit | null;
   /** Aviso de precisión de CORDIS que da la API (null si los datos vienen de Supabase). */
   projectsNote: string | null;
+  extras: GroupExtras;
 };
 
 /**
@@ -321,6 +358,14 @@ export async function getGroupFromApi(id: number, timeoutMs = 8000): Promise<Gro
           }
         : null,
       projectsNote: g.projects_note,
+      extras: {
+        publicationsByYear: g.publications_by_year ?? [],
+        publicationTopics: g.publication_topics ?? [],
+        citations: g.citations ?? 0,
+        capabilities: g.capabilities ?? [],
+        coverageNotes: g.coverage_notes ?? [],
+        researcherPublications: new Map(g.researchers.map((r) => [r.id, r.n_publications ?? 0])),
+      },
     };
   } catch {
     return undefined;
@@ -340,5 +385,5 @@ export async function getGroupBundle(id: number): Promise<GroupBundle | null> {
     getLineKeywords(id),
     getGroupUnit(id),
   ]);
-  return { group, publications, projects, lineSdgs, lineKeywords, unit, projectsNote: null };
+  return { group, publications, projects, lineSdgs, lineKeywords, unit, projectsNote: null, extras: EMPTY_EXTRAS };
 }

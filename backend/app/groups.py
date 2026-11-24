@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from .sdg import SDG_NAMES
-from .universities import get_pool
+from .universities import OPENALEX_NOTE, UNIVERSITY_NOTES, get_pool
 
 router = APIRouter(tags=["groups"])
 
@@ -29,6 +29,8 @@ CORDIS_NOTE = (
 )
 RECENT_PUBLICATIONS = 10
 MAX_PROJECTS = 20
+MAX_TOPICS = 12
+MAX_CAPABILITIES = 40
 
 
 def filter_sql(
@@ -246,6 +248,25 @@ class ResearcherOut(BaseModel):
     position: str | None = None
     orcid: str | None = None
     profile_url: str | None = None
+    n_publications: int = Field(default=0, ge=0, description="Publicaciones OpenAlex enlazadas al investigador")
+
+
+class YearCount(BaseModel):
+    year: int
+    count: int = Field(ge=0)
+
+
+class TopicCount(BaseModel):
+    name: str
+    count: int = Field(ge=0)
+
+
+class CapabilityOut(BaseModel):
+    id: int
+    name: str
+    description: str | None = None
+    kind: Literal["capability", "service", "technology", "infrastructure", "other"]
+    source_url: str
 
 
 class PublicationOut(BaseModel):
@@ -256,6 +277,7 @@ class PublicationOut(BaseModel):
     doi: str | None = None
     url: str | None = None
     cited_by_count: int = 0
+    topics: list[str] = Field(default_factory=list, description="Temas OpenAlex")
 
 
 class ProjectOut(BaseModel):
@@ -306,6 +328,13 @@ class GroupDetail(GroupCounts):
     projects: list[ProjectOut]
     projects_note: str | None = Field(default=None, description="Aviso de precisión si hay proyectos de CORDIS")
     sdg_breakdown: list[SdgOut] = Field(default_factory=list)
+    publications_by_year: list[YearCount] = Field(default_factory=list, description="Publicaciones por año")
+    publication_topics: list[TopicCount] = Field(
+        default_factory=list, description=f"Los {MAX_TOPICS} temas OpenAlex más frecuentes"
+    )
+    citations: int = Field(default=0, ge=0, description="Suma de citas de sus publicaciones")
+    capabilities: list[CapabilityOut] = Field(default_factory=list, description="Capacidades, servicios, tecnologías")
+    coverage_notes: list[str] = Field(default_factory=list, description="Limitaciones conocidas de los datos")
     sources: list[SourceOut]
 
 
@@ -341,7 +370,8 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         ).fetchall()
         researchers = conn.execute(
             """
-            SELECT r.id, r.full_name, gr.role, r.position, r.orcid, r.profile_url
+            SELECT r.id, r.full_name, gr.role, r.position, r.orcid, r.profile_url,
+                   (SELECT count(*) FROM researcher_publication rp WHERE rp.researcher_id = r.id) AS n_publications
             FROM group_researcher gr JOIN researcher r ON r.id = gr.researcher_id
             WHERE gr.group_id = %s AND r.duplicate_of IS NULL
             ORDER BY CASE gr.role WHEN 'director' THEN 0 WHEN 'member' THEN 1 WHEN 'collaborator' THEN 2 ELSE 3 END,
@@ -351,11 +381,41 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         ).fetchall()
         publications = conn.execute(
             """
-            SELECT p.id, p.title, p.year, p.venue, p.doi, p.url, p.cited_by_count
+            SELECT p.id, p.title, p.year, p.venue, p.doi, p.url, p.cited_by_count, p.topics
             FROM group_publication gp JOIN publication p ON p.id = gp.publication_id
             WHERE gp.group_id = %s ORDER BY p.year DESC NULLS LAST, p.cited_by_count DESC, p.id LIMIT %s
             """,
             (group_id, RECENT_PUBLICATIONS),
+        ).fetchall()
+        by_year = conn.execute(
+            """
+            SELECT p.year, count(*) AS count FROM group_publication gp JOIN publication p ON p.id = gp.publication_id
+            WHERE gp.group_id = %s AND p.year IS NOT NULL GROUP BY 1 ORDER BY 1
+            """,
+            (group_id,),
+        ).fetchall()
+        topics = conn.execute(
+            """
+            SELECT trim(t) AS name, count(*) AS count
+            FROM group_publication gp JOIN publication p ON p.id = gp.publication_id,
+                 unnest(string_to_array(p.topics, ';')) t
+            WHERE gp.group_id = %s AND trim(t) <> '' GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT %s
+            """,
+            (group_id, MAX_TOPICS),
+        ).fetchall()
+        citations = conn.execute(
+            "SELECT coalesce(sum(p.cited_by_count), 0) AS n FROM group_publication gp "
+            "JOIN publication p ON p.id = gp.publication_id WHERE gp.group_id = %s",
+            (group_id,),
+        ).fetchone()["n"]
+        capabilities = conn.execute(
+            """
+            SELECT id, name, description, kind, source_url FROM capability WHERE group_id = %s
+            ORDER BY CASE kind WHEN 'capability' THEN 0 WHEN 'service' THEN 1 WHEN 'technology' THEN 2 ELSE 3 END,
+                     name, id
+            LIMIT %s
+            """,
+            (group_id, MAX_CAPABILITIES),
         ).fetchall()
         projects = conn.execute(
             """
@@ -404,7 +464,15 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         ),
         lines=[LineOut(**{**r, "sdg": list(r["sdg"] or []), "keywords": list(r["keywords"] or [])}) for r in lines],
         researchers=[ResearcherOut(**r) for r in researchers],
-        publications=[PublicationOut(**r) for r in publications],
+        publications=[
+            PublicationOut(**{**r, "topics": [t.strip() for t in (r["topics"] or "").split(";") if t.strip()]})
+            for r in publications
+        ],
+        publications_by_year=[YearCount(**r) for r in by_year],
+        publication_topics=[TopicCount(**r) for r in topics],
+        citations=int(citations),
+        capabilities=[CapabilityOut(**r) for r in capabilities],
+        coverage_notes=coverage_notes(g["code"], g["n_researchers"], g["n_publications"]),
         projects=[ProjectOut(**r) for r in projects],
         projects_note=CORDIS_NOTE if any(p["source"] == "cordis" for p in projects) else None,
         sdg_breakdown=[
@@ -413,6 +481,18 @@ def get_group(group_id: int, request: Request) -> GroupDetail:
         ],
         sources=sources,
     )
+
+
+def coverage_notes(code: str, n_researchers: int, n_publications: int) -> list[str]:
+    """Avisos de limitación de los datos de un grupo (universidad, investigadores, publicaciones)."""
+    notes: list[str] = []
+    if code.upper() in UNIVERSITY_NOTES:
+        notes.append(UNIVERSITY_NOTES[code.upper()])
+    if n_researchers and n_publications:
+        notes.append(OPENALEX_NOTE)
+    elif n_researchers and not n_publications and code.upper() not in UNIVERSITY_NOTES:
+        notes.append("Ninguno de sus investigadores tiene publicaciones enlazadas en OpenAlex todavía.")
+    return notes
 
 
 # --- Líneas -----------------------------------------------------------------------------------------------------
