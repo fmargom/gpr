@@ -78,6 +78,14 @@ export function Report() {
     };
   }, [retry]);
 
+  // Desde el menú del chat («Guardar informe en PDF»): /informe?imprimir=1 abre el diálogo al terminar.
+  useEffect(() => {
+    if (state.status !== "ok" || !new URLSearchParams(window.location.search).has("imprimir")) return;
+    const t = setTimeout(() => window.print(), 800);
+    window.history.replaceState(null, "", "/informe");
+    return () => clearTimeout(t);
+  }, [state.status]);
+
   if (state.status === "loading") {
     return (
       <Shell>

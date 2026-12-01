@@ -25,7 +25,11 @@ class Settings(BaseSettings):
     gemini_fallback_model: str | None = "gemini-3.5-flash-lite"  # si el principal está saturado (429/503)
     llm_timeout_s: float = 20.0
     # SCRUM-129: proveedor del LLM. Vacío = gemini si hay GEMINI_API_KEY; si no, none (modo plantillas).
-    llm_provider: Literal["gemini", "ollama", "none", ""] = ""
+    llm_provider: Literal["deepseek", "gemini", "ollama", "none", ""] = ""
+    # DeepSeek (API compatible con OpenAI). Con clave y sin LLM_PROVIDER explícito, es el proveedor por defecto.
+    deepseek_api_key: str | None = Field(default=None, repr=False)
+    deepseek_model: str = "deepseek-chat"
+    deepseek_url: str = "https://api.deepseek.com"
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:3b"
     # Embeddings (SCRUM-43/45): modelo local con ONNX Runtime. Si no está descargado o se desactiva,
