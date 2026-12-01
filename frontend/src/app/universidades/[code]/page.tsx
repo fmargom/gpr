@@ -35,7 +35,12 @@ const OPP_TYPE: Record<OpportunityType, string> = {
   other: "Otra",
 };
 
-const dateFmt = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+const dateFmt = new Intl.DateTimeFormat("es-ES", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Europe/Madrid",
+});
 
 const load = cache(async (raw: string) => {
   const code = raw.toUpperCase();
@@ -45,7 +50,13 @@ const load = cache(async (raw: string) => {
   const known = UNIVERSITIES.find((u) => u.code === code);
   // 404 solo si la API respondió y no la conoce (y tampoco es una universidad del MVP).
   if (!summary && !stats && !known && list !== null) return null;
-  return { code, summary, stats, name: summary?.name ?? stats?.name ?? known?.name ?? code, city: summary?.city ?? known?.city ?? null };
+  return {
+    code,
+    summary,
+    stats,
+    name: summary?.name ?? stats?.name ?? known?.name ?? code,
+    city: summary?.city ?? known?.city ?? null,
+  };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -62,9 +73,14 @@ export default async function UniversityPage({ params }: Props) {
 
   const [groups, opportunities, units] = await Promise.all([
     fetchGroupSpecimens(code, 8),
-    fetchOpportunities(code, 6),
+    fetchOpportunities(code, 12),
     fetchUniversityUnits(code),
   ]);
+  // Primero las que convoca la propia universidad; después las de otras entidades ligadas a sus grupos.
+  const ownOpp = (org: string | null) => !!org && fold(org).includes(fold(name));
+  const opps = [...opportunities]
+    .sort((a, b) => Number(ownOpp(b.organization)) - Number(ownOpp(a.organization)))
+    .slice(0, 6);
   const unitTree = buildUnitTree(units);
   const nUnits = unitTree.reduce((n, u) => n + 1 + u.children.length, 0);
   // Numeración de secciones: la de unidades solo aparece si hay unidades cargadas (SCRUM-136).
@@ -99,11 +115,13 @@ export default async function UniversityPage({ params }: Props) {
           <p className="mt-6 max-w-[65ch] text-[0.9375rem] leading-relaxed text-ink-muted">
             {stats ? (
               <>
-                Incluye <strong className="font-medium text-ink">{stats.kpis.groups.toLocaleString("es-ES")} grupos</strong> activos con{" "}
-                {stats.kpis.lines.toLocaleString("es-ES")} líneas de investigación
+                Incluye{" "}
+                <strong className="font-medium text-ink">{stats.kpis.groups.toLocaleString("es-ES")} grupos</strong>{" "}
+                activos con {stats.kpis.lines.toLocaleString("es-ES")} líneas de investigación
                 {stats.top_areas[0] ? (
                   <>
-                    ; el área con más grupos es <strong className="font-medium text-ink">{stats.top_areas[0].label}</strong>.
+                    ; el área con más grupos es{" "}
+                    <strong className="font-medium text-ink">{stats.top_areas[0].label}</strong>.
                   </>
                 ) : (
                   "."
@@ -121,7 +139,12 @@ export default async function UniversityPage({ params }: Props) {
               Comparar con otra universidad
             </ButtonLink>
             {summary?.website && (
-              <a href={summary.website} target="_blank" rel="noopener" className="ml-2 text-sm text-prussian hover:underline">
+              <a
+                href={summary.website}
+                target="_blank"
+                rel="noopener"
+                className="ml-2 text-sm text-prussian hover:underline"
+              >
                 Web oficial ↗
               </a>
             )}
@@ -133,13 +156,20 @@ export default async function UniversityPage({ params }: Props) {
         <StatRow className="sm:grid-cols-3 lg:grid-cols-5">
           {KPI_FIELDS.map(({ key, label }) => {
             const v = stats?.kpis[key];
-            return <Stat key={key} label={label} value={isPending(key, v) ? "—" : v!} note={isPending(key, v) ? "Aún no cargado" : undefined} />;
+            return (
+              <Stat
+                key={key}
+                label={label}
+                value={isPending(key, v) ? "—" : v!}
+                note={isPending(key, v) ? "Aún no cargado" : undefined}
+              />
+            );
           })}
         </StatRow>
         {pendingKpis.length > 0 && stats && (
           <p className="mt-6 max-w-[60ch] text-sm text-ink-muted">
-            «—» en {pendingKpis.map((k) => k.label.toLowerCase()).join(" y ")}: dato aún no disponible para esta universidad (no
-            significa cero).
+            «—» en {pendingKpis.map((k) => k.label.toLowerCase()).join(" y ")}: dato aún no disponible para esta
+            universidad (no significa cero).
           </p>
         )}
         {stats?.coverage && (
@@ -153,7 +183,10 @@ export default async function UniversityPage({ params }: Props) {
           </div>
         )}
         {stats?.notes && stats.notes.length > 0 && (
-          <aside aria-label="Limitaciones de los datos" className="mt-8 max-w-[70ch] rounded-xl border border-rule bg-paper-deep p-4">
+          <aside
+            aria-label="Limitaciones de los datos"
+            className="mt-8 max-w-[70ch] rounded-xl border border-rule bg-paper-deep p-4"
+          >
             <p className="text-sm font-medium text-ink">Sobre estos datos</p>
             <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-ink-muted">
               {stats.notes.map((n) => (
@@ -164,15 +197,24 @@ export default async function UniversityPage({ params }: Props) {
         )}
       </Section>
 
-      <Section number={2} kicker="Distribución" title="Áreas y ODS" id="areas"
-        intro="Grupos por área de conocimiento y líneas de investigación por Objetivo de Desarrollo Sostenible.">
+      <Section
+        number={2}
+        kicker="Distribución"
+        title="Áreas y ODS"
+        id="areas"
+        intro="Grupos por área de conocimiento y líneas de investigación por Objetivo de Desarrollo Sostenible."
+      >
         <div className="grid gap-14 xl:grid-cols-2 xl:gap-10">
           {stats?.top_areas.length ? (
-            <LedgerBars items={stats.top_areas} caption="Grupos por área" />
+            <LedgerBars items={stats.top_areas} caption="Grupos por área" unit={["grupo", "grupos"]} />
           ) : (
             <EmptyNote>Sin áreas registradas todavía.</EmptyNote>
           )}
-          {stats?.sdg.length ? <SdgSpectrum items={stats.sdg} /> : <EmptyNote>Las líneas aún no tienen ODS asignados.</EmptyNote>}
+          {stats?.sdg.length ? (
+            <SdgSpectrum items={stats.sdg} />
+          ) : (
+            <EmptyNote>Las líneas aún no tienen ODS asignados.</EmptyNote>
+          )}
         </div>
       </Section>
 
@@ -181,6 +223,7 @@ export default async function UniversityPage({ params }: Props) {
           <LedgerBars
             items={stats.group_types}
             caption="Unidades por tipo"
+            unit={["unidad", "unidades"]}
             tone="ochre"
             formatLabel={(l) => GROUP_TYPE_LABEL[l as GroupType] ?? l}
           />
@@ -190,8 +233,13 @@ export default async function UniversityPage({ params }: Props) {
       </Section>
 
       {unitTree.length > 0 && (
-        <Section number={nextSec()} kicker="Unidades" title="Facultades, escuelas y departamentos" id="unidades"
-          intro={`${nUnits.toLocaleString("es-ES")} unidades organizativas con grupos catalogados, agrupadas por la unidad de la que dependen.`}>
+        <Section
+          number={nextSec()}
+          kicker="Unidades"
+          title="Facultades, escuelas y departamentos"
+          id="unidades"
+          intro={`${nUnits.toLocaleString("es-ES")} unidades organizativas con grupos catalogados, agrupadas por la unidad de la que dependen.`}
+        >
           <ul className="columns-1 gap-x-10 md:columns-2 xl:columns-3">
             {unitTree.map((u) => (
               <li key={u.id} className="mb-6 break-inside-avoid">
@@ -211,8 +259,13 @@ export default async function UniversityPage({ params }: Props) {
         </Section>
       )}
 
-      <Section number={nextSec()} kicker="Grupos" title="Grupos con más actividad" id="grupos"
-        intro="Ordenados por número de líneas e investigadores.">
+      <Section
+        number={nextSec()}
+        kicker="Grupos"
+        title="Grupos con más actividad"
+        id="grupos"
+        intro="Ordenados por número de líneas e investigadores."
+      >
         {groups.length ? (
           <SpecimenGrid groups={groups} />
         ) : (
@@ -226,18 +279,36 @@ export default async function UniversityPage({ params }: Props) {
       </Section>
 
       <Section number={nextSec()} kicker="Oportunidades" title="Convocatorias abiertas" id="oportunidades"
-        intro="Becas, contratos y plazas vinculadas a grupos de esta universidad. Plazos vencidos excluidos.">
-        {opportunities.length ? (
+        intro={`Becas, contratos y plazas que convoca la ${name} o que convocan otras entidades y encajan con sus grupos. Plazos vencidos excluidos.`}>
+        {opps.length ? (
           <ul className="grid gap-6 md:grid-cols-2">
-            {opportunities.map((o) => (
+            {opps.map((o) => (
               <li key={o.id}>
-                <Plate interactive folio={<span className="flex justify-between gap-3"><span>{OPP_TYPE[o.type] ?? o.type}</span>{o.status === "upcoming" && <span>Próxima</span>}</span>} className="h-full">
+                <Plate
+                  interactive
+                  folio={
+                    <span className="flex justify-between gap-3">
+                      <span>{OPP_TYPE[o.type] ?? o.type}</span>
+                      {o.status === "upcoming" && <span>Próxima</span>}
+                    </span>
+                  }
+                  className="h-full"
+                >
                   <h3 className="leading-snug font-medium">
-                    <a href={o.url} target="_blank" rel="noopener" className="after:absolute after:inset-0 hover:text-prussian">
+                    <a
+                      href={o.url}
+                      target="_blank"
+                      rel="noopener"
+                      className="after:absolute after:inset-0 hover:text-prussian"
+                    >
                       {o.title}
                     </a>
                   </h3>
-                  {o.organization && <p className="mt-2 text-sm text-ink-muted">{o.organization}</p>}
+                  {o.organization && (
+                    <p className="mt-2 text-sm text-ink-muted">
+                      {ownOpp(o.organization) ? "Convoca esta universidad" : `Convoca otra entidad: ${o.organization}`}
+                    </p>
+                  )}
                   <p className="tabular mt-3 text-sm text-ink-subtle">
                     {o.deadline ? `Plazo: ${dateFmt.format(new Date(o.deadline))}` : "Plazo sin fecha"}
                   </p>
@@ -262,7 +333,12 @@ export default async function UniversityPage({ params }: Props) {
             <>
               <dt className="text-sm text-ink-subtle">Web institucional</dt>
               <dd className="text-sm">
-                <a href={summary.website} target="_blank" rel="noopener" className="underline decoration-rule underline-offset-2 hover:decoration-ink">
+                <a
+                  href={summary.website}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline decoration-rule underline-offset-2 hover:decoration-ink"
+                >
                   {summary.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
                 </a>
               </dd>
@@ -272,7 +348,12 @@ export default async function UniversityPage({ params }: Props) {
             <>
               <dt className="text-sm text-ink-subtle">ROR</dt>
               <dd className="tabular font-mono text-sm">
-                <a href={summary.ror_id.startsWith("http") ? summary.ror_id : `https://ror.org/${summary.ror_id}`} target="_blank" rel="noopener" className="underline decoration-rule underline-offset-2 hover:decoration-ink">
+                <a
+                  href={summary.ror_id.startsWith("http") ? summary.ror_id : `https://ror.org/${summary.ror_id}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline decoration-rule underline-offset-2 hover:decoration-ink"
+                >
                   {summary.ror_id.replace(/^https?:\/\/ror\.org\//, "")}
                 </a>
               </dd>
@@ -281,7 +362,11 @@ export default async function UniversityPage({ params }: Props) {
           <dt className="text-sm text-ink-subtle">Método</dt>
           <dd className="text-sm text-ink-muted">
             Solo grupos activos y no duplicados. Son recuentos de volumen, no indicadores de calidad.{" "}
-            {!stats && <Tag tone="oxide" className="ml-1">Cifras no disponibles</Tag>}
+            {!stats && (
+              <Tag tone="oxide" className="ml-1">
+                Cifras no disponibles
+              </Tag>
+            )}
           </dd>
         </dl>
       </Section>
@@ -330,4 +415,9 @@ function UnitRow({ unit, strong }: { unit: OrgUnit; strong?: boolean }) {
       </span>
     </div>
   );
+}
+
+/** Minúsculas y sin tildes, para comparar el nombre de la universidad con la entidad convocante. */
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }

@@ -63,6 +63,8 @@ class ResearcherRecord(_Base):
     external_id: str | None = None
     position: str | None = None
     profile_url: HttpUrl | None = None
+    # Procedencia de la pertenencia si no es la ficha del grupo (p. ej. consulta OpenAlex, SCRUM-149).
+    source_url: HttpUrl | None = None
 
     _nulls = field_validator("external_id", "position", mode="before")(_blank_to_none)
 

@@ -4,8 +4,8 @@ import { universityImage } from "@/lib/images";
 const SIZES = { sm: "size-11 rounded-lg p-0.5", md: "size-14 rounded-xl p-1", lg: "size-20 rounded-2xl p-1.5" } as const;
 
 /**
- * Logotipo de la universidad sobre una placa blanca (SCRUM-141). Si no hay un logo con licencia libre
- * (UNIRIOJA, UBU) se muestra su sigla, para que todas las fichas se reconozcan igual.
+ * Logotipo de la universidad sobre una placa blanca (SCRUM-141). Si falta el logo
+ * se muestra su sigla, para que todas las fichas se reconozcan igual.
  */
 export function UniversityLogo({
   code,

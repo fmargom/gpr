@@ -383,6 +383,8 @@ function FieldNotes({ report }: { report: ReportData }) {
 }
 
 
+const ROLE_LABEL: Record<string, string> = { director: "dirige el grupo", member: "miembro", collaborator: "colaborador/a" };
+
 function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: ReportData; lead: boolean }) {
   const href = `/grupos/${a.group_id}?${new URLSearchParams({ volver: "/informe" })}`;
   const area = GROUP_TYPE_LABEL[a.group_type] ?? a.group_type;
@@ -450,6 +452,59 @@ function SpecimenEntry({ alt: a, report, lead }: { alt: Alternative; report: Rep
                   <a href={c.source_url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
                     {c.name}
                   </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {(a.people?.length ?? 0) > 0 && (
+          <>
+            <p className="folio mt-8 text-ink-subtle">Con quién hablar</p>
+            <ul className="mt-2 space-y-1">
+              {a.people?.map((p) => (
+                <li key={p.name} className="flex gap-3 text-ink">
+                  <span aria-hidden className="text-prussian">—</span>
+                  <span>
+                    {p.profile_url ? (
+                      <a href={p.profile_url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                        {p.name}
+                      </a>
+                    ) : (
+                      p.name
+                    )}
+                    <span className="text-ink-muted">
+                      {[ROLE_LABEL[p.role ?? ""], p.relevant_papers > 0 && `${p.relevant_papers} publicaciones afines`]
+                        .filter(Boolean)
+                        .map((x) => ` · ${x}`)
+                        .join("")}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {(a.papers?.length ?? 0) > 0 && (
+          <>
+            <p className="folio mt-8 text-ink-subtle">
+              {a.papers?.some((p) => p.relevant) ? "Publicaciones que te pueden interesar" : "Publicaciones recientes"}
+            </p>
+            <ul className="mt-2 space-y-2">
+              {a.papers?.map((p) => (
+                <li key={p.title} className="flex gap-3 text-ink">
+                  <span aria-hidden className="text-prussian">—</span>
+                  <span>
+                    {p.url ? (
+                      <a href={p.url} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+                        {p.title}
+                      </a>
+                    ) : (
+                      p.title
+                    )}
+                    <span className="tabular font-mono text-sm text-ink-muted">
+                      {[p.year, p.venue].filter(Boolean).map((x) => ` · ${x}`).join("")}
+                    </span>
+                  </span>
                 </li>
               ))}
             </ul>

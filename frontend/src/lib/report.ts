@@ -30,6 +30,28 @@ export interface Alternative extends Omit<Recommendation, Scored>, Required<Pick
   cons: string[];
   tradeoff: string;
   retrieved_at: string | null;
+  /** Publicaciones del grupo cercanas a la consulta (OpenAlex). */
+  papers?: Paper[];
+  /** Personas a las que dirigirse, de más a menos afines. */
+  people?: Person[];
+}
+
+export interface Paper {
+  title: string;
+  year: number | null;
+  venue: string | null;
+  url: string | null;
+  cited_by_count: number | null;
+  relevant: boolean;
+}
+
+export interface Person {
+  name: string;
+  role: "director" | "member" | "collaborator" | null;
+  position: string | null;
+  profile_url: string | null;
+  orcid: string | null;
+  relevant_papers: number;
 }
 
 export interface AffinityChartData {

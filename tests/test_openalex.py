@@ -58,6 +58,28 @@ def test_pick_author_ambiguous_is_rejected():
     assert oa.pick_author(r, [*results, twin]) is None
 
 
+def test_pick_author_full_name_fragments_take_largest_profile():
+    """SCRUM-148: UPM da «Nombre Apellido1 Apellido2»; OpenAlex parte al autor en varios perfiles."""
+    r = {"university_code": "UPM", "researcher_key": "k", "normalized_name": "carlos del canizo nadal"}
+    results = [
+        {"id": "https://openalex.org/A1", "display_name": "Carlos del Cañizo", "works_count": 191},  # sin 2º apellido
+        {"id": "https://openalex.org/A2", "display_name": "CARLOS DEL CAÑIZO NADAL", "works_count": 11},
+        {"id": "https://openalex.org/A3", "display_name": "Carlos del Cañizo Nadal", "works_count": 18},
+        {"id": "https://openalex.org/A4", "display_name": "Carlos Nadal", "works_count": 500},  # otra persona
+    ]
+    m = oa.pick_author(r, results)
+    assert m and m.openalex_author_id == "A3"
+
+
+def test_pick_author_two_token_name_stays_ambiguous():
+    r = {"university_code": "UPM", "researcher_key": "k", "normalized_name": "ana soler"}
+    results = [
+        {"id": "https://openalex.org/A1", "display_name": "Ana Soler", "works_count": 5},
+        {"id": "https://openalex.org/A2", "display_name": "Ana Soler", "works_count": 9},
+    ]
+    assert oa.pick_author(r, results) is None
+
+
 def test_parse_work_and_position():
     works = _fx("works_A5009564208.json")["results"]
     p = oa.parse_work(works[1], NOW)
@@ -154,3 +176,32 @@ def test_load_publications_is_idempotent(seeded_db, dataset):  # noqa: F811
     assert first == second
     assert first["publications_researchers"]["en_dataset"] == 2
     assert n_src >= 2
+
+
+# SCRUM-147: la UGR publica los nombres como 'Nombre Apellidos' (sin coma).
+@pytest.mark.parametrize(
+    ("researcher", "candidate", "ok"),
+    [
+        ("angel gil hernandez", "Ángel Gil", True),
+        ("carmen lluch pla", "Carmen Lluch Plá", True),
+        ("ma dolores ruiz lopez", "María Dolores Ruiz-López", True),
+        ("luis f garcia del moral garrido", "Luis F. García del Moral", True),
+        ("angel gil hernandez", "Ángel Gil Pérez", False),  # token ajeno
+        ("angel gil hernandez", "Ángel Hernández", False),  # falta el primer apellido
+    ],
+)
+def test_name_compatible_without_comma(researcher, candidate, ok):
+    assert oa.name_compatible(researcher, [candidate]) is ok
+
+
+def test_enrich_survives_openalex_outage(tmp_path, monkeypatch):
+    """Con OpenAlex caído (cupo agotado) se para tras MAX_FAILURES y se escriben igualmente los CSV."""
+    monkeypatch.setattr(oa.time, "sleep", lambda _s: None)
+    ds = _mini_dataset(tmp_path / "ds")
+    o = oa.OpenAlex(httpx.Client(transport=httpx.MockTransport(lambda req: httpx.Response(429))), retries=0)
+    m = oa.enrich(ds, o, since_year=2021, now=NOW, log=lambda _: None)
+    assert m["complete"] is True and m["matched"] == 0  # 2 fallos < MAX_FAILURES: termina
+    assert (ds / "publications.csv").exists()
+    monkeypatch.setattr(oa, "MAX_FAILURES", 1)
+    m = oa.enrich(ds, o, since_year=2021, now=NOW, log=lambda _: None)
+    assert m["complete"] is False and "1/2" in m["aborted"]
