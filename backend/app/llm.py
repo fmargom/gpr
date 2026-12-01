@@ -3,9 +3,11 @@
 Interfaz común `LLMProvider` con dos implementaciones:
 
 - `GeminiProvider`: Gemini API (por defecto si hay `GEMINI_API_KEY`).
+- `DeepSeekProvider`: API de DeepSeek (por defecto si hay `DEEPSEEK_API_KEY`).
 - `OllamaProvider`: API HTTP local de Ollama (`OLLAMA_URL`, `OLLAMA_MODEL`), pensada para desarrollo local.
 
-Se elige con `LLM_PROVIDER=gemini|ollama|none` (`make_provider`). Mismo timeout y reintentos limitados en ambos.
+Se elige con `LLM_PROVIDER=deepseek|gemini|ollama|none` (`make_provider`).
+Mismo timeout y reintentos limitados en todos.
 Cualquier fallo se convierte en `LLMError`; quien llama degrada al modo plantillas, nunca se propaga un stack trace.
 """
 
@@ -176,15 +178,73 @@ class OllamaProvider(LLMProvider):
         return 200, (text or None)
 
 
+class DeepSeekProvider(LLMProvider):
+    """DeepSeek (API compatible con OpenAI): POST {DEEPSEEK_URL}/chat/completions. Modo sin razonamiento
+    (`deepseek-chat`): respuestas rápidas. El JSON se pide con `response_format=json_object` y el esquema va en
+    el prompt de sistema (DeepSeek no acepta JSON Schema estricto)."""
+
+    name = "deepseek"
+
+    def __init__(self, settings: Settings, transport: httpx.BaseTransport | None = None):
+        if not settings.deepseek_api_key:
+            raise LLMError("DEEPSEEK_API_KEY no configurada")
+        self.models = [settings.deepseek_model]
+        self._http = httpx.Client(
+            base_url=settings.deepseek_url.rstrip("/"),
+            timeout=settings.llm_timeout_s,
+            headers={"Authorization": f"Bearer {settings.deepseek_api_key}", "Content-Type": "application/json"},
+            transport=transport,
+        )
+
+    def _call(self, model, system, messages, schema, temperature, max_tokens):
+        if schema:
+            system = (
+                f"{system}\n\nResponde SOLO con un objeto JSON válido que cumpla este JSON Schema:\n"
+                f"{json.dumps(schema, ensure_ascii=False)}"
+            )
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": [{"role": "system", "content": system}]
+            + [
+                {"role": "assistant" if m["role"] == "assistant" else "user", "content": m["content"]} for m in messages
+            ],
+            "temperature": temperature,
+            "max_tokens": max_tokens,
+            "stream": False,
+        }
+        if schema:
+            body["response_format"] = {"type": "json_object"}
+        r = self._http.post("/chat/completions", json=body)
+        try:
+            payload = r.json()
+        except ValueError:
+            payload = {}
+        if r.status_code != 200:
+            self._detail = _error_message(payload)
+            return r.status_code, None
+        try:
+            choice = payload["choices"][0]
+            text = choice["message"]["content"]
+        except (KeyError, IndexError, TypeError):
+            return 200, None
+        reason = choice.get("finish_reason")
+        if reason and reason != "stop":
+            self._detail = f"finish_reason={reason}"
+        return 200, (text or None)
+
+
 # Compatibilidad con el nombre anterior (SCRUM-51).
 GeminiClient = GeminiProvider
 
 
 def provider_name(settings: Settings) -> str:
-    """gemini | ollama | none. Sin LLM_PROVIDER explícito: gemini si hay clave; si no, none (plantillas)."""
+    """deepseek | gemini | ollama | none. Sin LLM_PROVIDER explícito: deepseek si hay su clave, si no gemini si
+    hay clave; si no, none (plantillas)."""
     choice = (settings.llm_provider or "").strip().lower()
-    if choice in ("gemini", "ollama", "none"):
+    if choice in ("deepseek", "gemini", "ollama", "none"):
         return choice
+    if settings.deepseek_api_key:
+        return "deepseek"
     return "gemini" if settings.gemini_api_key else "none"
 
 
@@ -192,6 +252,8 @@ def make_provider(settings: Settings, transport: httpx.BaseTransport | None = No
     """El proveedor configurado, o None (modo plantillas). Nunca lanza."""
     name = provider_name(settings)
     try:
+        if name == "deepseek":
+            return DeepSeekProvider(settings, transport)
         if name == "gemini":
             return GeminiProvider(settings, transport)
         if name == "ollama":
