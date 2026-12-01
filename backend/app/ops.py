@@ -105,7 +105,8 @@ def ready(request: Request) -> JSONResponse:
             checks["db"] = "ok"
         except Exception as exc:
             checks["db"] = f"error: {type(exc).__name__}"
-    checks["llm"] = "configured" if request.app.state.settings.gemini_api_key else "not_configured"
+    settings = request.app.state.settings
+    checks["llm"] = "configured" if (settings.gemini_api_key or settings.deepseek_api_key) else "not_configured"
     ok = all(v in ("ok", "configured") for v in checks.values())
     return JSONResponse(
         status_code=200 if ok else 503, content={"status": "ready" if ok else "not_ready", "checks": checks}

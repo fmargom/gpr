@@ -1,13 +1,25 @@
 "use client";
 
-import { ArrowUp, Building2, Compass, FileText, GraduationCap, RotateCcw, Search, Square } from "lucide-react";
+import {
+  ArrowUp,
+  Building2,
+  Compass,
+  Download,
+  FileText,
+  GraduationCap,
+  MoreHorizontal,
+  Printer,
+  RotateCcw,
+  Search,
+  Square,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, Skeleton, Tag } from "@/components/ui";
-import { ApiError } from "@/lib/api";
-import { type ChatMessage, type ChatResponse, contextChips, MAX_CHARS, type Profile, sendChat } from "@/lib/chat";
+import { type ChatMessage, type ChatResponse, contextChips, MAX_CHARS, type Profile, type ReportRequest } from "@/lib/chat";
 import { getConversation, newConversationId, saveConversation, titleFrom } from "@/lib/conversations";
+import { getPending, type PendingResult, startChat, stopChat } from "@/lib/pendingChats";
 import { saveReportRequest } from "@/lib/report";
 import { Mark } from "./Brand";
 import { FieldNote, stripStructured } from "./chat/FieldNote";
@@ -37,6 +49,9 @@ type Turn =
       comparison?: ChatResponse["comparison"];
       opportunities?: ChatResponse["opportunities"];
       opportunitiesNote?: string | null;
+      /** report_request aunque el asistente no lo marque como listo (para el menú «Informe»). */
+      fallbackRequest?: ChatResponse["report_request"];
+      profile?: Profile | null;
     };
 
 type Status = { kind: "idle" } | { kind: "loading"; slow: boolean } | { kind: "error"; message: string };
@@ -67,6 +82,83 @@ const STARTERS = [
   },
 ];
 
+function toAssistantTurn(res: ChatResponse): Turn {
+  return {
+    role: "assistant",
+    content: res.reply,
+    recommendations: res.recommendations,
+    searchQuery: res.search_query,
+    sources: res.sources,
+    suggestions: res.suggestions,
+    reportRequest: res.report_ready ? res.report_request : null,
+    context: res.context ?? null,
+    mode: res.mode,
+    status: res.status,
+    comparison: res.comparison ?? null,
+    opportunities: res.opportunities ?? [],
+    opportunitiesNote: res.opportunities_note ?? null,
+    fallbackRequest: res.report_request ?? null,
+    profile: res.profile ?? null,
+  };
+}
+
+const EMPTY_PROFILE: Profile = {
+  interest_area: null,
+  education: null,
+  skills: [],
+  location: null,
+  preferred_cities: [],
+  mobility: null,
+  goal: null,
+};
+
+/**
+ * Petición de informe para el menú: la que el asistente marcó como lista o, si no la hay, una construida con el
+ * estado de la conversación (tema, filtros y perfil) en cuanto ha habido algún grupo recomendado.
+ */
+function bestReportRequest(turns: Turn[]): ReportRequest | null {
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const t = turns[i];
+    if (t.role === "assistant") {
+      const req = t.reportRequest || t.fallbackRequest;
+      if (req) return req;
+    }
+  }
+  for (let i = turns.length - 1; i >= 0; i--) {
+    const t = turns[i];
+    if (t.role !== "assistant" || t.recommendations.length === 0) continue;
+    const ctx = t.context;
+    const profile = ctx?.profile ?? t.profile ?? EMPTY_PROFILE;
+    const query = (profile.interest_area || ctx?.topic || t.searchQuery || lastUserText(turns, i)).trim().slice(0, 400);
+    if (query.length < 2) continue;
+    return {
+      query,
+      concepts: ctx?.concepts ?? [],
+      universities: ctx && ctx.universities.length > 0 ? ctx.universities : null,
+      profile,
+      language: "es",
+    };
+  }
+  return null;
+}
+
+/** La conversación en Markdown, para descargarla. */
+function conversationMarkdown(turns: Turn[]): string {
+  const out = ["# Conversación con el asistente", ""];
+  for (const t of turns) {
+    if (t.role === "user") {
+      out.push(`**Tú:** ${t.content}`, "");
+      continue;
+    }
+    out.push(`**Asistente:** ${t.content}`, "");
+    t.recommendations.forEach((r, k) =>
+      out.push(`${k + 1}. ${r.group_name} (${r.university_code})${r.official_url ? ` — ${r.official_url}` : ""}`),
+    );
+    if (t.recommendations.length) out.push("");
+  }
+  return out.join("\n");
+}
+
 /** Texto de la última consulta del usuario antes del turno `i` (para el feedback). */
 function lastUserText(turns: Turn[], i: number): string {
   for (let j = i - 1; j >= 0; j--) if (turns[j].role === "user") return turns[j].content;
@@ -92,47 +184,51 @@ export function Chat({
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
-  const ctrlRef = useRef<AbortController | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const idRef = useRef<string>(conversationId ?? "");
   const started = useRef(false);
   const router = useRouter();
 
-  async function ask(history: Turn[]) {
-    ctrlRef.current?.abort();
-    const ctrl = new AbortController();
-    ctrlRef.current = ctrl;
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  /** Se engancha a una petición: nueva, o pendiente de antes de cambiar de conversación. */
+  async function follow(history: Turn[], promise: Promise<PendingResult>) {
     setStatus({ kind: "loading", slow: false });
     const slowTimer = setTimeout(() => setStatus((s) => (s.kind === "loading" ? { ...s, slow: true } : s)), SLOW_MS);
-    const messages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
-    try {
-      const res = await sendChat(messages, ctrl.signal);
-      setTurns([
-        ...history,
-        {
-          role: "assistant",
-          content: res.reply,
-          recommendations: res.recommendations,
-          searchQuery: res.search_query,
-          sources: res.sources,
-          suggestions: res.suggestions,
-          reportRequest: res.report_ready ? res.report_request : null,
-          context: res.context ?? null,
-          mode: res.mode,
-          status: res.status,
-          comparison: res.comparison ?? null,
-          opportunities: res.opportunities ?? [],
-          opportunitiesNote: res.opportunities_note ?? null,
-        },
-      ]);
+    const r = await promise;
+    clearTimeout(slowTimer);
+    if (!mounted.current) return;
+    if (r.ok) {
+      setTurns([...history, toAssistantTurn(r.res)]);
       setStatus({ kind: "idle" });
-    } catch (err) {
-      if (ctrl.signal.aborted) return;
-      setStatus({ kind: "error", message: err instanceof ApiError ? err.message : "Error inesperado" });
-    } finally {
-      clearTimeout(slowTimer);
-    }
+    } else if (r.aborted) setStatus({ kind: "idle" });
+    else setStatus({ kind: "error", message: r.message });
+  }
+
+  function ask(history: Turn[]) {
+    const id = idRef.current;
+    const messages: ChatMessage[] = history.map(({ role, content }) => ({ role, content }));
+    // La petición no se cancela al cambiar de conversación: si el chat ya no está montado, la respuesta se
+    // guarda directamente en el historial local y aparece al volver.
+    const promise = startChat(id, messages, (r) => {
+      if (!r.ok || mounted.current) return;
+      const first = history.find((t) => t.role === "user");
+      if (!first) return;
+      saveConversation({
+        id,
+        title: titleFrom(first.content),
+        updatedAt: Date.now(),
+        turns: [...history, toAssistantTurn(r.res)],
+      });
+    });
+    void follow(history, promise);
   }
 
   function send(text: string) {
@@ -151,7 +247,7 @@ export function Chat({
   }
 
   function stop() {
-    ctrlRef.current?.abort();
+    stopChat(idRef.current);
     setStatus({ kind: "idle" });
   }
 
@@ -163,6 +259,8 @@ export function Chat({
       const saved = getConversation<Turn>(conversationId);
       if (saved) {
         setTurns(saved.turns);
+        const p = getPending(conversationId);
+        if (p) void follow(saved.turns, p);
         return;
       }
     }
@@ -170,8 +268,6 @@ export function Chat({
     else inputRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => () => ctrlRef.current?.abort(), []);
 
   // Guarda la conversación en el historial local cada vez que cambia.
   useEffect(() => {
@@ -189,6 +285,28 @@ export function Chat({
   const from = idRef.current ? `/?c=${idRef.current}` : "/";
   const loading = status.kind === "loading";
   const empty = turns.length === 0 && status.kind === "idle";
+  const reportReq = bestReportRequest(turns);
+  // El aviso del informe se queda en el último turno que lo trae (antes desaparecía al seguir preguntando).
+  let ctaIndex = -1;
+  turns.forEach((t, i) => {
+    if (t.role === "assistant" && t.reportRequest) ctaIndex = i;
+  });
+
+  function openReport(req: ReportRequest | null, print = false) {
+    if (!req) return;
+    saveReportRequest(req);
+    router.push(print ? "/informe?imprimir=1" : "/informe");
+  }
+
+  function downloadConversation() {
+    const blob = new Blob([conversationMarkdown(turns)], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `conversacion-${idRef.current || "asistente"}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   const composer = (
     <Composer
@@ -257,7 +375,17 @@ export function Chat({
 
   return (
     <div className="flex min-h-[calc(100dvh-3.5rem)] flex-col lg:min-h-dvh">
-      <div aria-live="polite" aria-busy={loading} className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-6 sm:pt-10">
+      <div className="sticky top-0 z-10 bg-gradient-to-b from-paper from-60% to-transparent">
+        <div className="mx-auto flex w-full max-w-3xl justify-end px-4 pt-3 pb-2">
+          <ChatMenu
+            canReport={!!reportReq && !loading}
+            onOpen={() => openReport(reportReq)}
+            onPrint={() => openReport(reportReq, true)}
+            onDownload={downloadConversation}
+          />
+        </div>
+      </div>
+      <div aria-live="polite" aria-busy={loading} className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-6 sm:pt-4">
         <div className="space-y-8">
           {turns.map((t, i) => {
             if (t.role === "user") {
@@ -321,14 +449,12 @@ export function Chat({
 
                   {opps.length > 0 && <OpportunitySlips items={opps} note={t.opportunitiesNote} />}
 
-                  {t.reportRequest && isLast && (
+                  {t.reportRequest && i === ctaIndex && (
                     <ReportCta
                       profile={t.reportRequest.profile}
                       top={t.recommendations[0]?.group_name}
-                      onOpen={() => {
-                        saveReportRequest(t.reportRequest!);
-                        router.push("/informe");
-                      }}
+                      onOpen={() => openReport(t.reportRequest!)}
+                      onPrint={() => openReport(t.reportRequest!, true)}
                     />
                   )}
 
@@ -476,7 +602,17 @@ function Composer({
 }
 
 /** Resumen de la recomendación y CTA al informe (SCRUM-85): la acción principal de la vista. */
-function ReportCta({ profile, top, onOpen }: { profile: Profile; top?: string; onOpen: () => void }) {
+function ReportCta({
+  profile,
+  top,
+  onOpen,
+  onPrint,
+}: {
+  profile: Profile;
+  top?: string;
+  onOpen: () => void;
+  onPrint: () => void;
+}) {
   const facts = [
     profile.interest_area && ["Interés", profile.interest_area],
     profile.education && ["Formación", profile.education],
@@ -513,11 +649,90 @@ function ReportCta({ profile, top, onOpen }: { profile: Profile; top?: string; o
               ))}
             </dl>
           )}
-          <Button className="mt-4" size="sm" arrow onClick={onOpen}>
-            Ver informe completo
-          </Button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button size="sm" arrow onClick={onOpen}>
+              Ver informe completo
+            </Button>
+            <Button size="sm" variant="quiet" onClick={onPrint}>
+              <Printer aria-hidden className="size-3.5" />
+              Guardar en PDF
+            </Button>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/** Menú de la conversación: ver o guardar el informe en cualquier momento y descargar la conversación. */
+function ChatMenu({
+  canReport,
+  onOpen,
+  onPrint,
+  onDownload,
+}: {
+  canReport: boolean;
+  onOpen: () => void;
+  onPrint: () => void;
+  onDownload: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const item =
+    "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink hover:bg-paper-deep disabled:cursor-not-allowed disabled:opacity-45";
+  const run = (fn: () => void) => () => {
+    setOpen(false);
+    fn();
+  };
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-rule bg-paper px-3 text-sm text-ink-muted transition-colors hover:border-rule-strong hover:text-ink"
+      >
+        <FileText aria-hidden className="size-3.5" />
+        Informe
+        <MoreHorizontal aria-hidden className="size-3.5" />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 mt-1 w-64 rounded-xl border border-rule bg-paper p-1 shadow-[var(--shadow-pop)]">
+          <button type="button" role="menuitem" className={item} disabled={!canReport} onClick={run(onOpen)}>
+            <FileText aria-hidden className="size-4 text-ink-subtle" />
+            Ver informe
+          </button>
+          <button type="button" role="menuitem" className={item} disabled={!canReport} onClick={run(onPrint)}>
+            <Printer aria-hidden className="size-4 text-ink-subtle" />
+            Guardar informe en PDF
+          </button>
+          <button type="button" role="menuitem" className={item} onClick={run(onDownload)}>
+            <Download aria-hidden className="size-4 text-ink-subtle" />
+            Descargar conversación
+          </button>
+          {!canReport && (
+            <p className="px-3 pt-1 pb-2 text-xs text-ink-subtle">
+              El informe estará disponible cuando el asistente te haya recomendado algún grupo.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
