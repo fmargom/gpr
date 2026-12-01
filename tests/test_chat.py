@@ -477,7 +477,7 @@ def fake_data(monkeypatch, fake_rank):
             )
         return CompareResponse(kind=kind, items=[_cmp_item(i, f"Grupo de Visión {i}", pubs=10 * i) for i in ids])
 
-    def opps(request, group_ids, profile_text, types):
+    def opps(request, group_ids, profile_text, types, goal_text=None):
         calls["opps"].append((group_ids, profile_text, types))
         return [_opp(1)], "Oportunidades abiertas relacionadas por afinidad. La afinidad es orientativa."
 
@@ -587,3 +587,28 @@ def test_find_opportunities_never_requests_expired(monkeypatch):
     assert all(kw["include_expired"] is False and kw["status"] is None for kw in seen)
     assert [kw.get("group_id") for kw in seen][:2] == [1, 2] and seen[-1]["profile"]
     assert {o.id for o in items} == {1, 2, 9} and "orientativa" in note
+
+
+def test_long_assistant_message_in_history_is_accepted_whole():
+    from backend.app.chat import ChatRequest
+
+    req = ChatRequest(
+        messages=[
+            {"role": "user", "content": "hola"},
+            {"role": "assistant", "content": "x" * 20000},
+            {"role": "user", "content": "sigue"},
+        ]
+    )
+    assert len(req.messages[1].content) == 20000
+    with pytest.raises(ValueError):
+        ChatRequest(messages=[{"role": "user", "content": "x" * 2001}])
+
+
+def test_opportunity_level_matches_goal():
+    from backend.app.chat import level_fits, target_level
+
+    assert target_level("quiero hacer un doctorado en IA") == "doctorado"
+    assert target_level("busco postdoc") == "postdoc"
+    assert target_level("aeronáutica") is None
+    assert not level_fits("grado", "doctorado")
+    assert level_fits("Máster", "doctorado") and level_fits(None, "doctorado")
