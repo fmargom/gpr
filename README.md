@@ -1,136 +1,144 @@
-# InvestigaES — Orientador de grupos y líneas de investigación (v1.0-gpr)
+# InvestigaES — University Research Group Advisor
 
-InvestigaES ayuda a estudiantes e investigadores a encontrar **el grupo de investigación universitario que mejor encaja**
-con sus intereses y su perfil. Combina búsqueda léxica y semántica, un **recomendador explicable** (cada score se
-desglosa por variable), un asistente conversacional, un informe con alternativas y gráficas, comparación de grupos y
-universidades, oportunidades (becas y contratos) y un mapa. Cada recomendación enlaza a su **ficha oficial**.
+**InvestigaES** is a full-stack web application and AI-powered advisor that helps students and researchers find the university research group that best matches their interests, background, and career goals.
 
-> **Nombre:** el producto se llama **InvestigaES** (antes «GPR»). Los identificadores internos (repositorio `gpr`,
-> servicios de Render, proyecto de Supabase, paquetes y variables `GPR_*`) conservan el nombre original.
+Instead of manually browsing dozens of fragmented university portals, users can search, compare, and chat with an assistant that recommends real research groups across **10 Spanish universities**—complete with explainable match scores, funding opportunities, and direct links to official university sources.
 
-- **Prod:** <https://gpr-plum.vercel.app> · **Dev:** <https://gpr-git-develop-ordantis-8590s-projects.vercel.app>
-- **API:** <https://gpr-api-prod.onrender.com/docs> (OpenAPI) · **Jira:** proyecto SCRUM
+- **Live App (Production):** <https://gpr-plum.vercel.app>
+- **Staging / Dev:** <https://gpr-git-develop-ordantis-8590s-projects.vercel.app>
+- **API Documentation (OpenAPI):** <https://gpr-api-prod.onrender.com/docs>
 
-## La web
+> *Note: The product is named **InvestigaES**, while internal identifiers (the `gpr` repository, environment variables, and cloud services) keep the original project code name.*
 
-| Ruta | Qué ofrece |
+---
+
+## Why I Built This
+
+Finding the right research group for a thesis, PhD, or fellowship is surprisingly hard: information is scattered across university websites, publication databases, and grant portals, often with inconsistent formats.
+
+I built **InvestigaES** as an end-to-end product to solve this problem—covering everything from **automated data collection and enrichment** to **hybrid search, explainable AI recommendations, and a clean, modern web interface**.
+
+---
+
+## Key Features
+
+- **Conversational Advisor (`/chat`):** Users describe what they are looking for in plain language. The assistant interprets their intent, recommends matching groups with numbered citations, compares options, and highlights relevant grants.
+- **Smart Search & Explorer (`/explorar`):** Combines traditional keyword search with semantic (meaning-based) search and filters so users find relevant groups even if they don't know the exact academic terminology.
+- **Explainable Match Scores:** Every recommendation explains *why* it was chosen, breaking down the score across clear criteria rather than acting as a black box.
+- **Detailed Group Profiles (`/grupos/[id]`):** Displays research lines, team members, publications, related EU projects, active opportunities (scholarships/contracts), and a link to the official source.
+- **Personalized Reports (`/informe`):** Generates a printable report with top alternatives, trade-offs, radar charts, collaboration networks, and a geographic view.
+- **Side-by-Side Comparison & Map (`/comparar`, `/universidades`, `/mapa`):** Lets users compare groups or universities directly and explore research coverage on an interactive map.
+
+---
+
+## Tech Stack & Skills Demonstrated
+
+This project showcases my experience across **full-stack web development, backend APIs, data engineering, applied AI, and DevOps**:
+
+| Area | Technologies & Practices |
 |---|---|
-| `/` | Portada: buscador, cifras del catálogo y accesos |
-| `/explorar` | Explorador con búsqueda híbrida y filtros |
-| `/grupos/[id]` | Ficha del grupo: líneas, investigadores, publicaciones, proyectos relacionados, oportunidades y fuente oficial |
-| `/chat` | Asistente: interpreta lo que buscas, recomienda con citas `[n]`, compara y sugiere oportunidades |
-| `/informe` | Informe personalizado: alternativas, trade-off, radar, mapa y red de colaboración |
-| `/universidades` | Panel por universidad (`/universidades/[code]`) |
-| `/comparar` | Comparación lado a lado de grupos o universidades |
-| `/mapa` | Mapa de las universidades del catálogo |
+| **Frontend & UI** | **Next.js 15**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Leaflet** (interactive maps), responsive & accessible design (WCAG AA, light/dark themes) |
+| **Backend & API** | **Python 3.11**, **FastAPI**, **Pydantic**, RESTful API design with interactive OpenAPI/Swagger documentation |
+| **Database & Search** | **PostgreSQL** with **`pgvector`** (hosted on **Supabase**), combining full-text keyword search and vector similarity search |
+| **Applied AI & NLP** | **Google Gemini** (with optional local **Ollama** support) for query understanding and natural-language summaries, plus **ONNX Runtime** for local text embeddings |
+| **Data Engineering (ETL)** | Automated Python scraping and enrichment pipelines integrating **10 university portals** (including Dialnet CRIS) with **OpenAlex** (publications), **CORDIS** (EU projects), and **AEI / BDNS** (Spanish funding calls) |
+| **DevOps & Deployment** | **Docker & Docker Compose**, **GitHub Actions** (CI testing + scheduled ETL jobs), **Vercel** (frontend), **Render** (backend) |
+| **Testing & Quality** | **`pytest`**, **`ruff`** (linting & formatting), **ESLint / TypeScript**, and a custom **evaluation suite** measuring search precision, ranking quality, and AI hallucination prevention |
 
-## Universidades y fuentes
+---
 
-**10 universidades:** UPV, UV, UC3M, UA, UPM y UGR (portales propios) y La Rioja, Alcalá, León y Burgos (Dialnet
-CRIS). Enriquecimiento con **OpenAlex** (publicaciones), **CORDIS** (proyectos europeos) y **AEI + BDNS**
-(convocatorias). Scraping respetuoso: `robots.txt`, límite de peticiones y ningún bloqueo eludido; no se guardan
-emails ni teléfonos. Fichas de cada fuente en [docs/fuentes/](docs/fuentes/README.md); las bloqueadas (UCLM, UPCT,
-EURAXESS) en [limitaciones](docs/limitaciones.md).
+## How It Works (High-Level Architecture)
 
-## Documentación
-
-| Tema | Documento |
-|---|---|
-| Arquitectura y decisiones | [docs/arquitectura.md](docs/arquitectura.md) |
-| Limitaciones | [docs/limitaciones.md](docs/limitaciones.md) |
-| Modelo de datos | [docs/modelo-datos/modelo-datos.md](docs/modelo-datos/modelo-datos.md) |
-| Fuentes | [docs/fuentes/](docs/fuentes/README.md) · contrato: [contrato-datos.md](docs/desarrollo/contrato-datos.md) |
-| ETL programado | [docs/desarrollo/etl.md](docs/desarrollo/etl.md) |
-| API y recomendador | [api-backend.md](docs/desarrollo/api-backend.md) · [recomendador.md](docs/desarrollo/recomendador.md) · [ranking.md](docs/desarrollo/ranking.md) |
-| Evaluación | [evaluacion-v1.md](docs/evaluacion/evaluacion-v1.md) · [benchmark](docs/evaluacion/benchmark.md) · [anteriores](docs/evaluacion/) |
-| Diseño visual | [DESIGN.md](DESIGN.md) |
-| Despliegue y release | [backend](docs/desarrollo/despliegue-backend.md) · [frontend](docs/desarrollo/despliegue-frontend.md) · [release](docs/desarrollo/release.md) · [ramas](docs/desarrollo/ramas.md) |
-| Gestión | [riesgos y decisiones](docs/gestion/registro-riesgos-decisiones.md) · [plan final](docs/gestion/plan-final.md) |
-
-## Arquitectura en una línea
-
-Fuentes → `connectors/` → `pipeline/` (ETL en GitHub Actions) → **Supabase** (PostgreSQL + pgvector) → **FastAPI**
-en Render (`/search`, `/recommend`, `/chat`, `/report`, `/compare`, `/opportunities`, `/network`, `/universities`)
-→ **Next.js** en Vercel. El LLM (Gemini) solo interpreta y redacta; **el orden lo decide siempre el recomendador**,
-y sin LLM todo funciona con plantillas. Diagramas en [docs/arquitectura.md](docs/arquitectura.md).
-
-```
-backend/app/   API FastAPI (búsqueda, recomendador, chat, informe, comparación, oportunidades, red)
-connectors/    un conector por portal + PoliteClient (robots.txt, rate limit)
-pipeline/      ETL: scrape → quality → dataset → load → enrich → openalex → cordis → opportunities → affinity
-db/            esquema, funciones de búsqueda, RLS y seed (SQL idempotente)
-evaluation/    benchmark, métricas (P@k, MRR, NDCG), cobertura, URLs, duplicados, alucinaciones
-frontend/      Next.js + TypeScript + Tailwind
-tests/         pytest
+```text
+University Portals & Public APIs (OpenAlex, CORDIS, AEI/BDNS)
+        │
+        ▼
+  [ ETL Pipeline ]  ──► Scheduled via GitHub Actions (collects, cleans & enriches data)
+        │
+        ▼
+  [ PostgreSQL + pgvector ]  ──► Stores structured profiles & semantic embeddings (Supabase)
+        │
+        ▼
+  [ FastAPI Backend ]  ──► Hybrid search, explainable ranking, reports & AI chat (Render)
+        │
+        ▼
+  [ Next.js Web App ]  ──► Interactive UI, comparisons, maps & chat interface (Vercel)
 ```
 
-## Ejecutar en local
+### How the AI Assistant Retrieves Information
 
-### Con Docker (recomendado)
+The LLM does not query the database or invent answers on its own. Instead, the backend orchestrates a **structured Retrieval-Augmented Generation (RAG) pipeline**:
+
+1. **Intent & Query Extraction:** The LLM first translates the user's message into structured search criteria (research topics, user background, preferred or excluded universities, and cities).
+2. **Deterministic Retrieval & Ranking:** The FastAPI backend—not the LLM—searches PostgreSQL + `pgvector` using **hybrid search** (combining keyword matching with semantic vector similarity) and ranks the results using a transparent, deterministic scoring model.
+3. **Grounded Response & Validation:** The top verified results are passed to the LLM to write a natural-language answer with numbered citations (`[n]`). Before returning the message, the backend validates the response against the retrieved records and automatically falls back to a safe template if anything looks off.
+
+### Repository Structure
+
+- `frontend/` — Next.js + TypeScript web application
+- `backend/app/` — FastAPI server (search, recommendations, chat, reports, comparisons, network)
+- `connectors/` — Modular data connectors with polite scraping (`robots.txt` compliance and rate limiting)
+- `pipeline/` — End-to-end ETL workflow (scrape, quality checks, deduplication, enrichment, and database loading)
+- `db/` — Idempotent SQL schema, search functions, row-level security (RLS), and seed data
+- `evaluation/` — Automated benchmarks for search relevance, URL validity, duplicates, and AI grounding
+- `tests/` — Automated unit and database integration tests (`pytest`)
+
+---
+
+## Engineering Highlights
+
+- **AI with Guardrails (No Black-Box Rankings):** The LLM (Gemini) is only used to interpret user intent and write clear explanations. **All ranking and ordering are handled deterministically** by the recommendation engine, and every entity mentioned in chat is verified against the database (0 unsupported entities in benchmark tests).
+- **Graceful Degradation:** If no LLM API key is provided, the chat and report features automatically fall back to structured templates. If semantic embeddings are disabled, the platform seamlessly falls back to keyword search.
+- **Responsible Data Collection:** Built with a polite HTTP client that respects `robots.txt`, enforces rate limits, avoids blocked portals rather than bypassing them, and never stores personal emails or phone numbers.
+- **Measured Quality:** Evaluated with an internal benchmark suite tracking Precision@5, MRR (Mean Reciprocal Rank), duplicate rates, and source link availability, alongside CI checks running on every pull request against a live `pgvector` container.
+
+---
+
+## Running Locally
+
+### Option 1: Docker (Recommended)
 
 ```bash
-cp .env.example .env              # GEMINI_API_KEY (opcional) y NEXT_PUBLIC_SUPABASE_* para el frontend
-SEED=1 docker compose up --build  # Postgres+pgvector, backend y frontend; SEED=1 carga datos sintéticos
-# web: http://localhost:3000 · API: http://localhost:8000/docs · Postgres: localhost:55433 (postgres/postgres, BD gpr)
-curl -i localhost:8000/ready      # 200 si BD y LLM están listos
-docker compose down -v            # parar y borrar el volumen
+cp .env.example .env              # Optional: add GEMINI_API_KEY and Supabase vars
+SEED=1 docker compose up --build  # Starts Postgres (pgvector), FastAPI, and Next.js with sample data
 ```
 
-### Sin Docker
+Once running:
+- **Web App:** `http://localhost:3000`
+- **API Docs:** `http://localhost:8000/docs`
+- **Health Check:** `curl -i http://localhost:8000/ready`
 
-Requisitos: [uv](https://docs.astral.sh/uv/), Node 20+ y un PostgreSQL con pgvector (local o Supabase).
+To stop and clean up:
+```bash
+docker compose down -v
+```
+
+### Option 2: Manual Setup
+
+Requires [`uv`](https://docs.astral.sh/uv/), Node.js 20+, and PostgreSQL with `pgvector`.
 
 ```bash
+# 1. Backend & Database
 uv sync && cp .env.example .env
 export DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr
-make db-schema                                                 # esquema + búsqueda + RLS (idempotente)
-make db-seed                                                   # datos sintéticos, o datos reales con el ETL:
-uv run python -m backend.app.embeddings --download fp32        # una vez (corpus); y --download quantized (consultas)
-make etl ARGS="--skip openalex cordis"                         # ETL (horas); ver docs/desarrollo/etl.md
+make db-schema
+make db-seed
+uv run uvicorn backend.app.main:app --reload
 
-uv run uvicorn backend.app.main:app --reload                   # API en :8000
-cd frontend && npm ci && npm run dev                           # web en :3000 (frontend/.env.example)
+# 2. Frontend (in a separate terminal)
+cd frontend && npm ci && npm run dev
 ```
 
-Sin `GEMINI_API_KEY` el asistente y el informe responden con plantillas. Con `EMBEDDINGS_ENABLED=false` la búsqueda
-funciona solo en modo léxico.
-
-## Tests, calidad y evaluación
+### Running Tests & Checks
 
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run pytest -q
-TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:55433/gpr_test uv run pytest   # incluye los de BD
 cd frontend && npm run lint && npm run build
-make eval-all DATABASE_URL=... ARGS="--check-urls --out docs/evaluacion/evaluacion-v1.md"  # evaluación final
 ```
 
-La CI (GitHub Actions) ejecuta ruff, pytest contra `pgvector/pgvector:pg16`, la imagen Docker y el build del
-frontend. Los tests no necesitan el modelo de embeddings ni el LLM.
+---
 
-**Métricas** (benchmark de 8 consultas, dataset inicial de 3 universidades; las de la v1.0 se rellenan en
-[evaluacion-v1.md](docs/evaluacion/evaluacion-v1.md)): recomendador del asistente P@5 0,575 · P@10 0,388 ·
-MRR 0,938; 40/40 recomendaciones del top-5 con fuente oficial y evidencia; 0 duplicados en el top-5; 0 de 24
-respuestas del asistente con entidades no respaldadas. Detalle en
-[evaluacion-final-2026-11-16.md](docs/evaluacion/evaluacion-final-2026-11-16.md).
+## Documentation & Limitations
 
-## Despliegue
-
-| Entorno | Rama | Frontend (Vercel) | Backend (Render) |
-|---|---|---|---|
-| Dev | `develop` | <https://gpr-git-develop-ordantis-8590s-projects.vercel.app> | <https://gpr-api-dev.onrender.com> |
-| Prod | `main` | <https://gpr-plum.vercel.app> | <https://gpr-api-prod.onrender.com> |
-
-- Se trabaja en **cofrian/gpr** (`feature/*` → PR a `develop`); Render despliega **fmargom/gpr**, que se
-  sincroniza por PR. BD: Supabase, compartida por Dev y Prod (solo cambios aditivos).
-- Backend: Blueprint [`render.yaml`](render.yaml) + `backend/Dockerfile` ([guía](docs/desarrollo/despliegue-backend.md)).
-- Frontend: Vercel ([guía](docs/desarrollo/despliegue-frontend.md)).
-- Datos: ETL programado en [`.github/workflows/etl.yml`](.github/workflows/etl.yml) (secreto `DATABASE_URL`;
-  abre una issue `etl-fallo` si falla).
-- Release y smoke test (`uv run python scripts/smoke.py [--env dev]`): [release.md](docs/desarrollo/release.md).
-
-## Limitaciones (resumen)
-
-Cobertura de 10 universidades (UCLM, UPCT y EURAXESS bloqueadas); datos desiguales entre fuentes; vínculos CORDIS
-inferidos (~73 % de precisión, se muestran como «proyectos relacionados»); recuentos que miden volumen y no calidad;
-umbrales sin calibrar con datos de Prod; planes gratuitos (Render duerme, 512 MB); sin cuentas ni perfiles
-persistentes. Todo en [docs/limitaciones.md](docs/limitaciones.md).
+- Detailed technical documentation (architecture, data model, ETL, evaluation benchmarks, and deployment guides) is available in [`docs/`](docs/) *(written in Spanish)*.
+- Known scope and limitations—such as university coverage, free-tier hosting constraints, and inferred project links—are transparently documented in [`docs/limitaciones.md`](docs/limitaciones.md).
